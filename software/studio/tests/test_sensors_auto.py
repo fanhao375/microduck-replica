@@ -54,8 +54,52 @@ class SensorAutoTest(unittest.IsolatedAsyncioTestCase):
         def apply(by, camera, tof):
             self.calls.append((camera, tof))
             return self.reply
+        def power(by, camera=None, tof=None):
+            self.power_calls.append({k: v for k, v in (("camera", camera), ("tof", tof)) if v is not None})
+            return self.power_reply
+        if not hasattr(self, "power_calls"):
+            self.power_calls, self.power_reply = [], (True, "sensors_powered", {"exit": 0})
         return SensorAuto(self.log, self.state, root=self.root, apply=apply, available=lambda: self.helper_there,
-                          busy=lambda: self.updating, settle=0.2)
+                          busy=lambda: self.updating, settle=0.2, power=power)
+
+    # ---- 开关----
+    async def test_turned_off_stays_off_on_boot_and_running_services_are_stopped_again(self):
+        self.duck(source="test", camera=True, tofd=True, tofd_enabled=True)   # 认到了摄像头、ToF 也装了
+        auto = self.auto()
+        self.assertEqual(auto.power(), {"camera": True, "tof": True})
+        result = await auto.set_power("camera", False, "测试")
+        self.assertTrue(result["ok"], result)
+        result = await auto.set_power("tof", False, "测试")
+        self.assertEqual(result["power"], {"camera": False, "tof": False})
+        self.power_calls.clear()
+        fresh = self.auto()                                                  # Studio 重启（开机）
+        self.assertEqual(fresh.power(), {"camera": False, "tof": False})     # 记住了
+        await fresh.run("开机")
+        self.assertEqual(self.calls, [])                                     # 不去切摄像头、不去开 ToF
+        self.assertEqual(self.power_calls, [{"tof": False}])                 # ToF 服务又在跑：再关一次
+
+    async def test_turning_on_again_starts_it_and_lets_the_boot_rules_run(self):
+        self.duck(source="test", camera=True, tofd=True, tofd_enabled=True)
+        auto = self.auto()
+        await auto.set_power("camera", False, "测试")
+        result = await auto.set_power("camera", True, "测试")
+        self.assertEqual(result["power"], {"camera": True, "tof": True})
+        self.assertEqual(self.power_calls, [{"camera": False}, {"camera": True}])
+        self.assertEqual(self.calls, [("camera", False)])                    # 打开以后认到摄像头：切成真实画面
+
+    async def test_a_failed_switch_is_not_remembered(self):
+        self.duck()
+        auto = self.auto()
+        self.power_reply = (False, "tof_failed", {"exit": 5, "reason": "ToF 服务没关掉：xx"})
+        result = await auto.set_power("tof", False, "测试")
+        self.assertFalse(result["ok"])
+        self.assertIn("没关掉", result["error"])
+        self.assertEqual(auto.power(), {"camera": True, "tof": True})
+        self.helper_there = False
+        self.assertFalse((await auto.set_power("tof", False, "测试"))["ok"])
+        self.helper_there, self.updating = True, True
+        self.assertIn("更新", (await auto.set_power("tof", False, "测试"))["error"])
+        self.assertFalse((await auto.set_power("lidar", False, "测试"))["ok"])
 
     async def test_camera_found_switches_test_picture_to_real(self):
         self.duck(source="test", camera=True, tofd_enabled=True)

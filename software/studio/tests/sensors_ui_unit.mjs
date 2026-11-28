@@ -357,3 +357,13 @@ test('default browser timers retain the global receiver when stored by CameraLin
     globalThis.clearTimeout = nativeClearTimeout;
   }
 });
+
+test('a switched-off camera or ToF shows as off and reads nothing', async () => {
+  assert.deepEqual(ui.cameraBandStatus({ power: 'off' }).state, 'off');
+  assert.deepEqual(ui.tofBandStatus({ power: 'off' }).state, 'off');
+  const seen = [];
+  const reader = ui.createTofReader({ request: async () => ({ ok: true, data: { power: 'off' } }), onValue: v => seen.push(v.state),
+    setTimeout: () => 0, clearTimeout: () => {} });
+  reader.start(); await tick(); reader.stop();
+  assert.deepEqual(seen, ['loading', 'off']);
+});

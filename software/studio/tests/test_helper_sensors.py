@@ -34,6 +34,7 @@ class SensorsWorld(World):
         self.restart_rc, self.enable_rc = 0, 0
         self.restarts = 0
         self.tofd_enabled = False
+        self.power_units = {"mediad": True, "tofd": True}         # 开关测试用：服务开着没有
         self.path(H.MEDIA_CONFIG).parent.mkdir(parents=True, exist_ok=True)
         self.path(H.MEDIA_CONFIG).write_bytes(CONFIG.encode("utf-8"))
 
@@ -42,6 +43,10 @@ class SensorsWorld(World):
         return tomllib.loads(self.path(H.MEDIA_CONFIG).read_text(encoding="utf-8"))["media"]["source"]
 
     def show(self, unit, props):
+        if "UnitFileState" in props and unit in self.power_units:
+            on = self.power_units[unit]
+            vals = {"ActiveState": "active" if on else "inactive", "UnitFileState": "enabled" if on else "disabled"}
+            return "".join(f"{p}={vals.get(p, '')}\n" for p in props)
         if unit != "mediad":
             return super().show(unit, props)
         broken = self.source() == "camera" and not self.camera_works
@@ -58,8 +63,70 @@ class SensorsWorld(World):
         if name == "systemctl" and args == ["enable", "--now", "tofd.service"]:
             self.calls.append(list(argv))
             self.tofd_enabled = not self.enable_rc
+            if not self.enable_rc:
+                self.power_units["tofd"] = True
             return self.enable_rc, "", "Failed to enable unit: Unit file tofd.service does not exist." if self.enable_rc else ""
+        if name == "systemctl" and len(args) == 3 and args[0] in ("enable", "disable") and args[1] == "--now":
+            self.calls.append(list(argv))
+            unit = args[2].removesuffix(".service")
+            if unit not in self.power_units:
+                return 1, "", f"Failed to {args[0]} unit: Unit file {args[2]} does not exist."
+            self.power_units[unit] = args[0] == "enable"
+            return 0, "", ""
         return super().run(argv)
+
+
+class SensorsPowerTest(unittest.TestCase):
+    """sensors-power：关 = 停掉并取消开机启动，开 = 设成开机启动并起；只动 mediad / tofd。"""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="helper-sensors-power-")
+        self.w = SensorsWorld(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def call(self, args):
+        ctx = FakeCtx(self.w, json.dumps(args).encode())
+        code = H.run(["microduck-helper", "sensors-power"], ctx)
+        lines = [json.loads(x) for x in ctx.stdout.buf.getvalue().decode("utf-8").splitlines() if x.strip()]
+        done = dict(lines[-1]["detail"])
+        done.pop("exit")
+        return code, done
+
+    def systemctl(self):
+        return [c[1:] for c in self.w.calls if c and c[0] == "systemctl" and c[1] in ("enable", "disable")]
+
+    def test_off_stops_both_services_and_their_boot_start(self):
+        code, last = self.call({"by": "测试", "camera": False, "tof": False})
+        self.assertEqual((code, last["result"]), (H.EXIT_OK, "sensors_powered"))
+        self.assertEqual(self.systemctl(), [["disable", "--now", "mediad.service"], ["disable", "--now", "tofd.service"]])
+        self.assertEqual(last["camera"], {"on": False, "active": "inactive", "enabled": "disabled"})
+        self.assertEqual(last["tof"], {"on": False, "active": "inactive", "enabled": "disabled"})
+        self.assertEqual(self.text_unchanged(), True)                       # 视频来源配置一个字没动
+
+    def text_unchanged(self):
+        return self.w.path(H.MEDIA_CONFIG).read_text(encoding="utf-8") == CONFIG
+
+    def test_on_starts_only_the_one_asked_for(self):
+        self.w.power_units["tofd"] = False
+        code, last = self.call({"by": "测试", "tof": True})
+        self.assertEqual((code, self.systemctl()), (H.EXIT_OK, [["enable", "--now", "tofd.service"]]))
+        self.assertEqual(last["tof"]["active"], "active")
+        self.assertNotIn("camera", last)
+
+    def test_turning_off_a_service_that_is_not_installed_is_fine(self):
+        del self.w.power_units["tofd"]
+        code, last = self.call({"by": "测试", "tof": False})
+        self.assertEqual(code, H.EXIT_OK)
+
+    def test_bad_arguments_change_nothing(self):
+        for args in ({"by": "测试"}, {"by": "测试", "camera": "off"}, {"by": "测试", "tof": 0},
+                     {"by": "测试", "camera": False, "mediad": False}):
+            with self.subTest(args=args):
+                code, _ = self.call(args)
+                self.assertEqual(code, H.EXIT_ARGS)
+        self.assertEqual(self.systemctl(), [])
 
 
 class SensorsApplyTest(unittest.TestCase):

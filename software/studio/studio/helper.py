@@ -351,6 +351,16 @@ def sensors_apply(by, camera=None, tof=None, timeout=90):
     return _call("sensors-apply", payload, timeout)
 
 
+def sensors_power(by, camera=None, tof=None, timeout=90):
+    """摄像头 / ToF 服务开关（sensors-power）：True = 打开并设成开机启动，False = 停掉、开机也不启动。回 (ok, result, detail)。"""
+    payload = {"by": by}
+    if camera is not None:
+        payload["camera"] = bool(camera)
+    if tof is not None:
+        payload["tof"] = bool(tof)
+    return _call("sensors-power", payload, timeout)
+
+
 def skill_table(by, timeout=30):
     """把主程序配置里写成一整行的动作表改成 [[policy.skill]] 格式（skill-table）。回 (ok, result, detail)。
     镜像带的配置是一整行的写法，主程序自己改动作表（robot.setSkill / removeSkill）不认。"""

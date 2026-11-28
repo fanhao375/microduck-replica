@@ -76,7 +76,7 @@ VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
          "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
-         "skill-table")
+         "skill-table", "sensors-power")
 
 EXIT_OK, EXIT_ARGS, EXIT_STATE, EXIT_BUSY, EXIT_FAIL, EXIT_RETAKE = 0, 2, 3, 4, 5, 6
 
@@ -3295,6 +3295,40 @@ def verb_sensors_apply(op, args):
     return op.finish(EXIT_OK, "sensors_applied", "传感器设置好了", detail)
 
 
+SENSOR_UNITS = {"camera": "mediad", "tof": "tofd"}
+
+
+def verb_sensors_power(op, args):
+    """摄像头 / ToF 开关（关了以后一直关着、开机也不启动，省得发热）。
+    camera / tof：true = 服务设成开机启动并马上起；false = 停掉并取消开机启动。只动 mediad / tofd 这两个服务。"""
+    check_keys(args, ("by", "camera", "tof"), "sensors-power 的参数")
+    op.by = check_by(args)
+    wanted = {kind: args.get(kind) for kind in SENSOR_UNITS}
+    if any(v is not None and type(v) is not bool for v in wanted.values()):
+        raise Stop(EXIT_ARGS, "bad_args", "camera / tof 只能是 true 或 false")
+    if all(v is None for v in wanted.values()):
+        raise Stop(EXIT_ARGS, "bad_args", "camera 和 tof 至少给一个")
+    if exists(op.ctx, SOFTWARE_MARKER):
+        raise Stop(EXIT_BUSY, "busy", "软件正在更新：等它装完再开关传感器")
+    native_update_conflict(op)
+    op.take_lock("传感器开关", SENSORS_LOCK)
+    detail = {}
+    for kind, on in wanted.items():
+        if on is None:
+            continue
+        unit = SENSOR_UNITS[kind]
+        name = "摄像头" if kind == "camera" else "ToF"
+        rc, out, err = op.ctx.run(["systemctl", "enable" if on else "disable", "--now", unit + ".service"], timeout=30.0)
+        why = (err or out or "").strip()[:300]
+        if rc != 0 and not (not on and "does not exist" in why):
+            return op.finish(EXIT_FAIL, f"{kind}_failed",
+                             f"{name}服务没{'打开' if on else '关掉'}：{why or f'systemctl 退出码 {rc}'}", {**detail, "rc": rc})
+        state = show(op, unit, ["ActiveState", "UnitFileState"])
+        detail[kind] = {"on": on, "active": state.get("ActiveState"), "enabled": state.get("UnitFileState")}
+        op.emit(kind, "info", f"{name}服务已{'打开并设成开机启动' if on else '停掉，开机也不再启动'}", detail[kind])
+    return op.finish(EXIT_OK, "sensors_powered", "传感器开关好了", detail)
+
+
 def check_ssh_password(pw):
     if not isinstance(pw, str):
         raise Stop(EXIT_ARGS, "bad_args", "password 要是字符串")
@@ -3694,6 +3728,8 @@ def run(argv, ctx):
             return verb_sensors_apply(op, args)
         if verb == "skill-table":
             return verb_skill_table(op, args)
+        if verb == "sensors-power":
+            return verb_sensors_power(op, args)
         return verb_abort(op, args)
     except Stop as s:
         # bad_verb 是 Studio 探测小助手可用性用的：不能把上一次真正的结果覆盖成 bad_verb

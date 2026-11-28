@@ -43,6 +43,26 @@ export function cameraSource(config, producer) {
         : '来源依据只读配置；真实摄像头是否正常，需要查看实际画面确认。' };
 }
 
+const OFF_HINT = { camera: '摄像头已关闭，开机也不会自动打开。要用的时候点「打开摄像头」。',
+  tof: 'ToF 已关闭，开机也不会自动打开。要用的时候点「打开 ToF」。' };
+
+// 开关：关了以后鸭子上的服务停掉、开机也不启动，省得发热
+function PowerButton({ api, kind, off, onDone }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState(null);
+  const name = kind === 'camera' ? '摄像头' : 'ToF';
+  const flip = async () => {
+    if (!off && !window.confirm(`关闭${name}？鸭子上的${name}服务会停掉，开机也不再自动打开，要用的时候再点打开。`)) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await api('/api/sensors/power', { kind, on: off }, 60000);
+      if (!r?.ok) setError(r?.error || '没开关成功');
+    } catch { setError('请求超时，稍后刷新看看'); }
+    setBusy(false); onDone?.();
+  };
+  return html`<button type="button" class=${`sensor-power ${kind}-power${off ? ' sensor-primary' : ''}`} disabled=${busy} onClick=${flip}>
+    ${busy ? '请稍等…' : off ? `打开${name}` : `关闭${name}`}</button>${error ? html`<span class="sensor-note sensor-power-error" role="alert">${error}</span>` : null}`;
+}
+
 export function createTofReader({ request, onValue, intervalMs = 500, staleMs = 3000,
   now = () => performance.now(), setTimeout = globalThis.setTimeout, clearTimeout = globalThis.clearTimeout }) {
   let generation = 0, timer = null, staleTimer = null, controller = null, active = false;
@@ -56,6 +76,11 @@ export function createTofReader({ request, onValue, intervalMs = 500, staleMs = 
       if (!active || current !== generation) return;
       if (!result?.ok) throw Error(typeof result?.error === 'string' ? result.error : 'ToF 读取失败。');
       const data = result.data;
+      if (data?.power === 'off') {
+        clearTimeout(staleTimer);
+        onValue(emptyTof('off', OFF_HINT.tof));
+        return;
+      }
       const serverAge = data?.age_ms;
       const received = finite(serverAge) && serverAge >= 0
         ? { ...data, age_ms: serverAge + Math.max(0, now() - requestStartedAt) } : data;
@@ -91,6 +116,7 @@ const uncheckedBand = (reason = '点开查看详情') => ({ state: 'unknown', wo
 const checkingBand = () => ({ state: 'checking', word: '检测中', small: '只读取状态' });
 
 export function cameraBandStatus(data) {
+  if (data?.power === 'off') return { state: 'off', word: '已关闭', small: '点开可以重新打开' };
   if (data?.service_state === 'offline') return { state: 'offline', word: '未连接', small: '视频服务未响应' };
   if (data?.service_state !== 'online') return uncheckedBand();
   if (data.source === 'test') return { state: 'test', word: '测试画面', small: '视频服务在线' };
@@ -98,6 +124,7 @@ export function cameraBandStatus(data) {
 }
 
 export function tofBandStatus(data) {
+  if (data?.power === 'off') return { state: 'off', word: '已关闭', small: '点开可以重新打开' };
   const view = tofSnapshot(data);
   if (view.state === 'ready') {
     if (view.simulated) return { state: 'simulated', word: '模拟数据', small: '点开查看距离图' };
@@ -176,7 +203,7 @@ export function SensorBandCells({ api, active }) {
 
 const CAMERA_STATES = { loading: '读取连接信息…', connecting: '正在连接摄像头…', signaling: '信令已连接，等待视频来源…',
   negotiating: '正在协商视频连接…', receiving: '视频轨道已接收，等待第一帧…', playing: '正在播放', stopped: '预览已停止', hidden: '预览已暂停', error: '预览失败',
-  test: '测试源未播放', offline: '未连接', unknown: '来源待确认' };
+  test: '测试源未播放', offline: '未连接', unknown: '来源待确认', off: '已关闭' };
 
 export function inlineCameraPolicy(info) {
   if (info?.service_state === 'offline') return { play: false, state: 'offline', message: '摄像头画面暂不可用，连接后将在这里预览。' };
@@ -209,6 +236,7 @@ function useCameraSession({ api, video, active = true, inline = false }) {
       } catch (error) { info = { source: 'unknown', error: error.name === 'AbortError' ? '连接信息读取超时' : '连接信息读取失败' }; }
       if (disposed) return;
       setConfig(info);
+      if (info?.power === 'off') { setConnection({ state: 'off', message: OFF_HINT.camera }); return; }
       if (inline) {
         const policy = inlineCameraPolicy(info);
         if (!policy.play) {
@@ -286,9 +314,10 @@ export function CameraPage({ api }) {
       ${config?.error ? html`<p class="sensor-note">${config.error}；仍会尝试连接视频服务。</p>` : null}
       ${config?.auto?.note ? html`<p class="sensor-note camera-auto">${config.auto.note}</p>` : null}</div>
     <div class="sensor-actions">
-      <button type="button" class="camera-start sensor-primary" onClick=${reconnect} disabled=${wanted && connection.state !== 'error' && connection.state !== 'stopped'}>开始预览</button>
+      ${config?.power === 'off' ? null : html`<button type="button" class="camera-start sensor-primary" onClick=${reconnect} disabled=${wanted && connection.state !== 'error' && connection.state !== 'stopped'}>开始预览</button>
       <button type="button" class="camera-stop" onClick=${stop} disabled=${!wanted}>停止预览</button>
-      <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>
+      <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>`}
+      <${PowerButton} api=${api} kind="camera" off=${config?.power === 'off'} onDone=${reconnect} />
     </div>
     <${CameraScreen} connection=${connection} video=${video} />
     <div class="board sensor-board sensor-metrics"><div><span>实际画面</span><b class="camera-size">${connection.state === 'playing' ? `${connection.width} × ${connection.height}` : '—'}</b></div>
@@ -297,7 +326,7 @@ export function CameraPage({ api }) {
   </section>`;
 }
 
-const TOF_STATES = { loading: '正在连接', ready: '读数已更新', waiting: '等待首帧', unavailable: '传感器不可用', error: '读取失败', stale: '读数已过期', hidden: '页面隐藏，读取已暂停' };
+const TOF_STATES = { loading: '正在连接', ready: '读数已更新', waiting: '等待首帧', unavailable: '传感器不可用', error: '读取失败', stale: '读数已过期', hidden: '页面隐藏，读取已暂停', off: '已关闭' };
 const zoneLabel = (zone, index) => `第 ${Math.floor(index / 8) + 1} 行，第 ${index % 8 + 1} 列：${zone.kind === 'range' ? `${zone.mm} 毫米` : zone.kind === 'no_target' ? '无目标' : '无效'}；原始距离 ${zone.raw_mm} 毫米，状态 ${zone.status}`;
 export function TofPage({ api }) {
   const [value, setValue] = useState(emptyTof('loading', '正在读取 ToF…'));
@@ -333,6 +362,7 @@ export function TofPage({ api }) {
       <div><span>更新时间</span><b class="tof-updated">${ready ? new Date(value.updatedAt).toLocaleTimeString() : '—'}</b></div>
       <div><span>传感器频率</span><b>${ready && value.hz != null ? `${value.hz} Hz` : '—'}</b></div>
     </div></div>
-    <div class="sensor-actions"><button type="button" class="tof-refresh" onClick=${() => setAttempt(n => n + 1)}>重新读取</button></div>
+    <div class="sensor-actions">${value.state === 'off' ? null : html`<button type="button" class="tof-refresh" onClick=${() => setAttempt(n => n + 1)}>重新读取</button>`}
+      <${PowerButton} api=${api} kind="tof" off=${value.state === 'off'} onDone=${() => setAttempt(n => n + 1)} /></div>
   </section>`;
 }

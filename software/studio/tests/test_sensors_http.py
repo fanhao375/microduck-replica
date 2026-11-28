@@ -148,3 +148,59 @@ class SensorCli(unittest.TestCase):
         for value in ('0','65536','-1','not-a-port'):
             with self.subTest(value=value), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 parse(['--camera-signaling-port',value])
+
+class PowerStub:
+    """SensorAuto 的开关部分：记住开关、开关时记一笔。"""
+
+    def __init__(self):
+        self.state, self.calls = {'camera': True, 'tof': True}, []
+
+    def power(self):
+        return dict(self.state)
+
+    def view(self):
+        return None
+
+    async def run_on_boot(self, by):
+        return {'state': 'ok'}
+
+    async def set_power(self, kind, on, by):
+        self.calls.append((kind, on))
+        self.state[kind] = on
+        return {'ok': True, 'power': self.power()}
+
+
+class SensorPowerHttp(SensorHttp):
+    """摄像头 / ToF 开关：关着时不去碰服务、页面看到「已关闭」；开关要登录、要校验来源。"""
+
+    async def asyncSetUp(self):
+        self.power = PowerStub()
+        real = build_app
+        with patch('tests.test_sensors_http.build_app', side_effect=lambda **kw: real(**kw, sensor_auto=self.power)):
+            await super().asyncSetUp()
+
+    async def test_switched_off_reads_do_not_touch_the_service(self):
+        headers = await self.login()
+        self.power.state['tof'] = False
+        with patch.object(self.sensors, 'tof', side_effect=AssertionError('关着不该去读 ToF')):
+            status, _, result = await self.call('GET', '/api/tof', headers=headers)
+        self.assertEqual((status, result['data']), (200, {'power': 'off'}))
+        status, _, result = await self.call('GET', '/api/camera', headers=headers)
+        self.assertEqual(result['data']['power'], 'on')
+
+    async def test_switch_needs_session_origin_and_a_known_kind(self):
+        status, _, _ = await self.call('POST', '/api/sensors/power', {'kind': 'tof', 'on': False}, {'Origin': self.origin})
+        self.assertEqual(status, 401)
+        headers = await self.login()
+        _, _, session = await self.call('GET', '/api/session', headers=headers)
+        good = {**headers, 'Origin': self.origin, 'X-CSRF': session['csrf']}
+        status, _, _ = await self.call('POST', '/api/sensors/power', {'kind': 'tof', 'on': False}, {**headers, 'Origin': self.origin})
+        self.assertEqual(status, 403)
+        for body in ({'kind': 'lidar', 'on': False}, {'kind': 'tof', 'on': 0}, {'kind': 'tof'}):
+            status, _, _ = await self.call('POST', '/api/sensors/power', body, good)
+            self.assertEqual(status, 400)
+        self.assertEqual(self.power.calls, [])
+        status, _, result = await self.call('POST', '/api/sensors/power', {'kind': 'tof', 'on': False}, good)
+        self.assertEqual((status, result['power']['tof']), (200, False))
+        self.assertEqual(self.power.calls, [('tof', False)])
+

@@ -595,8 +595,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return JSONResponse({"ok": False, "error": "先登录才能查看传感器"}, status_code=401, headers=headers)
         if sensors is None:
             return JSONResponse({"ok": False, "error": "当前未开启传感器页面的后端"}, status_code=503, headers=headers)
+        power = sensor_auto.power() if sensor_auto is not None else {"camera": True, "tof": True}
+        if not power[kind]:
+            # 关着：不去碰这个服务，页面显示「已关闭」
+            return JSONResponse({"ok": True, "data": {"power": "off"}}, headers=headers)
         try:
             data = await getattr(sensors, kind)()
+            data["power"] = "on"
             if kind == "camera" and sensor_auto is not None:
                 data["auto"] = sensor_auto.view()
             return JSONResponse({"ok": True, "data": data}, headers=headers)
@@ -611,6 +616,25 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
 
     async def api_tof(request):
         return await sensor_read(request, "tof")
+
+    async def api_sensor_power(request):
+        """摄像头 / ToF 开关：{kind: "camera"|"tof", on: true|false}。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录才能开关传感器"}, status_code=401, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        if sensor_auto is None:
+            return JSONResponse({"ok": False, "error": "这只鸭子上开关不了传感器"}, status_code=503, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict) or body.get("kind") not in ("camera", "tof") or not isinstance(body.get("on"), bool):
+            return JSONResponse({"ok": False, "error": "不认识的开关"}, status_code=400, headers=headers)
+        result = await sensor_auto.set_power(body["kind"], body["on"], _client_desc(request))
+        return JSONResponse(result, status_code=200 if result.get("ok") else 409, headers=headers)
 
     def model_response(payload, status=200):
         return JSONResponse(payload, status_code=status, headers={"Cache-Control": "no-store"})
@@ -1864,6 +1888,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/profile", api_profile),
         Route("/api/camera", api_camera),
         Route("/api/tof", api_tof),
+        Route("/api/sensors/power", api_sensor_power, methods=["POST"]),
         Route("/api/models", api_models),
         Route("/api/models/op", api_model_op, methods=["POST"]),
         Route("/api/models/import", api_model_import, methods=["POST"]),
