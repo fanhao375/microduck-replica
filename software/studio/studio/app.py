@@ -199,6 +199,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         pad.update_guard=updates.installing
     if sensor_auto is not None:
         sensor_auto.busy = updates.installing        # 软件正在更新时不自动设摄像头和 ToF
+    if models is not None:
+        models.auto_busy = updates.installing        # 软件正在更新时不自动装出厂动作
     update_commands = set()
     mapping_requests = set()
 
@@ -1759,6 +1761,9 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         ob_task = asyncio.create_task(onboard_loop()) if onboard is not None else None
         bat_task = asyncio.create_task(battery.loop()) if battery is not None else None   # 电量估算 1 Hz（审查 B-R7）
         tune_task = asyncio.create_task(tune.loop()) if tune is not None else None     # 调参卡读文件 2 秒一次（线程里）
+        # 随软件带的动作进库后，鸭子卸力停在运动模式时自动装上一次（不用开着页面）
+        actions_task = (asyncio.create_task(models.auto_install_loop())
+                        if getattr(models, "auto_install_loop", None) is not None else None)
         robotd.start()
         if net is not None:
             net.start()
@@ -1775,6 +1780,9 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             await asyncio.gather(auto_task, return_exceptions=True)
         restore.cancel()
         watch.cancel()
+        if actions_task is not None:
+            actions_task.cancel()
+            await asyncio.gather(actions_task, return_exceptions=True)
         if tune_task is not None:
             tune_task.cancel()
         if bat_task is not None:

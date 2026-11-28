@@ -1,4 +1,5 @@
 """「更多动作」：动作包解包规则，以及登记 / 卸下 / 绑键都以主程序回读为准、失败就撤回。"""
+import asyncio
 import io
 import json
 import sys
@@ -400,6 +401,170 @@ class ActionServiceTest(test_models.LibraryTest):
         (self.state / 'models/actions/.bundled.json').write_text('{oops', encoding='utf-8')
         self.service = self.bundled_service(bundled)
         self.assertEqual((await self.service.view())['actions'], [])
+
+    # ── 出厂动作进库后后台自动装上一次 ────────────────────────────────────
+
+    def bundled_dir(self):
+        bundled = Path(self.tmp.name) / 'bundled'
+        if not bundled.is_dir():
+            bundled.mkdir()
+            make_zip(bundled / 'crouch.zip', {'policy.onnx': b'crouch-model', 'skill.toml': SKILL_TOML})
+            make_zip(bundled / 'idle_chest.zip', {'policy.onnx': b'chest-model', 'skill.toml': SKILL_TOML.replace(
+                'name = "crouch"', 'name = "idle_chest"').replace('command = [1.0, 0.0, 0.0]', 'command = [0.0, 0.0, 0.0]')})
+        return bundled
+
+    def auto_service(self, helper_ok=True, busy=False):
+        service = self.bundled_service(self.bundled_dir())
+        service.auto_helper = lambda: helper_ok
+        service.auto_busy = lambda: busy
+        return service
+
+    def auto_record(self):
+        return json.loads((self.state / 'models/actions/.bundled.json').read_text(encoding='utf-8'))['auto']
+
+    def installed_skills(self):
+        return sorted(s['name'] for s in self.runtime.skills if s.get('overridden'))
+
+    async def test_new_card_installs_both_once_with_package_params(self):
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+        self.assertTrue({'crouch', 'idle_chest'} <= set(self.runtime.known_skills))
+        crouch = next(p for p in self.sent('robot.setSkill') if p['name'] == 'crouch')
+        # 参数照包里的 skill.toml，跟页面预填一样
+        self.assertEqual((crouch['duration'], crouch['command'], crouch['unwind_s'], crouch['action_scale'], crouch['chain']),
+                         (3.0, [1.0, 0.0, 0.0], 1.5, 1.0, False))
+        self.assertEqual({k: v['state'] for k, v in self.auto_record().items()}, {'crouch': 'done', 'idle_chest': 'done'})
+        # 页面上就是现成的「已装上」，不绑键
+        actions = (await self.service.view())['actions']
+        self.assertEqual(sorted((a['skill'], a['state'], tuple(a['buttons'])) for a in actions),
+                         [('crouch', 'loaded', ()), ('idle_chest', 'loaded', ())])
+        self.assertFalse(self.sent('pad.bind'))
+        # 只装一次：再走一轮、重启 Studio 都不再登记
+        count = len(self.sent('robot.setSkill'))
+        self.assertFalse(await self.service.auto_install_once())
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(len(self.sent('robot.setSkill')), count)
+
+    async def test_waits_while_standing_or_walking_then_installs(self):
+        self.service = self.auto_service()
+        self.runtime.torque = True                     # 站着：上力
+        self.assertTrue(await self.service.auto_install_once())
+        self.runtime.torque, self.runtime.policy = False, True   # 策略还在跑
+        self.assertTrue(await self.service.auto_install_once())
+        self.runtime.policy = False
+        self.runtime.responses['robot.busStatus'] = {'mode': 'calib', 'policy_enabled': False,
+                                                     'native': {'torque_enabled': False, 'torque_state_confirmed': False},
+                                                     'loaded_models': {}, 'active_model': None}
+        self.assertTrue(await self.service.auto_install_once())   # 标定模式：等回运动模式
+        self.assertFalse(self.sent('robot.setSkill'))
+        del self.runtime.responses['robot.busStatus']
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_rejected_install_is_retried_until_it_lands(self):
+        self.service = self.auto_service()
+        self.runtime.responses['robot.setSkill'] = {'accepted': False, 'reason': 'busy'}
+        self.assertTrue(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), [])
+        self.assertEqual({v['state'] for v in self.auto_record().values()}, {'pending'})
+        del self.runtime.responses['robot.setSkill']
+        self.runtime.fail_load.add('idle_chest')        # 登记了但主程序加载失败：撤回，下轮再试
+        self.assertTrue(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch'])
+        self.runtime.fail_load.clear()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_loop_retries_with_growing_gaps_and_stops_when_done(self):
+        self.service = self.auto_service()
+        self.runtime.torque = True
+        gaps = []
+        real_sleep = asyncio.sleep
+
+        async def sleep(delay):
+            if delay < 1:                              # 读回确认里的短轮询照常
+                return await real_sleep(delay)
+            gaps.append(delay)
+            if len(gaps) == 3:
+                self.runtime.torque = False
+            await real_sleep(0)
+        with patch('studio.models.asyncio.sleep', sleep):
+            await asyncio.wait_for(self.service.auto_install_loop(), 5)
+        self.assertEqual(gaps[:3], [20.0, 40.0, 60.0])
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_user_uninstall_or_delete_is_never_undone(self):
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        actions = {a['skill']: a for a in (await self.service.view())['actions']}
+        await self.service.handle({'op': 'action_uninstall', 'id': actions['crouch']['id']})
+        await self.service.handle({'op': 'action_uninstall', 'id': actions['idle_chest']['id']})
+        await self.service.handle({'op': 'delete', 'id': actions['idle_chest']['id']})
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), [])
+
+    async def test_user_acting_before_auto_ends_auto(self):
+        # 自动装还没轮到，用户已经自己装上又卸下：不再装回来
+        self.service = self.auto_service()
+        self.runtime.torque = True
+        self.assertTrue(await self.service.auto_install_once())
+        self.runtime.torque = False
+        crouch = next(a for a in (await self.service.view())['actions'] if a['suggest'].get('name') == 'crouch')
+        await self.service.handle({'op': 'action_install', 'id': crouch['id'], 'name': 'crouch', 'duration': 3.0})
+        await self.service.handle({'op': 'action_uninstall', 'id': crouch['id']})
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['idle_chest'])
+
+    async def test_same_model_already_imported_and_installed_is_left_alone(self):
+        await self.install_action()                    # 用户自己导入并装上了同一个深蹲
+        before = len(self.sent('robot.setSkill'))
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(len(self.sent('robot.setSkill')), before + 1)   # 只装了抖一抖
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+        self.assertEqual(list(self.auto_record()), ['idle_chest'])
+
+    async def test_already_registered_some_other_way_is_not_redone(self):
+        self.service = self.auto_service()
+        for a in (await self.service.view())['actions']:   # 页面先打开：放进库
+            # 不经 Studio 登记上的（比如手改配置）：主程序回读里已经有这个模型
+            self.runtime.skills.append({'name': a['suggest']['name'], 'path': a['path'], 'duration': 3.0, 'overridden': True})
+            self.runtime.known_skills.append(a['suggest']['name'])
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertFalse(self.sent('robot.setSkill'))
+        self.assertEqual({v['why'] for v in self.auto_record().values()}, {'already'})
+
+    async def test_old_record_without_auto_is_not_installed(self):
+        # 升级前就放进库的（旧 .bundled.json 没有 auto）：分不清用户是不是故意没装，不自动装
+        await self.auto_service().view()
+        mark = self.state / 'models/actions/.bundled.json'
+        mark.write_text(json.dumps({'seeded': json.loads(mark.read_text(encoding='utf-8'))['seeded']}), encoding='utf-8')
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertFalse(self.sent('robot.setSkill'))
+        self.assertEqual(len((await self.service.view())['actions']), 2)
+
+    async def test_helper_missing_updating_or_robot_offline_does_nothing(self):
+        for kwargs, online in (({'helper_ok': False}, True), ({'busy': True}, True), ({}, False)):
+            self.service = self.auto_service(**kwargs)
+            self.runtime.online = online
+            self.assertTrue(await self.service.auto_install_once(), msg=str(kwargs))
+        self.runtime.online = True
+        self.assertFalse(self.sent('robot.setSkill'))
+        self.assertEqual({v['state'] for v in self.auto_record().values()}, {'pending'})
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_manual_page_behaviour_without_auto_is_unchanged(self):
+        # 不跑后台自动装时：放进库只是「没装」，页面上手动装
+        self.service = self.bundled_service(self.bundled_dir())
+        actions = (await self.service.view())['actions']
+        self.assertEqual({a['state'] for a in actions}, {'none'})
+        self.assertFalse(self.sent('robot.setSkill'))
 
 
 class ShippedBundleTest(unittest.TestCase):

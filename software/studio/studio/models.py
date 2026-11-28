@@ -36,12 +36,19 @@ MAX_ACTIONS = 28
 # 不能拿来当自定义动作名的：出厂动作、主程序自己驱动的、按键默认值和运行槽名。
 RESERVED = frozenset(SLOTS) | frozenset(SKILLS.values()) | frozenset(DEFAULT_KEYS.values()) | {
     'stand_test', 'roller_stand', 'swizzle', 'crouch_roller', 'spin'}
-# 随 Studio 一起发的动作包（software/studio/studio/bundled-actions/；必须在 studio/ 里，升级包只收这几个目录）。升级后第一次打开「动作」页时放进「我的动作」，
-# 跟自己导入的一样只进库不登记，要在页面上点「装上」才会装到鸭子上。放过的记在动作目录的 .bundled.json 里：
+# 随 Studio 一起发的动作包（software/studio/studio/bundled-actions/；必须在 studio/ 里，升级包只收这几个目录）。升级后 Studio 启动时（或第一次打开「动作」页时）放进「我的动作」，
+# 跟自己导入的一样先进库；之后鸭子卸力停在运动模式时，后台替用户「装上」一次（见下面 AUTO_*）。放过的记在动作目录的 .bundled.json 里：
 # 只放一次，用户删了不会再冒出来；已经自己导入过同一个模型的也不重复放。
 BUNDLED_DIR = Path(__file__).resolve().parent / 'bundled-actions'
 BUNDLED_ACTIONS = (('crouch', '深蹲'), ('idle_chest', '抖一抖'))
 BUNDLED_MARK = '.bundled.json'
+# Studio 自己放进库的出厂动作，后台再替用户「装上」一次（跟页面上点「装上」走同一个 handle）。
+# .bundled.json 的 auto 里一个动作一条 {id, state}：pending = 还没装；done = 装成了 / 本来就装着 / 用户自己装、卸、删过，
+# 之后永远不再自动装。旧文件没有 auto（升级前放进库的）就不自动装：分不清用户是不是故意没装或卸了。
+AUTO_FIRST_S = 20.0
+AUTO_MAX_S = 60.0          # 封顶一分钟：新卡走完上手清单、切到运动模式卸力后，一分钟内就该装上
+AUTO_BY = 'Studio 自动装上（随软件带的动作）'
+AUTO_ARGS = ('name', 'duration', 'command', 'unwind', 'unwind_s', 'chain', 'action_scale', 'gain_ratio')
 READBACK_TIMEOUT = 25.0
 READBACK_POLL = 0.2
 
@@ -121,6 +128,10 @@ class Models:
         # 出厂动作包目录；None = 不放（测试和电脑端默认）
         self.bundled = Path(bundled) if bundled is not None else None
         self._bundled_checked = False
+        # 后台自动装出厂动作用：软件更新中（app 换成 updates.installing）、小助手在不在（None = helper.available）
+        self.auto_busy = lambda: False
+        self.auto_helper = None
+        self._auto_said = None
         # 改动作表格式要 root（配置归 root），走小助手；测试里换成假的
         self.skill_table = skill_table
         self.root = Path(root)
@@ -435,6 +446,16 @@ class Models:
         finally:
             if stage.exists():
                 shutil.rmtree(stage)
+        return ident
+
+    @staticmethod
+    def _auto_rows(value):
+        """.bundled.json 里的 auto：{出厂动作: {id, state, ...}}；不认识的条目丢掉（宁可少装）。"""
+        if not isinstance(value, dict):
+            return {}
+        return {k: v for k, v in value.items() if isinstance(k, str) and isinstance(v, dict)
+                and isinstance(v.get('id'), str) and re.fullmatch(r'[a-f0-9]{32}', v['id'])
+                and v.get('state') in ('pending', 'done')}
 
     def _seed_bundled(self):
         """把随 Studio 发的动作包放进「我的动作」（只进库，不登记到主程序）。出错只记日志，下次启动再试。"""
@@ -444,12 +465,14 @@ class Models:
             marker = self.actions_dir / BUNDLED_MARK
             try:
                 self._init_actions_dir()
-                done = set()
+                done, auto = set(), {}
                 if marker.exists():
-                    rows = _json(marker, 64 << 10).get('seeded')
+                    record = _json(marker, 64 << 10)
+                    rows = record.get('seeded')
                     if not isinstance(rows, list) or not all(isinstance(r, str) for r in rows):
                         raise ValueError('记录格式不对')
                     done = set(rows)
+                    auto = self._auto_rows(record.get('auto'))
             except (OSError, ValueError, ModelError) as exc:
                 # 记录读不出来就不放：宁可少放，也别把用户删掉的又放回来
                 self._note(f'出厂动作的记录读不出来，这次不放：{exc}')
@@ -469,17 +492,145 @@ class Models:
                     with zipfile.ZipFile(package) as z:
                         digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
                     if digest not in have:
-                        self._install_action(package, title)
+                        ident = self._install_action(package, title)
                         have.add(digest)
+                        # 只有这里亲手放进库的才自动装；用户自己导入过同一个模型的不碰
+                        auto[key] = {'id': ident, 'state': 'pending'}
                         self._note(f'出厂动作「{title}」已放进动作库（还没装到鸭子上）')
                     done.add(key)
-                    _atomic_json(marker, {'seeded': sorted(done)})
+                    _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
                 except (ModelError, OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
                     self._note(f'出厂动作「{title}」没放进动作库：{exc}')
 
     def _note(self, text):
         if self.log:
             self.log.write(text, cat='models')
+
+    # ── 出厂动作进库以后，后台自动「装上」一次 ──────────────────────────────────
+    #
+    # 装的时候调的就是页面「装上」那个 handle(op=action_install)：同一把锁、同一个卸力 / 运动模式判断（_idle_reason）、
+    # 同样的预检、_ensure_skill_table、读回确认和失败撤回；参数照包里 skill.toml 的建议值，跟页面预填一样。
+    # 卸力 + 策略停 + 运动模式 = 鸭子不在站、走、做动作（这几样都要上力和策略），所以不另加判断。
+
+    def _auto_pending(self):
+        """{出厂动作: 库里的 id}，只列还没装的；记录读不出来当没有。"""
+        with self._disk_lock:
+            marker = self.actions_dir / BUNDLED_MARK
+            try:
+                if not marker.is_file():
+                    return {}
+                auto = self._auto_rows(_json(marker, 64 << 10).get('auto'))
+            except (OSError, ValueError, RecursionError):
+                return {}
+            return {k: v['id'] for k, v in auto.items() if v['state'] == 'pending'}
+
+    def _auto_settle(self, ident, why, by=None):
+        """这个库条目要是还等着自动装，记成不再装（装成了、本来就装着、用户自己装 / 卸 / 删过）。不抛异常。"""
+        if not isinstance(ident, str):
+            return
+        with self._disk_lock:
+            marker = self.actions_dir / BUNDLED_MARK
+            try:
+                if not marker.is_file():
+                    return
+                record = _json(marker, 64 << 10)
+                auto = self._auto_rows(record.get('auto'))
+                key = next((k for k, v in auto.items() if v['id'] == ident and v['state'] == 'pending'), None)
+                if key is None:
+                    return
+                auto[key] = {'id': ident, 'state': 'done', 'why': why, 'by': by, 'at': int(time.time())}
+                record['auto'] = auto
+                _atomic_json(marker, record)
+            except (OSError, ValueError, RecursionError) as exc:
+                self._note(f'出厂动作的自动装上记录没写进去：{exc}')
+
+    def _auto_wait(self, reason, level='info'):
+        """没装成就等下一轮；同一个原因只记一次，不刷屏。"""
+        if reason == self._auto_said:
+            return
+        self._auto_said = reason
+        if self.log:
+            self.log.write('随软件带的动作还没自动装上，过一会儿再试：' + reason, cat='models', level=level, dedup=False)
+
+    async def auto_install_once(self):
+        """走一轮；回 True = 还有没装上的，过一会儿再来。"""
+        if self.bundled is None:
+            return False
+        if not self._bundled_checked:
+            self._bundled_checked = True
+            await asyncio.to_thread(self._seed_bundled)
+        pending = await asyncio.to_thread(self._auto_pending)
+        if not pending:
+            return False
+        if self.auto_busy():
+            self._auto_wait('软件正在更新')
+            return True
+        available = self.auto_helper
+        if available is None:
+            from . import helper
+            available = helper.available
+        if not await asyncio.to_thread(available):
+            self._auto_wait('鸭子上的小助手不可用')
+            return True
+        snap = await self._snapshot()
+        if snap['error']:
+            self._auto_wait(snap['error'])
+            return True
+        try:
+            _, entries, error = await self._disk(self._read_library, snap)
+        except ModelError as exc:
+            error = str(exc)
+        if error:
+            self._auto_wait(error)
+            return True
+        items = {e['id']: e for e in entries if e.get('kind') == 'action'}
+        for key, ident in list(pending.items()):
+            item = items.get(ident)
+            if item is None:
+                await asyncio.to_thread(self._auto_settle, ident, 'removed')
+            elif self._action_rows(snap, item['path']):
+                await asyncio.to_thread(self._auto_settle, ident, 'already')
+            else:
+                continue
+            del pending[key]
+        if not pending:
+            return False
+        reason = self._idle_reason(snap)
+        if reason:
+            self._auto_wait(reason)
+            return True
+        for key, ident in pending.items():
+            item = items[ident]
+            suggest = item.get('suggest') or {}
+            args = {k: suggest[k] for k in AUTO_ARGS if k in suggest}
+            try:
+                await self.handle(dict(args, op='action_install', id=ident), by=AUTO_BY)
+            except ModelError as exc:
+                self._auto_wait(f'「{item["name"]}」没装上：{exc}', level='warn')
+                continue
+            # handle 成功时已经记成 done；这里只补一条日志
+            if self.log:
+                self.log.write(f'随软件带的动作「{item["name"]}」已自动装上（动作名 {args.get("name")}）',
+                               cat='models', dedup=False)
+        return bool(await asyncio.to_thread(self._auto_pending))
+
+    async def auto_install_loop(self):
+        """Studio 启动后在后台跑：先等一会儿（主程序可能还没起来），没装上就隔得越来越久再试，全装好或不用装就退出。"""
+        delay = AUTO_FIRST_S
+        while True:
+            await asyncio.sleep(delay)
+            try:
+                more = await self.auto_install_once()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                more = True
+                if self.log:
+                    self.log.write('自动装出厂动作的时候出错', cat='models', level='error', exc=True,
+                                   raw=f'{type(exc).__name__}: {exc}', hint='不影响站和走；可以在动作页手动「装上」')
+            if not more:
+                return
+            delay = min(AUTO_MAX_S, delay * 2)
 
     async def import_package(self, path, name='', kind=None):
         if not isinstance(name, str):
@@ -1150,6 +1301,11 @@ class Models:
                         await self._select(item, slot, catalog, snap)
                 else:
                     await self._bind(args, snap)
+            if op in ('action_install', 'action_uninstall', 'delete'):
+                # 出厂动作装上 / 卸下 / 删过一次，后台就不再自动装它
+                await asyncio.to_thread(self._auto_settle, args.get('id'),
+                                        {'action_install': 'installed', 'action_uninstall': 'uninstalled'}.get(op, 'deleted'),
+                                        by or 'web')
         if self.log:
             self.log.write('模型管理配置已确认', cat='models', raw=f'op={op}; by={by or "web"}')
         return await self.view()
