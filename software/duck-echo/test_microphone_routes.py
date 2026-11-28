@@ -45,12 +45,15 @@ class MicrophoneRoutesTests(unittest.TestCase):
         routes = self.routes()
         routes.restore()
         self.assertEqual(routes.source, 'onboard')
-        for source, mic, line in [('external', 'off', 'on'), ('both', 'on', 'on'), ('onboard', 'on', 'off')]:
+        for source, mic, line, gain in [('external', 'off', 'on', '50,50'), ('both', 'on', 'on', '50,50'),
+                                        ('onboard', 'on', 'off', '60,60')]:
             routes.select(source)
             self.assertEqual((self.values[self.mic], self.values[self.line]), (mic, line))
+            # 用到外接麦（J2 自带直流）就把放大降到 25 dB，只用板载回到 30 dB
+            self.assertEqual(self.values[install.CAPTURE_GAIN], gain)
             self.assertEqual(routes.source, source)
             self.assertFalse(self.path.exists())
-        self.assertTrue(all(name in (self.mic, self.line) for name, _ in self.calls))
+        self.assertTrue(all(name in (self.mic, self.line, install.CAPTURE_GAIN) for name, _ in self.calls))
 
     def test_daemon_restore_reapplies_studio_preference_after_original_boot_prepare(self):
         routes = self.routes()

@@ -9,6 +9,36 @@ from voice_commands import updates_allowed,motion_lease,UpdateLocked
 
 LOG = logging.getLogger('duck-echo')
 RATE, FRAME_BYTES = 48000, 4
+DENOISE_LEVELS = ('low', 'moderate', 'high', 'very-high')
+
+
+def denoise_command(channel, level):
+    """arecord 的双声道原始流 → GStreamer webrtcdsp（降噪 + 高通 + 自动增益）。
+
+    输出格式跟 arecord 一样（S16LE、48 kHz、双声道），但两个声道换了用途：
+    左 = 选中麦克风的原始声音（听音乐看节拍用，降噪会把音乐当噪声压掉），
+    右 = 同一路降噪后的声音（认口令、复读用）。所以开了降噪，说话认右声道、音乐认左声道。
+    """
+    if channel not in (0, 1) or level not in DENOISE_LEVELS:
+        raise ValueError('invalid denoise channel or level')
+    pcm = 'audio/x-raw,format=S16LE,rate=48000,channels=1'
+    return ('gst-launch-1.0 -q fdsrc fd=0 blocksize=%d '
+            '! rawaudioparse use-sink-caps=false format=pcm pcm-format=s16le sample-rate=48000 num-channels=2 '
+            '! deinterleave name=d d.src_%d ! tee name=t '
+            't. ! queue ! audioconvert ! %s ! i.sink_0 '
+            't. ! queue ! audioconvert ! %s '
+            '! webrtcdsp echo-cancel=false high-pass-filter=true noise-suppression=true noise-suppression-level=%s '
+            'gain-control=true compression-gain-db=15 target-level-dbfs=3 limiter=true '
+            '! audioconvert ! %s ! i.sink_1 '
+            'interleave name=i ! audio/x-raw,format=S16LE,rate=48000,channels=2,layout=interleaved '
+            '! fdsink fd=1 sync=false' % (round(RATE * .02) * FRAME_BYTES, channel, pcm, pcm, level, pcm)).split()
+
+
+def denoise_available():
+    try:
+        return subprocess.run(['gst-inspect-1.0', 'webrtcdsp'], capture_output=True, timeout=15).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 class ToggleButton:
@@ -164,6 +194,7 @@ class ContinuousAudio:
         self.suppress_until = 0
         self.capture = None
         self.capture_stop = None
+        self.denoise = None     # denoise_command() 的参数表；None = 直接用 arecord 的原始声音
         self.capture_thread = threading.Thread(target=self._capture_loop, name='continuous-capture', daemon=True)
         self.worker = threading.Thread(target=self._dispatch, name='continuous-dispatch', daemon=True)
         self.capture_thread.start()
@@ -466,10 +497,12 @@ class ContinuousAudio:
                             self.suppress_until = self.clock() + self.tail
 
     @staticmethod
-    def _reap_capture(process, requested):
+    def _reap_capture(process, requested, cleaner=None):
         requested.wait()
         from duck_echo import terminate
         terminate(process)
+        if cleaner is not None:     # 降噪进程一般读到结尾自己退；卡住也不能让录音线程等死
+            terminate(cleaner)
 
     def _capture_loop(self):
         while True:
@@ -480,7 +513,7 @@ class ContinuousAudio:
                     return
                 generation = self.generation
             errors = tempfile.TemporaryFile()
-            process = None
+            process = cleaner = None
             reaper = capture_stop = None
             try:
                 process = subprocess.Popen([
@@ -488,10 +521,17 @@ class ContinuousAudio:
                     '-f', 'S16_LE', '-c', '2', '-r', str(RATE),
                     '--period-time=20000', '--buffer-time=80000',
                 ], stdout=subprocess.PIPE, stderr=errors)
+                source = process.stdout
+                if self.denoise:
+                    # 停的时候照旧只结束 arecord；降噪进程读到结尾自己退，finally 里再兜底
+                    cleaner = subprocess.Popen(self.denoise, stdin=process.stdout,
+                                               stdout=subprocess.PIPE, stderr=errors)
+                    process.stdout.close()
+                    source = cleaner.stdout
                 # Exactly one reaper owns this process. Repeated off/cancel
                 # events only set its Event; cleanup joins the same owner.
                 capture_stop = threading.Event()
-                reaper = threading.Thread(target=self._reap_capture, args=(process, capture_stop),
+                reaper = threading.Thread(target=self._reap_capture, args=(process, capture_stop, cleaner),
                                           name='continuous-reaper', daemon=True)
                 reaper.start()
                 with self.condition:
@@ -500,7 +540,7 @@ class ContinuousAudio:
                     valid = self.active and generation == self.generation
                 if valid:
                     while True:
-                        data = process.stdout.read(self.segmenter.window_bytes)
+                        data = source.read(self.segmenter.window_bytes)
                         if not data:
                             break
                         self.feed(data, generation)
@@ -516,6 +556,8 @@ class ContinuousAudio:
                     capture_stop.set()
                     reaper.join()
                     process.stdout.close()
+                if cleaner is not None:
+                    cleaner.stdout.close()
                 errors.seek(0)
                 message = errors.read().decode(errors='replace').strip()
                 errors.close()

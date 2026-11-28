@@ -32,6 +32,10 @@ def saved_echo(path=ECHO_FILE):
 MICROPHONE_SOURCES = ('onboard', 'external', 'both')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
 EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'
+# 官方 HAT 的 J2（LINE1LP）输入自带约 20 mV 直流，J9 空着也一样。
+# 30 dB 放大下直流占满量程七成，不说话也有两成采样顶到头 = 滋啦声。用到外接麦时放大降到 25 dB。
+CAPTURE_GAIN = 'PGA Capture Volume'
+ONBOARD_GAIN, EXTERNAL_GAIN = '60,60', '50,50'
 DESTINATION = Path('/opt/duck-echo')
 UNIT = Path('/etc/systemd/system/duck-echo.service')
 DEFAULTS = Path('/etc/default/duck-echo')
@@ -128,6 +132,8 @@ class MicrophoneRoutes:
         desired = {onboard: 'off' if source == 'external' else 'on'}
         if EXTERNAL_CONTROL in names:
             desired[EXTERNAL_CONTROL] = 'off' if source == 'onboard' else 'on'
+        if CAPTURE_GAIN in names:
+            desired[CAPTURE_GAIN] = ONBOARD_GAIN if source == 'onboard' else EXTERNAL_GAIN
         current = {n: mixer(self.card, 'cget', n) for n in desired}
         observed = (current[onboard], current.get(EXTERNAL_CONTROL, 'off'))
         self.source = {('on', 'off'): 'onboard', ('off', 'on'): 'external',

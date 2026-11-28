@@ -384,6 +384,30 @@ class ContinuousTests(unittest.TestCase):
         self.assertIn('48000', self.commands[0])
         self.assertFalse(self.audio.expired())
 
+    def test_denoise_runs_capture_through_webrtc_and_stop_reaps_both_processes(self):
+        """开了降噪，arecord 的输出接到 webrtcdsp，识别读降噪进程的输出；停的时候两个都收掉。"""
+        self.audio.denoise = continuous.denoise_command(1, 'high')
+        self.audio.start()
+        self.assertTrue(eventually(lambda: len(self.processes) == 2))
+        capture, cleaner = self.processes
+        self.assertEqual(self.commands[0][0], 'arecord')
+        self.assertEqual(self.commands[1][0], 'gst-launch-1.0')
+        cleaner.stdout.feed(pcm(.2) + pcm(.1, right=0))
+        self.assertTrue(self.backend.played.wait(1), 'phrase from the denoised stream was not echoed')
+        self.audio.stop(play=False)
+        self.assertTrue(eventually(lambda: capture.poll() is not None and cleaner.poll() is not None))
+
+    def test_denoise_command_keeps_the_raw_channel_left_and_cleans_the_chosen_microphone(self):
+        command = ' '.join(continuous.denoise_command(1, 'high'))
+        self.assertIn('d.src_1', command)
+        self.assertIn('noise-suppression-level=high', command)
+        self.assertIn('echo-cancel=false', command)
+        self.assertLess(command.index('i.sink_0'), command.index('webrtcdsp'))   # 左 = 原始
+        self.assertIn('d.src_0', ' '.join(continuous.denoise_command(0, 'low')))
+        for bad in ((2, 'high'), (1, 'loud')):
+            with self.assertRaises(ValueError):
+                continuous.denoise_command(*bad)
+
     def test_continuous_capture_requests_20ms_period_and_80ms_buffer(self):
         self.start()
         self.assertIn('--period-time=20000', self.commands[0])

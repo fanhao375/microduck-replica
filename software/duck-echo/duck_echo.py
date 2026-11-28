@@ -460,6 +460,9 @@ def main(argv=None):
     parser.add_argument('--voice-model', default='/opt/duck-echo/models/vosk-model-small-cn-0.22')
     parser.add_argument('--speech-deps', default='/opt/duck-echo/asr-deps')
     parser.add_argument('--control-socket', default='/run/duck-echo/control.sock')
+    # 持续监听时录音先过 WebRTC 降噪。服务里用环境变量 ECHO_DENOISE 改（/etc/default/duck-echo）
+    parser.add_argument('--denoise', choices=['off', 'low', 'moderate', 'high', 'very-high'],
+                        default=os.environ.get('ECHO_DENOISE', 'high'))
     args = parser.parse_args(argv)
     if not 0.75 <= args.pitch <= 1.6:
         parser.error('--pitch must be between 0.75 and 1.6')
@@ -486,9 +489,20 @@ def main(argv=None):
                 route_error = 'microphone: ' + str(error)
                 LOG.warning('could not restore microphone route: %s', error)
     toggle_daemon = args.action == 'daemon' and args.trigger_mode == 'toggle'
+    music_channel = args.channel
     if toggle_daemon:
-        from continuous_audio import ContinuousAudio
-        audio = ContinuousAudio(audio)
+        from continuous_audio import ContinuousAudio, denoise_available, denoise_command
+        if args.denoise != 'off' and denoise_available():
+            # 降噪后的声音在右声道（说话用），原始声音在左声道（音乐用）。底噪压下去了，
+            # 「有人说话」的门槛跟着实际底噪走，不再卡在 -42 dBFS：远处正常音量也能触发
+            audio = ContinuousAudio(audio, channel=1, threshold=-60)
+            audio.denoise = denoise_command(args.channel, args.denoise)
+            music_channel = 0
+            LOG.info('microphone denoise ON: webrtcdsp level=%s', args.denoise)
+        else:
+            if args.denoise != 'off':
+                LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
+            audio = ContinuousAudio(audio)
     if args.action == 'daemon' and (args.voice_mode != 'off' or toggle_daemon or args.reply_mode == 'duck'):
         from speech_control import MandarinRecognizer, VoiceControl
         from voice_commands import PostureCommands, RobotClient
@@ -516,7 +530,7 @@ def main(argv=None):
             from audio_control import AudioControl, AudioControlServer
             from music_feel import MusicFeel
             from music_interaction import MusicInteraction
-            feel = MusicFeel(channel=args.channel)
+            feel = MusicFeel(channel=music_channel)
             audio.activation_duration = sound_lengths['chirp']+.1
             audio.activation_cue = lambda allowed: robot.call('robot.sound', {'tag': 'chirp'}) if allowed() else None
             audio.deactivation_cue = lambda allowed: robot.call('robot.sound', {'tag': 'coo'}) if allowed() else None
@@ -524,7 +538,7 @@ def main(argv=None):
                 if allowed():
                     audio.command_cue(lambda _: robot.call('robot.sound', {'tag': tag}) if allowed() else None,
                                       True, duration=sound_lengths.get(tag, 1)+.1, allowed=allowed)
-            audio.music = MusicInteraction(lambda: audio.voice.recognizer, feel, reply, channel=args.channel)
+            audio.music = MusicInteraction(lambda: audio.voice.recognizer, feel, reply, channel=music_channel)
             def observe(raw, timestamp):
                 if audio.music_mode:
                     feel.feed(raw, timestamp)
