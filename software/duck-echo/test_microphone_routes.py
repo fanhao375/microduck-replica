@@ -13,6 +13,7 @@ import install
 class MicrophoneRoutesTests(unittest.TestCase):
     mic = 'Right PGA Mixer Mic3R Switch'
     line = 'Right PGA Mixer Line1L Switch'
+    line_j9 = 'Right PGA Mixer Line1R Switch'
 
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
@@ -45,15 +46,39 @@ class MicrophoneRoutesTests(unittest.TestCase):
         routes = self.routes()
         routes.restore()
         self.assertEqual(routes.source, 'onboard')
+        for source, mic, line, gain in [('external', 'off', 'on', '40,40'), ('both', 'on', 'on', '40,40'),
+                                        ('onboard', 'on', 'off', '60,60')]:
+            routes.select(source)
+            # 外接 = J2、J9 两个口都接进右声道（跟着一起开、一起关）
+            self.assertEqual((self.values[self.mic], self.values[self.line], self.values[self.line_j9]), (mic, line, line))
+            # 两个外接口各带约 20 mV 直流、叠在一起，放大降到 20 dB；只用板载回到 30 dB
+            self.assertEqual(self.values[install.CAPTURE_GAIN], gain)
+            self.assertEqual(routes.source, source)
+            self.assertFalse(self.path.exists())
+        self.assertTrue(all(name in (self.mic, self.line, self.line_j9, install.CAPTURE_GAIN) for name, _ in self.calls))
+        # 左声道那两路一直没动
+        self.assertEqual((self.values['Left PGA Mixer Line1L Switch'], self.values['Left PGA Mixer Line1R Switch']), ('off', 'off'))
+
+    def test_codec_without_the_j9_switch_keeps_the_j2_only_route_and_gain(self):
+        del self.values[self.line_j9]
+        routes = self.routes()
         for source, mic, line, gain in [('external', 'off', 'on', '50,50'), ('both', 'on', 'on', '50,50'),
                                         ('onboard', 'on', 'off', '60,60')]:
             routes.select(source)
             self.assertEqual((self.values[self.mic], self.values[self.line]), (mic, line))
-            # 用到外接麦（J2 自带直流）就把放大降到 25 dB，只用板载回到 30 dB
             self.assertEqual(self.values[install.CAPTURE_GAIN], gain)
             self.assertEqual(routes.source, source)
-            self.assertFalse(self.path.exists())
         self.assertTrue(all(name in (self.mic, self.line, install.CAPTURE_GAIN) for name, _ in self.calls))
+
+    def test_failure_on_the_j9_switch_restores_both_ports(self):
+        routes = self.routes()
+        routes.select('onboard')
+        expected = self.values.copy()
+        self.reject = lambda n, v: n == self.line_j9 and v == 'on'
+        with self.assertRaises((RuntimeError, subprocess.SubprocessError)):
+            routes.select('external')
+        self.assertEqual(self.values, expected)
+        self.assertEqual(routes.source, 'onboard')
 
     def test_daemon_restore_reapplies_studio_preference_after_original_boot_prepare(self):
         routes = self.routes()

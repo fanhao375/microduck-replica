@@ -107,7 +107,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 await page.context.add_cookies([{'name': http.COOKIE, 'value': self.token, 'url': self.origin}])
                 await page.goto(self.origin + '/#/settings')
                 card = page.get_by_role('region', name='麦克风输入')
-                external = card.get_by_role('button', name='外接麦克风（J2 左口）')
+                external = card.get_by_role('button', name='外接麦克风（J2、J9）')
                 both = card.get_by_role('button', name='板载＋外接')
                 onboard = card.get_by_role('button', name='板载麦克风')
                 await expect(both).to_have_attribute('aria-pressed', 'true')

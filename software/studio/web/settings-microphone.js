@@ -1,6 +1,6 @@
 import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
 
-const SOURCES = { onboard: '板载麦克风', external: '外接麦克风（J2 左口）', both: '板载＋外接' };
+const SOURCES = { onboard: '板载麦克风', external: '外接麦克风（J2、J9）', both: '板载＋外接' };
 
 export function MicrophoneSettings({ api }) {
   const [data, setData] = useState(null);

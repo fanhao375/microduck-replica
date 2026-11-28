@@ -14,7 +14,7 @@
 
 实际手柄为 Nintendo Switch Pro Controller，输入设备 /dev/input/event4。安装前后 robotd PID 1090、padd PID 1128 及启动时间均未变化，控制环保持 50 Hz。已设置服务 enabled，未为此重启整机；已配对手柄开机回连后，复读服务会自动检测。
 
-适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L，两路可以分别选用或同时混入右 ADC（`--channel 1`）。J2 选项需要声卡提供 `Right PGA Mixer Line1L Switch`。不支持网页模拟手柄的 R3。
+适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，选外接时两个口一起混入右 ADC（`--channel 1`），可以只用外接或和板载一起用。外接选项需要声卡提供 `Right PGA Mixer Line1L Switch`；没有 `Right PGA Mixer Line1R Switch` 时只接 J2。不支持网页模拟手柄的 R3。
 
 ## 听音乐与明确提问（已上机，外放与动作效果待验收）
 

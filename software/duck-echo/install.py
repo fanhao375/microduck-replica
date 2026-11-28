@@ -48,11 +48,15 @@ def saved_denoise(path=DENOISE_FILE):
     return None
 MICROPHONE_SOURCES = ('onboard', 'external', 'both')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
-EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'
+EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'      # J2（LINE1LP）
+EXTERNAL_CONTROL_J9 = 'Right PGA Mixer Line1R Switch'   # J9（LINE1RP）
 # 官方 HAT 的 J2（LINE1LP）输入自带约 20 mV 直流，J9 空着也一样。
 # 30 dB 放大下直流占满量程七成，不说话也有两成采样顶到头 = 滋啦声。用到外接麦时放大降到 25 dB。
+# 外接 = J2、J9 两个口都接进右声道。两路的直流同号、叠在一起（约 40 mV），25 dB 下直流就占
+# 满量程近八成，所以两个口都接着时放大再降到 20 dB（直流约四成半，跟原来只接 J2 时差不多）。
+# 声卡上没有 J9 那个开关时照旧只接 J2、25 dB。
 CAPTURE_GAIN = 'PGA Capture Volume'
-ONBOARD_GAIN, EXTERNAL_GAIN = '60,60', '50,50'
+ONBOARD_GAIN, EXTERNAL_GAIN, EXTERNAL_BOTH_PORTS_GAIN = '60,60', '50,50', '40,40'
 DESTINATION = Path('/opt/duck-echo')
 UNIT = Path('/etc/systemd/system/duck-echo.service')
 DEFAULTS = Path('/etc/default/duck-echo')
@@ -149,8 +153,12 @@ class MicrophoneRoutes:
         desired = {onboard: 'off' if source == 'external' else 'on'}
         if EXTERNAL_CONTROL in names:
             desired[EXTERNAL_CONTROL] = 'off' if source == 'onboard' else 'on'
+        both_ports = EXTERNAL_CONTROL in names and EXTERNAL_CONTROL_J9 in names
+        if both_ports:
+            desired[EXTERNAL_CONTROL_J9] = 'off' if source == 'onboard' else 'on'
         if CAPTURE_GAIN in names:
-            desired[CAPTURE_GAIN] = ONBOARD_GAIN if source == 'onboard' else EXTERNAL_GAIN
+            desired[CAPTURE_GAIN] = (ONBOARD_GAIN if source == 'onboard'
+                                     else EXTERNAL_BOTH_PORTS_GAIN if both_ports else EXTERNAL_GAIN)
         current = {n: mixer(self.card, 'cget', n) for n in desired}
         observed = (current[onboard], current.get(EXTERNAL_CONTROL, 'off'))
         self.source = {('on', 'off'): 'onboard', ('off', 'on'): 'external',
