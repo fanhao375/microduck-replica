@@ -1302,15 +1302,20 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
   const shown = vp.mirror || live.state === 'attached' ? live : vp.liveWeb;
 
   // 顶部提示换行时也按实际高度判断；放不下就随页面滚，不能把摄像头固定在屏幕外。
+  // 按左栏「见过的最高」判断，窗口大小变了才重来，否则会一闪一闪：摄像头播放时卡片变高 → 放不下、跟页面滚 →
+  // 往下滑摄像头出屏、停播、卡片变矮 → 又放得下、吸顶 → 摄像头回到屏幕又播、又变高……来回切。
   useEffect(() => {
     const left = rootRef.current?.querySelector('.pd-left');
     if (!left) return;
-    let frame = null;
+    let frame = null, tallest = 0, viewH = innerHeight;
     const measure = () => {
       frame = null;
+      if (innerHeight !== viewH) { viewH = innerHeight; tallest = 0; }
       const height = left.getBoundingClientRect().height;
       const top = parseFloat(getComputedStyle(left).top);
-      if (height > 0 && Number.isFinite(top)) setVisualFits(height + top + 16 <= innerHeight);
+      if (!(height > 0) || !Number.isFinite(top)) return;
+      tallest = Math.max(tallest, height);
+      setVisualFits(tallest + top + 16 <= innerHeight);
     };
     const schedule = () => { if (frame == null) frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
