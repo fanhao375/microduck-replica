@@ -1,6 +1,6 @@
 # 随 Studio 一起发的动作包
 
-升级后第一次打开「动作」页时，Studio 把这里的包放进「我的动作」（只进库，要点「装上」才登记到主程序）。放过的记在鸭子上 `/var/lib/microduck-studio/models/actions/.bundled.json`，只放一次，用户删了不会再放。
+升级后 Studio 把这里的包放进「我的动作」，之后鸭子卸力、停在运动模式时自动装上（登记到主程序），只装一次。放过和装过的记在鸭子上 `/var/lib/microduck-studio/models/actions/.bundled.json`：只放一次，用户删了不会再放；装成了、或者用户自己卸下 / 删掉以后不会再自动装。
 
 | 文件 | 动作 | 来源 | 许可 |
 |---|---|---|---|
