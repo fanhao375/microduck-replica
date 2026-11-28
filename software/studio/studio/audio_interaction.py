@@ -11,6 +11,7 @@ import time
 
 HEAD_ZERO = {'neck_pitch': 0., 'head_pitch': 0., 'head_yaw': 0., 'head_roll': 0.}
 MICROPHONE_SOURCES = ('onboard', 'external', 'both')
+DENOISE_LEVELS = ('off', 'low', 'moderate', 'high', 'very-high')
 
 
 def _number(value, lo, hi):
@@ -36,11 +37,13 @@ def _microphone_fields(value):
 
 def validate_status(value):
     if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
-                                                  'microphone_source','microphone_level_dbfs','echo'}:
+                                                  'microphone_source','microphone_level_dbfs','echo','denoise'}:
         raise ValueError('invalid audio status fields')
     _microphone_fields(value)
     if 'echo' in value and type(value['echo']) is not bool:
         raise ValueError('invalid echo switch')
+    if 'denoise' in value and value['denoise'] not in DENOISE_LEVELS:
+        raise ValueError('invalid denoise level')
     if 'voice_ready' in value and type(value['voice_ready']) is not bool:
         raise ValueError('invalid voice readiness')
     if 'runtime_root' in value and (not isinstance(value['runtime_root'],str) or len(value['runtime_root'])>512):
@@ -122,12 +125,23 @@ def microphone_request(message):
 
 def save_echo(path, on):
     """记下遥控页「复读」开关（duck-echo 开机时读 install.ECHO_FILE）。先写临时文件再换名。"""
+    _save_small(path, {'echo': bool(on)})
+
+
+def save_denoise(path, level):
+    """记下遥控页「降噪」档位（duck-echo 开机时读 install.DENOISE_FILE）。"""
+    if level not in DENOISE_LEVELS:
+        raise ValueError('invalid denoise level')
+    _save_small(path, {'level': level})
+
+
+def _save_small(path, data):
     path = Path(path)
-    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.voice-echo-', delete=False,
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.voice-', delete=False,
                                      encoding='utf-8') as tmp:
         scratch = Path(tmp.name)
         try:
-            json.dump({'echo': bool(on)}, tmp)
+            json.dump(data, tmp)
             tmp.write('\n')
             tmp.flush()
             os.fsync(tmp.fileno())
@@ -143,9 +157,10 @@ def save_echo(path, on):
 
 class AudioClient:
     """Network operations are background/command work; snapshots only copy cache."""
-    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True, echo_path=None):
+    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True, echo_path=None,
+                 denoise_path=None):
         self.request,self.clock,self.autostart = request,clock,autostart
-        self.echo_path = echo_path
+        self.echo_path, self.denoise_path = echo_path, denoise_path
         self.lock = threading.Lock()
         self.stop = threading.Event()
         self.thread = None
@@ -170,9 +185,16 @@ class AudioClient:
             raise
 
     def set(self, **switches):
-        if not switches or set(switches)-{'listening','music','echo'} or any(type(v) is not bool for v in switches.values()):
-            raise ValueError('监听、音乐和复读开关必须为布尔值')
+        if (not switches or set(switches)-{'listening','music','echo','denoise'}
+                or any(type(v) is not bool for k, v in switches.items() if k != 'denoise')
+                or switches.get('denoise', 'off') not in DENOISE_LEVELS):
+            raise ValueError('监听、音乐和复读开关必须为布尔值，降噪是固定几档')
         status = self._call({'method':'set',**switches})
+        if 'denoise' in switches:
+            if status.get('denoise') != switches['denoise']:
+                raise ValueError('语音服务没确认降噪档位（duck-echo 太旧？）')
+            if self.denoise_path is not None:
+                save_denoise(self.denoise_path, switches['denoise'])
         if 'echo' in switches:
             if status.get('echo') is not switches['echo']:
                 raise ValueError('语音服务没确认复读开关（duck-echo 太旧？）')

@@ -13,6 +13,8 @@
 .motion-progress progress { flex: 1 1 130px; width: 100%; min-width: 0; height: 8px; accent-color: #167a65; }
 .motion-progress .num { flex: 0 1 auto; }
 .pd-motion label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; min-width: 0; }
+/* 遥控页「降噪」下拉框跟按钮排在一行 */
+.pd-motion label.audio-denoise { display: inline-flex; align-items: center; gap: 6px; align-self: center; flex: none; white-space: nowrap; }
 .pd-motion input, .pd-motion select { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; padding: 9px 10px; min-height: 38px; border-radius: 8px; border: 1px solid #b7c1c8; background: #fff; color: #17232c; font: inherit; font-size: 14px; }
 .pd-motion input:focus, .pd-motion select:focus { outline: 2px solid #387b9d; outline-offset: 2px; }
 .motion-save, .motion-edit { margin: 12px 0; padding: 12px; background: #fff; border: 1px solid #d8e1e6; border-radius: 10px; }

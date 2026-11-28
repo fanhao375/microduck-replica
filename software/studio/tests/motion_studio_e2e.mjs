@@ -216,6 +216,11 @@ try {
   await shot('echo-on');
   await click('[data-audio="echo"]');
   await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：关'`, 'echo off');
+  // 「降噪」下拉框，换档后页面跟着语音服务确认的档位走
+  await wait(`document.querySelector('[data-audio="denoise"]')?.value==='high' && !document.querySelector('[data-audio="denoise"]').disabled`, 'denoise offered');
+  await js(`(() => { const s = document.querySelector('[data-audio="denoise"]'); s.value = 'moderate'; s.dispatchEvent(new Event('change', {bubbles: true})); })()`);
+  await wait(`document.querySelector('[data-audio="denoise"]')?.value==='moderate' && !document.querySelector('[data-audio="denoise"]').disabled`, 'denoise changed');
+  await shot('denoise');
   await click('[data-audio="music"]');
   await wait(`document.querySelector('[data-audio-listening="true"]') && document.querySelector('[data-audio-rhythm]')?.innerText==='等待清晰节拍'`, 'microphone waiting for its first stable beat');
   const musicBegin = records().length;

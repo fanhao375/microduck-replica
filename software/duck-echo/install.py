@@ -29,6 +29,23 @@ def saved_echo(path=ECHO_FILE):
     if isinstance(data, dict) and set(data) == {'echo'} and type(data['echo']) is bool:
         return data['echo']
     return None
+DENOISE_FILE = Path('/var/lib/microduck-studio/voice-denoise.json')
+DENOISE_CHOICES = ('off', 'low', 'moderate', 'high', 'very-high')
+
+
+def saved_denoise(path=DENOISE_FILE):
+    """Studio 存的降噪档位（遥控页选的）；没有文件或内容不对回 None（按 ECHO_DENOISE）。"""
+    try:
+        with Path(path).open('rb') as stream:
+            raw = stream.read(65)
+        if len(raw) > 64:
+            return None
+        data = json.loads(raw)
+    except (OSError, ValueError, UnicodeError, RecursionError):
+        return None
+    if isinstance(data, dict) and set(data) == {'level'} and data['level'] in DENOISE_CHOICES:
+        return data['level']
+    return None
 MICROPHONE_SOURCES = ('onboard', 'external', 'both')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
 EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'

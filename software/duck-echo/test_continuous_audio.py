@@ -397,6 +397,18 @@ class ContinuousTests(unittest.TestCase):
         self.audio.stop(play=False)
         self.assertTrue(eventually(lambda: capture.poll() is not None and cleaner.poll() is not None))
 
+    def test_changing_denoise_level_restarts_capture_with_the_new_pipeline(self):
+        self.audio.denoise = continuous.denoise_command(1, 'high')
+        self.audio.start()
+        self.assertTrue(eventually(lambda: len(self.processes) == 2))
+        self.audio.change_denoise(continuous.denoise_command(1, 'off'), continuous.denoise_threshold('off'))
+        self.assertTrue(eventually(lambda: len(self.processes) == 4), 'capture did not restart')
+        self.assertNotIn('webrtcdsp', self.commands[3])
+        self.assertIn('webrtcdsp', self.commands[1])
+        self.assertTrue(self.processes[0].poll() is not None and self.processes[1].poll() is not None)
+        self.assertEqual(self.audio.segmenter.threshold, -42)
+        self.assertTrue(self.audio.active)
+
     def test_denoise_command_keeps_the_raw_channel_left_and_cleans_the_chosen_microphone(self):
         command = ' '.join(continuous.denoise_command(1, 'high'))
         self.assertIn('d.src_1', command)

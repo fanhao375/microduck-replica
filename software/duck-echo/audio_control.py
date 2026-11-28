@@ -6,7 +6,8 @@ import socket
 import stat
 import subprocess
 import threading
-from install import MICROPHONE_SOURCES
+from install import DENOISE_CHOICES, MICROPHONE_SOURCES
+SWITCHES = ('listening', 'music', 'echo')
 
 MAX_REQUEST = 8192
 DEFAULT_SOCKET = '/run/duck-echo/control.sock'
@@ -45,12 +46,15 @@ class AudioControl:
                     last = None
             except Exception:
                 last = None
-        return {'listening': bool(self.audio.active), 'music': bool(self.audio.music_mode),
+        status = {'listening': bool(self.audio.active), 'music': bool(self.audio.music_mode),
                 'microphone_source': self.routes.source if self.routes is not None else None,
                 'microphone_level_dbfs': getattr(self.audio, 'microphone_level_dbfs', None),
                 'runtime_root':RUNTIME_ROOT,'voice_ready':voice_ready,
                 'rhythm': self.feel.snapshot(), 'error': str(error)[:240] if error else None,
                 'last': last, 'echo': bool(getattr(self.audio, 'echo_replay', False))}
+        if getattr(self.audio, 'set_denoise', None) is not None:     # 能降噪才报档位，页面才出下拉框
+            status['denoise'] = self.audio.denoise_level
+        return status
 
     def request(self, request):
         with self.lock:
@@ -71,12 +75,20 @@ class AudioControl:
                     return {'ok': False, 'error': self.route_error[:240]}
                 self.route_error = None
                 return {'ok': True, 'status': self.status()}
-            if (method != 'set' or not {'listening', 'music', 'echo'} & set(request) or
-                    not set(request) <= {'method', 'listening', 'music', 'echo'} or
-                    any(type(value) is not bool for key, value in request.items() if key != 'method')):
-                return {'ok': False, 'error': 'allowed methods are status, microphone and set with boolean listening/music/echo'}
+            if (method != 'set' or not {*SWITCHES, 'denoise'} & set(request) or
+                    not set(request) <= {'method', *SWITCHES, 'denoise'} or
+                    any(type(request[key]) is not bool for key in SWITCHES if key in request) or
+                    request.get('denoise', 'off') not in DENOISE_CHOICES):
+                return {'ok': False, 'error': 'allowed methods are status, microphone and set with boolean '
+                                              'listening/music/echo or a denoise level'}
             if request.get('listening') is False and request.get('music') is True:
                 return {'ok': False, 'error': 'music requires listening'}
+            if 'denoise' in request:
+                if getattr(self.audio, 'set_denoise', None) is None:
+                    return {'ok': False, 'error': 'denoise unavailable (no webrtcdsp)'}
+                self.audio.set_denoise(request['denoise'])
+                if set(request) == {'method', 'denoise'}:
+                    return {'ok': True, 'status': self.status()}
             if 'echo' in request:
                 if getattr(self.audio, 'voice', None) is None:
                     return {'ok': False, 'error': 'echo needs the speech service'}

@@ -62,6 +62,36 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual((result['status']['echo'], result['status']['listening']), (False, True))
         self.assertFalse(self.hub.request({'method': 'set', 'echo': 'yes'})['ok'])
 
+    def test_denoise_level_is_reported_only_when_available_and_changes_on_request(self):
+        """遥控页「降噪」下拉框。没有 webrtcdsp 时不报档位、换档被拒。"""
+        self.assertNotIn('denoise', self.hub.status())
+        self.assertFalse(self.hub.request({'method': 'set', 'denoise': 'moderate'})['ok'])
+        changed = []
+        self.audio.denoise_level = 'high'
+        def set_denoise(level):
+            changed.append(level)
+            self.audio.denoise_level = level
+        self.audio.set_denoise = set_denoise
+        self.assertEqual(self.hub.status()['denoise'], 'high')
+        result = self.hub.request({'method': 'set', 'denoise': 'moderate'})
+        self.assertTrue(result['ok'], result)
+        self.assertEqual((result['status']['denoise'], changed), ('moderate', ['moderate']))
+        self.assertFalse(result['status']['listening'])          # 只换档，不开监听
+        for bad in ('loud', True, None):
+            self.assertFalse(self.hub.request({'method': 'set', 'denoise': bad})['ok'])
+        result = self.hub.request({'method': 'set', 'denoise': 'off', 'listening': True})
+        self.assertEqual((result['status']['denoise'], result['status']['listening']), ('off', True))
+
+    def test_saved_denoise_reads_only_a_known_level(self):
+        from install import saved_denoise
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'voice-denoise.json'
+            self.assertIsNone(saved_denoise(path))
+            for raw, want in (('{"level": "moderate"}', 'moderate'), ('{"level": "off"}', 'off'),
+                              ('{"level": "loud"}', None), ('{"level": "high", "x": 1}', None), ('nope', None)):
+                path.write_text(raw, encoding='utf-8')
+                self.assertEqual(saved_denoise(path), want, raw)
+
     def test_saved_echo_reads_only_a_small_boolean_file(self):
         from install import saved_echo
         with tempfile.TemporaryDirectory() as folder:

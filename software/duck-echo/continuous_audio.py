@@ -19,19 +19,26 @@ def denoise_command(channel, level):
     左 = 选中麦克风的原始声音（听音乐看节拍用，降噪会把音乐当噪声压掉），
     右 = 同一路降噪后的声音（认口令、复读用）。所以开了降噪，说话认右声道、音乐认左声道。
     """
-    if channel not in (0, 1) or level not in DENOISE_LEVELS:
+    if channel not in (0, 1) or level not in DENOISE_LEVELS + ('off',):
         raise ValueError('invalid denoise channel or level')
     pcm = 'audio/x-raw,format=S16LE,rate=48000,channels=1'
+    # off：右声道也是原始声音，声道用途不变，遥控页随时切档不用改别处
+    clean = '' if level == 'off' else (
+        '! webrtcdsp echo-cancel=false high-pass-filter=true noise-suppression=true noise-suppression-level=%s '
+        'gain-control=true compression-gain-db=15 target-level-dbfs=3 limiter=true ' % level)
     return ('gst-launch-1.0 -q fdsrc fd=0 blocksize=%d '
             '! rawaudioparse use-sink-caps=false format=pcm pcm-format=s16le sample-rate=48000 num-channels=2 '
             '! deinterleave name=d d.src_%d ! tee name=t '
             't. ! queue ! audioconvert ! %s ! i.sink_0 '
-            't. ! queue ! audioconvert ! %s '
-            '! webrtcdsp echo-cancel=false high-pass-filter=true noise-suppression=true noise-suppression-level=%s '
-            'gain-control=true compression-gain-db=15 target-level-dbfs=3 limiter=true '
+            't. ! queue ! audioconvert ! %s %s'
             '! audioconvert ! %s ! i.sink_1 '
             'interleave name=i ! audio/x-raw,format=S16LE,rate=48000,channels=2,layout=interleaved '
-            '! fdsink fd=1 sync=false' % (round(RATE * .02) * FRAME_BYTES, channel, pcm, pcm, level, pcm)).split()
+            '! fdsink fd=1 sync=false' % (round(RATE * .02) * FRAME_BYTES, channel, pcm, pcm, clean, pcm)).split()
+
+
+def denoise_threshold(level):
+    """不降噪时「有人说话」的最低门槛照旧 -42 dBFS；降噪后底噪低了，门槛跟实际底噪走。"""
+    return -42 if level == 'off' else -60
 
 
 def denoise_available():
@@ -273,6 +280,25 @@ class ContinuousAudio:
                 with self.condition:
                     self.switching_source = False
                     self.condition.notify_all()
+
+    def change_denoise(self, command, threshold):
+        """遥控页换降噪档位。旧档位录到的东西全作废，录音进程按新参数重开。"""
+        with self.dispatch_lock:
+            with self.condition:
+                self._invalidate()
+                self.denoise = command
+                self.segmenter.threshold = threshold
+                self.segmenter.minimum_noise = 32768 * 10 ** (threshold / 20)
+                self.segmenter.noise_floor = self.segmenter.minimum_noise
+                self.segmenter.reset()
+                if self.capture_stop is not None:
+                    self.capture_stop.set()
+                self.stop_output = True
+                self.condition.notify_all()
+            if self.voice is not None:
+                self.voice.cancel()
+            if self.music is not None:
+                self.music.cancel()
 
     def cancel_processing(self):
         with self.condition:

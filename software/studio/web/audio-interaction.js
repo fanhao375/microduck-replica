@@ -1,6 +1,7 @@
 import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
 import { audioLabel, rhythmLabel } from './audio-ui-state.js';
 
+const DENOISE = [['off', '关'], ['low', '低'], ['moderate', '中'], ['high', '高'], ['very-high', '最高']];
 const CMD_CN = { sit: '坐下', stand: '站起来', walk: '走一小步', stop: '停下',
   roulade: '前滚翻', ground_pick: '低头捡东西', chirp: '叫一声', greet: '打招呼',
   nod: '点头', shake: '摇头', tilt: '歪头' };
@@ -45,6 +46,11 @@ export function AudioInteraction({ pad, link, activity }) {
         aria-pressed=${!!status.echo} disabled=${!ready || !status?.available}
         title="开着：没认出口令的话，鸭子用变调的鸭子声复读一遍；口令照常执行"
         onClick=${() => change({echo:!status.echo})}>${status.echo ? '复读：开' : '复读：关'}</button>` : null}
+      ${'denoise' in (status || {}) ? html`<label class="audio-denoise" title="麦克风降噪：越高底噪越小，人声也越容易发闷；口令认不准就往低调">
+        降噪 <select data-audio="denoise" value=${status.denoise} disabled=${!ready || !status?.available}
+          onChange=${event => change({denoise:event.target.value})}>
+          ${DENOISE.map(([value, label]) => html`<option value=${value} selected=${status.denoise === value}>${label}</option>`)}
+        </select></label>` : null}
     </div>
     ${error || status?.error ? html`<p class="motion-error" role="alert">${error || status.error}</p>` : null}
     ${!status?.available ? html`<p class="pd-small-p">${status?.why || '等待语音服务连接'}</p>` : null}

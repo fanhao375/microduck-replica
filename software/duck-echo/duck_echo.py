@@ -491,17 +491,25 @@ def main(argv=None):
     toggle_daemon = args.action == 'daemon' and args.trigger_mode == 'toggle'
     music_channel = args.channel
     if toggle_daemon:
-        from continuous_audio import ContinuousAudio, denoise_available, denoise_command
-        if args.denoise != 'off' and denoise_available():
-            # 降噪后的声音在右声道（说话用），原始声音在左声道（音乐用）。底噪压下去了，
-            # 「有人说话」的门槛跟着实际底噪走，不再卡在 -42 dBFS：远处正常音量也能触发
-            audio = ContinuousAudio(audio, channel=1, threshold=-60)
-            audio.denoise = denoise_command(args.channel, args.denoise)
+        from continuous_audio import ContinuousAudio, denoise_available, denoise_command, denoise_threshold
+        if denoise_available():
+            # 录音一直过 GStreamer：左声道原始（音乐用），右声道降噪后（说话用；off 档也是原始）。
+            # 降噪后底噪压下去了，「有人说话」的门槛跟着实际底噪走，远处正常音量也能触发。
+            # 档位：遥控页选的（Studio 存）优先，没选过按 ECHO_DENOISE
+            from install import saved_denoise
+            level = saved_denoise() or args.denoise
+            audio = ContinuousAudio(audio, channel=1, threshold=denoise_threshold(level))
+            audio.denoise = denoise_command(args.channel, level)
+            audio.denoise_level = level
+            def set_denoise(new, audio=audio, hardware=args.channel):
+                audio.change_denoise(denoise_command(hardware, new), denoise_threshold(new))
+                audio.denoise_level = new
+                LOG.info('microphone denoise level=%s', new)
+            audio.set_denoise = set_denoise
             music_channel = 0
-            LOG.info('microphone denoise ON: webrtcdsp level=%s', args.denoise)
+            LOG.info('microphone denoise level=%s (webrtcdsp)', level)
         else:
-            if args.denoise != 'off':
-                LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
+            LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
             audio = ContinuousAudio(audio)
     if args.action == 'daemon' and (args.voice_mode != 'off' or toggle_daemon or args.reply_mode == 'duck'):
         from speech_control import MandarinRecognizer, VoiceControl

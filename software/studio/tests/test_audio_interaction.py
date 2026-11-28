@@ -54,7 +54,7 @@ class ClientTests(unittest.TestCase):
             'rhythm': {'bpm': None, 'confidence': 0., 'feel': 'unknown', 'last_beat': None, 'age': None}}
         def request(message):
             self.requests.append(message)
-            self.state.update({key:value for key,value in message.items() if key in ('listening','music','echo')})
+            self.state.update({key:value for key,value in message.items() if key in ('listening','music','echo','denoise')})
             return {'ok':True,'status':self.state}
         self.client = audio.AudioClient(request=request, clock=lambda:self.now, autostart=False)
 
@@ -66,6 +66,20 @@ class ClientTests(unittest.TestCase):
         self.now += .7
         self.assertFalse(self.client.snapshot()['available'])
         self.assertEqual(len(self.requests),1)
+
+    def test_denoise_level_is_confirmed_then_remembered(self):
+        """遥控页「降噪」档位，语音服务确认了才存（duck-echo 开机读这个文件）。"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'voice-denoise.json'
+            self.client.denoise_path = path
+            self.assertEqual(self.client.set(denoise='moderate')['denoise'], 'moderate')
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'level': 'moderate'})
+            with self.assertRaises(ValueError):
+                self.client.set(denoise='loud')
+            self.client.request = lambda m: {'ok': True, 'status': {k: v for k, v in self.state.items() if k != 'denoise'}}
+            with self.assertRaises(ValueError):
+                self.client.set(denoise='off')
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'level': 'moderate'})
 
     def test_echo_switch_is_confirmed_then_remembered(self):
         """「复读」开关，语音服务确认了才存（duck-echo 开机读这个文件）。"""
