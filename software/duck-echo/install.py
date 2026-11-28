@@ -12,6 +12,23 @@ import sys
 BASE = Path(__file__).resolve().parent
 STATE = Path('/var/lib/duck-echo')
 SOURCE_FILE = Path('/var/lib/microduck-studio/microphone-source.json')
+# 遥控页「复读」开关。Studio 存选择，这里开机时读；没有这个文件就按 ECHO_REPLY_MODE
+ECHO_FILE = Path('/var/lib/microduck-studio/voice-echo.json')
+
+
+def saved_echo(path=ECHO_FILE):
+    """Studio 存的复读开关：True / False；没有文件或内容不对回 None（按服务的默认）。"""
+    try:
+        with Path(path).open('rb') as stream:
+            raw = stream.read(65)
+        if len(raw) > 64:
+            return None
+        data = json.loads(raw)
+    except (OSError, ValueError, UnicodeError, RecursionError):
+        return None
+    if isinstance(data, dict) and set(data) == {'echo'} and type(data['echo']) is bool:
+        return data['echo']
+    return None
 MICROPHONE_SOURCES = ('onboard', 'external', 'both')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
 EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'

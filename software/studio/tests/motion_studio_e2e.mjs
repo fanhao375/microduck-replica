@@ -209,6 +209,13 @@ try {
   await fakeSet({posture:'holding'}); await sleep(1300); await fakeSet({posture:'policy'});
   await js(`document.querySelector('#audio-interaction').scrollIntoView({block:'center'})`);
   await wait(`document.querySelector('[data-audio="music"]') && !document.querySelector('[data-audio="music"]').disabled`, 'audio control ready');
+  // 「复读」开关，开了按钮和说明都跟着变，再关回去
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：关' && !document.querySelector('[data-audio="echo"]').disabled`, 'echo switch offered');
+  await click('[data-audio="echo"]');
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：开' && /复读开着/.test(document.querySelector('#audio-interaction').innerText)`, 'echo on');
+  await shot('echo-on');
+  await click('[data-audio="echo"]');
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：关'`, 'echo off');
   await click('[data-audio="music"]');
   await wait(`document.querySelector('[data-audio-listening="true"]') && document.querySelector('[data-audio-rhythm]')?.innerText==='等待清晰节拍'`, 'microphone waiting for its first stable beat');
   const musicBegin = records().length;

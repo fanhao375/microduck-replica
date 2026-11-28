@@ -500,9 +500,14 @@ def main(argv=None):
             raw_cue = cue
             cue = lambda accepted: audio.command_cue(
                 raw_cue, accepted, duration=sound_lengths['chirp' if accepted else 'inquire']+.1)
+        # 复读：没认出口令的话用鸭子声放一遍。开关能在遥控页随时切（audio_control 的 set echo），
+        # 开机按 Studio 存的选择；没存过就按 --reply-mode
+        from install import saved_echo
+        saved = saved_echo()
+        audio.echo_replay = (args.reply_mode == 'echo') if saved is None else saved
         audio.voice = VoiceControl(
             lambda: MandarinRecognizer(args.voice_model, args.speech_deps),
-            PostureCommands(robot), audio.play if args.reply_mode == 'echo' else lambda pcm: None,
+            PostureCommands(robot), lambda pcm: audio.play(pcm) if audio.echo_replay else None,
             execute_commands=args.voice_mode == 'actions', cue=cue,
             recognize_speech=args.voice_mode != 'off')
     control_server = None

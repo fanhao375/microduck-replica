@@ -11,18 +11,19 @@ from studio import pad
 
 class AudioFixture:
     def __init__(self):
-        self.listening = self.music = False
+        self.listening = self.music = self.echo = False
         self.music_started = None
 
     def snapshot(self):
         now = time.monotonic()
         stable = self.music_started is not None and now-self.music_started >= 2.5
-        return {'available':True,'listening':self.listening,'music':self.music,'error':None,
+        return {'available':True,'listening':self.listening,'music':self.music,'echo':self.echo,'error':None,
                 'rhythm':{'bpm':120. if stable else None,'confidence':.9 if stable else 0.,
                           'feel':'lively' if stable else 'unknown','last_beat':now-now%.5 if stable else None,
                           'age':.01 if stable else None,'level':1000.}}
 
     def set(self, **values):
+        self.echo = values.get('echo', self.echo)
         if values.get('music'):
             self.listening = True
         self.listening = values.get('listening',self.listening)

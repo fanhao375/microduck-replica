@@ -2,7 +2,10 @@
 import copy
 import json
 import math
+import os
+from pathlib import Path
 import socket
+import tempfile
 import threading
 import time
 
@@ -33,9 +36,11 @@ def _microphone_fields(value):
 
 def validate_status(value):
     if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
-                                                  'microphone_source','microphone_level_dbfs'}:
+                                                  'microphone_source','microphone_level_dbfs','echo'}:
         raise ValueError('invalid audio status fields')
     _microphone_fields(value)
+    if 'echo' in value and type(value['echo']) is not bool:
+        raise ValueError('invalid echo switch')
     if 'voice_ready' in value and type(value['voice_ready']) is not bool:
         raise ValueError('invalid voice readiness')
     if 'runtime_root' in value and (not isinstance(value['runtime_root'],str) or len(value['runtime_root'])>512):
@@ -115,10 +120,32 @@ def microphone_request(message):
         raise RuntimeError('语音服务返回的麦克风状态无效。') from None
 
 
+def save_echo(path, on):
+    """记下遥控页「复读」开关（duck-echo 开机时读 install.ECHO_FILE）。先写临时文件再换名。"""
+    path = Path(path)
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.voice-echo-', delete=False,
+                                     encoding='utf-8') as tmp:
+        scratch = Path(tmp.name)
+        try:
+            json.dump({'echo': bool(on)}, tmp)
+            tmp.write('\n')
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        except BaseException:
+            tmp.close()
+            scratch.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(scratch, path)
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
 class AudioClient:
     """Network operations are background/command work; snapshots only copy cache."""
-    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True):
+    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True, echo_path=None):
         self.request,self.clock,self.autostart = request,clock,autostart
+        self.echo_path = echo_path
         self.lock = threading.Lock()
         self.stop = threading.Event()
         self.thread = None
@@ -143,9 +170,15 @@ class AudioClient:
             raise
 
     def set(self, **switches):
-        if not switches or set(switches)-{'listening','music'} or any(type(v) is not bool for v in switches.values()):
-            raise ValueError('监听和音乐开关必须为布尔值')
-        return self._call({'method':'set',**switches})
+        if not switches or set(switches)-{'listening','music','echo'} or any(type(v) is not bool for v in switches.values()):
+            raise ValueError('监听、音乐和复读开关必须为布尔值')
+        status = self._call({'method':'set',**switches})
+        if 'echo' in switches:
+            if status.get('echo') is not switches['echo']:
+                raise ValueError('语音服务没确认复读开关（duck-echo 太旧？）')
+            if self.echo_path is not None:
+                save_echo(self.echo_path, switches['echo'])     # 存不下来抛 OSError：页面说「没完成」
+        return status
 
     def snapshot(self):
         with self.lock:

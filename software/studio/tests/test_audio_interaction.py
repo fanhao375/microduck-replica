@@ -1,6 +1,9 @@
 """Music input never starts the motion core and expires with its evidence."""
+import json
 import math
+import tempfile
 import unittest
+from pathlib import Path
 from tests.test_pad import PadTestBase
 from studio.pad_combo import Refused
 
@@ -51,7 +54,7 @@ class ClientTests(unittest.TestCase):
             'rhythm': {'bpm': None, 'confidence': 0., 'feel': 'unknown', 'last_beat': None, 'age': None}}
         def request(message):
             self.requests.append(message)
-            self.state.update({key:value for key,value in message.items() if key in ('listening','music')})
+            self.state.update({key:value for key,value in message.items() if key in ('listening','music','echo')})
             return {'ok':True,'status':self.state}
         self.client = audio.AudioClient(request=request, clock=lambda:self.now, autostart=False)
 
@@ -63,6 +66,21 @@ class ClientTests(unittest.TestCase):
         self.now += .7
         self.assertFalse(self.client.snapshot()['available'])
         self.assertEqual(len(self.requests),1)
+
+    def test_echo_switch_is_confirmed_then_remembered(self):
+        """「复读」开关，语音服务确认了才存（duck-echo 开机读这个文件）。"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'voice-echo.json'
+            self.client.echo_path = path
+            self.assertTrue(self.client.set(echo=True)['echo'])
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'echo': True})
+            self.client.set(echo=False)
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'echo': False})
+            # 旧 duck-echo 不认复读：不报 echo，不存
+            self.client.request = lambda m: {'ok': True, 'status': {k: v for k, v in self.state.items() if k != 'echo'}}
+            with self.assertRaises(ValueError):
+                self.client.set(echo=True)
+            self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'echo': False})
 
     def test_mutating_snapshot_cannot_modify_shared_cache(self):
         self.client.set(listening=True)

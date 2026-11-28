@@ -30,7 +30,8 @@ class ProtocolTests(unittest.TestCase):
         status = self.hub.request({'method': 'status'})
         self.assertEqual(set(status['status']),
                          {'listening', 'music', 'rhythm', 'error', 'runtime_root', 'voice_ready', 'last',
-                          'microphone_source', 'microphone_level_dbfs'})
+                          'microphone_source', 'microphone_level_dbfs', 'echo'})
+        self.assertFalse(status['status']['echo'])
         self.assertFalse(status['status']['listening'])
         self.assertFalse(status['status']['voice_ready'])
         # 还没听过任何话：last 是空的，而不是一个空壳对象
@@ -45,6 +46,31 @@ class ProtocolTests(unittest.TestCase):
         status = self.hub.status()
         self.assertEqual(status['last'], {'command': 'stand', 'accepted': True, 'age': 0.4, 'seq': 3})
         self.assertNotIn('text', status['last'])          # 原话不外泄
+
+    def test_echo_switch_changes_only_replay_and_needs_speech(self):
+        """遥控页「复读」开关。只改复读，不碰监听；没有语音服务时拒。"""
+        self.assertFalse(self.hub.request({'method': 'set', 'echo': True})['ok'])
+        self.audio.voice = SimpleNamespace(ready=SimpleNamespace(is_set=lambda: True), recognizer=object())
+        self.audio.echo_replay = False
+        result = self.hub.request({'method': 'set', 'echo': True})
+        self.assertTrue(result['ok'], result)
+        self.assertTrue(result['status']['echo'])
+        self.assertTrue(self.audio.echo_replay)
+        self.assertFalse(result['status']['listening'])
+        result = self.hub.request({'method': 'set', 'echo': False, 'listening': True})
+        self.assertTrue(result['ok'])
+        self.assertEqual((result['status']['echo'], result['status']['listening']), (False, True))
+        self.assertFalse(self.hub.request({'method': 'set', 'echo': 'yes'})['ok'])
+
+    def test_saved_echo_reads_only_a_small_boolean_file(self):
+        from install import saved_echo
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'voice-echo.json'
+            self.assertIsNone(saved_echo(path))
+            for raw, want in (('{"echo": true}', True), ('{"echo": false}', False), ('{"echo": 1}', None),
+                              ('{"echo": true, "x": 1}', None), ('nope', None), ('{"echo": true}' + ' ' * 80, None)):
+                path.write_text(raw, encoding='utf-8')
+                self.assertIs(saved_echo(path), want, raw)
 
     def test_microphone_accepts_only_fixed_sources_and_reports_actual_result(self):
         routes = SimpleNamespace(source='onboard', restore=lambda: None)

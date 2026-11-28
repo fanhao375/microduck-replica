@@ -491,8 +491,8 @@ class PadOps(DriveMixin):
             return self.motion_studio.handle(args, conn, by)
         if op == "audio":
             values = {key:value for key,value in args.items() if key != "op"}
-            if not values or set(values)-{"listening","music"} or any(type(value) is not bool for value in values.values()):
-                raise Refused("语音只支持监听和音乐两个开关")
+            if not values or set(values)-{"listening","music","echo"} or any(type(value) is not bool for value in values.values()):
+                raise Refused("语音只支持监听、音乐和复读三个开关")
             if conn is None or conn in self._gone or conn in self._closed:
                 raise Refused("请先回到手柄遥控区操作语音")
             if self.audio is None:
@@ -2807,5 +2807,6 @@ def default_pad(log, configd_addr="unix:/run/configd.sock", robotd_addr="unix:/r
     bt = BluetoothCtl(prefix=bt_prefix) if shutil.which("bluetoothctl") else None
     from .audio_interaction import AudioClient
     return PadOps(log, configd=ConfigdPort(configd_addr), bt=bt, tap=PaddTap(tap_addr, log=log),
-                  robot=RobotPort(robotd_addr), state_dir=state_dir, audio=AudioClient(),
+                  robot=RobotPort(robotd_addr), state_dir=state_dir,
+                  audio=AudioClient(echo_path=os.path.join(state_dir, "voice-echo.json") if state_dir else None),
                   mapping_client=MappingClient())

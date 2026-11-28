@@ -50,7 +50,7 @@ class AudioControl:
                 'microphone_level_dbfs': getattr(self.audio, 'microphone_level_dbfs', None),
                 'runtime_root':RUNTIME_ROOT,'voice_ready':voice_ready,
                 'rhythm': self.feel.snapshot(), 'error': str(error)[:240] if error else None,
-                'last': last}
+                'last': last, 'echo': bool(getattr(self.audio, 'echo_replay', False))}
 
     def request(self, request):
         with self.lock:
@@ -71,12 +71,18 @@ class AudioControl:
                     return {'ok': False, 'error': self.route_error[:240]}
                 self.route_error = None
                 return {'ok': True, 'status': self.status()}
-            if (method != 'set' or not {'listening', 'music'} & set(request) or
-                    not set(request) <= {'method', 'listening', 'music'} or
+            if (method != 'set' or not {'listening', 'music', 'echo'} & set(request) or
+                    not set(request) <= {'method', 'listening', 'music', 'echo'} or
                     any(type(value) is not bool for key, value in request.items() if key != 'method')):
-                return {'ok': False, 'error': 'allowed methods are status, microphone and set with boolean listening/music'}
+                return {'ok': False, 'error': 'allowed methods are status, microphone and set with boolean listening/music/echo'}
             if request.get('listening') is False and request.get('music') is True:
                 return {'ok': False, 'error': 'music requires listening'}
+            if 'echo' in request:
+                if getattr(self.audio, 'voice', None) is None:
+                    return {'ok': False, 'error': 'echo needs the speech service'}
+                self.audio.echo_replay = request['echo']
+                if set(request) == {'method', 'echo'}:
+                    return {'ok': True, 'status': self.status()}
             if request.get('listening') is False:
                 self.audio.stop(play=False, announce=True)
             else:

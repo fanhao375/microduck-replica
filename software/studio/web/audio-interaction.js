@@ -41,6 +41,10 @@ export function AudioInteraction({ pad, link, activity }) {
         ${status?.listening ? '关闭监听' : '开启监听'}</button>
       <button type="button" class="btn-light" data-audio="music" disabled=${!ready || !status?.available}
         onClick=${() => change({music:!status?.music})}>${status?.music ? '退出音乐模式' : '听音乐'}</button>
+      ${'echo' in (status || {}) ? html`<button type="button" class=${status.echo ? 'btn-primary' : 'btn-light'} data-audio="echo"
+        aria-pressed=${!!status.echo} disabled=${!ready || !status?.available}
+        title="开着：没认出口令的话，鸭子用变调的鸭子声复读一遍；口令照常执行"
+        onClick=${() => change({echo:!status.echo})}>${status.echo ? '复读：开' : '复读：关'}</button>` : null}
     </div>
     ${error || status?.error ? html`<p class="motion-error" role="alert">${error || status.error}</p>` : null}
     ${!status?.available ? html`<p class="pd-small-p">${status?.why || '等待语音服务连接'}</p>` : null}
@@ -55,7 +59,8 @@ export function AudioInteraction({ pad, link, activity }) {
       叫声按近期节奏感觉变化；低置信度时会用询问声回应。音乐模式暂不执行坐站口令或复读整首歌。</p>` : null}
     <p class="pd-small-p motion-note">R3 按一下开启并短叫一声，再按一下关闭；提示声后稍停再说话。
       日常口令是“坐下”“站起来”“停”“点头”“摇头”“歪头”“前滚翻”“低头捡东西”“叫一声”“打招呼”，
-      执行后用叫声确认；普通话语不会原样播放。录音复读单独保留，专门按键以后再设。</p>
+      执行后用叫声确认。${status?.echo ? '复读开着：不是口令的话，鸭子用变调的鸭子声复读一遍。'
+        : '普通话语不会原样播放；想让鸭子学你说话，点「复读」打开。'}</p>
     <p class="pd-small-p motion-note">监听会持续到关闭。听音乐后，先关闭实体手柄、站稳并点“开始走”，
       再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部会小幅跟拍；身体跟随效果取决于运动模型。
       独立随乐律动开启后，失焦、切后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
