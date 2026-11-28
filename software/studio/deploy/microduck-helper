@@ -18,6 +18,9 @@
                                                        跑官方 /usr/local/bin/robotctl pad pair --json
                                                        （/var/lib/robot/weird-ble 板上会先停 btd、重开蓝牙）
   pad-forget     {"by": str, "mac": str}             跑官方 /usr/local/bin/robotctl pad forget MAC
+  pad-diag       {"by": 可选, "mac": 可选}           只读：手柄断开 / 连不上时抓蓝牙和手柄的现场（journalctl、bluetoothctl、
+                                                       rfkill、hciconfig、iw、systemctl show），每条单独限时，总输出 ≤ 300 KB；
+                                                       不拿锁、不写文件、不覆盖 last-result
   wifi-hotspot-down {"by": str, "ssid": 可选}        先写 Studio 连接窗口（90 秒，netcheck 不插手），
                                                       再 nmcli connection down Microduck-Hotspot，最多等 10 秒
   wifi-hotspot-up   {"by": str}                       nmcli connection up Microduck-Hotspot，最多等 30 秒
@@ -76,7 +79,7 @@ VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
          "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
-         "skill-table", "sensors-power")
+         "skill-table", "sensors-power", "pad-diag")
 
 EXIT_OK, EXIT_ARGS, EXIT_STATE, EXIT_BUSY, EXIT_FAIL, EXIT_RETAKE = 0, 2, 3, 4, 5, 6
 
@@ -3006,6 +3009,145 @@ def verb_pad_forget(op, args):
                      f"忘掉了 {mac}" if removed is not False else f"{mac} 本来就没配对", detail)
 
 
+# ---------------------------------------------------------------------------
+# pad-diag（只读）：手柄断开 / 连不上的那一刻，Studio 让小助手把蓝牙和手柄的现场抓下来。
+# 手柄连久了断开、再连连不上这类问题，事后重启就没了证据。这里只读：journalctl、bluetoothctl show / info、
+# rfkill、hciconfig、iw、systemctl show、/proc。不拿锁、不写文件（record=False，不覆盖 last-result），任何模式都能调。
+# 每条命令单独限时、单独记成败，一条失败不影响别的；总时限到了后面的记「没跑」；总输出有上限。
+#
+# 单元名照主程序源码（microduck-hd1910/firmware）：padd.service（padd/systemd）、btd.service（btd/systemd）、
+# configd.service（configd/systemd；pad.status / pad.pair 在它里面）、gamesir-xboxd.service（gamepad-r7）、
+# BlueZ 的 bluetooth.service、aic-bluetooth.service（AIC8800 的蓝牙串口挂载，btd/src/bluez.rs:132 提到，镜像自带）。
+# 都是 StandardOutput/StandardError=journal。
+
+PAD_DIAG_UNITS = ("bluetooth.service", "aic-bluetooth.service", "btd.service", "padd.service",
+                  GAMESIR + ".service", "configd.service")
+PAD_DIAG_SINCE = "--since=-15min"
+PAD_DIAG_UNIT_LINES = 300
+PAD_DIAG_KERNEL_LINES = 300
+PAD_DIAG_KERNEL_RE = re.compile(r"bluetooth|hci|aic|wlan|wifi|sdio|mmc|rfkill|cfg80211|ieee80211", re.I)
+PAD_DIAG_TIMEOUT = {"systemctl": 5.0, "journalctl": 8.0, "bluetoothctl": 6.0, "rfkill": 5.0, "hciconfig": 5.0, "iw": 5.0}
+PAD_DIAG_OPTIONAL = ("bluetoothctl", "rfkill", "hciconfig", "iw")      # 镜像上不一定装：没有就记「没有这个命令」
+PAD_DIAG_BUDGET_S = 60.0
+PAD_DIAG_LIMIT = 300 * 1024
+BIN.update({"bluetoothctl": "/usr/bin/bluetoothctl", "rfkill": "/usr/sbin/rfkill",
+            "hciconfig": "/usr/bin/hciconfig", "iw": "/usr/sbin/iw"})
+
+
+def _lines(text, keep=None):
+    rows = [line.rstrip() for line in (text or "").splitlines() if line.strip()]
+    return rows if keep is None else rows[-keep:]
+
+
+class PadDiag:
+    """一次 pad-diag：逐条跑命令，各自限时、各自记结果；总时限到了后面的不跑。"""
+
+    def __init__(self, op):
+        self.op, self.t0 = op, op.ctx.now()
+
+    def left(self):
+        return PAD_DIAG_BUDGET_S - (self.op.ctx.now() - self.t0)
+
+    def run(self, argv, keep=None, filt=None):
+        name = argv[0]
+        row = {"argv": list(argv)}
+        if name in PAD_DIAG_OPTIONAL and not os.path.exists(self.op.ctx.p(BIN[name])):
+            row.update(ok=False, skipped=f"没有这个命令（{BIN[name]}）")
+            return row
+        left = self.left()
+        if left <= 0.5:
+            row.update(ok=False, skipped=f"总时限 {PAD_DIAG_BUDGET_S:g} 秒到了，没跑")
+            return row
+        limit = min(PAD_DIAG_TIMEOUT.get(name, 5.0), left)
+        t = self.op.ctx.now()
+        try:
+            rc, out, err = self.op.ctx.run(list(argv), timeout=limit)
+        except Exception as e:  # noqa: BLE001 —— 一条命令出错只记在这一条上
+            rc, out, err = 127, "", f"{type(e).__name__}: {e}"
+        timed_out = rc == 127 and str(err).startswith("TimeoutExpired")
+        lines = _lines(out)
+        if filt is not None:
+            lines = [line for line in lines if filt.search(line)]
+        total = len(lines)
+        if keep is not None:
+            lines = lines[-keep:]
+        row.update(rc=None if timed_out else rc, ok=rc == 0 and not timed_out, timed_out=timed_out,
+                   timeout_s=round(limit, 1), ms=int(round((self.op.ctx.now() - t) * 1000)),
+                   out=lines, err=_lines(err, 40))
+        if total > len(lines):
+            row["dropped_lines"] = total - len(lines)
+        return row
+
+
+def _proc_text(ctx, path):
+    try:
+        with open(ctx.p(path), encoding="ascii", errors="replace") as f:
+            return f.read(4096).strip()
+    except OSError as e:
+        return f"读不到：{type(e).__name__}: {e}"
+
+
+def _pad_diag_trim(detail, limit):
+    """总输出超了：从最长的那条输出开头砍（留最新的），直到放得下或者没得砍。"""
+    def size():
+        return len(json.dumps(detail, ensure_ascii=False).encode("utf-8"))
+    rows = [r for r in detail.get("commands", []) if isinstance(r.get("out"), list)]
+    while size() > limit:
+        longest = max(rows, key=lambda r: sum(len(x) for x in r["out"]), default=None)
+        if longest is None or not longest["out"]:
+            break
+        cut = max(1, len(longest["out"]) // 2)
+        del longest["out"][:cut]
+        longest["dropped_lines"] = longest.get("dropped_lines", 0) + cut
+        detail["trimmed"] = True
+    return detail
+
+
+def verb_pad_diag(op, args):
+    check_keys(args, ("by", "mac"), "pad-diag 的参数")
+    if "by" in args:
+        op.by = check_by(args)
+    mac = check_mac(args["mac"]) if args.get("mac") is not None else None
+    d = PadDiag(op)
+    units, commands = {}, []
+    for unit in PAD_DIAG_UNITS:
+        row = d.run(["systemctl", "show", unit, "-p", "LoadState", "-p", "ActiveState", "-p", "SubState",
+                     "-p", "ActiveEnterTimestamp", "-p", "NRestarts", "-p", "MainPID"])
+        props = {}
+        for line in row.get("out") or []:
+            k, sep, v = line.partition("=")
+            if sep:
+                props[k.strip()] = v.strip()
+        missing = props.get("LoadState") == "not-found"
+        units[unit] = {"exists": False if missing else (True if props.get("LoadState") else None),
+                       "active": props.get("ActiveState"), "props": props, "ok": row.get("ok"),
+                       **({"note": "没有这个单元"} if missing else {}),
+                       **({k: row[k] for k in ("skipped", "timed_out", "err") if row.get(k)} if not row.get("ok") else {})}
+    for unit in PAD_DIAG_UNITS:
+        if units[unit]["exists"] is False:
+            commands.append({"argv": ["journalctl", "-u", unit], "ok": False, "skipped": "没有这个单元"})
+            continue
+        commands.append(d.run(["journalctl", "-u", unit, PAD_DIAG_SINCE, "-n", str(PAD_DIAG_UNIT_LINES),
+                               "--no-pager", "-o", "short-iso-precise"]))
+    commands.append(d.run(["journalctl", "-k", PAD_DIAG_SINCE, "-n", "5000", "--no-pager", "-o", "short-iso-precise"],
+                          keep=PAD_DIAG_KERNEL_LINES, filt=PAD_DIAG_KERNEL_RE))
+    commands.append(d.run(["bluetoothctl", "show"]))
+    if mac:
+        commands.append(d.run(["bluetoothctl", "info", mac]))
+    else:
+        commands.append({"argv": ["bluetoothctl", "info"], "ok": False, "skipped": "没给手柄地址"})
+    commands.append(d.run(["rfkill", "list"]))
+    commands.append(d.run(["hciconfig", "-a"]))
+    commands.append(d.run(["iw", "dev"]))
+    detail = {"mac": mac, "units": units, "commands": commands,
+              "uptime": _proc_text(op.ctx, "/proc/uptime"), "loadavg": _proc_text(op.ctx, "/proc/loadavg"),
+              "ms": int(round((op.ctx.now() - d.t0) * 1000)), "limit_bytes": PAD_DIAG_LIMIT}
+    _pad_diag_trim(detail, PAD_DIAG_LIMIT)
+    bad = sum(1 for r in commands if not r.get("ok"))
+    return op.finish(EXIT_OK, "pad_diag", f"蓝牙 / 手柄现场抓好了（{len(commands)} 条，{bad} 条没成或没跑）",
+                     detail, record=False)
+
+
 def verb_abort(op, args):
     """中止交接。不拿 helper.lock：不能被正在跑的 bus-give-back 挡住。几步都可以重复做。"""
     check_keys(args, ("by",), "bus-abort 的参数")
@@ -3730,6 +3872,8 @@ def run(argv, ctx):
             return verb_skill_table(op, args)
         if verb == "sensors-power":
             return verb_sensors_power(op, args)
+        if verb == "pad-diag":
+            return verb_pad_diag(op, args)
         return verb_abort(op, args)
     except Stop as s:
         # bad_verb 是 Studio 探测小助手可用性用的：不能把上一次真正的结果覆盖成 bad_verb

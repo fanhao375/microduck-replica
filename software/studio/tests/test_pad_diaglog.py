@@ -1,0 +1,417 @@
+"""手柄断开 / 连不上时留现场（studio/pad_diaglog.py）。
+
+假时钟、假小助手、同步执行（不开后台线程），在电脑上跑：
+连上 → 满 10 秒 → 断开 抓一次并存文件；不满 10 秒不抓；点忘掉不抓；60 秒限流；最多 30 份；events.jsonl 最多 500 行；
+小助手不可用时照样存 Studio 知道的；配对失败（连不上那一类）抓，停下 / 没进配对状态不抓；接进 PadOps 以后的几处钩子。
+
+    py -3.13 -I -m unittest tests.test_pad_diaglog
+"""
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent / "deps"), str(HERE.parent)]
+
+from studio import pad_diaglog as D  # noqa: E402
+from studio.app import _diag_zip  # noqa: E402
+from studio.log import Log  # noqa: E402
+from tests.test_pad import PRO, XBOX, PadTestBase  # noqa: E402
+
+DIAG = {"exit": 0, "result": "pad_diag", "mac": XBOX, "units": {"padd.service": {"exists": True, "active": "active"}},
+        "commands": [{"argv": ["journalctl", "-u", "padd.service"], "ok": True, "out": ["padd: pad gone"]}]}
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+class FakeHelper:
+    def __init__(self, available=True, reply=None, exc=None):
+        self.is_available, self.reply, self.exc = available, reply, exc
+        self.calls = []
+
+    def available(self):
+        return self.is_available
+
+    def pad_diag(self, by="Studio", mac=None, timeout=90):
+        self.calls.append((by, mac, timeout))
+        if self.exc:
+            raise self.exc
+        return self.reply if self.reply is not None else (True, "pad_diag", dict(DIAG))
+
+
+def status(*pads, driver="active"):
+    return {"driver": driver, "pads": [{"mac": m, "name": n, "paired": True, "trusted": True, "connected": c}
+                                       for m, n, c in pads]}
+
+
+def sync(fn, name=None):
+    fn()
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.state = Path(self.tmp.name) / "state"
+        self.log = Log(Path(self.tmp.name) / "logs", echo=False, background=False)
+        self.clock = Clock()
+        self.helper = FakeHelper()
+        self.quiet_reason = None
+        self.rec = self.make()
+
+    def tearDown(self):
+        self.rec.close()
+        self.tmp.cleanup()
+
+    def make(self, **kw):
+        args = dict(helper=self.helper, clock=self.clock, wall=lambda: 1764400000.0 + self.clock.t,
+                    quiet=lambda: self.quiet_reason, context=lambda: {"robot": {"posture": "holding"}},
+                    spawn=sync, events_async=lambda fn: fn())
+        args.update(kw)
+        return D.PadDiagLog(self.log, str(self.state), **args)
+
+    @property
+    def dir(self):
+        return self.state / D.DIR_NAME
+
+    def captures(self):
+        return sorted(p.name for p in self.dir.glob("*.json")) if self.dir.is_dir() else []
+
+    def events(self):
+        p = self.dir / D.EVENTS
+        return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.is_file() else []
+
+    def logs(self):
+        return [e["msg"] for e in self.log.recent(limit=200) if e.get("cat") == "手柄"]
+
+    def connect_for(self, seconds, mac=XBOX, name="Xbox Wireless Controller"):
+        self.rec.observe(status((mac, name, True)))
+        self.clock.t += seconds
+        self.rec.observe(status((mac, name, True)))
+        self.rec.observe(status((mac, name, False)))
+
+
+class DisconnectTest(Base):
+    def test_connected_10s_then_gone_saves_one_capture_with_everything(self):
+        self.connect_for(47 * 60)
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("-disconnect.json"))
+        rec = json.loads((self.dir / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["kind"], "disconnect")
+        self.assertEqual((rec["mac"], rec["name"]), (XBOX, "Xbox Wireless Controller"))
+        self.assertEqual(rec["connected_s"], 2820.0)
+        self.assertEqual(rec["connected_text"], "47 分钟")
+        self.assertEqual(rec["pad_last_status"]["connected"], True)
+        self.assertEqual(rec["studio"], {"robot": {"posture": "holding"}})
+        self.assertEqual(rec["pad_diag"]["units"]["padd.service"]["active"], "active")
+        self.assertIsNone(rec["pad_diag_error"])
+        self.assertEqual(self.helper.calls, [("Studio", XBOX, D.HELPER_TIMEOUT_S)])
+        self.assertIn(f"手柄断开了（连了 47 分钟），蓝牙和手柄日志已存：{files[0]}", self.logs())
+        ev = self.events()
+        self.assertEqual([(e["event"], e["mac"]) for e in ev], [("connected", XBOX), ("disconnected", XBOX)])
+        self.assertEqual(ev[1]["connected_s"], 2820.0)
+        self.assertEqual(ev[1]["capture"], "saved")
+        self.assertIn("time", ev[0])
+
+    def test_pad_missing_from_the_list_counts_as_gone(self):
+        self.rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 30
+        self.rec.observe(status())
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_under_10s_is_not_captured_but_is_logged_as_event(self):
+        self.connect_for(9.5)
+        self.assertEqual(self.captures(), [])
+        self.assertEqual(self.helper.calls, [])
+        self.assertEqual(self.events()[-1]["capture"], "连了不到 10 秒")
+
+    def test_forget_in_studio_is_not_captured(self):
+        self.rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 600
+        self.rec.forgetting(XBOX.lower())
+        self.clock.t += 2
+        self.rec.observe(status())
+        self.assertEqual(self.captures(), [])
+        self.assertEqual(self.events()[-1]["capture"], "Studio 里点了忘掉")
+
+    def test_forgetting_one_pad_does_not_hide_another(self):
+        self.rec.observe(status((XBOX, "x", True), (PRO, "p", True)))
+        self.clock.t += 600
+        self.rec.forgetting(XBOX)
+        self.rec.observe(status())
+        self.assertEqual(len(self.captures()), 1)
+        rec = json.loads((self.dir / self.captures()[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["mac"], PRO)
+
+    def test_pairing_and_shortly_after_is_not_captured(self):
+        self.rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 600
+        self.quiet_reason = "正在搜索 / 配对手柄"
+        self.rec.observe(status((XBOX, "x", True)))
+        self.rec.observe(status())
+        self.assertEqual(self.events()[-1]["capture"], "正在搜索 / 配对手柄")
+        # 配完了，但 robotctl 重开了蓝牙：15 秒内的断开也不算
+        self.quiet_reason = None
+        self.rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 12
+        self.rec.observe(status())
+        self.assertEqual(self.events()[-1]["capture"], "刚搜索 / 配对完")
+        self.assertEqual(self.captures(), [])
+
+    def test_rate_limit_one_per_60s(self):
+        self.connect_for(20)
+        self.clock.t += 5
+        self.connect_for(20)                     # 第一份之后 25 秒
+        self.assertEqual(len(self.captures()), 1)
+        self.assertEqual(self.events()[-1]["capture"], "60 秒内已经存过一份")
+        self.clock.t += 40                        # 第一份之后 65 秒
+        self.connect_for(20)
+        self.assertEqual(len(self.captures()), 2)
+
+    def test_keeps_at_most_30_files_oldest_go(self):
+        for _ in range(33):
+            self.connect_for(61)
+        files = self.captures()
+        self.assertEqual(len(files), D.KEEP_FILES)
+        names = sorted(files)
+        self.assertEqual(names, files)
+        # 最早的三份没了：时间戳最小的那份不在
+        first = time.strftime("%Y%m%d-%H%M%S", time.localtime(1764400000.0 + 1000.0 + 61))
+        self.assertFalse(any(n.startswith(first) for n in files))
+
+    def test_events_file_keeps_last_500_lines(self):
+        for i in range(260):
+            self.rec.observe(status((XBOX, "x", True)))
+            self.clock.t += 1
+            self.rec.observe(status())
+        ev = self.events()
+        self.assertEqual(len(ev), D.KEEP_EVENTS)
+        self.assertEqual(ev[-1]["event"], "disconnected")
+
+    def test_helper_unavailable_still_saves_studio_side(self):
+        self.helper.is_available = False
+        self.connect_for(120)
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        rec = json.loads((self.dir / files[0]).read_text(encoding="utf-8"))
+        self.assertIsNone(rec["pad_diag"])
+        self.assertIn("小助手不可用", rec["pad_diag_error"])
+        self.assertEqual(rec["studio"], {"robot": {"posture": "holding"}})
+        msg = [m for m in self.logs() if m.startswith("手柄断开了")]
+        self.assertEqual(len(msg), 1)
+        self.assertIn("没抓到蓝牙和手柄日志（小助手不可用", msg[0])
+        self.assertIn(f"Studio 这边知道的已存：{files[0]}", msg[0])
+
+    def test_old_helper_bad_verb_and_exceptions_degrade(self):
+        self.helper.reply = (False, "bad_verb", {"exit": 2, "result": "bad_verb"})
+        self.connect_for(30)
+        rec = json.loads((self.dir / self.captures()[-1]).read_text(encoding="utf-8"))
+        self.assertIn("小助手太旧", rec["pad_diag_error"])
+        self.clock.t += 61
+        self.helper.reply, self.helper.exc = None, OSError("sudo gone")
+        self.connect_for(30)
+        rec = json.loads((self.dir / self.captures()[-1]).read_text(encoding="utf-8"))
+        self.assertIn("OSError", rec["pad_diag_error"])
+        self.clock.t += 61
+        self.helper.exc, self.helper.reply = None, (False, "TimeoutExpired", None)
+        self.connect_for(30)
+        rec = json.loads((self.dir / self.captures()[-1]).read_text(encoding="utf-8"))
+        self.assertIn("TimeoutExpired", rec["pad_diag_error"])
+
+    def test_no_state_dir_does_nothing(self):
+        rec = D.PadDiagLog(self.log, None, helper=self.helper, clock=self.clock, spawn=sync, events_async=lambda fn: fn())
+        rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 100
+        rec.observe(status())
+        rec.job_failed("no_input", mac=XBOX)
+        self.assertEqual(self.helper.calls, [])
+
+    def test_closed_does_nothing(self):
+        self.rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 100
+        self.rec.close()
+        self.rec.observe(status())
+        self.assertEqual(self.captures(), [])
+
+    def test_observe_does_no_io_and_does_not_wait_for_the_helper(self):
+        """默认（不注入 spawn）：抓现场在后台线程里，小助手卡住 observe 也立刻返回。"""
+        gate = threading.Event()
+
+        class Slow(FakeHelper):
+            def pad_diag(self, *a, **kw):
+                gate.wait(5)
+                return super().pad_diag(*a, **kw)
+
+        slow = Slow()
+        rec = self.make(helper=slow, spawn=None, events_async=None)
+        rec.observe(status((XBOX, "x", True)))
+        self.clock.t += 100
+        t = time.monotonic()
+        rec.observe(status())
+        self.assertLess(time.monotonic() - t, 0.5)
+        gate.set()
+        rec.close(wait_s=3)
+        self.assertEqual(len(self.captures()), 1)
+        self.assertEqual(len(self.events()), 2)
+
+
+class PairFailTest(Base):
+    def test_connect_failures_are_captured(self):
+        self.rec.job_failed("no_input", mac=XBOX.lower(), name="Xbox", step="padd", msg="连上了，但 padd 没认到", raw="r")
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("-no_input.json"))
+        rec = json.loads((self.dir / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["failure"], {"code": "no_input", "step": "padd", "msg": "连上了，但 padd 没认到", "raw": "r"})
+        self.assertEqual(rec["mac"], XBOX)
+        self.assertEqual(self.helper.calls[0][1], XBOX)
+        self.assertIn(f"手柄配对没成功（连上了，但 padd 没认到），蓝牙和手柄日志已存：{files[0]}", self.logs())
+
+    def test_cancel_and_not_in_pairing_mode_are_not_captured(self):
+        for code in ("cancelled", "not_found", "not_found_pad", "driving", "ambiguous", "permission", "wrong_input"):
+            self.rec.job_failed(code, mac=XBOX)
+        self.assertEqual(self.captures(), [])
+
+    def test_shares_the_60s_limit_with_disconnects(self):
+        self.rec.job_failed("not_connected", mac=XBOX)
+        self.clock.t += 30
+        self.connect_for(20)
+        self.assertEqual(len(self.captures()), 1)
+        self.clock.t += 15
+        self.rec.job_failed("timeout", mac=None)
+        self.assertEqual(len(self.captures()), 2)
+
+
+class TextTest(unittest.TestCase):
+    def test_duration_text(self):
+        self.assertEqual(D.duration_text(12.4), "12 秒")
+        self.assertEqual(D.duration_text(47 * 60 + 5), "47 分钟")
+        self.assertEqual(D.duration_text(3600), "1 小时")
+        self.assertEqual(D.duration_text(2 * 3600 + 5 * 60), "2 小时 5 分钟")
+
+
+class DiagZipTest(Base):
+    def test_diag_zip_carries_recent_captures_and_events(self):
+        import io
+        import zipfile
+        for _ in range(7):
+            self.connect_for(61)
+        data = _diag_zip(self.log, {}, {}, pad_diag=str(self.state))
+        names = zipfile.ZipFile(io.BytesIO(data)).namelist()
+        got = [n for n in names if n.startswith("pad-diag/")]
+        self.assertIn("pad-diag/events.jsonl", got)
+        self.assertEqual(len([n for n in got if n.endswith(".json")]), 5)
+        newest = sorted(self.captures())[-1]
+        self.assertIn(f"pad-diag/{newest}", got)
+
+    def test_diag_zip_without_state_dir_is_unchanged(self):
+        import io
+        import zipfile
+        names = zipfile.ZipFile(io.BytesIO(_diag_zip(self.log, {}, {}))).namelist()
+        self.assertFalse(any(n.startswith("pad-diag/") for n in names))
+
+    def test_recent_files_respects_size_cap(self):
+        for _ in range(3):
+            self.connect_for(61)
+        files = D.recent_files(str(self.state), count=5, max_bytes=1)
+        self.assertEqual([p.name for p in files], [D.EVENTS])      # events.jsonl（最多 500 行）总是带上
+        files = D.recent_files(str(self.state), count=5)
+        self.assertEqual(len(files), 4)
+
+
+class PadOpsHookTest(PadTestBase):
+    """接进 PadOps 的几处：pad.status 换新的时候看一眼、点忘掉、配对失败、正在配对时不抓、关的时候收尾。"""
+
+    def setUp(self):
+        super().setUp()
+        self.clock = Clock()
+        self.dhelper = FakeHelper()
+        self.state = Path(self.tmp.name) / "state"
+        self.ops.padlog.close()
+        self.ops.padlog = D.PadDiagLog(self.log, str(self.state), helper=self.dhelper, clock=self.clock,
+                                       quiet=self.ops._padlog_quiet, context=self.ops._padlog_context,
+                                       spawn=sync, events_async=lambda fn: fn())
+
+    def feed(self, *pads):
+        self.robot_ok(pad_status=status(*pads), pad_status_at=time.monotonic())
+
+    def captures(self):
+        d = self.state / D.DIR_NAME
+        return sorted(p.name for p in d.glob("*.json")) if d.is_dir() else []
+
+    def test_disconnect_seen_through_robotd_poll_is_captured_with_robot_summary(self):
+        self.feed((XBOX, "Xbox", True))
+        self.clock.t += 60
+        self.feed((XBOX, "Xbox", False))
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        rec = json.loads((self.state / D.DIR_NAME / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["studio"]["robot"]["mode"], "motion")
+        self.assertEqual(rec["studio"]["robot"]["torque_state_confirmed"], True)
+        self.assertEqual(rec["studio"]["padd_driver"], "active")
+        self.assertEqual(self.dhelper.calls[0][1], XBOX)
+
+    def test_disconnect_seen_through_own_poll(self):
+        self.cfg.connect_pad(XBOX, "Xbox")
+        self.ops._poll_status()
+        self.clock.t += 60
+        self.cfg.connect_pad(XBOX, "Xbox", connected=False)
+        self.ops._poll_status()
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_forget_from_the_page_is_not_captured(self):
+        self.cfg.connect_pad(XBOX, "Xbox")
+        self.ops._poll_status()
+        self.clock.t += 60
+        self.cfg.status["pads"] = []
+        self.ops.handle({"op": "forget", "mac": XBOX})
+        self.assertEqual(self.captures(), [])
+        ev = (self.state / D.DIR_NAME / D.EVENTS).read_text(encoding="utf-8")
+        self.assertIn("Studio 里点了忘掉", ev)
+
+    def test_pair_job_running_is_quiet(self):
+        stop = threading.Event()
+        t = threading.Thread(target=stop.wait, daemon=True)
+        t.start()
+        self.feed((XBOX, "Xbox", True))
+        self.clock.t += 60
+        self.ops._job = (99, t)
+        try:
+            self.feed((XBOX, "Xbox", False))
+        finally:
+            stop.set()
+            t.join()
+            self.ops._job = None
+        self.assertEqual(self.captures(), [])
+
+    def test_pair_failure_hook(self):
+        with self.ops._lk:
+            self.ops.wiz.update(mac=XBOX, result_name="Xbox")
+        self.ops._fail(self.ops._job_id, "padd", "no_input", "30 秒里 padd 旁路没出现 attached")
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        rec = json.loads((self.state / D.DIR_NAME / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual((rec["kind"], rec["mac"], rec["name"]), ("no_input", XBOX, "Xbox"))
+        self.assertEqual(rec["studio"]["wizard"]["state"], "failed")
+        self.ops._fail(self.ops._job_id, None, "cancelled")
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_closing_is_quiet(self):
+        self.feed((XBOX, "Xbox", True))
+        self.clock.t += 60
+        self.ops._closing = True
+        self.assertEqual(self.ops._padlog_quiet(), "Studio 在关")
+
+
+if __name__ == "__main__":
+    unittest.main()

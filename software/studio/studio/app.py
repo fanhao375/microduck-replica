@@ -51,6 +51,7 @@ except Exception:         # 模块不在就只是这两个功能没有，别把�
     phone_bridge = None
 from .state import summarize
 from .pad import Refused as PadRefused, robot_view  # 手柄页
+from .pad_diaglog import recent_files as pad_diag_files
 from .ai_connections import AiError
 from .ai_service import AiService
 from .audio_interaction import MICROPHONE_SOURCES, microphone_request
@@ -572,7 +573,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                 raw["tune"] = tune.diag()                          # 调参快照（调参方案 §5：文件、回读）
             except Exception as e:  # noqa: BLE001
                 raw["tune"] = f"出错：{type(e).__name__}: {e}"
-        data = await asyncio.to_thread(_diag_zip, log, snap, raw)
+        data = await asyncio.to_thread(_diag_zip, log, snap, raw, pad_diag=state_dir)
         name = f"studio-diag-{time.strftime('%Y%m%d-%H%M%S')}.zip"
         return Response(data, media_type="application/zip",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})
@@ -1924,11 +1925,13 @@ def _run(cmd, timeout=5):
         return f"（没拿到：{type(e).__name__}: {e}）"
 
 
-def _diag_zip(log, snap, raw):
+def _diag_zip(log, snap, raw, pad_diag=None):
+    """pad_diag：Studio 的 state 目录；带上 state/pad-diag/ 里最近几份手柄现场和 events.jsonl（pad_diaglog.py）。"""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("先看我.txt", "Microduck Studio 诊断包\n\n"
-                   "里面有：最近两天的 Studio 日志、导出时的状态、robotd 原始回包、版本、robotd/padd 的系统日志。\n"
+                   "里面有：最近两天的 Studio 日志、导出时的状态、robotd 原始回包、版本、robotd/padd 的系统日志、"
+                   "最近几次手柄断开 / 连不上时存的现场（pad-diag/）。\n"
                    "注意：含鸭子的序列号和局域网 IP。发到公开的群之前，介意的话先删掉 system.txt 和 robotd-raw.json。\n")
         for p in log.files(days=2):
             z.write(p, f"logs/{p.name}")
@@ -1940,6 +1943,11 @@ def _diag_zip(log, snap, raw):
         deps = Path(__file__).resolve().parents[1] / "deps" / "VERSIONS.txt"
         if deps.is_file():
             z.write(deps, "deps-VERSIONS.txt")
+        for p in pad_diag_files(pad_diag):
+            try:
+                z.write(p, f"pad-diag/{p.name}")
+            except OSError:
+                pass
         if sys.platform.startswith("linux"):
             z.writestr("journal-robotd.txt", _run(["journalctl", "-u", "robotd", "-n", "300", "--no-pager", "-o", "short-iso"]))
             z.writestr("journal-padd.txt", _run(["journalctl", "-u", "padd", "-n", "100", "--no-pager", "-o", "short-iso"]))

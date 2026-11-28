@@ -212,6 +212,15 @@ def pad_forget(by, mac, timeout=60):
     return _call("pad-forget", {"by": by, "mac": mac}, timeout)
 
 
+def pad_diag(by="Studio", mac=None, timeout=90):
+    """只读：抓蓝牙和手柄的现场（pad-diag：journalctl、bluetoothctl、rfkill、hciconfig、iw、systemctl show）。
+    小助手那边总时限 60 秒、输出 ≤ 300 KB。回 (ok, result, detail)；旧版小助手回 bad_verb。"""
+    payload = {"by": by}
+    if mac:
+        payload["mac"] = mac
+    return _call("pad-diag", payload, timeout)
+
+
 def wifi_hotspot_down(by, ssid=None, timeout=30):
     """关鸭子自己的热点（小助手最多等 10 秒）。热点本来就没开算成功。ssid 写进连接窗口文件，给 netcheck 看。"""
     payload = {"by": by}

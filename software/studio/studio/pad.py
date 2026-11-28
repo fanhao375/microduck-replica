@@ -37,6 +37,7 @@ from . import helper as helper_api
 from .estop import STARTING_PHASES, relaxed, torque_off
 from .pad_combo import Refused
 from .motion_studio import MotionStudio, _digest
+from .pad_diaglog import PadDiagLog
 from .pad_mapping import MappingClient, MappingError, PadMapping
 from .pad_drive import (DRIVING, FAST_WORKERS, MAX_V, MAX_W, RELAX_CLEAR_DELAY_S, RELAX_GUARD_S,  # noqa: F401 —— MAX_V / MAX_W 给别处 import
                         DriveMixin, parse_speed_limits)
@@ -418,6 +419,9 @@ class PadOps(DriveMixin):
         self._attach_said = None             # 旁路 attached 只在换了设备时记一行（审查 O16：滚出去 6 秒再滚回来就是一行）
         self._pad_config = robotd_toml       # padd 读 [netpad]、[pad_imu_head_control] 的文件：padd.service 的 --config（_refresh_files）
         self._drive_init(state_dir)
+        # 手柄断开 / 连不上时留现场（pad_diaglog.py）：只记录，不改手柄的任何行为
+        self.padlog = PadDiagLog(log, state_dir, helper=self.helper, clock=clock,
+                                 quiet=self._padlog_quiet, context=self._padlog_context)
         self.motion_studio = MotionStudio(self)
         self.mapping = PadMapping(mapping_client, guard=self._mapping_guard, clock=clock)
         # move / sticks / keys / stop 走自己的小线程池，不跟 configd、蓝牙、一次性请求这些慢调用挤（审查二 一般 4）；
@@ -604,6 +608,7 @@ class PadOps(DriveMixin):
             # robotd.py 本来就 5 秒问一次 pad.status：没人看手柄页时直接用它，不再自己问
             if isinstance(st, dict) and at is not None and (self._status_at is None or at > self._status_at):
                 self._status, self._status_at, self._status_error = st, at, None
+                self.padlog.observe(st)
             elif view.get("pad_status_error") and self._status_at is None:
                 self._status_error = view.get("pad_status_error")
             relax_new = self._relax_seen(view, self.clock())
@@ -736,6 +741,7 @@ class PadOps(DriveMixin):
 
     def close(self):
         self._closing = True
+        self.padlog.close()
         self.mapping.close()
         self._cancel.set()
         self._wake.set()
@@ -918,6 +924,7 @@ class PadOps(DriveMixin):
             if self._status_error is not None:
                 self.log.info("configd 的手柄状态恢复了", cat="手柄")
             self._status, self._status_at, self._status_error = r, self.clock(), None
+            self.padlog.observe(r)
         return r
 
     def _pad_in_status(self, mac):
@@ -926,6 +933,35 @@ class PadOps(DriveMixin):
             if isinstance(p, dict) and (p.get("mac") or "").upper() == (mac or "").upper():
                 return p
         return None
+
+    def _padlog_quiet(self):
+        """手柄断开时这些情况不抓现场（PadDiagLog 调；只读几个标志，不拿锁）。"""
+        if self._closing:
+            return "Studio 在关"
+        job = self._job
+        if job is not None and job[1].is_alive():
+            return "正在搜索 / 配对手柄"
+        t = self._configd_thread
+        if t is not None and t.is_alive():
+            return "configd 还在配对"
+        return None
+
+    def _padlog_context(self):
+        """存手柄现场时 Studio 这边知道的：主程序状态摘要、padd 旁路、配对向导在哪一步（只读内存）。"""
+        with self._lk:
+            r = self._robot or {}
+            bus = r.get("bus") if isinstance(r.get("bus"), dict) else {}
+            native = bus.get("native") if isinstance(bus.get("native"), dict) else {}
+            dev = self.live.device or {}
+            return {"robot": {"present": r.get("present"), "paused": r.get("paused"), "posture": r.get("posture"),
+                              "mode": bus.get("mode"), "phase": bus.get("phase"),
+                              "policy_enabled": bus.get("policy_enabled"),
+                              "torque_state_confirmed": native.get("torque_state_confirmed"), "build": bus.get("build"),
+                              "age_s": None if self._robot_at is None else round(self.clock() - self._robot_at, 1)},
+                    "padd_driver": (self._status or {}).get("driver") if isinstance(self._status, dict) else None,
+                    "tap": {"on": self._tap_on, "state": self.tap_state, "why": self.tap_why,
+                            "device": {k: dev.get(k) for k in ("name", "unique", "node")} if dev else None},
+                    "wizard": {"state": self.wiz.get("state"), "phase": self.wiz.get("phase"), "via": self.wiz.get("via")}}
 
     # ================= 看守线程：有人看、有任务、在测急停才活着 =================
 
@@ -1181,6 +1217,8 @@ class PadOps(DriveMixin):
                 self.wiz["elapsed_s"] = self.clock() - self.wiz["started"]
         lvl = "info" if code == "cancelled" else "warn"
         self.log.write(f"手柄配对没成功：{err['msg']}", cat="手柄", level=lvl, step=key, raw=raw, hint=err["fix"])
+        self.padlog.job_failed(code, mac=self.wiz.get("mac"), name=self.wiz.get("result_name"), step=key,
+                               msg=err["msg"], raw=raw)
 
     def _set_steps(self, jid, defs, keep=False):
         with self._lk:
@@ -1798,6 +1836,7 @@ class PadOps(DriveMixin):
             p = self._pad_in_status(mac) or {}
             if p.get("connected") and self._posture() in DRIVING:
                 raise Refused("这个手柄正连着、鸭子在走：忘掉它，鸭子会马上停下（我们改过的 padd 还会坐下）。先点「停下（站好）」再忘掉")
+        self.padlog.forgetting(mac)
         removed, via = None, None
         try:
             available = bool(self.helper.available())

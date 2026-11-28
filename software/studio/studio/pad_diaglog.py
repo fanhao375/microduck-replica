@@ -1,0 +1,321 @@
+"""手柄断开 / 连不上的现场记录。
+
+手柄连久了断开、再连连不上这类问题，出事时没人在鸭子上抓日志，事后重启就没了。这里只多留一份记录，
+手柄的配对、连接、遥控、映射一点不碰：
+
+- 一只手柄连着满 10 秒以后变成不连着（不是 Studio 里点的「忘掉」、不是正在搜索 / 配对、不是 Studio 在关）
+  → 后台让 root 小助手跑一次只读的 pad-diag（蓝牙 / 手柄服务的 journal、内核里蓝牙和 WiFi 芯片的行、
+  bluetoothctl、rfkill、hciconfig、iw、服务状态），存成 state/pad-diag/<时间>-disconnect.json；
+- 配对向导「连不上」那一类失败（CAPTURE_CODES）→ 同样存一份 <时间>-<失败码>.json；
+- 60 秒内最多存一份；目录最多留 30 份；每次连上 / 断开往 events.jsonl 追加一行，最多 500 行；
+- 存完往 Studio 日志写一条（分类「手柄」）；小助手不可用也照样存 Studio 自己知道的那部分，并写明没抓到。
+
+线程：observe / forgetting / job_failed 由 PadOps 调（可能拿着 PadOps 的锁、可能在事件循环里），
+这里只改内存、不做 IO、不等任何东西。写 events.jsonl 走自己的单线程池；抓现场每次另开一个后台线程。
+小助手卡住、出错只影响这份记录。
+"""
+import json
+import os
+import queue
+import re
+import threading
+import time
+from pathlib import Path
+
+MIN_CONNECTED_S = 10.0        # 连着满这么久才算「连上过」，断开才抓
+RATE_S = 60.0                 # 两份现场之间至少隔这么久
+KEEP_FILES = 30
+KEEP_EVENTS = 500
+FORGET_QUIET_S = 30.0         # 在 Studio 里点了「忘掉」：这只手柄这么久里的断开不算
+BUSY_GRACE_S = 15.0           # 搜索 / 配对刚结束（weird-ble 板上 robotctl 会重开蓝牙）：这么久里的断开不算
+HELPER_TIMEOUT_S = 90
+CLOSE_WAIT_S = 2.0
+DIR_NAME = "pad-diag"
+EVENTS = "events.jsonl"
+SCHEMA = "microduck-pad-diag/1"
+# 配对向导里「连不上」这一类失败才抓；没进配对状态、人点了停下、权限、手柄正在走这类不抓
+CAPTURE_CODES = frozenset(("not_connected", "no_input", "timeout", "rejected", "auth_failed", "key_missing",
+                           "le_abort", "dhkey", "no_adapter", "powered_off", "bluez_down", "rfkill",
+                           "padd_down", "agent", "other"))
+_SAFE = re.compile(r"[^0-9A-Za-z_-]+")
+
+
+def duration_text(seconds):
+    s = max(0, int(seconds))
+    if s < 60:
+        return f"{s} 秒"
+    if s < 3600:
+        return f"{s // 60} 分钟"
+    h, m = divmod(s // 60, 60)
+    return f"{h} 小时 {m} 分钟" if m else f"{h} 小时"
+
+
+class PadDiagLog:
+    def __init__(self, log, state_dir, *, helper=None, clock=time.monotonic, wall=time.time, quiet=None, context=None,
+                 spawn=None, events_async=None):
+        self.log = log
+        self.dir = Path(state_dir) / DIR_NAME if state_dir else None
+        self.helper = helper
+        self.clock, self.wall = clock, wall
+        self.quiet = quiet              # () -> 原因 / None：正在搜索、配对，Studio 在关……
+        self.context = context          # () -> dict：主程序状态摘要、旁路看到的设备
+        self._spawn = spawn             # 测试换成同步的；None = 每次另开一个后台线程
+        self._events_async = events_async
+        self._ev_q = queue.Queue()
+        self._ev_thread = None
+        self._threads = set()
+        self._lk = threading.Lock()     # 只护这里的内存；拿着它时不调 PadOps 的任何东西
+        self._file_lk = threading.Lock()
+        self._connected = {}            # MAC -> {"since", "name", "entry"}
+        self._forgot = {}               # MAC -> 点「忘掉」的时间
+        self._busy_at = None            # 最近一次看到「正在搜索 / 配对」的时间
+        self._last_capture = None
+        self._closed = False
+
+    # ---------------- PadOps 调的（不做 IO、不阻塞） ----------------
+
+    def observe(self, status):
+        """configd pad.status 换了一份新的（PadOps 刚放进 _status 的那份）。只认真拿到的状态，读不到不算断开。"""
+        if self.dir is None or not isinstance(status, dict):
+            return
+        now = self.clock()
+        why_quiet = self._quiet()
+        pads = {}
+        for p in status.get("pads") or []:
+            if isinstance(p, dict) and p.get("connected") and p.get("mac"):
+                pads[str(p["mac"]).upper()] = p
+        jobs = []
+        with self._lk:
+            if self._closed:
+                return
+            if why_quiet:
+                self._busy_at = now
+            for mac, p in pads.items():
+                if mac not in self._connected:
+                    self._connected[mac] = {"since": now, "name": p.get("name"), "entry": dict(p)}
+                    jobs.append(("event", {"mac": mac, "name": p.get("name"), "event": "connected"}))
+                else:
+                    self._connected[mac].update(name=p.get("name") or self._connected[mac]["name"], entry=dict(p))
+            for mac in [m for m in self._connected if m not in pads]:
+                rec = self._connected.pop(mac)
+                held = now - rec["since"]
+                skip = self._skip_reason(mac, held, now, why_quiet)
+                row = {"mac": mac, "name": rec["name"], "event": "disconnected", "connected_s": round(held, 1)}
+                if skip:
+                    row["capture"] = skip
+                else:
+                    row["capture"] = "saved"
+                    self._last_capture = now
+                    jobs.append(("capture", {"kind": "disconnect", "mac": mac, "name": rec["name"],
+                                             "connected_s": round(held, 1), "pad_last_status": rec["entry"]}))
+                jobs.append(("event", row))
+        self._dispatch(jobs)
+
+    def forgetting(self, mac):
+        """Studio 里点了「忘掉」这只手柄：接下来这只手柄的断开是人点的，不抓。"""
+        with self._lk:
+            self._forgot[str(mac or "").upper()] = self.clock()
+
+    def job_failed(self, code, mac=None, name=None, step=None, msg=None, raw=None):
+        """配对向导失败（PadOps._fail 调）：只抓「连不上」那一类。"""
+        if self.dir is None or code not in CAPTURE_CODES:
+            return
+        now = self.clock()
+        with self._lk:
+            if self._closed:
+                return
+            if self._last_capture is not None and now - self._last_capture < RATE_S:
+                return
+            self._last_capture = now
+        info = {"kind": str(code), "mac": str(mac).upper() if mac else None, "name": name,
+                "failure": {"code": code, "step": step, "msg": msg, "raw": (str(raw)[-2000:] if raw else None)}}
+        self._dispatch([("capture", info)])
+
+    def close(self, wait_s=CLOSE_WAIT_S):
+        """Studio 关的时候：不再记新的；已经在写的最多等 wait_s 秒（小助手还在跑的不等，它写完照样存）。"""
+        with self._lk:
+            self._closed = True
+            ev, threads = self._ev_thread, list(self._threads)
+        end = time.monotonic() + wait_s
+        if ev is not None:
+            self._ev_q.put(None)
+            ev.join(max(0.0, end - time.monotonic()))
+        for t in threads:
+            t.join(max(0.0, end - time.monotonic()))
+
+    # ---------------- 内部 ----------------
+
+    def _quiet(self):
+        if self.quiet is None:
+            return None
+        try:
+            return self.quiet()
+        except Exception:  # noqa: BLE001 —— 判断不了就当不安静：多抓一份比漏抓好
+            return None
+
+    def _skip_reason(self, mac, held, now, why_quiet):
+        if held < MIN_CONNECTED_S:
+            return f"连了不到 {MIN_CONNECTED_S:g} 秒"
+        at = self._forgot.get(mac)
+        if at is not None and now - at < FORGET_QUIET_S:
+            return "Studio 里点了忘掉"
+        if why_quiet:
+            return why_quiet
+        if self._busy_at is not None and now - self._busy_at < BUSY_GRACE_S:
+            return "刚搜索 / 配对完"
+        if self._last_capture is not None and now - self._last_capture < RATE_S:
+            return f"{RATE_S:g} 秒内已经存过一份"
+        return None
+
+    def _dispatch(self, jobs):
+        for kind, info in jobs:
+            if kind == "event":
+                info = {"time": self._stamp(), **info}
+                self._run_event(info)
+            else:
+                info = {"wall": self.wall(), **info}
+                info["studio"] = self._context()
+                self._spawn_capture(info)
+
+    def _run_event(self, row):
+        if self._events_async is not None:
+            self._events_async(lambda: self._append_event(row))
+            return
+        with self._lk:
+            if self._closed:
+                return
+            if self._ev_thread is None:
+                self._ev_thread = threading.Thread(target=self._event_loop, name="pad-diag-events", daemon=True)
+                self._ev_thread.start()
+            self._ev_q.put(row)
+
+    def _event_loop(self):
+        while True:
+            row = self._ev_q.get()
+            if row is None:
+                return
+            self._append_event(row)
+
+    def _spawn_capture(self, info):
+        if self._spawn is not None:
+            self._spawn(lambda: self._capture(info), "pad-diag")
+            return
+        t = threading.Thread(target=self._capture, args=(info,), name="pad-diag", daemon=True)
+        with self._lk:
+            self._threads = {x for x in self._threads if x.is_alive()} | {t}
+        t.start()
+
+    def _context(self):
+        if self.context is None:
+            return None
+        try:
+            return self.context()
+        except Exception as e:  # noqa: BLE001
+            return {"error": f"{type(e).__name__}: {e}"}
+
+    def _stamp(self, wall=None):
+        return time.strftime("%Y-%m-%d %H:%M:%S %z", time.localtime(self.wall() if wall is None else wall))
+
+    def _append_event(self, row):
+        try:
+            with self._file_lk:
+                self.dir.mkdir(parents=True, exist_ok=True)
+                path = self.dir / EVENTS
+                try:
+                    lines = path.read_text(encoding="utf-8").splitlines()
+                except FileNotFoundError:
+                    lines = []
+                lines.append(json.dumps(row, ensure_ascii=False))
+                lines = [x for x in lines if x.strip()][-KEEP_EVENTS:]
+                tmp = path.with_name(f".{EVENTS}.tmp")
+                tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                os.replace(tmp, path)
+        except Exception as e:  # noqa: BLE001 —— 只是记录：写不进去记一行日志就算了
+            self.log.warn("手柄连接记录写不进去", cat="手柄", raw=f"{type(e).__name__}: {e}")
+
+    def _call_helper(self, mac):
+        h = self.helper
+        if h is None:
+            return None, "Studio 没配小助手"
+        try:
+            if not h.available():
+                return None, "小助手不可用（没装，或者 sudo 没放行）"
+            ok, result, detail = h.pad_diag("Studio", mac=mac, timeout=HELPER_TIMEOUT_S)
+        except Exception as e:  # noqa: BLE001
+            return None, f"调小助手出错：{type(e).__name__}: {e}"
+        if result == "bad_verb":
+            return None, "小助手太旧，不认 pad-diag（重装 deploy/install.sh）"
+        if not isinstance(detail, dict):
+            return None, f"小助手没回结果：{result}"
+        return detail, None if ok else f"小助手回的是 {result}"
+
+    def _capture(self, info):
+        try:
+            self._capture_inner(info)
+        except Exception as e:  # noqa: BLE001 —— 后台线程不能悄悄死，也不能影响手柄
+            self.log.error("存手柄现场时 Studio 出错", cat="手柄", raw=f"{type(e).__name__}: {e}", exc=True)
+
+    def _capture_inner(self, info):
+        diag, why = self._call_helper(info.get("mac"))
+        wall = info.pop("wall")
+        rec = {"schema": SCHEMA, "time": self._stamp(wall), "wall": wall, **info}
+        if "connected_s" in rec:
+            rec["connected_text"] = duration_text(rec["connected_s"])
+        rec["pad_diag"] = diag
+        rec["pad_diag_error"] = why
+        name = self._save(rec, wall)
+        if info["kind"] == "disconnect":
+            head = f"手柄断开了（连了 {rec['connected_text']}）"
+        else:
+            head = f"手柄配对没成功（{(info.get('failure') or {}).get('msg') or info['kind']}）"
+        if diag is not None:
+            self.log.info(f"{head}，蓝牙和手柄日志已存：{name}", cat="手柄", dedup=False,
+                          raw=why, hint="导出诊断包会带上；也可以直接看 Studio 的 state/pad-diag/")
+        else:
+            self.log.warn(f"{head}，没抓到蓝牙和手柄日志（{why}），Studio 这边知道的已存：{name}", cat="手柄",
+                          dedup=False)
+
+    def _save(self, rec, wall):
+        with self._file_lk:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            base = time.strftime("%Y%m%d-%H%M%S", time.localtime(wall)) + "-" + (_SAFE.sub("_", rec["kind"]) or "x")
+            path, n = self.dir / f"{base}.json", 1
+            while path.exists():
+                n += 1
+                path = self.dir / f"{base}-{n}.json"
+            tmp = path.with_name(f".{path.name}.tmp")
+            tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+            os.replace(tmp, path)
+            files = sorted(self.dir.glob("*.json"), key=lambda p: (p.stat().st_mtime, p.name))
+            for old in files[:-KEEP_FILES]:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+            return path.name
+
+
+def recent_files(state_dir, count=5, max_bytes=2 * 1024 * 1024):
+    """诊断包用：最近几份现场（按时间新的在前，总大小不超过 max_bytes）和 events.jsonl。"""
+    if not state_dir:
+        return []
+    d = Path(state_dir) / DIR_NAME
+    try:
+        files = sorted(d.glob("*.json"), key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+    except OSError:
+        return []
+    out, total = [], 0
+    events = d / EVENTS
+    if events.is_file():
+        out.append(events)
+        total += events.stat().st_size
+    for p in files[:count]:
+        try:
+            size = p.stat().st_size
+        except OSError:
+            continue
+        if total + size > max_bytes:
+            break
+        out.append(p)
+        total += size
+    return out
