@@ -537,15 +537,81 @@ class ActionServiceTest(test_models.LibraryTest):
         self.assertFalse(self.sent('robot.setSkill'))
         self.assertEqual({v['why'] for v in self.auto_record().values()}, {'already'})
 
-    async def test_old_record_without_auto_is_not_installed(self):
-        # 升级前就放进库的（旧 .bundled.json 没有 auto）：分不清用户是不是故意没装，不自动装
-        await self.auto_service().view()
+    # ── 2026.11.27 / 11.28 写的旧记录（没有 auto）：库里还在、没登记的也自动装一次 ──────
+
+    async def old_record(self, before=None):
+        """照 2026.11.27 / 11.28 的样子：出厂动作只放进库；before(service) 模拟当时在页面上手动做过的事；记录里没有 auto。"""
+        self.service = self.bundled_service(self.bundled_dir())
+        actions = {a['suggest']['name']: a for a in (await self.service.view())['actions']}
+        if before is not None:
+            await before(actions)
         mark = self.state / 'models/actions/.bundled.json'
         mark.write_text(json.dumps({'seeded': json.loads(mark.read_text(encoding='utf-8'))['seeded']}), encoding='utf-8')
+        return actions
+
+    async def test_old_record_still_in_library_installs_once(self):
+        await self.old_record()
         self.service = self.auto_service()
         self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+        self.assertEqual({k: (v['state'], v['why']) for k, v in self.auto_record().items()},
+                         {'crouch': ('done', 'installed'), 'idle_chest': ('done', 'installed')})
+        self.assertFalse(self.sent('pad.bind'))
+        count = len(self.sent('robot.setSkill'))
+        self.service = self.auto_service()                   # Studio 重启：不再装
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(len(self.sent('robot.setSkill')), count)
+
+    async def test_old_record_is_adopted_once_and_waits_like_a_new_one(self):
+        await self.old_record()
+        self.runtime.torque = True                           # 站着：先只补记，不装
+        self.service = self.auto_service()
+        self.assertTrue(await self.service.auto_install_once())
+        self.assertEqual({k: (v['state'], v.get('from')) for k, v in self.auto_record().items()},
+                         {'crouch': ('pending', 'old-record'), 'idle_chest': ('pending', 'old-record')})
         self.assertFalse(self.sent('robot.setSkill'))
-        self.assertEqual(len((await self.service.view())['actions']), 2)
+        self.runtime.torque = False
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_old_record_does_not_bring_back_a_deleted_action(self):
+        async def delete_chest(actions):
+            await self.service.handle({'op': 'delete', 'id': actions['idle_chest']['id']})
+        await self.old_record(delete_chest)
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch'])
+        self.assertEqual([a['suggest']['name'] for a in (await self.service.view())['actions']], ['crouch'])
+        self.assertEqual(list(self.auto_record()), ['crouch'])
+
+    async def test_old_record_already_registered_is_left_alone(self):
+        async def install_crouch(actions):
+            await self.service.handle({'op': 'action_install', 'id': actions['crouch']['id'], 'name': 'crouch', 'duration': 3.0})
+        await self.old_record(install_crouch)
+        before = len(self.sent('robot.setSkill'))
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual([p['name'] for p in self.sent('robot.setSkill')[before:]], ['idle_chest'])
+        self.assertEqual(self.auto_record()['crouch']['why'], 'already')
+
+    async def test_old_record_then_user_uninstall_is_final(self):
+        await self.old_record()
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        actions = {a['skill']: a for a in (await self.service.view())['actions']}
+        await self.service.handle({'op': 'action_uninstall', 'id': actions['crouch']['id']})
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['idle_chest'])
+
+    async def test_old_record_with_two_copies_of_one_model_leaves_that_one_alone(self):
+        async def import_again(actions):
+            await self.import_action()                       # 同一个深蹲模型又自己导入了一份
+        await self.old_record(import_again)
+        self.service = self.auto_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['idle_chest'])
+        self.assertEqual(list(self.auto_record()), ['idle_chest'])
 
     async def test_helper_missing_updating_or_robot_offline_does_nothing(self):
         for kwargs, online in (({'helper_ok': False}, True), ({'busy': True}, True), ({}, False)):

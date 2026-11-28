@@ -44,7 +44,10 @@ BUNDLED_ACTIONS = (('crouch', '深蹲'), ('idle_chest', '抖一抖'))
 BUNDLED_MARK = '.bundled.json'
 # Studio 自己放进库的出厂动作，后台再替用户「装上」一次（跟页面上点「装上」走同一个 handle）。
 # .bundled.json 的 auto 里一个动作一条 {id, state}：pending = 还没装；done = 装成了 / 本来就装着 / 用户自己装、卸、删过，
-# 之后永远不再自动装。旧文件没有 auto（升级前放进库的）就不自动装：分不清用户是不是故意没装或卸了。
+# 之后永远不再自动装。
+# 旧文件没有 auto（2026.11.27 / 11.28 写的：那时只放进库、要手动「装上」）：里面放过的出厂动作，只要库里还有
+# 同一个模型（按 policy.onnx 的 sha256 认，正好一条）就补记成 pending，跟新记录一样自动装一次；已经登记在主程序
+# 里的在装之前就记成 done，库里已经没有的（用户删了）不放回来、不装。补记只做一次：写回时带上 auto。
 AUTO_FIRST_S = 20.0
 AUTO_MAX_S = 60.0          # 封顶一分钟：新卡走完上手清单、切到运动模式卸力后，一分钟内就该装上
 AUTO_BY = 'Studio 自动装上（随软件带的动作）'
@@ -465,7 +468,7 @@ class Models:
             marker = self.actions_dir / BUNDLED_MARK
             try:
                 self._init_actions_dir()
-                done, auto = set(), {}
+                done, auto, legacy = set(), {}, False
                 if marker.exists():
                     record = _json(marker, 64 << 10)
                     rows = record.get('seeded')
@@ -473,17 +476,23 @@ class Models:
                         raise ValueError('记录格式不对')
                     done = set(rows)
                     auto = self._auto_rows(record.get('auto'))
+                    legacy = 'auto' not in record          # 旧格式：见上面 AUTO_* 的说明
             except (OSError, ValueError, ModelError) as exc:
                 # 记录读不出来就不放：宁可少放，也别把用户删掉的又放回来
                 self._note(f'出厂动作的记录读不出来，这次不放：{exc}')
                 return
-            have = set()
+            have, owners = set(), {}
             for child in self.actions_dir.iterdir():
                 try:
                     if re.fullmatch(r'[a-f0-9]{32}', child.name) and child.is_dir() and not child.is_symlink():
-                        have.add(_json(child / META, 64 << 10).get('sha256'))
+                        meta = _json(child / META, 64 << 10)
+                        have.add(meta.get('sha256'))
+                        if meta.get('kind') == 'action':
+                            owners.setdefault(meta.get('sha256'), []).append(child.name)
                 except (OSError, ValueError, RecursionError):
                     continue
+            if legacy:
+                self._adopt_legacy(marker, done, auto, owners)
             for key, title in BUNDLED_ACTIONS:
                 package = self.bundled / (key + '.zip')
                 if key in done or not package.is_file():
@@ -501,6 +510,31 @@ class Models:
                     _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
                 except (ModelError, OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
                     self._note(f'出厂动作「{title}」没放进动作库：{exc}')
+
+    def _adopt_legacy(self, marker, done, auto, owners):
+        """旧记录里放过的出厂动作补记成 pending（库里还有、正好一条同模型的）；写回带 auto，只补这一次。"""
+        for key, title in BUNDLED_ACTIONS:
+            package = self.bundled / (key + '.zip')
+            if key not in done or key in auto or not package.is_file():
+                continue
+            try:
+                with zipfile.ZipFile(package) as z:
+                    digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
+            except (OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+                self._note(f'出厂动作「{title}」读不出来，旧记录这次不补：{exc}')
+                return
+            ids = owners.get(digest, [])
+            if len(ids) == 1:
+                auto[key] = {'id': ids[0], 'state': 'pending', 'from': 'old-record'}
+                self._note(f'出厂动作「{title}」还在动作库里：没登记的话，鸭子卸力停在运动模式时自动装上一次')
+            elif ids:
+                # 库里有好几条同一个模型：分不清哪条是 Studio 放的，不自动装
+                self._note(f'动作库里有 {len(ids)} 条「{title}」的同一个模型，不自动装，需要的话在动作页手动「装上」')
+        try:
+            _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
+        except OSError as exc:
+            # 没写进去：下次启动再补一次，结果一样
+            self._note(f'出厂动作的自动装上记录没写进去：{exc}')
 
     def _note(self, text):
         if self.log:
