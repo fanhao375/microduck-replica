@@ -27,7 +27,7 @@ class DiagWorld(World):
         super().__init__(root)
         self.units_present = {"bluetooth.service", "aic-bluetooth.service", "btd.service", "padd.service", "configd.service"}
         self.replies = {}          # argv 前几个词 → (rc, out, err) 或 一个可调用（拿 argv、回 (rc, out, err)）
-        for exe in ("/usr/bin/bluetoothctl", "/usr/sbin/rfkill", "/usr/bin/hciconfig", "/usr/sbin/iw"):
+        for exe in ("/usr/bin/bluetoothctl", "/usr/sbin/rfkill", "/usr/bin/hciconfig", "/usr/sbin/iw", "/usr/bin/dmesg"):
             self.path(exe).parent.mkdir(parents=True, exist_ok=True)
             self.path(exe).write_text("", encoding="utf-8")
         self.path("/proc").mkdir(parents=True, exist_ok=True)
@@ -70,6 +70,9 @@ class DiagWorld(World):
             return 0, "hci0:\tType: Primary  Bus: UART\n\tUP RUNNING\n", ""
         if name == "iw":
             return 0, "phy#0\n\tInterface wlan0\n\t\ttype managed\n", ""
+        if name == "dmesg":
+            rows = [f"[{i:5d}.000000] Bluetooth: hci0: event #{i}" for i in range(400)]
+            return 0, "[    0.000000] Booting Linux\n" + "\n".join(rows) + "\n[  401.000000] audit: x\n", ""
         return super().run(argv)
 
 
@@ -202,6 +205,49 @@ class PadDiagTest(unittest.TestCase):
             self.assertIn("总时限", self.cmd(d, *prefix)[0]["skipped"])
         self.assertTrue(self.cmd(d, "journalctl", "-k")[0]["ok"])
 
+    def test_kernel_journal_ok_does_not_run_dmesg(self):
+        self.w.replies[("journalctl", "-k")] = (0, "2026-11-29T12:00:00+0800 duck kernel: audit: nothing\n", "")
+        code, d, _ = self.call({"mac": MAC})
+        self.assertEqual(self.cmd(d, "journalctl", "-k")[0]["out"], [])      # 有内容、只是没有相关的行：不兜底
+        self.assertEqual(self.cmd(d, "dmesg"), [])
+        self.assertFalse(any(c[0] == "dmesg" for c in self.w.calls))
+
+    def test_dmesg_fallback_when_kernel_journal_fails(self):
+        self.w.replies[("journalctl", "-k")] = (1, "", "No journal files were found.")
+        code, d, _ = self.call({"mac": MAC})
+        self.assertEqual(code, H.EXIT_OK)
+        row = self.cmd(d, "dmesg")[0]
+        self.assertTrue(row["ok"])
+        self.assertEqual(row["fallback"], "dmesg 兜底：journalctl -k 失败了")
+        self.assertEqual(len(row["out"]), H.PAD_DIAG_KERNEL_LINES)
+        self.assertTrue(all("hci0" in x for x in row["out"]))
+        self.assertTrue(row["out"][-1].endswith("event #399"))
+        self.assertEqual(row["dropped_lines"], 100)
+        self.assertIn((["dmesg"], 5.0), self.w.run_timeouts)
+        self.assertTrue(self.cmd(d, "bluetoothctl", "show")[0]["ok"])        # 后面的照跑
+
+    def test_dmesg_fallback_when_kernel_journal_is_empty(self):
+        for out in ("", "-- No entries --\n"):          # journalctl 没有内容时自己印一行 -- No entries --
+            self.w.replies[("journalctl", "-k")] = (0, out, "")
+            code, d, _ = self.call({"mac": MAC})
+            row = self.cmd(d, "dmesg")[0]
+            self.assertEqual(row["fallback"], "dmesg 兜底：journalctl -k 过滤前就是空的", repr(out))
+            self.assertTrue(row["ok"])
+
+    def test_dmesg_missing_or_timing_out_is_recorded(self):
+        self.w.replies[("journalctl", "-k")] = (1, "", "boom")
+        self.w.path("/usr/bin/dmesg").unlink()
+        code, d, _ = self.call({"mac": MAC})
+        row = self.cmd(d, "dmesg")[0]
+        self.assertTrue(row["skipped"].startswith("没有这个命令"))
+        self.assertIn("兜底", row["fallback"])
+        self.w.path("/usr/bin/dmesg").write_text("", encoding="utf-8")
+        self.w.replies[("dmesg",)] = (127, "", "TimeoutExpired: Command timed out after 5 seconds")
+        code, d, _ = self.call({"mac": MAC})
+        row = self.cmd(d, "dmesg")[0]
+        self.assertEqual((code, row["ok"], row["timed_out"]), (H.EXIT_OK, False, True))
+        self.assertTrue(self.cmd(d, "iw", "dev")[0]["ok"])
+
     def test_runs_in_any_state(self):
         """总线被 Studio 占着、另一个小助手操作拿着锁、正在更新：只读，照样能调。"""
         self.w.open_session()
@@ -212,7 +258,7 @@ class PadDiagTest(unittest.TestCase):
         self.assertEqual((code, d["result"]), (H.EXIT_OK, "pad_diag"))
 
     def test_bin_table_has_the_new_commands(self):
-        for name in ("bluetoothctl", "rfkill", "hciconfig", "iw", "journalctl", "systemctl"):
+        for name in ("bluetoothctl", "rfkill", "hciconfig", "iw", "dmesg", "journalctl", "systemctl"):
             self.assertTrue(H.BIN[name].startswith("/usr/"), name)
         self.assertIn("pad-diag", H.VERBS)
 

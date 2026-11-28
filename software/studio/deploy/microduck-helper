@@ -19,7 +19,8 @@
                                                        （/var/lib/robot/weird-ble 板上会先停 btd、重开蓝牙）
   pad-forget     {"by": str, "mac": str}             跑官方 /usr/local/bin/robotctl pad forget MAC
   pad-diag       {"by": 可选, "mac": 可选}           只读：手柄断开 / 连不上时抓蓝牙和手柄的现场（journalctl、bluetoothctl、
-                                                       rfkill、hciconfig、iw、systemctl show），每条单独限时，总输出 ≤ 300 KB；
+                                                       rfkill、hciconfig、iw、systemctl show；journalctl -k 不行时退回 dmesg），
+                                                       每条单独限时，总输出 ≤ 300 KB；
                                                        不拿锁、不写文件、不覆盖 last-result
   wifi-hotspot-down {"by": str, "ssid": 可选}        先写 Studio 连接窗口（90 秒，netcheck 不插手），
                                                       再 nmcli connection down Microduck-Hotspot，最多等 10 秒
@@ -3012,7 +3013,7 @@ def verb_pad_forget(op, args):
 # ---------------------------------------------------------------------------
 # pad-diag（只读）：手柄断开 / 连不上的那一刻，Studio 让小助手把蓝牙和手柄的现场抓下来。
 # 手柄连久了断开、再连连不上这类问题，事后重启就没了证据。这里只读：journalctl、bluetoothctl show / info、
-# rfkill、hciconfig、iw、systemctl show、/proc。不拿锁、不写文件（record=False，不覆盖 last-result），任何模式都能调。
+# rfkill、hciconfig、iw、systemctl show、/proc（journalctl -k 失败或空时退回 dmesg）。不拿锁、不写文件（record=False，不覆盖 last-result），任何模式都能调。
 # 每条命令单独限时、单独记成败，一条失败不影响别的；总时限到了后面的记「没跑」；总输出有上限。
 #
 # 单元名照主程序源码（microduck-hd1910/firmware）：padd.service（padd/systemd）、btd.service（btd/systemd）、
@@ -3026,12 +3027,13 @@ PAD_DIAG_SINCE = "--since=-15min"
 PAD_DIAG_UNIT_LINES = 300
 PAD_DIAG_KERNEL_LINES = 300
 PAD_DIAG_KERNEL_RE = re.compile(r"bluetooth|hci|aic|wlan|wifi|sdio|mmc|rfkill|cfg80211|ieee80211", re.I)
-PAD_DIAG_TIMEOUT = {"systemctl": 5.0, "journalctl": 8.0, "bluetoothctl": 6.0, "rfkill": 5.0, "hciconfig": 5.0, "iw": 5.0}
-PAD_DIAG_OPTIONAL = ("bluetoothctl", "rfkill", "hciconfig", "iw")      # 镜像上不一定装：没有就记「没有这个命令」
+PAD_DIAG_TIMEOUT = {"systemctl": 5.0, "journalctl": 8.0, "bluetoothctl": 6.0, "rfkill": 5.0, "hciconfig": 5.0, "iw": 5.0,
+                    "dmesg": 5.0}
+PAD_DIAG_OPTIONAL = ("bluetoothctl", "rfkill", "hciconfig", "iw", "dmesg")   # 镜像上不一定装：没有就记「没有这个命令」
 PAD_DIAG_BUDGET_S = 60.0
 PAD_DIAG_LIMIT = 300 * 1024
 BIN.update({"bluetoothctl": "/usr/bin/bluetoothctl", "rfkill": "/usr/sbin/rfkill",
-            "hciconfig": "/usr/bin/hciconfig", "iw": "/usr/sbin/iw"})
+            "hciconfig": "/usr/bin/hciconfig", "iw": "/usr/sbin/iw", "dmesg": "/usr/bin/dmesg"})
 
 
 def _lines(text, keep=None):
@@ -3068,6 +3070,9 @@ class PadDiag:
         lines = _lines(out)
         if filt is not None:
             lines = [line for line in lines if filt.search(line)]
+        if filt is not None:
+            # 过滤前有几行（0 = 这条什么都没拿到；journalctl 自己印的「-- No entries --」这类不算）
+            row["raw_lines"] = sum(1 for x in _lines(out) if not (x.startswith("-- ") and x.endswith(" --")))
         total = len(lines)
         if keep is not None:
             lines = lines[-keep:]
@@ -3129,8 +3134,15 @@ def verb_pad_diag(op, args):
             continue
         commands.append(d.run(["journalctl", "-u", unit, PAD_DIAG_SINCE, "-n", str(PAD_DIAG_UNIT_LINES),
                                "--no-pager", "-o", "short-iso-precise"]))
-    commands.append(d.run(["journalctl", "-k", PAD_DIAG_SINCE, "-n", "5000", "--no-pager", "-o", "short-iso-precise"],
-                          keep=PAD_DIAG_KERNEL_LINES, filt=PAD_DIAG_KERNEL_RE))
+    kernel = d.run(["journalctl", "-k", PAD_DIAG_SINCE, "-n", "5000", "--no-pager", "-o", "short-iso-precise"],
+                   keep=PAD_DIAG_KERNEL_LINES, filt=PAD_DIAG_KERNEL_RE)
+    commands.append(kernel)
+    if not kernel.get("ok") or not kernel.get("raw_lines"):
+        # journald 不收内核日志、或者这条失败了：退回 dmesg（整个开机以来的，时间是开机后秒数，对照 uptime）
+        why = "journalctl -k 失败了" if not kernel.get("ok") else "journalctl -k 过滤前就是空的"
+        row = d.run(["dmesg"], keep=PAD_DIAG_KERNEL_LINES, filt=PAD_DIAG_KERNEL_RE)
+        row["fallback"] = f"dmesg 兜底：{why}"
+        commands.append(row)
     commands.append(d.run(["bluetoothctl", "show"]))
     if mac:
         commands.append(d.run(["bluetoothctl", "info", mac]))

@@ -33,10 +33,10 @@ CLOSE_WAIT_S = 2.0
 DIR_NAME = "pad-diag"
 EVENTS = "events.jsonl"
 SCHEMA = "microduck-pad-diag/1"
-# 配对向导里「连不上」这一类失败才抓；没进配对状态、人点了停下、权限、手柄正在走这类不抓
+# 配对向导里「连不上」这一类失败才抓（含搜不到 not_found）；人点了停下、权限、手柄正在走、附近只有不像手柄的设备这类不抓
 CAPTURE_CODES = frozenset(("not_connected", "no_input", "timeout", "rejected", "auth_failed", "key_missing",
                            "le_abort", "dhkey", "no_adapter", "powered_off", "bluez_down", "rfkill",
-                           "padd_down", "agent", "other"))
+                           "padd_down", "agent", "other", "not_found"))   # not_found：「再连连不上」可能就是搜不到
 _SAFE = re.compile(r"[^0-9A-Za-z_-]+")
 
 
@@ -71,11 +71,47 @@ class PadDiagLog:
         self._busy_at = None            # 最近一次看到「正在搜索 / 配对」的时间
         self._last_capture = None
         self._closed = False
+        self._said = set()              # 入口出过的错：同一种只记一次
 
-    # ---------------- PadOps 调的（不做 IO、不阻塞） ----------------
+    # ---------------- PadOps 调的（不做 IO、不阻塞、绝不往外抛） ----------------
+    # 这三个在手柄后端的状态轮询、忘掉、配对失败里直接调：出了错只记一条日志（同一种错只记一次）就返回，
+    # 不能打断手柄后端自己的逻辑。
 
     def observe(self, status):
         """configd pad.status 换了一份新的（PadOps 刚放进 _status 的那份）。只认真拿到的状态，读不到不算断开。"""
+        try:
+            self._observe(status)
+        except Exception as e:  # noqa: BLE001
+            self._oops("observe", e)
+
+    def forgetting(self, mac):
+        """Studio 里点了「忘掉」这只手柄：接下来这只手柄的断开是人点的，不抓。"""
+        try:
+            with self._lk:
+                self._forgot[str(mac or "").upper()] = self.clock()
+        except Exception as e:  # noqa: BLE001
+            self._oops("forgetting", e)
+
+    def job_failed(self, code, mac=None, name=None, step=None, msg=None, raw=None):
+        """配对向导失败（PadOps._fail 调）：只抓「连不上」那一类。"""
+        try:
+            self._job_failed(code, mac, name, step, msg, raw)
+        except Exception as e:  # noqa: BLE001
+            self._oops("job_failed", e)
+
+    def _oops(self, where, e):
+        key = f"{where}: {type(e).__name__}: {e}"[:200]
+        try:
+            with self._lk:
+                if key in self._said:
+                    return
+                self._said.add(key)
+            self.log.error("手柄现场记录出错（手柄本身不受影响）", cat="手柄", raw=key, exc=True, dedup=False,
+                           hint="这是 Studio 的问题；同一种错只记这一次")
+        except Exception:  # noqa: BLE001 —— 连日志都记不了也不能往外抛
+            pass
+
+    def _observe(self, status):
         if self.dir is None or not isinstance(status, dict):
             return
         now = self.clock()
@@ -111,13 +147,7 @@ class PadDiagLog:
                 jobs.append(("event", row))
         self._dispatch(jobs)
 
-    def forgetting(self, mac):
-        """Studio 里点了「忘掉」这只手柄：接下来这只手柄的断开是人点的，不抓。"""
-        with self._lk:
-            self._forgot[str(mac or "").upper()] = self.clock()
-
-    def job_failed(self, code, mac=None, name=None, step=None, msg=None, raw=None):
-        """配对向导失败（PadOps._fail 调）：只抓「连不上」那一类。"""
+    def _job_failed(self, code, mac, name, step, msg, raw):
         if self.dir is None or code not in CAPTURE_CODES:
             return
         now = self.clock()

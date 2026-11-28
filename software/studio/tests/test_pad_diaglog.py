@@ -265,6 +265,48 @@ class DisconnectTest(Base):
         self.assertEqual(len(self.events()), 2)
 
 
+class NeverRaisesTest(Base):
+    """三个入口在手柄后端的路径里直接调：喂什么都不能往外抛，出错只记一条日志（同一种只记一次）。"""
+
+    BAD = [None, "connected", 5, [], {"pads": {"a": 1}}, {"pads": "abc"}, {"pads": 5}, {"pads": [None, 5, "x"]},
+           {"pads": [{"name": "no mac", "connected": True}]}, {"pads": [{"mac": XBOX, "connected": "yes"}]},
+           {"pads": [{"mac": 123, "connected": 1}]}, {"pads": [{"mac": ["x"], "connected": True, "name": 7}]},
+           {"pads": [{"mac": XBOX, "connected": None}]}, {"driver": None, "pads": None}]
+
+    def errors(self):
+        return [e for e in self.log.recent(limit=200, min_level="warn") if e["msg"].startswith("手柄现场记录出错")]
+
+    def test_malformed_status_never_raises(self):
+        for st in self.BAD:
+            self.rec.observe(st)
+            self.clock.t += 20
+        self.rec.observe(status())          # 之后还能正常工作
+        self.connect_for(30)
+        self.assertTrue(any(n.endswith("-disconnect.json") for n in self.captures()))
+
+    def test_odd_arguments_never_raise(self):
+        class Nasty:
+            def __str__(self):
+                raise RuntimeError("no str")
+        for mac in (None, 5, Nasty(), ["x"]):
+            self.rec.forgetting(mac)
+        for code in (None, ["unhashable"], {"a": 1}, 5):
+            self.rec.job_failed(code, mac=Nasty())
+        self.rec.job_failed("no_input", mac=Nasty(), raw=Nasty())
+
+    def test_internal_errors_are_logged_once(self):
+        def boom():
+            raise ValueError("clock broke")
+        self.rec.clock = boom
+        for _ in range(3):
+            self.rec.observe(status((XBOX, "x", True)))
+            self.rec.forgetting(XBOX)
+            self.rec.job_failed("no_input", mac=XBOX)
+        errs = self.errors()
+        self.assertEqual(len(errs), 3)          # observe / forgetting / job_failed 各一条
+        self.assertTrue(all(e["cat"] == "手柄" for e in errs))
+
+
 class PairFailTest(Base):
     def test_connect_failures_are_captured(self):
         self.rec.job_failed("no_input", mac=XBOX.lower(), name="Xbox", step="padd", msg="连上了，但 padd 没认到", raw="r")
@@ -277,10 +319,19 @@ class PairFailTest(Base):
         self.assertEqual(self.helper.calls[0][1], XBOX)
         self.assertIn(f"手柄配对没成功（连上了，但 padd 没认到），蓝牙和手柄日志已存：{files[0]}", self.logs())
 
-    def test_cancel_and_not_in_pairing_mode_are_not_captured(self):
-        for code in ("cancelled", "not_found", "not_found_pad", "driving", "ambiguous", "permission", "wrong_input"):
+    def test_cancel_and_other_not_connection_failures_are_not_captured(self):
+        for code in ("cancelled", "not_found_pad", "driving", "ambiguous", "permission", "wrong_input"):
             self.rec.job_failed(code, mac=XBOX)
         self.assertEqual(self.captures(), [])
+
+    def test_not_found_is_captured_and_rate_limited(self):
+        """「再连连不上」可能表现为搜不到手柄：抓；60 秒限流照样管着。"""
+        self.rec.job_failed("not_found", mac=None, step="pair", msg="没找到在配对状态的手柄")
+        self.clock.t += 10
+        self.rec.job_failed("not_found", mac=None)
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("-not_found.json"))
 
     def test_shares_the_60s_limit_with_disconnects(self):
         self.rec.job_failed("not_connected", mac=XBOX)
@@ -405,6 +456,24 @@ class PadOpsHookTest(PadTestBase):
         self.assertEqual(rec["studio"]["wizard"]["state"], "failed")
         self.ops._fail(self.ops._job_id, None, "cancelled")
         self.assertEqual(len(self.captures()), 1)
+
+    def test_recorder_blowing_up_does_not_touch_the_pad_backend(self):
+        """记录器内部必抛异常：feed_robot / _poll_status / 忘掉 / 配对失败照常工作，状态照样更新。"""
+        def boom(*a, **kw):
+            raise RuntimeError("recorder broke")
+        self.ops.padlog._observe = boom
+        self.ops.padlog._job_failed = boom
+        self.ops.padlog.clock = boom            # forgetting 里读时钟 → 抛
+        self.feed((XBOX, "Xbox", True))
+        self.assertEqual(self.ops.onboard_view()["active"]["mac"], XBOX)
+        self.cfg.connect_pad(PRO, "Pro", connected=True)
+        self.assertEqual(self.ops._poll_status()["pads"][0]["mac"], PRO)
+        self.assertEqual(self.ops.onboard_view()["active"]["mac"], PRO)
+        self.ops._fail(self.ops._job_id, "padd", "no_input", "x")
+        self.assertEqual(self.ops.wiz["state"], "failed")
+        self.cfg.status["pads"] = []
+        self.assertEqual(self.ops.handle({"op": "forget", "mac": PRO}), {"removed": True})
+        self.assertEqual(self.ops.onboard_view()["pads"], [])
 
     def test_closing_is_quiet(self):
         self.feed((XBOX, "Xbox", True))
