@@ -599,6 +599,9 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         if not power[kind]:
             # 关着：不去碰这个服务，页面显示「已关闭」
             return JSONResponse({"ok": True, "data": {"power": "off"}}, headers=headers)
+        if sensor_auto is not None and sensor_auto.missing()[kind]:
+            # 没扫到、服务停着：也不去碰，页面显示「没扫到」，和「已关闭」分开
+            return JSONResponse({"ok": True, "data": {"power": "absent"}}, headers=headers)
         try:
             data = await getattr(sensors, kind)()
             data["power"] = "on"

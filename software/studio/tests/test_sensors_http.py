@@ -154,9 +154,13 @@ class PowerStub:
 
     def __init__(self):
         self.state, self.calls = {'camera': True, 'tof': True}, []
+        self.lost = {'camera': False, 'tof': False}
 
     def power(self):
         return dict(self.state)
+
+    def missing(self):
+        return dict(self.lost)
 
     def view(self):
         return None
@@ -187,6 +191,19 @@ class SensorPowerHttp(SensorHttp):
         self.assertEqual((status, result['data']), (200, {'power': 'off'}))
         status, _, result = await self.call('GET', '/api/camera', headers=headers)
         self.assertEqual(result['data']['power'], 'on')
+
+    async def test_not_found_reads_say_absent_and_do_not_touch_the_service(self):
+        # 没扫到、服务停着，和「你关的」分开
+        headers = await self.login()
+        self.power.lost = {'camera': True, 'tof': True}
+        with patch.object(self.sensors, 'tof', side_effect=AssertionError('没扫到不该去读 ToF')), \
+                patch.object(self.sensors, 'camera', side_effect=AssertionError('没扫到不该去读摄像头')):
+            for path in ('/api/tof', '/api/camera'):
+                status, _, result = await self.call('GET', path, headers=headers)
+                self.assertEqual((status, result['data']), (200, {'power': 'absent'}))
+        self.power.state['tof'] = False                       # 你关的优先
+        status, _, result = await self.call('GET', '/api/tof', headers=headers)
+        self.assertEqual(result['data'], {'power': 'off'})
 
     async def test_switch_needs_session_origin_and_a_known_kind(self):
         status, _, _ = await self.call('POST', '/api/sensors/power', {'kind': 'tof', 'on': False}, {'Origin': self.origin})

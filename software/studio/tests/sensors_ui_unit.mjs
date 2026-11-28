@@ -367,3 +367,15 @@ test('a switched-off camera or ToF shows as off and reads nothing', async () => 
   reader.start(); await tick(); reader.stop();
   assert.deepEqual(seen, ['loading', 'off']);
 });
+test('a camera or ToF that was not found shows its own state, apart from switched off', async () => {
+  for (const band of [ui.cameraBandStatus({ power: 'absent' }), ui.tofBandStatus({ power: 'absent' })]) {
+    assert.equal(band.state, 'absent'); assert.equal(band.word, '没扫到');
+  }
+  assert.notEqual(ui.cameraBandStatus({ power: 'absent' }).word, ui.cameraBandStatus({ power: 'off' }).word);
+  const seen = [];
+  const reader = ui.createTofReader({ request: async () => ({ ok: true, data: { power: 'absent' } }), onValue: v => seen.push(v),
+    setTimeout: () => 0, clearTimeout: () => {} });
+  reader.start(); await tick(); reader.stop();
+  assert.deepEqual(seen.map(v => v.state), ['loading', 'absent']);
+  assert.match(seen[1].reason, /没扫到 ToF/);
+});

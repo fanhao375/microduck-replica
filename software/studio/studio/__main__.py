@@ -200,7 +200,8 @@ def main(argv=None):
                       camera_signaling_port=a.camera_signaling_port, camera_addr=a.camera_socket)
     from .sensors_auto import SensorAuto
     # 开机自动用上摄像头和 ToF：接了才切。台架模式（电脑上调舵机）没有这回事
-    sensor_auto = None if a.bench else SensorAuto(log, state_dir, root=a.dev_duck_root or "/")
+    sensor_auto = None if a.bench else SensorAuto(log, state_dir, root=a.dev_duck_root or "/",
+                                                  tof_probe=sensors.tof if a.tof != "none" else None)
     app = build_app(auth=auth, robotd=rd, log=log, web_dir=a.web_dir, duck=duck, names=names, state_dir=state_dir,
                     dev_autologin=a.dev_autologin, servo=servo, imu=imu, pad=pad, onboard=onboard, battery=battery,
                     tune=tune, net=net, commit=commit, models=models, sensors=sensors, sensor_auto=sensor_auto, ca_cert=ca_cert)
