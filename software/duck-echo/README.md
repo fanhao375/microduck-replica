@@ -4,7 +4,7 @@
 
 提示声使用安装音效库的 WAV 时长，再加 100 毫秒启动余量和 350 毫秒尾音，期间暂停收音；提示声结束后稍停再说话。每次服务启动仍默认关闭监听和听音乐。
 
-录音回放保留为单独的 `record` 命令，暂不绑定新按钮。明确需要旧复读行为时，可设置 `ECHO_REPLY_MODE=echo` 或传 `--reply-mode echo`；此时默认音调和语速提高到 1.25 倍，设为 1.0 可恢复原声。
+录音回放保留为单独的 `record` 命令，暂不绑定新按钮。明确需要旧复读行为时，可设置 `ECHO_REPLY_MODE=echo` 或传 `--reply-mode echo`；此时默认音调和语速提高到 1.25 倍，设为 1.0 可恢复原声。网页遥控页语音卡上有「复读」开关，可以随时切换：开着时没认出口令的话用鸭子声复读一遍，口令照常执行；开机按网页上存的选择，没在网页上选过才按 `ECHO_REPLY_MODE`。
 
 本轮语音和网页音乐面板已通过SSH上机，分句问题经真人复测恢复。外放音乐声学和身体动作效果仍待真人验收，软件测试不代替这两项。详见 [本轮验证](../../docs/superpowers/verification/2026-10-25-audio-interaction.md)。下文初版历史验收对应按住说话的版本。
 
@@ -14,7 +14,7 @@
 
 实际手柄为 Nintendo Switch Pro Controller，输入设备 /dev/input/event4。安装前后 robotd PID 1090、padd PID 1128 及启动时间均未变化，控制环保持 50 Hz。已设置服务 enabled，未为此重启整机；已配对手柄开机回连后，复读服务会自动检测。
 
-适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，选外接时两个口一起混入右 ADC（`--channel 1`），可以只用外接或和板载一起用。外接选项需要声卡提供 `Right PGA Mixer Line1L Switch`；没有 `Right PGA Mixer Line1R Switch` 时只接 J2。不支持网页模拟手柄的 R3。
+适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，选外接时两个口一起混入右 ADC（`--channel 1`），可以只用外接或和板载一起用。外接选项需要声卡提供 `Right PGA Mixer Line1L Switch`；没有 `Right PGA Mixer Line1R Switch` 时只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：只接 J2 时 25 dB，J2、J9 都接时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
 
 ## 听音乐与明确提问（已上机，外放与动作效果待验收）
 
@@ -85,6 +85,7 @@ journalctl -u duck-echo -n 30 --no-pager
 sudo nano /etc/default/duck-echo
 # ECHO_PITCH=1.0 为原声，1.25 为较高较快的声音。
 # ECHO_CHANNEL=1 为 Mic3R 右声道；仅硬件确实接左路时改成 0。
+# ECHO_DENOISE=off|low|moderate|high|very-high 为降噪档位；遥控页上选过的优先。
 sudo systemctl restart duck-echo
 ```
 
