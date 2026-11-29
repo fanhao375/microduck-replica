@@ -3,7 +3,7 @@ import { MicrophoneSettings } from './settings-microphone.js';
 import { TwoStep } from './confirm.js';
 
 const LABELS = { onboard:'板载麦克风', external_j2:'外接 · 仅 J2', external_j9:'外接 · 仅 J9',
-  external:'外接 · J2＋J9', both:'板载＋外接', bluetooth:'蓝牙耳机' };
+  external:'外接 · J2＋J9', both:'板载＋外接（J2＋J9）', bluetooth:'蓝牙耳机' };
 
 export function MicrophonePage({ api }) {
   const [bt, setBt] = useState(null);
@@ -14,66 +14,85 @@ export function MicrophonePage({ api }) {
   const [testBusy, setTestBusy] = useState(false);
   const [error, setError] = useState('');
   const [readError, setReadError] = useState('');
+  const [btReadError, setBtReadError] = useState('');
+  const [owned, setOwned] = useState(false);
   const [notice, setNotice] = useState('');
   const alive = useRef(true);
   const ownedTest = useRef(false);
   const running = useRef(false);
+  const btEpoch = useRef(0);   // 蓝牙操作开始时加一：之前发出的状态读取作废，以操作返回值为准
+  function own(value) { ownedTest.current = value; if (alive.current) setOwned(value); }
 
   useEffect(() => {
     alive.current = true;
-    let timer, controller, lastRenew = 0;
+    let timer, controller, btTimer, btController, lastRenew = 0;
+    // 麦克风/自测状态：平时 2 秒、自己开着自测时 0.7 秒；续期跟着它走，跟蓝牙状态互不影响
     async function refresh() {
       if (document.hidden || running.current) { timer = setTimeout(refresh, 1000); return; }
-      controller = new AbortController();
+      const mine = controller = new AbortController();
       try {
-        const [bluetooth, microphone] = await Promise.all([
-          api('/api/voice-bluetooth', undefined, 12000, controller.signal),
-          api('/api/microphone-test', undefined, 5000, controller.signal),
-        ]);
-        if (!alive.current || controller.signal.aborted) return;
-        if (!bluetooth.ok) throw Error(bluetooth.error || '无法读取语音蓝牙状态');
+        const microphone = await api('/api/microphone-test', undefined, 5000, mine.signal);
+        if (!alive.current || mine.signal.aborted) return;
         if (!microphone.ok) throw Error(microphone.error || '无法读取麦克风状态');
-        setBt(bluetooth.data); setAudio(microphone.data); setReadError('');
-        if (ownedTest.current && !microphone.data.self_test) ownedTest.current = false;
+        setAudio(microphone.data); setReadError('');
+        if (ownedTest.current && !microphone.data.self_test) own(false);
         if (ownedTest.current && Date.now() - lastRenew > 8000) {
           lastRenew = Date.now();
           const renewed = await api('/api/microphone-test', { action:'keepalive' }, 5000);
-          if (!renewed.ok) { ownedTest.current = false; throw Error(renewed.error || '复读自测已结束'); }
+          if (!renewed.ok) { own(false); throw Error(renewed.error || '复读自测已结束'); }
         }
       } catch (e) {
-        if (alive.current && !controller?.signal.aborted) {
-          setBt(null); setAudio(null); setReadError(e.message || '状态读取失败，请重试');
+        if (alive.current && !mine.signal.aborted) { setAudio(null); setReadError(e.message || '状态读取失败，请重试'); }
+      } finally {
+        if (alive.current && controller === mine) timer = setTimeout(refresh, ownedTest.current ? 700 : 2000);
+      }
+    }
+    // 蓝牙状态每次都要起一次 root 小助手：进页面、切回可见时读一次，之外 10 秒一次；操作进行中不读
+    async function refreshBt() {
+      if (document.hidden || running.current) { btTimer = setTimeout(refreshBt, 10000); return; }
+      const mine = btController = new AbortController(), epoch = btEpoch.current;
+      try {
+        const bluetooth = await api('/api/voice-bluetooth', undefined, 12000, mine.signal);
+        if (!alive.current || mine.signal.aborted || epoch !== btEpoch.current) return;
+        if (!bluetooth.ok) throw Error(bluetooth.error || '无法读取语音蓝牙状态');
+        setBt(bluetooth.data); setBtReadError('');
+      } catch (e) {
+        if (alive.current && !mine.signal.aborted && epoch === btEpoch.current) {
+          setBt(null); setBtReadError(e.message || '语音蓝牙状态读取失败，请重试');
         }
       } finally {
-        if (alive.current) timer = setTimeout(refresh, ownedTest.current ? 700 : 2000);
+        if (alive.current && btController === mine) btTimer = setTimeout(refreshBt, 10000);
       }
     }
     function stopOwned() {
       if (ownedTest.current) {
-        ownedTest.current = false;
+        own(false);
         api('/api/microphone-test', { action:'stop' }, 5000).catch(() => {});
       }
     }
     function visibility() {
       if (document.hidden) stopOwned();
-      else { clearTimeout(timer); refresh(); }
+      else {
+        clearTimeout(timer); controller?.abort(); refresh();
+        clearTimeout(btTimer); btController?.abort(); refreshBt();
+      }
     }
     document.addEventListener('visibilitychange', visibility);
-    refresh();
+    refresh(); refreshBt();
     return () => {
-      alive.current = false; clearTimeout(timer); controller?.abort();
+      alive.current = false; clearTimeout(timer); controller?.abort(); clearTimeout(btTimer); btController?.abort();
       document.removeEventListener('visibilitychange', visibility); stopOwned();
     };
   }, [api]);
 
   async function bluetooth(action, address) {
     if (running.current) return;
-    running.current = true; setBusy(action); setError(''); setNotice('');
+    running.current = true; btEpoch.current++; setBusy(action); setError(''); setNotice('');
     try {
       const result = await api('/api/voice-bluetooth', address ? { action, address } : { action }, 90000);
       if (!result.ok) throw Error(result.error || '语音蓝牙操作失败');
       if (!alive.current) return;
-      setBt(result.data);
+      setBt(result.data); setBtReadError('');
       if (action === 'scan') { setDevices(result.data.devices || []); setSearched(true); }
       else if (action === 'disconnect' || action === 'forget') {
         if (action === 'forget') setDevices(rows => rows.filter(d => d.address !== address));
@@ -98,13 +117,13 @@ export function MicrophonePage({ api }) {
       const result = await api('/api/microphone-test', { action }, 8000);
       if (!result.ok) throw Error(result.error || '复读自测未完成');
       if (action === 'start') {
-        ownedTest.current = true;
+        own(true);
         if (!alive.current) {
-          ownedTest.current = false;
+          own(false);
           api('/api/microphone-test', { action:'stop' }, 5000).catch(() => {});
           return;
         }
-      } else ownedTest.current = false;
+      } else own(false);
       if (alive.current) {
         setAudio(result.data);
         if (action === 'stop') setNotice('复读自测已停止，已恢复原来的语音设置。');
@@ -138,6 +157,7 @@ export function MicrophonePage({ api }) {
           : connected?.microphone_ready ? btSelected && capture === 'active' ? '正在接收蓝牙音频' : '通话服务已连接，等待开启收音'
           : connected?.paired ? '耳机已配对，通话麦克风未连接' : '尚未连接蓝牙麦克风'}</span>
       </div>
+      ${btReadError ? html`<p role="alert">${btReadError}</p>` : null}
       ${bt && !bt.available ? html`<p role="alert">蓝牙录音组件未就绪，请先安装组件或更新控制器软件。</p>` : null}
       ${connected ? html`<div class="voice-device-row">
         <div><strong>${connected.name}</strong><p class="num">${connected.microphone_ready ? '已配对 · 已连接 · 通话服务就绪'
@@ -168,7 +188,7 @@ export function MicrophonePage({ api }) {
       <div class="microphone-toolbar">
         <button class="btn-dark" disabled=${!!busy || testBusy || !audio || active}
           onClick=${() => selfTest('start')}>${audio?.error || capture === 'failed' ? '重试复读自测' : '开始复读自测'}</button>
-        <button class="btn-stop" disabled=${testBusy || !active}
+        <button class="btn-stop" disabled=${testBusy || !(active || owned)}
           onClick=${() => selfTest('stop')}>停止自测</button>
         <span role="status">${testBusy ? '正在切换自测状态…' : captureText}</span>
       </div>

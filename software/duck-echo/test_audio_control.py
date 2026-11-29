@@ -37,6 +37,15 @@ class ProtocolTests(unittest.TestCase):
         # 还没听过任何话：last 是空的，而不是一个空壳对象
         self.assertIsNone(status['status']['last'])
 
+    def test_failed_capture_message_mentions_headset_only_for_bluetooth_input(self):
+        self.audio.failed = True
+        for source in (None, 'onboard', 'external_j2'):
+            self.hub.routes = None if source is None else SimpleNamespace(source=source)
+            error = self.hub.status()['error']
+            self.assertEqual(error, '录音已中断，请重新开启监听或重试自测')
+        self.hub.routes = SimpleNamespace(source='bluetooth')
+        self.assertEqual(self.hub.status()['error'], '录音已中断，请重试自测或重新开启监听；蓝牙耳机需保持佩戴和连接')
+
     def test_last_command_is_reported_from_voice_without_transcript(self):
         class Voice:
             ready = SimpleNamespace(is_set=lambda: True)

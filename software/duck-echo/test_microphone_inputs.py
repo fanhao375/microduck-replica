@@ -62,11 +62,11 @@ class InputTests(unittest.TestCase):
 
     def test_only_the_configured_headset_capture_endpoint_is_accepted(self):
         config = Path(self.temp.name) / 'headset.json'
-        config.write_text(json.dumps({'address': '88:81:B9:27:AF:50', 'name': 'FreeBuds 4i'}))
-        endpoint = '/org/bluealsa/hci0/dev_88_81_B9_27_AF_50/hfpag/source'
+        config.write_text(json.dumps({'address': 'AA:BB:CC:DD:EE:01', 'name': '示例耳机'}))
+        endpoint = '/org/bluealsa/hci0/dev_AA_BB_CC_DD_EE_01/hfpag/source'
         with patch.object(inputs.subprocess, 'run', return_value=SimpleNamespace(stdout=endpoint)):
-            self.assertEqual(inputs.bluetooth_ready(config)['name'], 'FreeBuds 4i')
-        for wrong in (endpoint.replace('/source', '/sink'), endpoint.replace('AF_50', 'AF_51')):
+            self.assertEqual(inputs.bluetooth_ready(config)['name'], '示例耳机')
+        for wrong in (endpoint.replace('/source', '/sink'), endpoint.replace('EE_01', 'EE_02')):
             with patch.object(inputs.subprocess, 'run', return_value=SimpleNamespace(stdout=wrong)):
                 with self.assertRaisesRegex(RuntimeError, '未连接'): inputs.bluetooth_ready(config)
         with patch.object(inputs.subprocess, 'run', side_effect=subprocess.TimeoutExpired('bluealsa-cli', 3)):

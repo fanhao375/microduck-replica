@@ -67,7 +67,8 @@ class MicrophoneSettings:
             saved = self._saved()
             recovery = old or saved or 'onboard'
             try:
-                if source != old or force:
+                # 带着报错（例如开机退回板载）时点当前输入也发一次，相当于重试并清掉报错
+                if source != old or force or status.get('error'):
                     status = await request({'method': 'microphone', 'source': source})
                     if status.get('microphone_source') != source:
                         raise RuntimeError('声卡未确认所选输入')

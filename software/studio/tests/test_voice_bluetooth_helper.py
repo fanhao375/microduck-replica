@@ -7,13 +7,13 @@ import subprocess
 
 spec = importlib.util.spec_from_file_location('voice_bt_root', Path(__file__).resolve().parents[1]/'deploy'/'voice_bluetooth.py')
 bt = importlib.util.module_from_spec(spec); spec.loader.exec_module(bt)
-ADDRESS = '88:81:B9:27:AF:50'
+ADDRESS = 'AA:BB:CC:DD:EE:01'
 
 
 class FakeBackend(bt.Backend):
     def __init__(self, fail=False, headset=True):
         self.calls, self.saved, self.fail = [], None, fail
-        self.device = {'address':ADDRESS,'name':'FreeBuds 4i','paired':False,'bonded':False,
+        self.device = {'address':ADDRESS,'name':'示例耳机','paired':False,'bonded':False,
                        'trusted':False,'connected':False,'headset':headset}
     def idle(self): pass
     def info(self, address): return dict(self.device) if self.device else None
@@ -24,6 +24,7 @@ class FakeBackend(bt.Backend):
         self.calls.append(argv)
         if argv[:2] == ['btmgmt','info']: return 'current settings: powered ssp br/edr'
         if argv[:2] == ['bluetoothctl','trust']: self.device['trusted'] = True
+        if argv[:2] == ['bluetoothctl','untrust']: self.device['trusted'] = False
         if 'pair' in argv:
             if self.fail: raise subprocess.TimeoutExpired(argv,18)
             self.device.update(paired=True,bonded=True)
@@ -54,6 +55,53 @@ class HeadsetHelperTests(unittest.TestCase):
         with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'):
             with self.assertRaises(subprocess.TimeoutExpired): backend.connect(ADDRESS)
         self.assertEqual(backend.calls[-1],['btmgmt','bondable','off']); self.assertIsNone(backend.saved)
+
+    def test_failed_pairing_removes_only_the_trust_added_by_this_attempt(self):
+        untrust = ['bluetoothctl','untrust',ADDRESS]
+        backend = FakeBackend(fail=True)
+        with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'):
+            with self.assertRaises(subprocess.TimeoutExpired): backend.connect(ADDRESS)
+        self.assertIn(untrust,backend.calls); self.assertFalse(backend.device['trusted'])
+        self.assertLess(backend.calls.index(untrust),backend.calls.index(['btmgmt','bondable','off']))
+        backend = FakeBackend(fail=True); backend.device['trusted'] = True
+        with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'):
+            with self.assertRaises(subprocess.TimeoutExpired): backend.connect(ADDRESS)
+        self.assertNotIn(untrust,backend.calls); self.assertTrue(backend.device['trusted'])
+        backend = FakeBackend()
+        with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'):
+            backend.connect(ADDRESS)
+        self.assertNotIn(untrust,backend.calls); self.assertTrue(backend.device['trusted'])
+
+    def test_paired_headset_keeps_trust_when_call_microphone_is_not_ready_yet(self):
+        untrust = ['bluetoothctl','untrust',ADDRESS]
+        backend = FakeBackend()
+        with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'), \
+                patch.object(backend,'use_headset',side_effect=RuntimeError('耳机已配对，通话麦克风尚未连接')):
+            with self.assertRaises(RuntimeError): backend.connect(ADDRESS)
+        self.assertTrue(backend.device['paired']); self.assertTrue(backend.device['trusted'])
+        self.assertNotIn(untrust,backend.calls)
+        self.assertEqual(backend.calls[-1],['btmgmt','bondable','off'])
+
+    def test_failed_untrust_does_not_hide_the_pairing_error(self):
+        backend = FakeBackend(fail=True); run = backend.run
+        def broken_untrust(argv, timeout=6, check=True):
+            if argv[:2] == ['bluetoothctl','untrust']: raise RuntimeError('untrust failed')
+            return run(argv, timeout, check)
+        backend.run = broken_untrust
+        with patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'):
+            with self.assertRaises(subprocess.TimeoutExpired): backend.connect(ADDRESS)
+        self.assertEqual(backend.calls[-1],['btmgmt','bondable','off'])
+
+    def test_real_run_reports_hung_or_missing_commands_in_chinese(self):
+        backend = bt.Backend()
+        with patch.object(bt.subprocess,'run',side_effect=subprocess.TimeoutExpired(['bluetoothctl','info'],6)):
+            with self.assertRaisesRegex(RuntimeError,r'^蓝牙命令没有响应（bluetoothctl），请稍后重试$'):
+                backend.run(['bluetoothctl','info',ADDRESS])
+        with patch.object(bt.subprocess,'run',side_effect=FileNotFoundError(2,'No such file or directory')):
+            with self.assertRaisesRegex(RuntimeError,r'^系统缺少蓝牙命令 btmgmt$'):
+                backend.run(['btmgmt','info'],check=False)
+        with patch.object(bt.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'\x1b[0mDevice ok','')):
+            self.assertEqual(backend.run(['bluetoothctl','show']),'Device ok')
 
     def test_already_connected_headset_only_saves_route_without_scanning_or_pairing(self):
         backend = FakeBackend()

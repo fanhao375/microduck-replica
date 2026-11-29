@@ -74,7 +74,12 @@ def saved_headset():
 
 class Backend:
     def run(self, argv, timeout=6, check=True):
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        try:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError('蓝牙命令没有响应（%s），请稍后重试' % argv[0]) from error
+        except OSError as error:
+            raise RuntimeError('系统缺少蓝牙命令 %s' % argv[0]) from error
         out = ANSI.sub('', p.stdout or '')
         if check and p.returncode:
             raise RuntimeError(('蓝牙操作失败：' + (out or p.stderr or str(p.returncode)).strip())[:240])
@@ -180,7 +185,7 @@ class Backend:
             # A saved headset can reconnect without scanning or pairing again.
             return self.use_headset(address, info)
         self.idle()
-        scanner = None; changed = False
+        scanner = None; changed = added_trust = paired = False
         settings = self.run(['btmgmt', 'info'])
         current = next((s for s in settings.splitlines() if 'current settings:' in s), '')
         bonded_before = 'bondable' in current.split(':', 1)[-1].split()
@@ -196,7 +201,8 @@ class Backend:
                     time.sleep(.5)
             if not info: raise RuntimeError('没有找到耳机，请重新进入配对模式并搜索')
             if not info['headset']: raise RuntimeError('此设备没有 HFP 通话麦克风服务')
-            self.run(['bluetoothctl', 'trust', address])
+            trusted_before = info['trusted']
+            self.run(['bluetoothctl', 'trust', address]); added_trust = not trusted_before
             if not info['paired'] or not info['bonded']:
                 self.run(['btmgmt', 'bondable', 'on']); changed = True
                 self.run(['bluetoothctl','--agent','NoInputNoOutput','--timeout','18','pair',address],
@@ -204,12 +210,17 @@ class Backend:
                 info = self.info(address)
                 if not info or not info['paired'] or not info['bonded']:
                     raise RuntimeError('配对未保存，请让耳机重新进入配对模式后重试')
+            paired = True   # 配对已经存下；后面通话麦克风没连上也保留信任，下次直接「连接并使用」
             return self.use_headset(address, info)
         finally:
             try:
                 if scanner and scanner.poll() is None:
                     scanner.terminate(); scanner.wait(timeout=5)
             finally:
+                if added_trust and not paired:
+                    # 没配上就撤掉这次加的信任；尽力而为，出错不能盖住原来的异常
+                    with contextlib.suppress(Exception):
+                        self.run(['bluetoothctl', 'untrust', address], check=False)
                 if changed and not bonded_before:
                     self.run(['btmgmt','bondable','off'])
 

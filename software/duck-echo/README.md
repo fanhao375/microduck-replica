@@ -14,7 +14,7 @@
 
 实际手柄为 Nintendo Switch Pro Controller，输入设备 /dev/input/event4。安装前后 robotd PID 1090、padd PID 1128 及启动时间均未变化，控制环保持 50 Hz。已设置服务 enabled，未为此重启整机；已配对手柄开机回连后，复读服务会自动检测。
 
-适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，设置中可选仅 J2、仅 J9 或 J2＋J9，未选中的端口关闭，重启后恢复所选输入；信号混入右 ADC（`--channel 1`）。原有 `external` 设置仍表示双口，`both` 仍表示板载加双口。仅 J2 需要 `Right PGA Mixer Line1L Switch`，仅 J9 需要 `Right PGA Mixer Line1R Switch`；选择缺失的接口会报错且不写声卡。旧的双口选项在没有 J9 开关的声卡上仍只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：仅打开 J2 或 J9 时 25 dB，J2、J9 都打开时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
+适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，在 Studio「麦克风」页可选仅 J2、仅 J9 或 J2＋J9，未选中的端口关闭，重启后恢复所选输入；信号混入右 ADC（`--channel 1`）。原有 `external` 设置仍表示双口，`both` 仍表示板载加双口。仅 J2 需要 `Right PGA Mixer Line1L Switch`，仅 J9 需要 `Right PGA Mixer Line1R Switch`；选择缺失的接口会报错且不写声卡。旧的双口选项在没有 J9 开关的声卡上仍只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：仅打开 J2 或 J9 时 25 dB，J2、J9 都打开时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
 
 降噪模式下，开启监听或切换麦克风 / 降噪档位后，会用最初约 0.6 秒的有效录音估计背景声。提示声后先安静约 1 秒，再说口令；这段录音会在估计后重新判断，避免直接丢掉第一句短口令。普通回放结束沿用已学习的背景声，不反复校准。这样可避免较高底噪一直被判作人声、每次拖满 10 秒才送识别。噪声估计不改变口令执行条件，也不能修复模拟输入已经削顶的录音。
 
@@ -28,7 +28,7 @@
 
 仅 toggle 模式提供私有 `/run/duck-echo/control.sock`（目录 0700、socket 0600）。每连接一条 UTF-8 JSON 行，最多 8192 字节。`{"method":"status"}` 读取状态，`{"method":"set","listening":true,"music":true}` 调整开关，布尔值必须是 JSON true/false。hold 保留旧的按住说话行为。
 
-`{"method":"microphone","source":"external"}` 切换实际输入，source 可选 `onboard`、`external`、`both`。切换保留监听及音乐开关，丢弃旧输入的待处理语音。状态中的 `microphone_source` 表示已确认的路由，`microphone_level_dbfs` 表示右 ADC 当前窗口去直流后的 RMS 电平，显示下限为 −96 dBFS。无法确认路由、没有新鲜电平时，对应字段为 null。Studio 把用户选择保存在 `/var/lib/microduck-studio/microphone-source.json`。服务启动后按该选择恢复路由，监听初始为关闭。
+`{"method":"microphone","source":"external"}` 切换实际输入，source 可选 `onboard`、`external_j2`、`external_j9`、`external`、`both`、`bluetooth`。切换保留监听及音乐开关，丢弃旧输入的待处理语音。状态中的 `microphone_source` 表示已确认的路由，`microphone_level_dbfs` 表示右 ADC 当前窗口去直流后的 RMS 电平，显示下限为 −96 dBFS。无法确认路由、没有新鲜电平时，对应字段为 null。Studio 把用户选择保存在 `/var/lib/microduck-studio/microphone-source.json`。服务启动后按该选择恢复路由，监听初始为关闭。
 
 音乐问答需要已安装本地识别模型。模型未就绪会在状态里显示音乐识别故障；单独的录音回放及显式 echo 模式仍可使用。软件假 ALSA/UNIX socket 测试不等于真实外放音乐、混响和提问识别已通过验收。
 
@@ -145,4 +145,4 @@ sudo python3 build_rnnoise.py
 
 蓝牙近嘴通话输入使用独立的最低噪声估计 -46 dBFS（关闭额外降噪时），保留短而轻的口令；模拟声卡的门槛不变，命令置信度、否定句和动作条件不变。FreeBuds 4i 的本次一米录音在此配置下，分开说的“叫一声 / 坐下 / 站起来”两轮共六条均正确识别，单条识别约 0.25–0.35 秒；这次是离线重放验收，未执行坐站动作，不代表长期稳定性已验收。真人录音不进入代码仓库。
 
-蓝牙服务连接与实际采集分别报告：`capture_state` 区分关闭、等待数据、正在采集、恢复中和失败。蓝牙采集使用 40 ms 周期、480 ms 缓冲；意外 EOF 或连续 5 秒没有 PCM 数据时关闭旧进程，取消旧口令与回放，最多按 0.5 / 1 / 2 秒间隔重试三次。用户停止、切源和软件更新会取消恢复；连续收到五秒音频后恢复重试额度。失败后自测退出，保留人工重试入口，页面不会仅凭蓝牙服务存在就显示“可收音”。录音错误日志只保留末尾 2 KiB。
+蓝牙服务连接与实际采集分别报告：`capture_state` 区分关闭、等待数据、正在采集、恢复中和失败。蓝牙采集使用 40 ms 周期、480 ms 缓冲；意外 EOF 或连续 5 秒没有 PCM 数据时关闭旧进程（「5 秒没数据」只对蓝牙生效，板载和外接麦不会因此被关闭），取消旧口令与回放，最多按 0.5 / 1 / 2 秒间隔重试三次。用户停止、切源和软件更新会取消恢复；连续收到五秒音频后恢复重试额度。失败后自测退出，保留人工重试入口，页面不会仅凭蓝牙服务存在就显示“可收音”。录音错误日志只保留末尾 2 KiB。

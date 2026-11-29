@@ -38,6 +38,23 @@ class TestMicrophoneSettings(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([c for c in self.calls if c['method'] == 'microphone'],
                          [{'method':'microphone','source':'bluetooth'}])
 
+    async def test_reselecting_current_input_retries_only_when_status_reports_an_error(self):
+        # 保存的是蓝牙、开机退回板载并留了报错：点「板载麦克风」要发一次切换把报错清掉
+        self.path.write_text('{"source":"bluetooth"}')
+        error = ['蓝牙耳机未连接，已退回板载麦克风']
+        async def request(message):
+            self.calls.append(message)
+            if message['method'] == 'microphone':
+                self.source, error[0] = message['source'], None
+            return {'microphone_source': self.source, 'listening': False, 'error': error[0]}
+        status = await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}, {'method': 'microphone', 'source': 'onboard'}])
+        self.assertIsNone(status['error'])
+        self.assertEqual(json.loads(self.path.read_text()), {'source': 'onboard'})
+        self.calls.clear()
+        await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}])
+
     async def test_single_ports_survive_new_settings_instances(self):
         for source in ('external_j2', 'external_j9', 'bluetooth'):
             await self.settings.apply(source, self.request)

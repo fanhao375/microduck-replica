@@ -39,6 +39,31 @@ class SelectionTests(unittest.TestCase):
             library.write_bytes(b'not a native library')
             self.assertFalse(neural.available(library))
 
+    def test_native_command_trial_runs_the_program_instead_of_loading_the_library(self):
+        with tempfile.TemporaryDirectory() as directory:
+            library = Path(directory) / 'librnnoise.so'
+            executable = Path(directory) / 'rnnoise-stream'
+            command = [str(executable), '--channel', '1']
+            with patch.dict(os.environ, {'ECHO_RNNOISE_LIBRARY': str(library)}), \
+                    patch.object(neural, 'available', side_effect=AssertionError('library loaded in-process')), \
+                    patch.object(neural.subprocess, 'run') as run:
+                run.return_value = subprocess.CompletedProcess(command, 0)
+                self.assertIsNone(neural.native_command(1))          # 程序不存在：不试跑
+                run.assert_not_called()
+                executable.write_bytes(b'#!/bin/sh\n'); executable.chmod(0o755)
+                self.assertEqual(neural.native_command(1), command)
+                args, kwargs = run.call_args
+                self.assertEqual(args[0], command)
+                self.assertIs(kwargs['stdin'], subprocess.DEVNULL)
+                self.assertEqual(kwargs['timeout'], 5)
+                for outcome in (subprocess.CompletedProcess(command, 1),
+                                subprocess.TimeoutExpired(command, 5), FileNotFoundError(2, 'missing')):
+                    if isinstance(outcome, BaseException):
+                        run.return_value, run.side_effect = None, outcome
+                    else:
+                        run.return_value, run.side_effect = outcome, None
+                    self.assertIsNone(neural.native_command(1), outcome)
+
     def test_builder_rejects_wrong_source_hash_before_extracting(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / 'source.tar.gz'

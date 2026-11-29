@@ -586,10 +586,13 @@ class ContinuousAudio:
 
     @staticmethod
     def _reap_capture(process, requested, cleaner=None, heartbeat=None):
-        while not requested.wait(.05):
-            if heartbeat is not None and time.monotonic()-heartbeat[0] > CAPTURE_STALL_SECONDS:
-                LOG.warning('microphone stream stalled; reopening capture')
-                break
+        if heartbeat is None:   # 只有蓝牙收音才看断流；板载/外接麦一直等停止信号
+            requested.wait()
+        else:
+            while not requested.wait(.05):
+                if time.monotonic()-heartbeat[0] > CAPTURE_STALL_SECONDS:
+                    LOG.warning('microphone stream stalled; reopening capture')
+                    break
         from duck_echo import terminate
         terminate(process)
         if cleaner is not None:     # 降噪进程一般读到结尾自己退；卡住也不能让录音线程等死
@@ -629,7 +632,8 @@ class ContinuousAudio:
                 # events only set its Event; cleanup joins the same owner.
                 capture_stop = threading.Event()
                 heartbeat = [time.monotonic()]
-                reaper = threading.Thread(target=self._reap_capture, args=(process, capture_stop, cleaner, heartbeat),
+                reaper = threading.Thread(target=self._reap_capture, args=(
+                                              process, capture_stop, cleaner, heartbeat if device == BLUETOOTH_PCM else None),
                                           name='continuous-reaper', daemon=True)
                 reaper.start()
                 with self.condition:
@@ -681,6 +685,9 @@ class ContinuousAudio:
                         retries += 1
                         retry_generation = self._retry_capture(generation, retries)
                         if retry_generation is not None:
+                            continue
+                        if not self.guard():    # 软件更新中：跟模拟麦一样只停监听，不算录音失败
+                            self.stop(play=False, expected_generation=generation)
                             continue
                     with self.condition:
                         if self.active and generation == self.generation:

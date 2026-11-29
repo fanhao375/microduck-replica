@@ -393,7 +393,21 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         elif action in ('disconnect','forget'):
                             data['microphone_source'] = (await read_microphone({'method':'status'})).get('microphone_source')
                         return data
-                job = asyncio.create_task(operate())
+                async def logged():
+                    # 搜索/配对/连接/断开/忘记各记一条：动作、地址、成没成、原因、耗时；状态轮询不记
+                    what = {'scan':'搜索','pair':'配对','connect':'连接','disconnect':'断开','forget':'忘记'}[action]
+                    where = f"{body['address']}，" if 'address' in body else ''
+                    started = time.monotonic()
+                    try:
+                        data = await operate()
+                    except Exception as e:
+                        log.warn(f"语音蓝牙{what}没成功（{where}用时 {time.monotonic()-started:.1f} 秒）：{e}",
+                                 cat="语音", step=f"voice-bluetooth {action}", raw=f"{type(e).__name__}: {e}", dedup=False)
+                        raise
+                    log.info(f"语音蓝牙{what}成功（{where}用时 {time.monotonic()-started:.1f} 秒）",
+                             cat="语音", step=f"voice-bluetooth {action}", dedup=False)
+                    return data
+                job = asyncio.create_task(logged())
                 update_commands.add(job)
                 try:
                     try: data = await asyncio.shield(job)

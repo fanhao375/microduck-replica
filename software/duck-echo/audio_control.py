@@ -42,7 +42,8 @@ class AudioControl:
         interaction = getattr(self.audio, 'music', None)
         error = self.route_error or getattr(self.audio, 'capture_error', None) or getattr(interaction, 'error', None)
         if self.audio.failed:
-            error = '录音已中断，请重试自测或重新开启监听；蓝牙耳机需保持佩戴和连接'
+            error = ('录音已中断，请重试自测或重新开启监听；蓝牙耳机需保持佩戴和连接'
+                     if getattr(self.routes, 'source', None) == 'bluetooth' else '录音已中断，请重新开启监听或重试自测')
         last = None
         if voice is not None and hasattr(voice, 'last_view'):
             try:

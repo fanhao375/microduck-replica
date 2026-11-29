@@ -2,6 +2,7 @@
 import ctypes
 import os
 from pathlib import Path
+import subprocess
 
 FRAME_SAMPLES = 480
 FRAME_BYTES = FRAME_SAMPLES * 4
@@ -63,6 +64,13 @@ def native_command(channel):
         raise ValueError('invalid microphone channel')
     library = Path(library_path())
     executable = library.with_name('rnnoise-stream')
-    if executable.is_file() and os.access(executable, os.X_OK) and available(library):
-        return [str(executable), '--channel', str(channel)]
-    return None
+    command = [str(executable), '--channel', str(channel)]
+    if not (executable.is_file() and os.access(executable, os.X_OK)):
+        return None
+    # 在子进程里空跑一次（输入立刻结束）：库坏了只会让这次试跑失败，不会带崩语音服务
+    try:
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return command if result.returncode == 0 else None
