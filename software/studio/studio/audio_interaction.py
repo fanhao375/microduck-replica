@@ -10,7 +10,7 @@ import threading
 import time
 
 HEAD_ZERO = {'neck_pitch': 0., 'head_pitch': 0., 'head_yaw': 0., 'head_roll': 0.}
-MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
+MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both', 'bluetooth')
 DENOISE_LEVELS = ('off', 'low', 'moderate', 'high', 'very-high')
 
 
@@ -31,13 +31,15 @@ def _microphone_fields(value):
         raise ValueError('invalid listening state')
     if error is not None and (not isinstance(error, str) or len(error) > 240):
         raise ValueError('invalid audio error')
-    return {'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
+    if type(value.get('self_test', False)) is not bool:
+        raise ValueError('invalid microphone self-test state')
+    return {'self_test': value.get('self_test', False), 'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
             'listening': listening, 'error': error}
 
 
 def validate_status(value):
     if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
-                                                  'microphone_source','microphone_level_dbfs','echo','denoise'}:
+                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test'}:
         raise ValueError('invalid audio status fields')
     _microphone_fields(value)
     if 'echo' in value and type(value['echo']) is not bool:
@@ -102,7 +104,7 @@ def audio_request(message, path='/run/duck-echo/control.sock', timeout=.4):
 def microphone_request(message):
     """Return only settings-page fields. A mode must be confirmed before saving it."""
     try:
-        reply = audio_request(message, timeout=5. if message['method'] == 'microphone' else .4)
+        reply = audio_request(message, timeout=5. if message['method'] in ('microphone', 'self-test') else .4)
         if not isinstance(reply, dict):
             raise ValueError()
         if reply.get('ok') is not True:

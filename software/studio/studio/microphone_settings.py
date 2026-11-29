@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 
 
-SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
+SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both', 'bluetooth')
 
 
 class MicrophoneSettings:
@@ -45,20 +45,20 @@ class MicrophoneSettings:
         finally:
             scratch.unlink(missing_ok=True)
 
-    async def apply(self, source, request):
+    async def apply(self, source, request, force=False):
         if source not in SOURCES:
-            raise ValueError('请选择板载、外接 J2、外接 J9 或双口输入')
+            raise ValueError('请选择板载、外接接口或蓝牙耳机输入')
         if self.path is None:
             raise RuntimeError('缺少麦克风设置目录')
         # A closing browser must not interrupt a route change between the two writes.
-        job = asyncio.create_task(self._apply(source, request))
+        job = asyncio.create_task(self._apply(source, request, force))
         try:
             return await asyncio.shield(job)
         except asyncio.CancelledError:
             await job
             raise
 
-    async def _apply(self, source, request):
+    async def _apply(self, source, request, force=False):
         async with self.lock:
             status = await request({'method': 'status'})
             old = status.get('microphone_source')
@@ -67,7 +67,7 @@ class MicrophoneSettings:
             saved = self._saved()
             recovery = old or saved or 'onboard'
             try:
-                if source != old:
+                if source != old or force:
                     status = await request({'method': 'microphone', 'source': source})
                     if status.get('microphone_source') != source:
                         raise RuntimeError('声卡未确认所选输入')
@@ -77,7 +77,7 @@ class MicrophoneSettings:
                     except OSError as error:
                         raise RuntimeError('麦克风设置保存失败') from error
             except Exception:
-                if old != source:
+                if old != source or force:
                     try:
                         restored = await request({'method': 'microphone', 'source': recovery})
                         if restored.get('microphone_source') != recovery:

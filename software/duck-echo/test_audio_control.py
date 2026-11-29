@@ -30,7 +30,7 @@ class ProtocolTests(unittest.TestCase):
         status = self.hub.request({'method': 'status'})
         self.assertEqual(set(status['status']),
                          {'listening', 'music', 'rhythm', 'error', 'runtime_root', 'voice_ready', 'last',
-                          'microphone_source', 'microphone_level_dbfs', 'echo'})
+                          'microphone_source', 'microphone_level_dbfs', 'echo', 'self_test'})
         self.assertFalse(status['status']['echo'])
         self.assertFalse(status['status']['listening'])
         self.assertFalse(status['status']['voice_ready'])
@@ -189,3 +189,69 @@ class ProtocolTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SelfTestTests(unittest.TestCase):
+    def make(self, listening=False, music=False):
+        import threading
+        from speech_control import VoiceControl
+        calls, echoed = [], []
+        class Audio:
+            active, music_mode, failed, echo_replay, pitch = listening, music, False, False, 1.25
+            def start(self): self.active = True
+            def stop(self, play=False, announce=False): self.active = self.music_mode = False
+            def set_music(self, enabled): self.music_mode = enabled
+        audio = Audio()
+        class Recognizer:
+            def recognize(self, pcm): calls.append('ASR'); return {'text':'坐下','confidence':1}
+        class Executor:
+            def execute(self, command, allowed): calls.append(command); return {'accepted':True}
+        voice = VoiceControl(Recognizer, Executor(), lambda pcm: echoed.append(pcm) if audio.echo_replay else None,
+                             guard=lambda:True)
+        self.addCleanup(voice.close); self.assertTrue(voice.ready.wait(1))
+        audio.voice = voice
+        hub = control.AudioControl(audio, SimpleNamespace(snapshot=lambda:{}))
+        self.addCleanup(hub.close)
+        return hub, audio, voice, calls, echoed
+
+    def test_pure_echo_bypasses_recognition_and_actions_then_restores_every_mode(self):
+        hub, audio, voice, calls, echoed = self.make()
+        result = hub.request({'method':'self-test','action':'start'})
+        self.assertTrue(result['ok']); self.assertTrue(result['status']['self_test'])
+        self.assertEqual(audio.pitch, 1.0)
+        voice.submit(b'sit-command-recording'); self.assertTrue(voice.idle.wait(1))
+        self.assertEqual(echoed, [b'sit-command-recording']); self.assertEqual(calls, [])
+        hub.request({'method':'self-test','action':'stop'})
+        self.assertFalse(audio.active); self.assertFalse(audio.echo_replay)
+        self.assertEqual(audio.pitch, 1.25)
+        self.assertTrue(voice.execute_commands); self.assertTrue(voice.recognize_speech)
+
+    def test_expiry_restores_original_listening_and_music(self):
+        hub, audio, voice, calls, echoed = self.make(True, True)
+        self.assertTrue(hub.request({'method':'self-test','action':'start'})['ok'])
+        hub._test_expired()
+        self.assertTrue(audio.active); self.assertTrue(audio.music_mode)
+        self.assertFalse(hub.status()['self_test'])
+        self.assertFalse(hub.request({'method':'self-test','action':'keepalive'})['ok'])
+
+    def test_explicit_listening_off_ends_test_and_does_not_restart_listening(self):
+        hub, audio, voice, calls, echoed = self.make(True)
+        hub.request({'method':'self-test','action':'start'})
+        hub.request({'method':'set','listening':False})
+        self.assertFalse(audio.active); self.assertFalse(hub.status()['self_test'])
+        self.assertTrue(voice.execute_commands)
+
+    def test_server_close_clears_watchdog_without_starting_old_listening(self):
+        hub, audio, voice, calls, echoed = self.make(True)
+        hub.request({'method':'self-test','action':'start'}); hub.close()
+        self.assertFalse(audio.active); self.assertIsNone(hub._test_timer)
+
+
+    def test_cancelled_watchdog_cannot_end_a_renewed_test(self):
+        hub, audio, voice, calls, echoed = self.make()
+        hub.request({'method':'self-test','action':'start'}); old = hub._test_generation
+        hub.request({'method':'self-test','action':'keepalive'})
+        hub._test_expired(old)
+        self.assertTrue(hub.status()['self_test'])
+        hub._test_expired(hub._test_generation)
+        self.assertFalse(hub.status()['self_test'])

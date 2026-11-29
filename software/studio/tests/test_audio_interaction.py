@@ -14,7 +14,7 @@ class SnapshotTests(unittest.TestCase):
     def test_existing_voice_and_music_status_accepts_optional_mic_fields(self):
         status = {'listening': True, 'music': False,
                   'rhythm': {'bpm': None, 'confidence': 0, 'feel': 'unknown'}}
-        for source in ('onboard', 'external_j2', 'external_j9', None):
+        for source in ('onboard', 'external_j2', 'external_j9', 'bluetooth', None):
             record = {**status, 'microphone_source': source, 'microphone_level_dbfs': -42.5}
             self.assertEqual(audio.validate_status(record), record)
         self.assertEqual(audio.validate_status(status), status)

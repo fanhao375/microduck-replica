@@ -31,8 +31,15 @@ class TestMicrophoneSettings(unittest.IsolatedAsyncioTestCase):
         await MicrophoneSettings(self.dir).apply('both', self.request)
         self.assertEqual(sum(m['method'] == 'microphone' for m in self.calls), 1)
 
+    async def test_forced_bluetooth_selection_reopens_even_when_source_name_is_unchanged(self):
+        await self.settings.apply('bluetooth', self.request)
+        self.calls.clear()
+        await self.settings.apply('bluetooth', self.request, force=True)
+        self.assertEqual([c for c in self.calls if c['method'] == 'microphone'],
+                         [{'method':'microphone','source':'bluetooth'}])
+
     async def test_single_ports_survive_new_settings_instances(self):
-        for source in ('external_j2', 'external_j9'):
+        for source in ('external_j2', 'external_j9', 'bluetooth'):
             await self.settings.apply(source, self.request)
             again = MicrophoneSettings(self.dir)
             self.assertEqual(again._saved(), source)

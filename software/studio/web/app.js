@@ -13,7 +13,7 @@ import { ImuPage } from './imu.js';
 import { PadPage, padActivity, padGo } from './pad.js';
 import { BatteryCell } from './battery.js';
 import { BatterySettings } from './settings-battery.js';
-import { MicrophoneSettings } from './settings-microphone.js';
+import { MicrophonePage } from './microphone.js';
 import { AiSettings } from './settings-ai.js';
 import { UpdateNotice, UpdateSettings } from './settings-updates.js';
 import { AccessGuide, AiSshEntry } from './settings-access.js';
@@ -142,7 +142,7 @@ let csrf = '';   // /api/session 给的；改动类 POST 要带上（X-CSRF）�
 async function api(path, body, timeoutMs = 10000, signal) {
   const opt = body === undefined ? { credentials: 'same-origin' }
     : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf }, body: JSON.stringify(body) };
-  if (path === '/api/microphone' && body === undefined) opt.headers = { 'X-CSRF': csrf };
+  if (['/api/microphone', '/api/voice-bluetooth', '/api/microphone-test'].includes(path) && body === undefined) opt.headers = { 'X-CSRF': csrf };
   const ctl = new AbortController();
   const abort = () => ctl.abort();
   if (signal?.aborted) ctl.abort();
@@ -833,7 +833,7 @@ function Settings({ st, tune }) {
     <${AiSshEntry} />
     <${UpdateSettings} api=${api} csrf=${csrf} />
     <${AiSettings} api=${api} />
-    <${MicrophoneSettings} api=${api} />
+    <a class="board microphone-settings-link" href="#/microphone">麦克风：输入选择、语音蓝牙与复读自测 →</a>
     <div class="board" style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <span style="font-size:15px;font-weight:600;flex:1">日志和诊断</span>
       <a class="settings-logs" href="#/logs" style="font-size:15px">日志</a>
@@ -883,6 +883,7 @@ function Nav({ route, padInView, onSame }) {
     <div class="nav-logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#1D1D1F"></rect><path d="M6 14.5a7 6 0 0 1 14 0z" fill="#FFFFFF"></path><rect x="6" y="14.5" width="14" height="2.6" rx="1.3" fill="#F5B400"></rect><circle cx="16.2" cy="11.4" r="1.3" fill="#1D1D1F"></circle></svg>Studio</div>
     ${a('#/', '/', '总览')}
     ${a('#/pad', '/pad', '手柄')}
+    ${a('#/microphone', '/microphone', '麦克风')}
     ${a('#/camera', '/camera', '摄像头')}
     ${a('#/tof', '/tof', 'ToF')}
     ${a('#/servos', '/servos', '舵机')}
@@ -899,7 +900,7 @@ function TabBar({ route, padInView, onSame }) {
   const cur = navCur(route, padInView);
   const a = (href, r, text) => html`<a href=${href} aria-current=${cur(r)} onClick=${(e) => onSame(e, href)}>${text}</a>`;
   return html`<nav class="tabbar" aria-label="主导航">
-    ${a('#/', '/', '总览')}${a('#/pad', '/pad', '手柄')}${a('#/camera', '/camera', '摄像头')}${a('#/tof', '/tof', 'ToF')}${a('#/servos', '/servos', '舵机')}${a('#/imu', '/imu', 'IMU')}${a('#/actions', '/actions', '动作')}${a('#/settings', '/settings', '更多')}
+    ${a('#/', '/', '总览')}${a('#/pad', '/pad', '手柄')}${a('#/microphone', '/microphone', '麦克风')}${a('#/camera', '/camera', '摄像头')}${a('#/tof', '/tof', 'ToF')}${a('#/servos', '/servos', '舵机')}${a('#/imu', '/imu', 'IMU')}${a('#/actions', '/actions', '动作')}${a('#/settings', '/settings', '更多')}
   </nav>`;
 }
 
@@ -1025,6 +1026,7 @@ function Main({ duck }) {
   let page = null;
   if (OVERVIEW(route)) page = null;
   else if (route === '/logs') page = html`<${LogsPage} />`;
+  else if (route === '/microphone') page = html`<${MicrophonePage} api=${api} />`;
   else if (route === '/camera') page = html`<${CameraPage} api=${api} />`;
   else if (route === '/tof') page = html`<${TofPage} api=${api} />`;
   else if (route === '/servos') page = html`<${ServoPage} sv=${sv} link=${link} leaveGuards=${leaveGuards} />`;

@@ -41,7 +41,7 @@ from starlette.staticfiles import NotModifiedResponse, StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .auth import COOKIE, REMEMBER_S, Auth, OriginGuard
-from . import helper
+from . import helper, voice_bluetooth
 from .rpc import open_conn
 from .servo import boot_id, readonly_view
 from .sshkeys import BadKey, SshKeys
@@ -94,7 +94,7 @@ class HostGuard:
         self.app, self.guard, self.log = app, guard, log
 
     async def __call__(self, scope, receive, send):
-        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone')
+        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone', '/api/voice-bluetooth', '/api/microphone-test')
                                        or scope.get('path','').startswith('/api/updates')):
             original_send = send
             async def private_send(message):
@@ -195,6 +195,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
     guard = OriginGuard(names=names)
     ai = AiService(state_dir)
     microphone_settings = MicrophoneSettings(state_dir or getattr(auth, 'dir', None))
+    voice_operation_lock = asyncio.Lock()
     updates = updates or Updates()
     if pad is not None:
         pad.update_guard=updates.installing
@@ -321,6 +322,95 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return JSONResponse({'ok': True, 'data': data})
         except (RuntimeError, ValueError, OSError) as exc:
             return error(str(exc), 503)
+
+    def voice_access(request):
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({'ok':False, 'error':'请先登录。'}, status_code=401)
+        write = request.method == 'POST'
+        if (request.headers.get('x-csrf') != sess['csrf'] or
+                ((write or 'origin' in request.headers) and not origin_ok(request))):
+            return JSONResponse({'ok':False, 'error':'请求校验失败，请刷新页面再试。'}, status_code=403)
+        return None
+
+    async def api_microphone_test(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        try:
+            message = {'method':'status'}
+            if request.method == 'POST':
+                body = json.loads(await limited_body(request, 1024))
+                if (not isinstance(body, dict) or set(body) != {'action'}
+                        or body['action'] not in ('start','stop','keepalive')):
+                    return JSONResponse({'ok':False, 'error':'请选择开始或停止复读自测。'}, status_code=400)
+                if body['action'] != 'stop' and updates.installing():
+                    return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+                message = {'method':'self-test', 'action':body['action']}
+            data = await read_microphone(message)
+            return JSONResponse({'ok':True, 'data':data})
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            return JSONResponse({'ok':False, 'error':'请求格式不正确。'}, status_code=400)
+        except (RuntimeError, OSError) as error:
+            return JSONResponse({'ok':False, 'error':str(error)}, status_code=503)
+
+    async def api_voice_bluetooth(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        body = {'action':'status'}
+        try:
+            if request.method == 'POST':
+                import re
+                body = json.loads(await limited_body(request, 1024))
+                if not isinstance(body, dict) or not isinstance(body.get('action'), str):
+                    raise ValueError()
+                action = body['action']
+                keys = {'action','address'} if action in ('pair','connect','disconnect','forget') else {'action'}
+                if action not in ('scan','pair','connect','disconnect','forget') or set(body) != keys:
+                    raise ValueError()
+                if 'address' in keys and (not isinstance(body['address'], str) or
+                        not re.fullmatch(r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}', body['address'])):
+                    raise ValueError()
+                if updates.installing():
+                    return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+                if voice_operation_lock.locked():
+                    return JSONResponse({'ok':False, 'error':'语音蓝牙操作正在进行，请稍后重试。'}, status_code=409)
+                async def operate():
+                    async with voice_operation_lock:
+                        if action in ('pair','connect'):
+                            await read_microphone({'method':'self-test','action':'stop'})
+                        elif action in ('disconnect','forget'):
+                            current = await read_microphone({'method':'status'})
+                            saved = await asyncio.to_thread(voice_bluetooth.request, {'action':'status'})
+                            selected = saved.get('configured') or {}
+                            if current.get('microphone_source') == 'bluetooth' and selected.get('address') == body['address']:
+                                await read_microphone({'method':'self-test','action':'stop'})
+                                await microphone_settings.apply('onboard', read_microphone)
+                        data = await asyncio.to_thread(voice_bluetooth.request, body)
+                        if action in ('pair','connect'):
+                            await microphone_settings.apply('bluetooth', read_microphone, force=True)
+                        elif action in ('disconnect','forget'):
+                            data['microphone_source'] = (await read_microphone({'method':'status'})).get('microphone_source')
+                        return data
+                job = asyncio.create_task(operate())
+                update_commands.add(job)
+                try:
+                    try: data = await asyncio.shield(job)
+                    except asyncio.CancelledError:
+                        await job
+                        raise
+                finally:
+                    update_commands.discard(job)
+            else:
+                data = await asyncio.to_thread(voice_bluetooth.request, body)
+            return JSONResponse({'ok':True, 'data':data})
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            return JSONResponse({'ok':False, 'error':'语音蓝牙请求格式不正确。'}, status_code=400)
+        except (RuntimeError, OSError) as error:
+            return JSONResponse({'ok':False, 'error':str(error)}, status_code=503)
 
     async def api_updates(request):
         try:
@@ -1889,6 +1979,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/session", api_session),
         Route("/api/ai", api_ai, methods=["GET", "POST"]),
         Route("/api/microphone", api_microphone, methods=["GET", "POST"]),
+        Route("/api/voice-bluetooth", api_voice_bluetooth, methods=["GET", "POST"]),
+        Route("/api/microphone-test", api_microphone_test, methods=["GET", "POST"]),
         Route('/api/updates',api_updates,methods=['GET','POST']),
         Route('/api/updates/upload',api_updates,methods=['POST']),
         Route("/api/login", api_login, methods=["POST"]),

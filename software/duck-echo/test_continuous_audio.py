@@ -442,6 +442,28 @@ class ContinuousTests(unittest.TestCase):
         self.assertIn('48000', self.commands[0])
         self.assertFalse(self.audio.expired())
 
+    def test_source_switch_reopens_the_correct_pcm_and_restores_input_sensitivity(self):
+        process = self.start()
+        class Routes:
+            source, capture_device = 'onboard', 'mic'
+            def select(self, source):
+                self.source = source
+                self.capture_device = 'microduck_bt_microphone' if source == 'bluetooth' else 'mic'
+            def speech_threshold(self, default):
+                return min(default, -46) if self.source == 'bluetooth' else default
+        routes = Routes()
+        self.audio.change_microphone(routes, 'bluetooth')
+        self.assertTrue(eventually(lambda: len(self.processes) >= 2))
+        command = self.commands[-1]
+        self.assertEqual(command[command.index('-D')+1], 'microduck_bt_microphone')
+        self.assertEqual(self.audio.segmenter.threshold, -46)
+        self.assertIsNotNone(process.poll())
+        self.audio.change_microphone(routes, 'onboard')
+        self.assertTrue(eventually(lambda: len(self.processes) >= 3))
+        command = self.commands[-1]
+        self.assertEqual(command[command.index('-D')+1], 'mic')
+        self.assertEqual(self.audio.segmenter.threshold, -42)
+
     def test_denoise_runs_capture_through_webrtc_and_stop_reaps_both_processes(self):
         """开了降噪，arecord 的输出接到 webrtcdsp，识别读降噪进程的输出；停的时候两个都收掉。"""
         self.audio.denoise = continuous.denoise_command(1, 'high')

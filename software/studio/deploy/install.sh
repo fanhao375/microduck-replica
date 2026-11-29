@@ -26,6 +26,7 @@ for d in /usr /usr/local /usr/local/sbin; do
 done
 
 install -o root -g root -m 0644 "$here/phone_tls.py" /usr/local/sbin/phone_tls.py
+install -o root -g root -m 0644 "$here/voice_bluetooth.py" /usr/local/sbin/voice_bluetooth.py
 install -o root -g root -m 0644 "$here/microduck-maintenance" /usr/local/sbin/microduck-maintenance   # 网页备份/恢复/关机用的固定小助手
 
 # 2. robotd 的保护 drop-in（第 1 步只有 Condition 旗；Environment 那行要到第 3 步验收后手动打开）

@@ -480,14 +480,15 @@ def main(argv=None):
     audio = AlsaAudio(args.capture_device, args.playback_device, args.channel, args.pitch, args.maximum)
     routes, route_error = None, None
     if args.action == 'daemon':
-        from install import MicrophoneRoutes
-        routes = MicrophoneRoutes.for_capture(args.capture_device, args.channel)
+        from microphone_inputs import InputRoutes
+        routes = InputRoutes.for_capture(args.capture_device, args.channel)
         if routes is not None:
             try:
                 routes.restore()
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
                 route_error = 'microphone: ' + str(error)
                 LOG.warning('could not restore microphone route: %s', error)
+            audio.capture_device = routes.capture_device
     toggle_daemon = args.action == 'daemon' and args.trigger_mode == 'toggle'
     music_channel = args.channel
     if toggle_daemon:
@@ -498,19 +499,26 @@ def main(argv=None):
             # 档位：遥控页选的（Studio 存）优先，没选过按 ECHO_DENOISE
             from install import saved_denoise
             level = saved_denoise() or args.denoise
-            audio = ContinuousAudio(audio, channel=1, threshold=denoise_threshold(level))
+            threshold = denoise_threshold(level)
+            if routes is not None:
+                threshold = routes.speech_threshold(threshold)
+            audio = ContinuousAudio(audio, channel=1, threshold=threshold)
             audio.denoise = denoise_command(args.channel, level)
             audio.denoise_level = level
             def set_denoise(new, audio=audio, hardware=args.channel):
-                audio.change_denoise(denoise_command(hardware, new), denoise_threshold(new))
+                threshold = denoise_threshold(new)
+                if routes is not None:
+                    threshold = routes.speech_threshold(threshold)
+                audio.change_denoise(denoise_command(hardware, new), threshold)
                 audio.denoise_level = new
                 LOG.info('microphone denoise level=%s', new)
             audio.set_denoise = set_denoise
             music_channel = 0
-            LOG.info('microphone denoise level=%s (webrtcdsp)', level)
+            LOG.info('microphone denoise level=%s', level)
         else:
             LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
-            audio = ContinuousAudio(audio)
+            threshold = routes.speech_threshold(-42) if routes is not None else -42
+            audio = ContinuousAudio(audio, threshold=threshold)
     if args.action == 'daemon' and (args.voice_mode != 'off' or toggle_daemon or args.reply_mode == 'duck'):
         from speech_control import MandarinRecognizer, VoiceControl
         from voice_commands import PostureCommands, RobotClient

@@ -46,7 +46,7 @@ def saved_denoise(path=DENOISE_FILE):
     if isinstance(data, dict) and set(data) == {'level'} and data['level'] in DENOISE_CHOICES:
         return data['level']
     return None
-MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
+MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both', 'bluetooth')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
 EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'      # J2（LINE1LP）
 EXTERNAL_CONTROL_J9 = 'Right PGA Mixer Line1R Switch'   # J9（LINE1RP）
@@ -62,7 +62,7 @@ UNIT = Path('/etc/systemd/system/duck-echo.service')
 DEFAULTS = Path('/etc/default/duck-echo')
 RUNTIME_FILES = ('duck_echo.py', 'install.py', 'duck-echo.service', 'README.md',
                  'voice_commands.py', 'speech_control.py', 'install_speech.py', 'pad_mapping.py',
-                 'continuous_audio.py', 'rnnoise_filter.py', 'rnnoise_stream.c', 'build_rnnoise.py', 'music_feel.py', 'music_interaction.py', 'audio_control.py')
+                 'continuous_audio.py', 'microphone_inputs.py', 'rnnoise_filter.py', 'rnnoise_stream.c', 'build_rnnoise.py', 'music_feel.py', 'music_interaction.py', 'audio_control.py')
 CAPTURE_SETTINGS = {
     'Right PGA Mixer Mic3R Switch': 'on',
     'Left PGA Mixer Mic3R Switch': 'off',
@@ -143,8 +143,8 @@ class MicrophoneRoutes:
         self.select(source)
 
     def select(self, source):
-        if source not in MICROPHONE_SOURCES:
-            raise ValueError('invalid microphone source')
+        if source not in MICROPHONE_SOURCES or source == 'bluetooth':
+            raise ValueError('invalid analog microphone source')
         self.source = None
         names = mixer_controls(self.card)
         onboard = onboard_control(names)

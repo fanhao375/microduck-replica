@@ -41,7 +41,7 @@ class Packages(unittest.TestCase):
                      'software/studio/deps/anyio/__init__.py','software/studio/deploy/microduck-helper',
                      'software/duck-echo/duck_echo.py','software/duck-echo/voice_commands.py',
                      'software/duck-echo/rnnoise_filter.py','software/duck-echo/rnnoise_stream.c',
-                     'software/duck-echo/build_rnnoise.py'):
+                     'software/duck-echo/build_rnnoise.py','software/duck-echo/microphone_inputs.py'):
             self.assertIsNotNone(runtime_path(name),name)
         for name in ('software/studio/state/password.json','software/studio/tests/test_http.py',
                      'software/studio/dev/fake_robotd.py','software/studio/deps/__pycache__/key.pyc',

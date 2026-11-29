@@ -306,6 +306,13 @@ class ContinuousAudio:
                 if self.music is not None:
                     self.music.cancel()
                 routes.select(source)
+                with self.condition:
+                    self.capture_device = getattr(routes, 'capture_device', self.capture_device)
+                    if hasattr(routes, 'speech_threshold'):
+                        self.segmenter.threshold = routes.speech_threshold(
+                            denoise_threshold(getattr(self, 'denoise_level', 'off')))
+                    self.segmenter.reset_noise()
+                    self.segmenter.reset()
             except Exception:
                 if routes.source is None:
                     with self.condition:

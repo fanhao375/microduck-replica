@@ -34,6 +34,11 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 if message['source'] == self.reject:
                     return {'ok': False, 'error': 'mixer busy'}
                 self.state['microphone_source'] = message['source']
+            if message.get('method') == 'self-test':
+                self.state['self_test'] = message['action'] != 'stop'
+                if message['action'] == 'start': self.state['listening'] = True
+            if message.get('method') == 'set':
+                self.state.update({k:v for k,v in message.items() if k in ('listening','music','echo')})
             return {'ok': True, 'status': dict(self.state)}
 
         self.wire = self.enterContext(mock.patch.object(audio, 'audio_request', side_effect=dispatch))
@@ -47,15 +52,15 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(code, 200, raw)
         self.assertEqual(headers['cache-control'], 'no-store')
         self.assertEqual(json.loads(raw)['data'], {'microphone_source': 'both', 'listening': True,
-                         'microphone_level_dbfs': -32.4, 'error': None})
-        for source in ('external', 'external_j2', 'external_j9', 'onboard', 'both'):
+                         'microphone_level_dbfs': -32.4, 'error': None, 'self_test': False})
+        for source in ('external', 'external_j2', 'external_j9', 'onboard', 'both', 'bluetooth'):
             code, _, raw = await self.call('POST', '/api/microphone', {'source': source}, self.headers)
             self.assertEqual(code, 200, raw)
             self.assertEqual(json.loads(raw)['data']['microphone_source'], source)
             self.assertEqual(json.loads((self.auth.dir / 'microphone-source.json').read_text()), {'source': source})
         changes = [call for call in self.wire.call_args_list if call.args[0] != {'method': 'status'}]
         self.assertEqual([call.args[0] for call in changes],
-                         [{'method': 'microphone', 'source': s} for s in ('external', 'external_j2', 'external_j9', 'onboard', 'both')])
+                         [{'method': 'microphone', 'source': s} for s in ('external', 'external_j2', 'external_j9', 'onboard', 'both', 'bluetooth')])
         self.assertTrue(all(call.kwargs['timeout'] >= 5 for call in changes))
 
     async def test_auth_origin_and_bounded_input(self):
@@ -97,6 +102,106 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(code, 503)
         self.assertIn('duck-echo', json.loads(raw)['error'])
 
+    async def test_voice_endpoints_require_authentication_and_confirm_connection_before_selection(self):
+        device = {'address':'88:81:B9:27:AF:50','name':'HUAWEI FreeBuds 4i',
+                  'paired':True,'connected':True,'microphone_ready':True}
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':True,'powered':True,'configured':device}) as backend:
+            for path in ('/api/voice-bluetooth','/api/microphone-test'):
+                code, _, _ = await self.call('GET', path)
+                self.assertEqual(code, 401)
+                code, _, _ = await self.call('GET', path, headers={'Cookie':self.cookie})
+                self.assertEqual(code, 403)
+            backend.assert_not_called()
+            for body in ({'action':'pair','address':'bad; command'}, {'action':[]}, {'action':'status'}, {'action':'scan','extra':True}):
+                code, _, _ = await self.call('POST','/api/voice-bluetooth',body,self.headers)
+                self.assertEqual(code, 400)
+            backend.assert_not_called()
+            code, headers, raw = await self.call('POST','/api/voice-bluetooth',
+                {'action':'connect','address':device['address']},self.headers)
+            self.assertEqual(code,200,raw); self.assertEqual(headers['cache-control'],'no-store')
+            self.assertEqual(self.state['microphone_source'],'bluetooth')
+            self.assertEqual(json.loads((self.auth.dir/'microphone-source.json').read_text()),{'source':'bluetooth'})
+            for action, active in (('start',True),('keepalive',True),('stop',False)):
+                code, headers, raw = await self.call('POST','/api/microphone-test',{'action':action},self.headers)
+                self.assertEqual(code,200,raw); self.assertEqual(headers['cache-control'],'no-store')
+                self.assertEqual(json.loads(raw)['data']['self_test'],active)
+
+    async def test_disconnect_and_forget_stop_test_and_restore_onboard_before_removing_active_input(self):
+        device = {'address':'88:81:B9:27:AF:50','name':'FreeBuds 4i'}
+        operations=[]
+        def backend(body):
+            if body['action'] != 'status':
+                operations.append(body['action'])
+                self.assertEqual(self.state['microphone_source'],'onboard')
+                self.assertFalse(self.state.get('self_test'))
+            return {'configured':device if body['action'] != 'forget' else None,'available':True}
+        with mock.patch('studio.voice_bluetooth.request',side_effect=backend):
+            for action in ('disconnect','forget'):
+                self.state.update(microphone_source='bluetooth',self_test=True)
+                code,_,raw=await self.call('POST','/api/voice-bluetooth',
+                    {'action':action,'address':device['address']},self.headers)
+                self.assertEqual(code,200,raw)
+                self.assertEqual(json.loads(raw)['data']['microphone_source'],'onboard')
+                self.assertEqual(json.loads((self.auth.dir/'microphone-source.json').read_text()),{'source':'onboard'})
+        self.assertEqual(operations,['disconnect','forget'])
+
+    @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
+    async def test_dedicated_microphone_page_search_pair_echo_and_leave(self):
+        device = {'address':'88:81:B9:27:AF:50','name':'HUAWEI FreeBuds 4i',
+                  'paired':False,'connected':False,'microphone_ready':False}
+        configured = [None]
+        def bluetooth(body):
+            if body['action'] in ('pair','connect'):
+                configured[0] = {**device,'paired':True,'connected':True,'microphone_ready':True}
+            elif body['action'] == 'disconnect':
+                configured[0] = {**device,'paired':True,'connected':False,'microphone_ready':False}
+            elif body['action'] == 'forget': configured[0] = None
+            data = {'available':True,'powered':True,'configured':configured[0]}
+            if body['action'] == 'scan': data['devices'] = [device]
+            return data
+        with mock.patch('studio.voice_bluetooth.request', side_effect=bluetooth):
+            async with async_playwright() as pw:
+                edge = await pw.chromium.launch(executable_path=browser.EDGE, headless=True)
+                try:
+                    page = await edge.new_page(viewport={'width':390,'height':844})
+                    await page.context.add_cookies([{'name':http.COOKIE,'value':self.token,'url':self.origin}])
+                    await page.goto(self.origin + '/#/microphone')
+                    await expect(page.get_by_role('heading',name='麦克风',exact=True)).to_be_visible()
+                    await page.get_by_role('button',name='搜索蓝牙耳机',exact=True).click()
+                    await expect(page.get_by_role('list',name='搜索到的语音蓝牙设备')).to_contain_text('HUAWEI FreeBuds 4i')
+                    await page.get_by_role('button',name='配对并使用',exact=True).click()
+                    source = page.get_by_role('button',name='蓝牙耳机',exact=True)
+                    await expect(source).to_have_attribute('aria-pressed','true')
+                    await page.get_by_role('button',name='开始复读自测',exact=True).click()
+                    await expect(page.get_by_text('正在收音与回放',exact=True)).to_be_visible()
+                    await page.get_by_role('button',name='停止自测',exact=True).click()
+                    await expect(page.get_by_text('自测未开启',exact=True)).to_be_visible()
+                    shots = os.environ.get('MICROPHONE_SHOTS')
+                    if shots:
+                        from pathlib import Path
+                        Path(shots).mkdir(parents=True,exist_ok=True)
+                        await page.evaluate('window.scrollTo(0, 0)')
+                        await page.screenshot(path=str(Path(shots)/'microphone-mobile.png'),full_page=True)
+                        await page.set_viewport_size({'width':1280,'height':900})
+                        await page.screenshot(path=str(Path(shots)/'microphone-desktop.png'),full_page=True)
+                    await page.get_by_role('button',name='开始复读自测',exact=True).click()
+                    await expect(page.get_by_text('正在收音与回放',exact=True)).to_be_visible()
+                    await page.get_by_role('navigation',name='页面',exact=True).get_by_role('link',name='摄像头',exact=True).click()
+                    for _ in range(40):
+                        if not self.state.get('self_test'): break
+                        await asyncio.sleep(.05)
+                    self.assertFalse(self.state.get('self_test'))
+                    await page.goto(self.origin+'/#/microphone')
+                    await page.get_by_role('button',name='断开连接',exact=True).click()
+                    await expect(page.get_by_role('button',name='板载麦克风',exact=True)).to_have_attribute('aria-pressed','true')
+                    await expect(page.get_by_text('耳机已配对，通话麦克风未连接',exact=True)).to_be_visible()
+                    await page.get_by_role('button',name='忘记耳机',exact=True).click()
+                    await page.wait_for_timeout(750)
+                    await page.get_by_role('button',name='确认忘记',exact=True).click()
+                    await expect(page.get_by_text('尚未连接蓝牙麦克风',exact=True)).to_be_visible()
+                    self.assertIsNone(configured[0])
+                finally: await edge.close()
+
     @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0',
                          'requires Playwright and Edge')
     async def test_settings_in_browser(self):
@@ -105,7 +210,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
             try:
                 page = await edge.new_page(viewport={'width': 390, 'height': 844})
                 await page.context.add_cookies([{'name': http.COOKIE, 'value': self.token, 'url': self.origin}])
-                await page.goto(self.origin + '/#/settings')
+                await page.goto(self.origin + '/#/microphone')
                 card = page.get_by_role('region', name='麦克风输入')
                 external = card.get_by_role('button', name='外接 · J2＋J9', exact=True)
                 both = card.get_by_role('button', name='板载＋外接（J2＋J9）', exact=True)
@@ -119,7 +224,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(json.loads((self.auth.dir / 'microphone-source.json').read_text()), {'source': 'both'})
                 await external.click()
                 await expect(external).to_have_attribute('aria-pressed', 'true')
-                for source, label in [('external_j2', '外接 · 仅 J2'), ('external_j9', '外接 · 仅 J9')]:
+                for source, label in [('external_j2', '外接 · 仅 J2'), ('bluetooth', '蓝牙耳机'), ('external_j9', '外接 · 仅 J9')]:
                     button = card.get_by_role('button', name=label, exact=True)
                     await button.click()
                     await expect(button).to_have_attribute('aria-pressed', 'true')
