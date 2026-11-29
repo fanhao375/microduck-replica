@@ -21,6 +21,12 @@ def denoise_command(channel, level):
     """
     if channel not in (0, 1) or level not in DENOISE_LEVELS + ('off',):
         raise ValueError('invalid denoise channel or level')
+    if level == 'very-high':
+        from rnnoise_filter import native_command
+        command = native_command(channel)
+        if command:
+            LOG.info('microphone neural denoise engine=rnnoise rate=48000')
+            return command
     pcm = 'audio/x-raw,format=S16LE,rate=48000,channels=1'
     # off：右声道也是原始声音，声道用途不变，遥控页随时切档不用改别处
     clean = '' if level == 'off' else (
