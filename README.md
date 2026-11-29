@@ -133,7 +133,7 @@
 <!-- 首页各保留一行当前软件和烧卡镜像，完整版本说明按日期倒序写入历史更新。 -->
 | 日期 | ZERO 3W 版本 | 用途 |
 |---|---|---|
-| 2026-11-29 | [正式软件 2026.11.29](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.29) | 已有卡在 Studio 里检查更新。语音加降噪和「复读」开关，外接麦克风 J2、J9 都能用；摄像头 / ToF 开机扫到才开，也能手动关闭；深蹲和抖一抖自动装上；手柄断连自动留日志。[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
+| 2026-11-30 | [正式软件 2026.11.30](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.30) | 已有卡在 Studio 里检查更新。修复配对手柄时误报「padd 没在跑」；含 11.29 的语音降噪和「复读」开关、外接麦克风 J2 / J9、摄像头 / ToF 扫到才开、深蹲和抖一抖自动装上、手柄断连自动留日志。[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
 | 2026-11-04 | [烧卡镜像 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 给新 SD 卡安装系统。发布页列出当前预装的软件版本和镜像校验值。[烧录说明](docs/更新说明-20261104.md) |
 
 <details>
