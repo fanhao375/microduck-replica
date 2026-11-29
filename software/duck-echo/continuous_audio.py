@@ -93,12 +93,21 @@ class PcmSegmenter:
         self.minimum_bytes = round(minimum * RATE) * FRAME_BYTES
         self.silence_bytes = round(silence * RATE) * FRAME_BYTES
         self.threshold = threshold
-        self.minimum_noise = 32768 * 10 ** (threshold / 20)
-        self.noise_floor = self.minimum_noise
+        self.reset_noise()
         self.pre_roll_windows = 6  # 120 ms preserves the start of an utterance.
         self.reset()
 
+    def reset_noise(self):
+        self.minimum_noise = 32768 * 10 ** (self.threshold / 20)
+        self.noise_floor = self.minimum_noise
+        # Denoising/AGC can leave ambient above the nominal -60 dBFS floor.
+        # Estimate it before classification so hiss cannot latch speech forever.
+        self.calibration_windows = 30 if self.threshold < -42 else 0
+        self.noise_calibrated = self.calibration_windows == 0
+        self.calibration = []
+
     def reset(self):
+        self.calibration = []
         self.level_dbfs = None
         self.partial = bytearray()
         self.phrase = bytearray()
@@ -109,7 +118,8 @@ class PcmSegmenter:
 
     @property
     def buffered_bytes(self):
-        return len(self.partial) + len(self.phrase) + sum(map(len, self.pre_roll))
+        return (len(self.partial) + len(self.phrase) + sum(map(len, self.pre_roll))
+                + sum(len(frame) for frame, _ in self.calibration))
 
     def feed(self, data, detect_speech=True):
         phrases = []
@@ -128,34 +138,54 @@ class PcmSegmenter:
                 self.level_dbfs = max(-96., min(0., level['dbfs']))
                 if not detect_speech:
                     continue
-                voiced = level['rms'] >= self.noise_floor * 2.5
-                if not self.phrase and not voiced:
-                    # Only non-speech trains the environment estimate. Keep a
-                    # conservative initial floor so quiet/DC windows cannot
-                    # make the measured microphone hiss look like speech.
-                    self.noise_floor = max(self.minimum_noise,
-                                           .95 * self.noise_floor + .05 * level['rms'])
-                    self.pre_roll.append(selected)
-                    continue
-                if not self.phrase:
-                    self.phrase.extend(b''.join(self.pre_roll))
-                    self.pre_roll.clear()
-                self.phrase.extend(selected)
-                self.voiced += len(selected) if voiced else 0
-                self.quiet = 0 if voiced else self.quiet + len(selected)
-                if len(self.phrase) >= self.maximum_bytes or self.quiet >= self.silence_bytes:
-                    if self.voiced >= self.minimum_bytes:
-                        phrases.append(bytes(self.phrase[:self.maximum_bytes]))
-                        LOG.info('speech phrase %.2fs endpoint=%s ambient_ac_rms=%.0f',
-                                 min(len(self.phrase), self.maximum_bytes) / RATE / FRAME_BYTES,
-                                 'silence' if self.quiet >= self.silence_bytes else 'maximum',
-                                 self.noise_floor)
-                    if self.quiet >= self.silence_bytes:
-                        tail = self.phrase[-self.pre_roll_windows * self.window_bytes:]
-                        self.pre_roll.extend(bytes(tail[offset:offset + self.window_bytes])
-                                             for offset in range(0, len(tail), self.window_bytes))
-                    self.phrase.clear()
-                    self.quiet = self.voiced = 0
+                if not self.noise_calibrated:
+                    self.calibration.append((selected, level['rms']))
+                    if len(self.calibration) < self.calibration_windows:
+                        continue
+                    levels = sorted(rms for _, rms in self.calibration)
+                    self.noise_floor = max(self.minimum_noise, levels[len(levels) // 4])
+                    self.noise_calibrated = True
+                    LOG.info('speech ambient calibrated ac_rms=%.0f windows=%d',
+                             self.noise_floor, len(levels))
+                    pending, self.calibration = self.calibration, []
+                    # Replay bounded pre-roll after estimating the floor: a word
+                    # spoken during calibration must not be discarded.
+                    for frame, rms in pending:
+                        phrases.extend(self._classify_window(frame, rms))
+                else:
+                    phrases.extend(self._classify_window(selected, level['rms']))
+        return phrases
+
+    def _classify_window(self, selected, rms):
+        phrases = []
+        voiced = rms >= self.noise_floor * 2.5
+        if not self.phrase and not voiced:
+            # Only non-speech trains the environment estimate. Keep a
+            # conservative initial floor so quiet/DC windows cannot
+            # make the measured microphone hiss look like speech.
+            self.noise_floor = max(self.minimum_noise,
+                                   .95 * self.noise_floor + .05 * rms)
+            self.pre_roll.append(selected)
+            return []
+        if not self.phrase:
+            self.phrase.extend(b''.join(self.pre_roll))
+            self.pre_roll.clear()
+        self.phrase.extend(selected)
+        self.voiced += len(selected) if voiced else 0
+        self.quiet = 0 if voiced else self.quiet + len(selected)
+        if len(self.phrase) >= self.maximum_bytes or self.quiet >= self.silence_bytes:
+            if self.voiced >= self.minimum_bytes:
+                phrases.append(bytes(self.phrase[:self.maximum_bytes]))
+                LOG.info('speech phrase %.2fs endpoint=%s ambient_ac_rms=%.0f',
+                         min(len(self.phrase), self.maximum_bytes) / RATE / FRAME_BYTES,
+                         'silence' if self.quiet >= self.silence_bytes else 'maximum',
+                         self.noise_floor)
+            if self.quiet >= self.silence_bytes:
+                tail = self.phrase[-self.pre_roll_windows * self.window_bytes:]
+                self.pre_roll.extend(bytes(tail[offset:offset + self.window_bytes])
+                                     for offset in range(0, len(tail), self.window_bytes))
+            self.phrase.clear()
+            self.quiet = self.voiced = 0
         return phrases
 
 
@@ -223,6 +253,7 @@ class ContinuousAudio:
                 if self.closed or self.active:
                     return
                 generation = self._invalidate()
+                self.segmenter.reset_noise()
                 capture_stop = self.capture_stop
             if self.voice is not None:
                 self.voice.cancel()
@@ -258,7 +289,7 @@ class ContinuousAudio:
             with self.condition:
                 self.switching_source = True
                 self._invalidate()
-                self.segmenter.noise_floor = self.segmenter.minimum_noise
+                self.segmenter.reset_noise()
                 if self.capture_stop is not None:
                     self.capture_stop.set()
                 self.stop_output = True
@@ -288,8 +319,7 @@ class ContinuousAudio:
                 self._invalidate()
                 self.denoise = command
                 self.segmenter.threshold = threshold
-                self.segmenter.minimum_noise = 32768 * 10 ** (threshold / 20)
-                self.segmenter.noise_floor = self.segmenter.minimum_noise
+                self.segmenter.reset_noise()
                 self.segmenter.reset()
                 if self.capture_stop is not None:
                     self.capture_stop.set()

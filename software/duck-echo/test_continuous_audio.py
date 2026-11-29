@@ -212,6 +212,64 @@ class MeasuredEndpointTests(unittest.TestCase):
         self.assertEqual(len(segmenter.feed(measured_pcm(.7, amplitude=750))), 1)
 
 
+class DenoisedAmbientTests(unittest.TestCase):
+    def test_ambient_above_denoised_minimum_does_not_latch_a_maximum_phrase(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        self.assertEqual(segmenter.feed(measured_pcm(12, amplitude=500)), [])
+        self.assertTrue(segmenter.noise_calibrated)
+        self.assertGreater(segmenter.noise_floor, 300)
+        self.assertLessEqual(segmenter.buffered_bytes, round(.14 * 48000) * 4)
+
+    def test_calibrated_background_ends_short_speech_promptly(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        self.assertEqual(segmenter.feed(measured_pcm(.8)), [])
+        self.assertEqual(segmenter.feed(measured_pcm(.5, amplitude=5000)), [])
+        phrases = segmenter.feed(measured_pcm(.7))
+        self.assertEqual(len(phrases), 1)
+        self.assertLess(len(phrases[0]) / 192000, 1.5)
+
+    def test_first_short_word_is_replayed_instead_of_discarded_during_bootstrap(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        raw = measured_pcm(.35, amplitude=5000) + measured_pcm(1)
+        phrases = []
+        for start in range(0, len(raw), 997):
+            phrases.extend(segmenter.feed(raw[start:start+997]))
+        self.assertEqual(len(phrases), 1)
+        samples = array.array('h', phrases[0])[::2]
+        self.assertGreater(max(map(abs, samples)), 4900)
+        self.assertLess(segmenter.buffered_bytes, 30000)
+
+    def test_noise_calibration_is_retained_after_playback_but_reset_for_new_source(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        segmenter.feed(measured_pcm(.8))
+        old = segmenter.noise_floor
+        segmenter.reset()
+        self.assertTrue(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.noise_floor, old)
+        segmenter.reset_noise()
+        segmenter.reset()
+        self.assertFalse(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.feed(measured_pcm(.8, amplitude=1500)), [])
+        self.assertGreater(segmenter.noise_floor, old*2)
+
+    def test_bounded_calibration_and_suppressed_audio_cannot_train_the_floor(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        segmenter.feed(measured_pcm(.4))
+        self.assertLess(segmenter.buffered_bytes, 192000)
+        segmenter.reset()
+        segmenter.feed(measured_pcm(1, amplitude=10000), detect_speech=False)
+        self.assertEqual(segmenter.calibration, [])
+        self.assertFalse(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.feed(measured_pcm(.8)), [])
+
+    def test_speech_after_bootstrap_does_not_raise_the_environment_floor(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60, maximum=1, minimum=.1)
+        segmenter.feed(measured_pcm(.8))
+        old = segmenter.noise_floor
+        self.assertEqual(len(segmenter.feed(measured_pcm(2.2, amplitude=6000))), 2)
+        self.assertEqual(segmenter.noise_floor, old)
+
+
 class BlockingStream:
     def __init__(self):
         self.condition = threading.Condition()
