@@ -319,7 +319,7 @@ class PadDiagLog:
         t = threading.Thread(target=self._capture, args=(info,), name="pad-diag", daemon=True)
         with self._lk:
             self._threads = {x for x in self._threads if x.is_alive()} | {t}
-        t.start()
+            t.start()                      # 在锁里启动：close() 拿到这份名单时线程一定已经起来了，join 不会抛
 
     def _context(self):
         if self.context is None:
