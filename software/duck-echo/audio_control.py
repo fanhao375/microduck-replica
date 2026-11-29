@@ -65,7 +65,7 @@ class AudioControl:
                 return {'ok': True, 'status': self.status()}
             if method == 'microphone':
                 if set(request) != {'method', 'source'} or request['source'] not in MICROPHONE_SOURCES:
-                    return {'ok': False, 'error': 'expected microphone source onboard, external or both'}
+                    return {'ok': False, 'error': 'expected a supported microphone input source'}
                 if self.routes is None:
                     return {'ok': False, 'error': 'microphone route unavailable for this capture device/channel'}
                 try:

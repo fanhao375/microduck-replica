@@ -108,7 +108,7 @@ class ProtocolTests(unittest.TestCase):
         self.audio.change_microphone = lambda routes, source: routes.select(source)
         self.assertIn('microphone_source', self.hub.status())
         self.hub = control.AudioControl(self.audio, self.feel, routes)
-        for source in ('both', 'external', 'onboard'):
+        for source in ('both', 'external', 'external_j2', 'external_j9', 'onboard'):
             result = self.hub.request({'method': 'microphone', 'source': source})
             self.assertTrue(result['ok'])
             self.assertEqual(result['status']['microphone_source'], source)

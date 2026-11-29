@@ -1,6 +1,12 @@
 import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
 
-const SOURCES = { onboard: '板载麦克风', external: '外接麦克风（J2、J9）', both: '板载＋外接' };
+const SOURCES = {
+  onboard: '板载麦克风',
+  external_j2: '外接 · 仅 J2',
+  external_j9: '外接 · 仅 J9',
+  external: '外接 · J2＋J9',
+  both: '板载＋外接（J2＋J9）',
+};
 
 export function MicrophoneSettings({ api }) {
   const [data, setData] = useState(null);
@@ -78,6 +84,7 @@ export function MicrophoneSettings({ api }) {
     ${data ? html`<p class="num">${!data.listening ? '监听已关闭' : Number.isFinite(level)
       ? `输入电平 ${level.toFixed(1)} dBFS` : '监听中，等待输入电平…'}</p>` : null}
     ${(writeError || readError || data?.error) && html`<p role="alert">${[...new Set([writeError, readError, data?.error].filter(Boolean))].join(' ')}</p>`}
+    <p>只接一颗外置麦克风时，选择它所在的 J2 或 J9；另一个接口会关闭。两口都需要时再选 J2＋J9。选择会在重启后保留。</p>
     <details><summary>比较收音距离</summary>
       <p>在总览的「语音与音乐互动」开启监听。外接麦放在壳外，避开风扇出风口。保持风扇正常运转，先看不说话时的电平，再在 0.5 米、1 米、2 米处用平常音量说“叫一声”。每处试 5 次，两次间等鸭子回应完。</p>
       <p>三种输入各试一轮，保持位置、朝向和风扇转速一致。记下每处成功回应的次数，例如“外接，2 米，4/5”。可以把至少成功 4 次的最远距离当作本机参考距离，2 米仍稳定就继续往后测。</p>

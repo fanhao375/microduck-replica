@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 
 
-SOURCES = ('onboard', 'external', 'both')
+SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
 
 
 class MicrophoneSettings:
@@ -47,7 +47,7 @@ class MicrophoneSettings:
 
     async def apply(self, source, request):
         if source not in SOURCES:
-            raise ValueError('请选择板载、外接或双麦')
+            raise ValueError('请选择板载、外接 J2、外接 J9 或双口输入')
         if self.path is None:
             raise RuntimeError('缺少麦克风设置目录')
         # A closing browser must not interrupt a route change between the two writes.

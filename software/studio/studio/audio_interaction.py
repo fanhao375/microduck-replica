@@ -10,7 +10,7 @@ import threading
 import time
 
 HEAD_ZERO = {'neck_pitch': 0., 'head_pitch': 0., 'head_yaw': 0., 'head_roll': 0.}
-MICROPHONE_SOURCES = ('onboard', 'external', 'both')
+MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
 DENOISE_LEVELS = ('off', 'low', 'moderate', 'high', 'very-high')
 
 

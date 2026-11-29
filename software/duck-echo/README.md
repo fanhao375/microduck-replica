@@ -14,7 +14,7 @@
 
 实际手柄为 Nintendo Switch Pro Controller，输入设备 /dev/input/event4。安装前后 robotd PID 1090、padd PID 1128 及启动时间均未变化，控制环保持 50 Hz。已设置服务 enabled，未为此重启整机；已配对手柄开机回连后，复读服务会自动检测。
 
-适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，选外接时两个口一起混入右 ADC（`--channel 1`），可以只用外接或和板载一起用。外接选项需要声卡提供 `Right PGA Mixer Line1L Switch`；没有 `Right PGA Mixer Line1R Switch` 时只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：只接 J2 时 25 dB，J2、J9 都接时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
+适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，设置中可选仅 J2、仅 J9 或 J2＋J9，未选中的端口关闭，重启后恢复所选输入；信号混入右 ADC（`--channel 1`）。原有 `external` 设置仍表示双口，`both` 仍表示板载加双口。仅 J2 需要 `Right PGA Mixer Line1L Switch`，仅 J9 需要 `Right PGA Mixer Line1R Switch`；选择缺失的接口会报错且不写声卡。旧的双口选项在没有 J9 开关的声卡上仍只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：仅打开 J2 或 J9 时 25 dB，J2、J9 都打开时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
 
 ## 听音乐与明确提问（已上机，外放与动作效果待验收）
 

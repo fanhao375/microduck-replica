@@ -48,14 +48,14 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(headers['cache-control'], 'no-store')
         self.assertEqual(json.loads(raw)['data'], {'microphone_source': 'both', 'listening': True,
                          'microphone_level_dbfs': -32.4, 'error': None})
-        for source in ('external', 'onboard', 'both'):
+        for source in ('external', 'external_j2', 'external_j9', 'onboard', 'both'):
             code, _, raw = await self.call('POST', '/api/microphone', {'source': source}, self.headers)
             self.assertEqual(code, 200, raw)
             self.assertEqual(json.loads(raw)['data']['microphone_source'], source)
             self.assertEqual(json.loads((self.auth.dir / 'microphone-source.json').read_text()), {'source': source})
         changes = [call for call in self.wire.call_args_list if call.args[0] != {'method': 'status'}]
         self.assertEqual([call.args[0] for call in changes],
-                         [{'method': 'microphone', 'source': s} for s in ('external', 'onboard', 'both')])
+                         [{'method': 'microphone', 'source': s} for s in ('external', 'external_j2', 'external_j9', 'onboard', 'both')])
         self.assertTrue(all(call.kwargs['timeout'] >= 5 for call in changes))
 
     async def test_auth_origin_and_bounded_input(self):
@@ -107,8 +107,8 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 await page.context.add_cookies([{'name': http.COOKIE, 'value': self.token, 'url': self.origin}])
                 await page.goto(self.origin + '/#/settings')
                 card = page.get_by_role('region', name='麦克风输入')
-                external = card.get_by_role('button', name='外接麦克风（J2、J9）')
-                both = card.get_by_role('button', name='板载＋外接')
+                external = card.get_by_role('button', name='外接 · J2＋J9', exact=True)
+                both = card.get_by_role('button', name='板载＋外接（J2＋J9）', exact=True)
                 onboard = card.get_by_role('button', name='板载麦克风')
                 await expect(both).to_have_attribute('aria-pressed', 'true')
                 await expect(card).to_contain_text('-32.4 dBFS')
@@ -119,6 +119,13 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(json.loads((self.auth.dir / 'microphone-source.json').read_text()), {'source': 'both'})
                 await external.click()
                 await expect(external).to_have_attribute('aria-pressed', 'true')
+                for source, label in [('external_j2', '外接 · 仅 J2'), ('external_j9', '外接 · 仅 J9')]:
+                    button = card.get_by_role('button', name=label, exact=True)
+                    await button.click()
+                    await expect(button).to_have_attribute('aria-pressed', 'true')
+                    self.assertEqual(json.loads((self.auth.dir / 'microphone-source.json').read_text()), {'source': source})
+                await page.reload()
+                await expect(card.get_by_role('button', name='外接 · 仅 J9', exact=True)).to_have_attribute('aria-pressed', 'true')
                 self.reject = 'onboard'
                 await onboard.click()
                 await expect(card).to_contain_text('mixer busy')

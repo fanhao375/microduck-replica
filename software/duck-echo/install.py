@@ -46,13 +46,13 @@ def saved_denoise(path=DENOISE_FILE):
     if isinstance(data, dict) and set(data) == {'level'} and data['level'] in DENOISE_CHOICES:
         return data['level']
     return None
-MICROPHONE_SOURCES = ('onboard', 'external', 'both')
+MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both')
 ONBOARD_CONTROLS = ('Right PGA Mixer Mic3R Switch', 'Right PGA Mixer Mic2R Switch')
 EXTERNAL_CONTROL = 'Right PGA Mixer Line1L Switch'      # J2（LINE1LP）
 EXTERNAL_CONTROL_J9 = 'Right PGA Mixer Line1R Switch'   # J9（LINE1RP）
 # 官方 HAT 的 J2（LINE1LP）输入自带约 20 mV 直流，J9 空着也一样。
 # 30 dB 放大下直流占满量程七成，不说话也有两成采样顶到头 = 滋啦声。用到外接麦时放大降到 25 dB。
-# 外接 = J2、J9 两个口都接进右声道。两路的直流同号、叠在一起（约 40 mV），25 dB 下直流就占
+# 仅 J2 / 仅 J9 只打开对应一路；旧 external / both 仍打开双口。两路直流叠加约 40 mV，25 dB 下占
 # 满量程近八成，所以两个口都接着时放大再降到 20 dB（直流约四成半，跟原来只接 J2 时差不多）。
 # 声卡上没有 J9 那个开关时照旧只接 J2、25 dB。
 CAPTURE_GAIN = 'PGA Capture Volume'
@@ -150,21 +150,30 @@ class MicrophoneRoutes:
         onboard = onboard_control(names)
         if onboard is None:
             raise RuntimeError('onboard AIC3x microphone control unavailable')
-        desired = {onboard: 'off' if source == 'external' else 'on'}
+        # Legacy external/both preferences keep their original two-port meaning.
+        use_j2 = source in ('external_j2', 'external', 'both')
+        use_j9 = source in ('external_j9', 'external', 'both') and EXTERNAL_CONTROL_J9 in names
+        desired = {onboard: 'on' if source in ('onboard', 'both') else 'off'}
         if EXTERNAL_CONTROL in names:
-            desired[EXTERNAL_CONTROL] = 'off' if source == 'onboard' else 'on'
-        both_ports = EXTERNAL_CONTROL in names and EXTERNAL_CONTROL_J9 in names
-        if both_ports:
-            desired[EXTERNAL_CONTROL_J9] = 'off' if source == 'onboard' else 'on'
+            desired[EXTERNAL_CONTROL] = 'on' if use_j2 else 'off'
+        if EXTERNAL_CONTROL_J9 in names:
+            desired[EXTERNAL_CONTROL_J9] = 'on' if use_j9 else 'off'
         if CAPTURE_GAIN in names:
             desired[CAPTURE_GAIN] = (ONBOARD_GAIN if source == 'onboard'
-                                     else EXTERNAL_BOTH_PORTS_GAIN if both_ports else EXTERNAL_GAIN)
+                                     else EXTERNAL_BOTH_PORTS_GAIN if use_j2 and use_j9 else EXTERNAL_GAIN)
         current = {n: mixer(self.card, 'cget', n) for n in desired}
-        observed = (current[onboard], current.get(EXTERNAL_CONTROL, 'off'))
-        self.source = {('on', 'off'): 'onboard', ('off', 'on'): 'external',
-                       ('on', 'on'): 'both'}.get(observed)
-        if source != 'onboard' and EXTERNAL_CONTROL not in names:
+        observed = (current[onboard], current.get(EXTERNAL_CONTROL, 'off'),
+                    current.get(EXTERNAL_CONTROL_J9, 'off'))
+        self.source = {('on', 'off', 'off'): 'onboard', ('off', 'on', 'on'): 'external',
+                       ('off', 'on', 'off'): 'external_j2', ('off', 'off', 'on'): 'external_j9',
+                       ('on', 'on', 'on'): 'both'}.get(observed)
+        if EXTERNAL_CONTROL_J9 not in names:
+            self.source = {('on', 'off'): 'onboard', ('off', 'on'): 'external',
+                           ('on', 'on'): 'both'}.get(observed[:2])
+        if use_j2 and EXTERNAL_CONTROL not in names:
             raise RuntimeError('external J2 Line1L control unavailable')
+        if source == 'external_j9' and EXTERNAL_CONTROL_J9 not in names:
+            raise RuntimeError('external J9 Line1R control unavailable')
         changed = []
         try:
             for name, value in desired.items():
