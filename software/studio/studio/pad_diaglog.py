@@ -7,6 +7,10 @@
   → 后台让 root 小助手跑一次只读的 pad-diag（蓝牙 / 手柄服务的 journal、内核里蓝牙和 WiFi 芯片的行、
   bluetoothctl、rfkill、hciconfig、iw、服务状态），存成 state/pad-diag/<时间>-disconnect.json；
 - 配对向导「连不上」那一类失败（CAPTURE_CODES）→ 同样存一份 <时间>-<失败码>.json；
+- 手柄蓝牙还连着（满 10 秒），手柄服务 padd 却从 active 掉下来、连续 PADD_DOWN_S 秒没回来（灯亮着、按键没反应）
+  → 存一份 <时间>-padd-down.json；一次正常的重启是 5 秒，主程序本身不在（被舵机页接管、正在启动、
+  Studio 收不到它的回读）时 padd 够不着它、隔 5 秒退出一次是正常的，都不抓；每一轮掉线只抓一次；
+  padd 的状态每变一次往 events.jsonl 记一行；
 - 60 秒内最多存一份；目录最多留 30 份；每次连上 / 断开往 events.jsonl 追加一行，最多 500 行；
 - 存完往 Studio 日志写一条（分类「手柄」）；小助手不可用也照样存 Studio 自己知道的那部分，并写明没抓到。
 
@@ -28,6 +32,7 @@ KEEP_FILES = 30
 KEEP_EVENTS = 500
 FORGET_QUIET_S = 30.0         # 在 Studio 里点了「忘掉」：这只手柄这么久里的断开不算
 BUSY_GRACE_S = 15.0           # 搜索 / 配对刚结束（weird-ble 板上 robotctl 会重开蓝牙）：这么久里的断开不算
+PADD_DOWN_S = 12.0            # padd 连续这么久不是 active 才抓（systemd 隔 5 秒重启一次，正常重启不抓）
 HELPER_TIMEOUT_S = 90
 CLOSE_WAIT_S = 2.0
 DIR_NAME = "pad-diag"
@@ -52,13 +57,14 @@ def duration_text(seconds):
 
 class PadDiagLog:
     def __init__(self, log, state_dir, *, helper=None, clock=time.monotonic, wall=time.time, quiet=None, context=None,
-                 spawn=None, events_async=None):
+                 robot_away=None, spawn=None, events_async=None):
         self.log = log
         self.dir = Path(state_dir) / DIR_NAME if state_dir else None
         self.helper = helper
         self.clock, self.wall = clock, wall
         self.quiet = quiet              # () -> 原因 / None：正在搜索、配对，Studio 在关……
         self.context = context          # () -> dict：主程序状态摘要、旁路看到的设备
+        self.robot_away = robot_away    # () -> 原因 / None：主程序本身不在（这时 padd 退出是正常的）
         self._spawn = spawn             # 测试换成同步的；None = 每次另开一个后台线程
         self._events_async = events_async
         self._ev_q = queue.Queue()
@@ -70,6 +76,8 @@ class PadDiagLog:
         self._forgot = {}               # MAC -> 点「忘掉」的时间
         self._busy_at = None            # 最近一次看到「正在搜索 / 配对」的时间
         self._last_capture = None
+        self._padd_drv = None           # 最近一次看到的 padd 状态（configd pad.status 的 driver）
+        self._padd_out = None           # padd 这一轮不是 active：{"since", "count_from", "states", "done", "robot_said"}
         self._closed = False
         self._said = set()              # 入口出过的错：同一种只记一次
 
@@ -82,6 +90,10 @@ class PadDiagLog:
         try:
             self._observe(status)
         except Exception as e:  # noqa: BLE001
+            self._oops("observe", e)
+        try:
+            self._observe_padd(status)
+        except Exception as e:  # noqa: BLE001 —— 跟上面分开兜：这一半出错不影响断开那一半
             self._oops("observe", e)
 
     def forgetting(self, mac):
@@ -147,6 +159,72 @@ class PadDiagLog:
                 jobs.append(("event", row))
         self._dispatch(jobs)
 
+    def _observe_padd(self, status):
+        """手柄还连着、padd 却掉了：从 active 变成别的、连续 PADD_DOWN_S 秒没回来才抓（每一轮一次）。"""
+        if self.dir is None or not isinstance(status, dict):
+            return
+        drv = status.get("driver")
+        if not isinstance(drv, str) or not drv:
+            return                       # 读不到 / 畸形的不算变化
+        now = self.clock()
+        away = why_quiet = None
+        if drv != "active":
+            away = self._robot_away()
+            why_quiet = self._quiet()
+        jobs = []
+        with self._lk:
+            if self._closed:
+                return
+            prev, self._padd_drv = self._padd_drv, drv
+            if prev is not None and prev != drv:
+                jobs.append(("event", {"event": "padd", "from": prev, "to": drv}))
+            if drv == "active":
+                self._padd_out = None
+            else:
+                out = self._padd_out
+                if out is None and prev == "active":
+                    out = self._padd_out = {"since": now, "count_from": now, "states": [], "done": False,
+                                            "robot_said": False}
+                if out is not None:
+                    if drv not in out["states"]:
+                        out["states"].append(drv)
+                    if not out["done"]:
+                        jobs += self._padd_decide(out, now, away, why_quiet)
+        self._dispatch(jobs)
+
+    def _padd_decide(self, out, now, away, why_quiet):
+        """调用方持有 self._lk。返回要做的事（event / capture）。"""
+        down_s = round(now - out["since"], 1)
+        row = {"event": "padd_down", "down_s": down_s, "states": list(out["states"])}
+        if away:
+            # 主程序本身不在：padd 够不着它是正常的。从主程序回来那一刻起重新计时；原因只记一行
+            out["count_from"] = now
+            if out["robot_said"]:
+                return []
+            out["robot_said"] = True
+            return [("event", {**row, "capture": f"主程序不在（{away}）"})]
+        if now - out["count_from"] < PADD_DOWN_S:
+            return []
+        held = [(now - rec["since"], mac, rec) for mac, rec in self._connected.items()
+                if now - rec["since"] >= MIN_CONNECTED_S]
+        if not held:
+            return []                    # 没有连着满 10 秒的手柄：不算这种情况，接着看
+        connected_s, mac, rec = max(held, key=lambda x: x[0])
+        out["done"] = True
+        row.update(mac=mac, name=rec["name"])
+        skip = why_quiet
+        if not skip and self._busy_at is not None and now - self._busy_at < BUSY_GRACE_S:
+            skip = "刚搜索 / 配对完"
+        if not skip and self._last_capture is not None and now - self._last_capture < RATE_S:
+            skip = f"{RATE_S:g} 秒内已经存过一份"
+        if skip:
+            return [("event", {**row, "capture": skip})]
+        self._last_capture = now
+        return [("capture", {"kind": "padd-down", "mac": mac, "name": rec["name"], "connected_s": round(connected_s, 1),
+                             "pad_last_status": rec["entry"], "padd_down_s": down_s,
+                             "padd_states": list(out["states"])}),
+                ("event", {**row, "capture": "saved"})]
+
     def _job_failed(self, code, mac, name, step, msg, raw):
         if self.dir is None or code not in CAPTURE_CODES:
             return
@@ -181,6 +259,14 @@ class PadDiagLog:
         try:
             return self.quiet()
         except Exception:  # noqa: BLE001 —— 判断不了就当不安静：多抓一份比漏抓好
+            return None
+
+    def _robot_away(self):
+        if self.robot_away is None:
+            return None
+        try:
+            return self.robot_away()
+        except Exception:  # noqa: BLE001 —— 判断不了就当主程序在：多抓一份比漏抓好
             return None
 
     def _skip_reason(self, mac, held, now, why_quiet):
@@ -291,11 +377,15 @@ class PadDiagLog:
         rec = {"schema": SCHEMA, "time": self._stamp(wall), "wall": wall, **info}
         if "connected_s" in rec:
             rec["connected_text"] = duration_text(rec["connected_s"])
+        if "padd_down_s" in rec:
+            rec["padd_down_text"] = duration_text(rec["padd_down_s"])
         rec["pad_diag"] = diag
         rec["pad_diag_error"] = why
         name = self._save(rec, wall)
         if info["kind"] == "disconnect":
             head = f"手柄断开了（连了 {rec['connected_text']}）"
+        elif info["kind"] == "padd-down":
+            head = f"手柄还连着，但手柄服务 padd 掉了 {rec['padd_down_text']}（{'、'.join(map(str, rec['padd_states']))}）"
         else:
             head = f"手柄配对没成功（{(info.get('failure') or {}).get('msg') or info['kind']}）"
         if diag is not None:

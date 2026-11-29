@@ -20,7 +20,7 @@ sys.path[:0] = [str(HERE.parent / "deps"), str(HERE.parent)]
 from studio import pad_diaglog as D  # noqa: E402
 from studio.app import _diag_zip  # noqa: E402
 from studio.log import Log  # noqa: E402
-from tests.test_pad import PRO, XBOX, PadTestBase  # noqa: E402
+from tests.test_pad import PRO, XBOX, PadTestBase, bus  # noqa: E402
 
 DIAG = {"exit": 0, "result": "pad_diag", "mac": XBOX, "units": {"padd.service": {"exists": True, "active": "active"}},
         "commands": [{"argv": ["journalctl", "-u", "padd.service"], "ok": True, "out": ["padd: pad gone"]}]}
@@ -66,6 +66,7 @@ class Base(unittest.TestCase):
         self.clock = Clock()
         self.helper = FakeHelper()
         self.quiet_reason = None
+        self.robot_reason = None
         self.rec = self.make()
 
     def tearDown(self):
@@ -75,7 +76,7 @@ class Base(unittest.TestCase):
     def make(self, **kw):
         args = dict(helper=self.helper, clock=self.clock, wall=lambda: 1764400000.0 + self.clock.t,
                     quiet=lambda: self.quiet_reason, context=lambda: {"robot": {"posture": "holding"}},
-                    spawn=sync, events_async=lambda fn: fn())
+                    robot_away=lambda: self.robot_reason, spawn=sync, events_async=lambda fn: fn())
         args.update(kw)
         return D.PadDiagLog(self.log, str(self.state), **args)
 
@@ -343,6 +344,166 @@ class PairFailTest(Base):
         self.assertEqual(len(self.captures()), 2)
 
 
+class PaddDownTest(Base):
+    """手柄还连着、手柄服务 padd 却掉了：连续 12 秒以上不是 active 才抓，每一轮一次。"""
+    PAD = (XBOX, "Xbox Wireless Controller", True)
+
+    def see(self, driver, dt=0.0):
+        self.clock.t += dt
+        self.rec.observe(status(self.PAD, driver=driver))
+
+    def held_then_down(self):
+        self.see("active")
+        self.see("active", 60)
+        self.see("restarting", 1)
+
+    def padd_rows(self):
+        return [e for e in self.events() if e["event"] in ("padd", "padd_down")]
+
+    def test_down_12s_while_pad_connected_saves_one_capture(self):
+        self.held_then_down()
+        self.see("restarting", 5)
+        self.see("failed", 5)
+        self.assertEqual(self.captures(), [])              # 10 秒：还不算
+        self.see("restarting", 5)                           # 15 秒
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("-padd-down.json"))
+        rec = json.loads((self.dir / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["kind"], "padd-down")
+        self.assertEqual((rec["mac"], rec["name"]), (XBOX, "Xbox Wireless Controller"))
+        self.assertEqual(rec["padd_down_s"], 15.0)
+        self.assertEqual(rec["padd_down_text"], "15 秒")
+        self.assertEqual(rec["padd_states"], ["restarting", "failed"])
+        self.assertEqual(rec["connected_s"], 76.0)
+        self.assertEqual(rec["pad_last_status"]["connected"], True)
+        self.assertEqual(rec["studio"], {"robot": {"posture": "holding"}})
+        self.assertEqual(rec["pad_diag"]["units"]["padd.service"]["active"], "active")
+        self.assertEqual(self.helper.calls, [("Studio", XBOX, D.HELPER_TIMEOUT_S)])
+        self.assertIn(f"手柄还连着，但手柄服务 padd 掉了 15 秒（restarting、failed），蓝牙和手柄日志已存：{files[0]}",
+                      self.logs())
+        rows = self.padd_rows()
+        self.assertEqual([(r["event"], r.get("from"), r.get("to")) for r in rows],
+                         [("padd", "active", "restarting"), ("padd", "restarting", "failed"),
+                          ("padd", "failed", "restarting"), ("padd_down", None, None)])
+        self.assertEqual(rows[-1]["capture"], "saved")
+        self.assertEqual(rows[-1]["down_s"], 15.0)
+        self.assertTrue(all("time" in r for r in rows))
+
+    def test_normal_5s_restart_is_not_captured_but_logged(self):
+        self.held_then_down()
+        self.see("restarting", 4)
+        self.see("active", 1)
+        self.see("active", 30)
+        self.assertEqual(self.captures(), [])
+        self.assertEqual(self.helper.calls, [])
+        self.assertEqual([(r.get("from"), r.get("to")) for r in self.padd_rows()],
+                         [("active", "restarting"), ("restarting", "active")])
+
+    def test_robot_away_is_not_captured_and_says_why(self):
+        self.held_then_down()
+        self.robot_reason = "在调舵机：主程序按计划停着"
+        for _ in range(6):
+            self.see("restarting", 5)
+        self.assertEqual(self.captures(), [])
+        rows = [r for r in self.padd_rows() if r["event"] == "padd_down"]
+        self.assertEqual(len(rows), 1)                      # 原因只记一行
+        self.assertEqual(rows[0]["capture"], "主程序不在（在调舵机：主程序按计划停着）")
+        # 主程序回来了，padd 还是没起来：从主程序回来那一刻重新计 12 秒
+        self.robot_reason = None
+        self.see("restarting", 5)
+        self.assertEqual(self.captures(), [])
+        self.see("restarting", 5)
+        self.see("restarting", 5)                           # 主程序回来 15 秒
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        rec = json.loads((self.dir / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["padd_down_s"], 45.0)
+
+    def test_one_capture_per_round_and_again_after_recovery(self):
+        self.held_then_down()
+        for _ in range(20):
+            self.see("restarting", 5)                       # 掉了 100 秒：只抓一次
+        self.assertEqual(len(self.captures()), 1)
+        self.assertEqual(len([r for r in self.padd_rows() if r["event"] == "padd_down"]), 1)
+        self.see("active", 5)
+        self.see("inactive", 5)
+        self.see("inactive", 13)
+        self.assertEqual(len(self.captures()), 2)
+        rec = json.loads((self.dir / sorted(self.captures())[-1]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["padd_states"], ["inactive"])
+
+    def test_rate_limit_shared_with_disconnects(self):
+        self.held_then_down()
+        self.rec.job_failed("not_connected", mac=PRO)        # 刚存过一份
+        self.see("restarting", 13)
+        self.assertEqual(len(self.captures()), 1)
+        self.assertEqual(self.padd_rows()[-1]["capture"], "60 秒内已经存过一份")
+        self.see("restarting", 60)                          # 同一轮不再补抓
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_pairing_and_closing_are_quiet(self):
+        self.held_then_down()
+        self.quiet_reason = "正在搜索 / 配对手柄"
+        self.see("restarting", 13)
+        self.assertEqual(self.captures(), [])
+        self.assertEqual(self.padd_rows()[-1]["capture"], "正在搜索 / 配对手柄")
+        self.rec.close()
+        self.quiet_reason = None
+        self.see("active", 5)
+        self.see("restarting", 1)
+        self.see("restarting", 13)
+        self.assertEqual(self.captures(), [])
+
+    def test_needs_a_pad_connected_10s(self):
+        self.rec.observe(status(driver="active"))
+        self.clock.t += 1
+        self.rec.observe(status(driver="restarting"))
+        self.clock.t += 13
+        self.rec.observe(status(driver="restarting"))      # 没手柄连着：不抓
+        self.assertEqual(self.captures(), [])
+        self.rec.observe(status(self.PAD, driver="restarting"))
+        self.clock.t += 5
+        self.rec.observe(status(self.PAD, driver="restarting"))
+        self.assertEqual(self.captures(), [])               # 连了 5 秒：还不够
+        self.see("restarting", 6)
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_padd_down_from_studio_start_is_not_a_round(self):
+        """Studio 刚起来时 padd 就不是 active：没看到它从 active 掉下来，不抓。"""
+        self.see("restarting")
+        self.see("restarting", 60)
+        self.assertEqual(self.captures(), [])
+
+    def test_events_file_cap_applies_to_padd_rows(self):
+        for i in range(600):
+            self.see("active" if i % 2 else "restarting", 1)
+        self.assertEqual(len(self.events()), D.KEEP_EVENTS)
+
+    def test_malformed_driver_never_raises(self):
+        self.held_then_down()
+        for drv in (None, 5, [], {}, "", ["restarting"], {"a": 1}, 1.5, True):
+            self.rec.observe({"driver": drv, "pads": [{"mac": XBOX, "name": "x", "connected": True}]})
+            self.clock.t += 3
+        self.assertEqual(self.log.recent(limit=200, min_level="warn"), [])
+        self.see("restarting", 1)                           # 之后照常工作
+        self.assertEqual(len(self.captures()), 1)
+
+    def test_broken_callbacks_never_raise(self):
+        def boom():
+            raise RuntimeError("broke")
+        rec = self.make(robot_away=boom, quiet=boom)
+        rec.observe(status(self.PAD))
+        self.clock.t += 60
+        rec.observe(status(self.PAD))
+        self.clock.t += 1
+        rec.observe(status(self.PAD, driver="restarting"))
+        self.clock.t += 13
+        rec.observe(status(self.PAD, driver="restarting"))
+        self.assertEqual(len(self.captures()), 1)           # 判断不了就当主程序在、不安静：多抓一份比漏抓好
+        rec.close()
+
+
 class TextTest(unittest.TestCase):
     def test_duration_text(self):
         self.assertEqual(D.duration_text(12.4), "12 秒")
@@ -388,9 +549,11 @@ class PadOpsHookTest(PadTestBase):
         self.clock = Clock()
         self.dhelper = FakeHelper()
         self.state = Path(self.tmp.name) / "state"
+        self.wired_robot_away = self.ops.padlog.robot_away
         self.ops.padlog.close()
         self.ops.padlog = D.PadDiagLog(self.log, str(self.state), helper=self.dhelper, clock=self.clock,
                                        quiet=self.ops._padlog_quiet, context=self.ops._padlog_context,
+                                       robot_away=self.ops._padlog_robot_away,
                                        spawn=sync, events_async=lambda fn: fn())
 
     def feed(self, *pads):
@@ -474,6 +637,49 @@ class PadOpsHookTest(PadTestBase):
         self.cfg.status["pads"] = []
         self.assertEqual(self.ops.handle({"op": "forget", "mac": PRO}), {"removed": True})
         self.assertEqual(self.ops.onboard_view()["pads"], [])
+
+    def feed_padd(self, driver, dt, **robot):
+        self.clock.t += dt
+        self.robot_ok(pad_status=status((XBOX, "Xbox", True), driver=driver), pad_status_at=time.monotonic(), **robot)
+
+    def test_robot_away_reasons_follow_robot_ok(self):
+        self.assertEqual(self.wired_robot_away, self.ops._padlog_robot_away)     # PadOps 自己接上了
+        self.robot_ok()
+        self.assertIsNone(self.ops._padlog_robot_away())
+        self.robot_ok(paused=True)
+        self.assertEqual(self.ops._padlog_robot_away(), "在调舵机：主程序按计划停着")
+        self.robot_ok(present=False)
+        self.assertEqual(self.ops._padlog_robot_away(), "主程序 robotd 没在跑")
+        self.robot_ok(bus=bus(mode="commissioning", phase="configuring_bus"))
+        self.assertEqual(self.ops._padlog_robot_away(), "主程序还在启动")
+        self.robot_ok(bus=None)
+        self.assertEqual(self.ops._padlog_robot_away(), "读不到主程序的状态")
+        # 主程序在、只是不在运动模式：padd 照样够得着它，不算不在
+        self.robot_ok(bus=bus(mode="commissioning"))
+        self.assertIsNone(self.ops._padlog_robot_away())
+        self.robot_ok(bus=bus(mode="other"))
+        self.assertIsNone(self.ops._padlog_robot_away())
+        self.robot_ok()
+        with self.ops._lk:
+            self.ops._robot_at -= 10
+        self.assertEqual(self.ops._padlog_robot_away(), "Studio 没收到主程序的回读")
+
+    def test_padd_down_while_robot_taken_over_is_not_captured_until_it_is_back(self):
+        self.feed_padd("active", 0)
+        self.feed_padd("active", 60)
+        self.feed_padd("restarting", 1, paused=True)
+        self.feed_padd("restarting", 13, paused=True)
+        self.assertEqual(self.captures(), [])
+        ev = (self.state / D.DIR_NAME / D.EVENTS).read_text(encoding="utf-8")
+        self.assertIn("主程序不在（在调舵机：主程序按计划停着）", ev)
+        self.feed_padd("restarting", 13)                    # 主程序回来 13 秒，padd 还没起来
+        files = self.captures()
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].endswith("-padd-down.json"))
+        rec = json.loads((self.state / D.DIR_NAME / files[0]).read_text(encoding="utf-8"))
+        self.assertEqual(rec["studio"]["padd_driver"], "restarting")
+        self.assertEqual(rec["studio"]["robot"]["mode"], "motion")
+        self.assertEqual(rec["padd_down_s"], 26.0)
 
     def test_closing_is_quiet(self):
         self.feed((XBOX, "Xbox", True))

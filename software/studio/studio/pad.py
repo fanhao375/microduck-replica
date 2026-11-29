@@ -421,7 +421,8 @@ class PadOps(DriveMixin):
         self._drive_init(state_dir)
         # 手柄断开 / 连不上时留现场（pad_diaglog.py）：只记录，不改手柄的任何行为
         self.padlog = PadDiagLog(log, state_dir, helper=self.helper, clock=clock,
-                                 quiet=self._padlog_quiet, context=self._padlog_context)
+                                 quiet=self._padlog_quiet, context=self._padlog_context,
+                                 robot_away=self._padlog_robot_away)
         self.motion_studio = MotionStudio(self)
         self.mapping = PadMapping(mapping_client, guard=self._mapping_guard, clock=clock)
         # move / sticks / keys / stop 走自己的小线程池，不跟 configd、蓝牙、一次性请求这些慢调用挤（审查二 一般 4）；
@@ -945,6 +946,19 @@ class PadOps(DriveMixin):
         if t is not None and t.is_alive():
             return "configd 还在配对"
         return None
+
+    def _padlog_robot_away(self):
+        """主程序本身不在时返回原因（PadDiagLog 调）：被舵机页接管、没在跑、正在启动、Studio 收不到它的回读。
+        这时 padd 够不着主程序、隔 5 秒退出一次是正常的。沿用 _robot_ok 的判断；主程序在、只是不在运动模式不算不在。"""
+        with self._lk:
+            ok, why = self._robot_ok(self.clock())
+            if ok is True:
+                return None
+            bus = (self._robot or {}).get("bus")
+            mode = bus.get("mode") if isinstance(bus, dict) else None
+            if why in ("调试模式：Select 不经过主程序", f"主程序在 {mode} 模式"):
+                return None
+            return why or "主程序不在"
 
     def _padlog_context(self):
         """存手柄现场时 Studio 这边知道的：主程序状态摘要、padd 旁路、配对向导在哪一步（只读内存）。"""
