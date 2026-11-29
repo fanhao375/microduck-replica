@@ -33,13 +33,17 @@ def _microphone_fields(value):
         raise ValueError('invalid audio error')
     if type(value.get('self_test', False)) is not bool:
         raise ValueError('invalid microphone self-test state')
-    return {'self_test': value.get('self_test', False), 'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
+    capture = value.get('capture_state','unknown')
+    if capture not in ('off','starting','active','recovering','failed','unknown'):
+        raise ValueError('invalid capture state')
+    return {'self_test': value.get('self_test', False), 'capture_state':capture,
+            'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
             'listening': listening, 'error': error}
 
 
 def validate_status(value):
     if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
-                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test'}:
+                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test','capture_state'}:
         raise ValueError('invalid audio status fields')
     _microphone_fields(value)
     if 'echo' in value and type(value['echo']) is not bool:

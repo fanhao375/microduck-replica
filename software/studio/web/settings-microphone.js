@@ -82,7 +82,8 @@ export function MicrophoneSettings({ api, blocked = false }) {
     </div>
     <p role="status">${saving ? '正在切换输入源…' : data?.microphone_source
       ? '当前输入 · ' + SOURCES[data.microphone_source] : data || readError || writeError ? '当前输入未确认' : '正在读取输入源…'}</p>
-    ${data ? html`<p class="num">${!data.listening ? '监听已关闭' : Number.isFinite(level)
+    ${data ? html`<p class="num">${data.capture_state === 'failed' ? '录音已中断，可在下方重试自测'
+      : data.capture_state === 'recovering' ? '正在恢复收音…' : !data.listening ? '监听已关闭' : Number.isFinite(level)
       ? `输入电平 ${level.toFixed(1)} dBFS` : '监听中，等待输入电平…'}</p>` : null}
     ${(writeError || readError || data?.error) && html`<p role="alert">${[...new Set([writeError, readError, data?.error].filter(Boolean))].join(' ')}</p>`}
     <p>只接一颗外置麦克风时，选择它所在的 J2 或 J9；另一个接口会关闭。两口都需要时再选 J2＋J9。蓝牙耳机需先完成配对并连接通话麦克风。选择会在重启后保留。</p>

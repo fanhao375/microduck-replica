@@ -24,7 +24,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         await http.HttpTest.asyncSetUp(self)
         self.state = {'microphone_source': 'both', 'microphone_level_dbfs': -32.4,
-                      'listening': True, 'runtime_root': '/private', 'last': {'command': 'private'}}
+                      'listening': True, 'capture_state':'active', 'runtime_root': '/private', 'last': {'command': 'private'}}
         self.requests = []
         self.reject = None
 
@@ -36,7 +36,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                 self.state['microphone_source'] = message['source']
             if message.get('method') == 'self-test':
                 self.state['self_test'] = message['action'] != 'stop'
-                if message['action'] == 'start': self.state['listening'] = True
+                if message['action'] == 'start': self.state.update(listening=True,capture_state='active',error=None)
             if message.get('method') == 'set':
                 self.state.update({k:v for k,v in message.items() if k in ('listening','music','echo')})
             return {'ok': True, 'status': dict(self.state)}
@@ -52,7 +52,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(code, 200, raw)
         self.assertEqual(headers['cache-control'], 'no-store')
         self.assertEqual(json.loads(raw)['data'], {'microphone_source': 'both', 'listening': True,
-                         'microphone_level_dbfs': -32.4, 'error': None, 'self_test': False})
+                         'microphone_level_dbfs': -32.4, 'error': None, 'self_test': False, 'capture_state':'active'})
         for source in ('external', 'external_j2', 'external_j9', 'onboard', 'both', 'bluetooth'):
             code, _, raw = await self.call('POST', '/api/microphone', {'source': source}, self.headers)
             self.assertEqual(code, 200, raw)
@@ -146,6 +146,25 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(operations,['disconnect','forget'])
 
     @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
+    async def test_connected_bluetooth_capture_failure_has_working_retry_and_no_false_ready_claim(self):
+        self.state.update(microphone_source='bluetooth',listening=False,capture_state='failed',error='录音已中断，请重试')
+        device={'address':'88:81:B9:27:AF:50','name':'FreeBuds 4i','paired':True,'connected':True,'microphone_ready':True}
+        with mock.patch('studio.voice_bluetooth.request',return_value={'available':True,'configured':device}):
+            async with async_playwright() as pw:
+                edge=await pw.chromium.launch(executable_path=browser.EDGE,headless=True)
+                try:
+                    page=await edge.new_page(viewport={'width':390,'height':844})
+                    await page.context.add_cookies([{'name':http.COOKIE,'value':self.token,'url':self.origin}])
+                    await page.goto(self.origin+'/#/microphone')
+                    await expect(page.get_by_text('耳机已连接，录音失败',exact=True)).to_be_visible()
+                    self.assertNotIn('可收音',await page.locator('.microphone-page').inner_text())
+                    retry=page.get_by_role('button',name='重试复读自测',exact=True)
+                    await expect(retry).to_be_enabled();await retry.click()
+                    await expect(page.get_by_text('正在收音与回放',exact=True)).to_be_visible()
+                    self.assertTrue(self.state['self_test']);self.assertIsNone(self.state['error'])
+                finally:await edge.close()
+
+    @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
     async def test_dedicated_microphone_page_search_pair_echo_and_leave(self):
         device = {'address':'88:81:B9:27:AF:50','name':'HUAWEI FreeBuds 4i',
                   'paired':False,'connected':False,'microphone_ready':False}
@@ -186,7 +205,7 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
                         await page.screenshot(path=str(Path(shots)/'microphone-desktop.png'),full_page=True)
                     await page.get_by_role('button',name='开始复读自测',exact=True).click()
                     await expect(page.get_by_text('正在收音与回放',exact=True)).to_be_visible()
-                    await page.get_by_role('navigation',name='页面',exact=True).get_by_role('link',name='摄像头',exact=True).click()
+                    await page.locator('nav:visible a[href="#/camera"]').click()
                     for _ in range(40):
                         if not self.state.get('self_test'): break
                         await asyncio.sleep(.05)

@@ -19,6 +19,7 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(audio.validate_status(record), record)
         self.assertEqual(audio.validate_status(status), status)
         for field in ({'microphone_source': 'usb'}, {'microphone_level_dbfs': True},
+                      {'capture_state':'connected'},
                       {'microphone_level_dbfs': float('nan')}, {'microphone_level_dbfs': 8}):
             with self.assertRaises(ValueError):
                 audio.validate_status({**status, **field})

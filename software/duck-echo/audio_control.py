@@ -34,12 +34,15 @@ class AudioControl:
         self._test_generation = 0
 
     def status(self):
+        with self.lock:
+            if self._test is not None and self.audio.failed:
+                self._stop_test(resume=False)
         voice = getattr(self.audio,'voice',None)
         voice_ready = bool(voice is not None and voice.ready.is_set() and voice.recognizer is not None)
         interaction = getattr(self.audio, 'music', None)
-        error = self.route_error or getattr(interaction, 'error', None)
+        error = self.route_error or getattr(self.audio, 'capture_error', None) or getattr(interaction, 'error', None)
         if self.audio.failed:
-            error = 'microphone capture unavailable; enable listening to retry'
+            error = '录音已中断，请重试自测或重新开启监听；蓝牙耳机需保持佩戴和连接'
         last = None
         if voice is not None and hasattr(voice, 'last_view'):
             try:
@@ -56,6 +59,7 @@ class AudioControl:
                 'rhythm': self.feel.snapshot(), 'error': str(error)[:240] if error else None,
                 'last': last, 'echo': bool(getattr(self.audio, 'echo_replay', False)),
                 'self_test': self._test is not None}
+        status['capture_state'] = getattr(self.audio, 'capture_state', 'unknown')
         if getattr(self.audio, 'set_denoise', None) is not None:     # 能降噪才报档位，页面才出下拉框
             status['denoise'] = self.audio.denoise_level
         return status
@@ -98,6 +102,8 @@ class AudioControl:
             self._stop_test(resume=False)
 
     def _self_test(self, action):
+        if self._test is not None and self.audio.failed:
+            self._stop_test(resume=False)
         if action == 'stop':
             self._stop_test()
         elif action == 'keepalive':

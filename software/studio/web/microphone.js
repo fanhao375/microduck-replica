@@ -85,7 +85,7 @@ export function MicrophonePage({ api }) {
       else {
         setDevices(rows => rows.map(d => d.address === result.data.configured?.address
           ? { ...d, ...result.data.configured } : d));
-        setNotice('耳机已连接，收音来源已切换为蓝牙耳机。可以开始复读自测。');
+        setNotice('通话服务已连接，已选择蓝牙输入。开启监听或复读自测后开始收音。');
       }
     } catch (e) { if (alive.current) setError(e.message || '语音蓝牙操作失败'); }
     finally { running.current = false; if (alive.current) setBusy(''); }
@@ -117,6 +117,11 @@ export function MicrophonePage({ api }) {
   const source = LABELS[audio?.microphone_source] || '等待确认';
   const level = audio?.microphone_level_dbfs;
   const active = !!audio?.self_test;
+  const btSelected = audio?.microphone_source === 'bluetooth';
+  const capture = audio?.capture_state;
+  const captureText = capture === 'recovering' ? '收音中断，正在恢复…'
+    : capture === 'failed' ? '录音失败，请重试' : capture === 'starting' ? '正在等待音频数据…'
+    : active && capture === 'active' ? '正在收音与回放' : active ? '自测已开启，等待音频状态' : '自测未开启';
   return html`<div class="microphone-page">
     <header><h1>麦克风</h1><p>选择收音来源，连接蓝牙耳机，听一遍鸭子喇叭的实际回放。</p></header>
     <${MicrophoneSettings} api=${api} blocked=${!!busy || testBusy} />
@@ -128,12 +133,14 @@ export function MicrophonePage({ api }) {
           onClick=${() => bluetooth('scan')}>${busy === 'scan' ? '正在搜索耳机…' : '搜索蓝牙耳机'}</button>
         <span role="status">${busy === 'pair' || busy === 'connect' ? '正在连接通话麦克风…'
           : busy === 'disconnect' ? '正在断开耳机…' : busy === 'forget' ? '正在移除耳机配对…'
-          : !bt ? '连接状态待确认' : connected?.microphone_ready ? '通话麦克风已连接'
+          : !bt ? '连接状态待确认' : btSelected && capture === 'failed' ? '耳机已连接，录音失败'
+          : btSelected && capture === 'recovering' ? '正在恢复蓝牙收音…'
+          : connected?.microphone_ready ? btSelected && capture === 'active' ? '正在接收蓝牙音频' : '通话服务已连接，等待开启收音'
           : connected?.paired ? '耳机已配对，通话麦克风未连接' : '尚未连接蓝牙麦克风'}</span>
       </div>
       ${bt && !bt.available ? html`<p role="alert">蓝牙录音组件未就绪，请先安装组件或更新控制器软件。</p>` : null}
       ${connected ? html`<div class="voice-device-row">
-        <div><strong>${connected.name}</strong><p class="num">${connected.microphone_ready ? '已配对 · 已连接 · 可收音'
+        <div><strong>${connected.name}</strong><p class="num">${connected.microphone_ready ? '已配对 · 已连接 · 通话服务就绪'
           : connected.paired ? '已配对 · 等待连接' : '已保存的耳机'}</p></div>
         <div class="voice-device-actions">
           <button class="btn-light" disabled=${!!busy || active}
@@ -159,18 +166,18 @@ export function MicrophonePage({ api }) {
       <p>对着选中的麦克风说话，由鸭子喇叭原声回放。自测期间暂停动作口令执行。</p>
       <p>当前收音：<strong>${source}</strong></p>
       <div class="microphone-toolbar">
-        <button class="btn-dark" disabled=${!!busy || testBusy || !audio || active || !!audio.error}
-          onClick=${() => selfTest('start')}>开始复读自测</button>
+        <button class="btn-dark" disabled=${!!busy || testBusy || !audio || active}
+          onClick=${() => selfTest('start')}>${audio?.error || capture === 'failed' ? '重试复读自测' : '开始复读自测'}</button>
         <button class="btn-stop" disabled=${testBusy || !active}
           onClick=${() => selfTest('stop')}>停止自测</button>
-        <span role="status">${testBusy ? '正在切换自测状态…' : active ? '正在收音与回放' : '自测未开启'}</span>
+        <span role="status">${testBusy ? '正在切换自测状态…' : captureText}</span>
       </div>
       <meter min="-96" max="0" value=${active && Number.isFinite(level) ? level : -96} aria-label="麦克风输入电平"></meter>
       <p class="num">${active && Number.isFinite(level) ? `输入电平 ${level.toFixed(1)} dBFS` : '开始自测后可查看收音电平'}</p>
       <p>说完一句，等待鸭子回放结束后再说下一句。停止自测或离开本页后恢复原来的语音设置。</p>
       ${audio?.error ? html`<p role="alert">${audio.error}</p>` : null}
     </section>
-    ${notice ? html`<p class="microphone-notice" role="status">${notice}</p>` : null}
+    ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${notice}</p>` : null}
     ${(error || readError) ? html`<p role="alert">${error || readError}</p>` : null}
   </div>`;
 }

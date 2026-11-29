@@ -30,7 +30,7 @@ class ProtocolTests(unittest.TestCase):
         status = self.hub.request({'method': 'status'})
         self.assertEqual(set(status['status']),
                          {'listening', 'music', 'rhythm', 'error', 'runtime_root', 'voice_ready', 'last',
-                          'microphone_source', 'microphone_level_dbfs', 'echo', 'self_test'})
+                          'microphone_source', 'microphone_level_dbfs', 'echo', 'self_test', 'capture_state'})
         self.assertFalse(status['status']['echo'])
         self.assertFalse(status['status']['listening'])
         self.assertFalse(status['status']['voice_ready'])
@@ -198,7 +198,7 @@ class SelfTestTests(unittest.TestCase):
         calls, echoed = [], []
         class Audio:
             active, music_mode, failed, echo_replay, pitch = listening, music, False, False, 1.25
-            def start(self): self.active = True
+            def start(self): self.active, self.failed = True, False
             def stop(self, play=False, announce=False): self.active = self.music_mode = False
             def set_music(self, enabled): self.music_mode = enabled
         audio = Audio()
@@ -255,3 +255,14 @@ class SelfTestTests(unittest.TestCase):
         self.assertTrue(hub.status()['self_test'])
         hub._test_expired(hub._test_generation)
         self.assertFalse(hub.status()['self_test'])
+
+    def test_failed_capture_exits_test_without_restarting_actions_and_can_retry(self):
+        hub, audio, voice, calls, echoed = self.make(True)
+        hub.request({'method':'self-test','action':'start'})
+        audio.active, audio.failed = False, True
+        status=hub.status()
+        self.assertFalse(status['self_test']); self.assertFalse(audio.active)
+        self.assertIn('重试',status['error']); self.assertTrue(voice.execute_commands)
+        result=hub.request({'method':'self-test','action':'start'})
+        self.assertTrue(result['ok']); self.assertTrue(result['status']['self_test'])
+        self.assertIsNone(result['status']['error']); self.assertFalse(voice.execute_commands)

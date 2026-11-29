@@ -9,6 +9,9 @@ from voice_commands import updates_allowed,motion_lease,UpdateLocked
 
 LOG = logging.getLogger('duck-echo')
 RATE, FRAME_BYTES = 48000, 4
+BLUETOOTH_PCM = 'microduck_bt_microphone'
+BLUETOOTH_RETRY_DELAYS = (.5, 1., 2.)
+CAPTURE_STALL_SECONDS = 5.
 DENOISE_LEVELS = ('low', 'moderate', 'high', 'very-high')
 
 
@@ -237,6 +240,9 @@ class ContinuousAudio:
         self.suppress_until = 0
         self.capture = None
         self.capture_stop = None
+        self._capture_state = 'off'
+        self.capture_error = None
+        self.last_pcm_at = None
         self.denoise = None     # denoise_command() 的参数表；None = 直接用 arecord 的原始声音
         self.capture_thread = threading.Thread(target=self._capture_loop, name='continuous-capture', daemon=True)
         self.worker = threading.Thread(target=self._dispatch, name='continuous-dispatch', daemon=True)
@@ -269,6 +275,8 @@ class ContinuousAudio:
                 if self.closed or generation != self.generation:
                     return
                 self.active, self.failed = True, False
+                self._capture_state, self.capture_error = 'starting', None
+                self.last_pcm_at = None
                 self.stop_output = True
                 if self.activation_cue is not None:
                     self.activation_pending = generation
@@ -280,6 +288,15 @@ class ContinuousAudio:
     def expired(self):
         with self.condition:
             return self.failed
+
+    @property
+    def capture_state(self):
+        with self.condition:
+            if self.failed: return 'failed'
+            if not self.active: return 'off'
+            if self._capture_state == 'active' and (self.last_pcm_at is None or time.monotonic()-self.last_pcm_at > 1.5):
+                return 'starting'
+            return self._capture_state
 
     @property
     def microphone_level_dbfs(self):
@@ -308,6 +325,8 @@ class ContinuousAudio:
                 routes.select(source)
                 with self.condition:
                     self.capture_device = getattr(routes, 'capture_device', self.capture_device)
+                    self.failed, self.capture_error, self.last_pcm_at = False, None, None
+                    self._capture_state = 'starting' if self.active else 'off'
                     if hasattr(routes, 'speech_threshold'):
                         self.segmenter.threshold = routes.speech_threshold(
                             denoise_threshold(getattr(self, 'denoise_level', 'off')))
@@ -566,14 +585,18 @@ class ContinuousAudio:
                             self.suppress_until = self.clock() + self.tail
 
     @staticmethod
-    def _reap_capture(process, requested, cleaner=None):
-        requested.wait()
+    def _reap_capture(process, requested, cleaner=None, heartbeat=None):
+        while not requested.wait(.05):
+            if heartbeat is not None and time.monotonic()-heartbeat[0] > CAPTURE_STALL_SECONDS:
+                LOG.warning('microphone stream stalled; reopening capture')
+                break
         from duck_echo import terminate
         terminate(process)
         if cleaner is not None:     # 降噪进程一般读到结尾自己退；卡住也不能让录音线程等死
             terminate(cleaner)
 
     def _capture_loop(self):
+        retries, retry_generation = 0, None
         while True:
             with self.condition:
                 while (not self.active or self.switching_source) and not self.closed:
@@ -581,14 +604,19 @@ class ContinuousAudio:
                 if self.closed:
                     return
                 generation = self.generation
+                if generation != retry_generation: retries = 0
+                device = self.capture_device
+                self._capture_state = 'starting'
             errors = tempfile.TemporaryFile()
             process = cleaner = None
             reaper = capture_stop = None
             try:
+                timing = ('--period-time=40000','--buffer-time=480000') if device == BLUETOOTH_PCM else (
+                    '--period-time=20000','--buffer-time=80000')
                 process = subprocess.Popen([
-                    'arecord', '-q', '-D', self.capture_device, '-t', 'raw',
+                    'arecord', '-q', '-D', device, '-t', 'raw',
                     '-f', 'S16_LE', '-c', '2', '-r', str(RATE),
-                    '--period-time=20000', '--buffer-time=80000',
+                    *timing,
                 ], stdout=subprocess.PIPE, stderr=errors)
                 source = process.stdout
                 if self.denoise:
@@ -600,7 +628,8 @@ class ContinuousAudio:
                 # Exactly one reaper owns this process. Repeated off/cancel
                 # events only set its Event; cleanup joins the same owner.
                 capture_stop = threading.Event()
-                reaper = threading.Thread(target=self._reap_capture, args=(process, capture_stop, cleaner),
+                heartbeat = [time.monotonic()]
+                reaper = threading.Thread(target=self._reap_capture, args=(process, capture_stop, cleaner, heartbeat),
                                           name='continuous-reaper', daemon=True)
                 reaper.start()
                 with self.condition:
@@ -608,10 +637,18 @@ class ContinuousAudio:
                     self.capture_stop = capture_stop
                     valid = self.active and generation == self.generation
                 if valid:
+                    received = 0
                     while True:
                         data = source.read(self.segmenter.window_bytes)
                         if not data:
                             break
+                        heartbeat[0] = time.monotonic()
+                        received += len(data)
+                        if received >= RATE*FRAME_BYTES*5: retries = 0
+                        with self.condition:
+                            if self.active and generation == self.generation:
+                                self.last_pcm_at = heartbeat[0]
+                                self._capture_state, self.capture_error = 'active', None
                         self.feed(data, generation)
                         with self.condition:
                             if not self.active or generation != self.generation:
@@ -622,24 +659,54 @@ class ContinuousAudio:
                 if process is not None:
                     # Also handles stop arriving during Popen, before the
                     # process and its stop Event were visible to evdev.
-                    capture_stop.set()
-                    reaper.join()
+                    if capture_stop is not None: capture_stop.set()
+                    if reaper is not None: reaper.join()
+                    else:
+                        cleanup = threading.Event(); cleanup.set()
+                        self._reap_capture(process, cleanup, cleaner)
                     process.stdout.close()
                 if cleaner is not None:
                     cleaner.stdout.close()
-                errors.seek(0)
-                message = errors.read().decode(errors='replace').strip()
+                errors.seek(0, 2)
+                errors.seek(max(0, errors.tell()-2048))
+                message = errors.read(2048).decode(errors='replace').strip()
                 errors.close()
                 with self.condition:
                     if self.capture is process:
                         self.capture = None
                         self.capture_stop = None
                     failed = self.active and generation == self.generation
-                    if failed:
-                        self.failed = True
                 if failed:
+                    if device == BLUETOOTH_PCM and retries < len(BLUETOOTH_RETRY_DELAYS):
+                        retries += 1
+                        retry_generation = self._retry_capture(generation, retries)
+                        if retry_generation is not None:
+                            continue
+                    with self.condition:
+                        if self.active and generation == self.generation:
+                            self.failed = True
                     LOG.warning('continuous capture ended; press R3 after release to retry: %s', message)
                     self.stop(play=False, expected_generation=generation)
+
+    def _retry_capture(self, generation, attempt):
+        with self.dispatch_lock:
+            with self.condition:
+                if self.closed or not self.active or generation != self.generation or not self.guard():
+                    return None
+                generation = self._invalidate()
+                self.segmenter.reset_noise()
+                self._capture_state = 'recovering'
+                self.capture_error = '蓝牙收音中断，正在重试（%d/%d）' % (attempt,len(BLUETOOTH_RETRY_DELAYS))
+                self.stop_output = True
+                self.condition.notify_all()
+            if self.voice is not None: self.voice.cancel()
+            if self.music is not None: self.music.cancel()
+        LOG.warning('Bluetooth capture retry %d/%d',attempt,len(BLUETOOTH_RETRY_DELAYS))
+        with self.condition:
+            self.condition.wait_for(lambda: self.closed or not self.active or generation != self.generation,
+                                    timeout=BLUETOOTH_RETRY_DELAYS[attempt-1])
+        if not self.guard(): self.stop(play=False, expected_generation=generation)
+        return generation
 
     def close(self):
         self.stop(play=False)

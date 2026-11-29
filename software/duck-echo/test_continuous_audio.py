@@ -575,6 +575,49 @@ class ContinuousTests(unittest.TestCase):
         self.assertEqual(len(self.processes), 1)
         self.assertFalse(self.backend.played.is_set())
 
+    def test_bluetooth_eof_reopens_pcm_but_stop_during_backoff_cannot_restart(self):
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.05,.05,.05)):
+            first=self.start();first.stdout.end()
+            self.assertTrue(eventually(lambda:len(self.processes)==2))
+            self.assertTrue(self.audio.active);self.assertFalse(self.audio.failed)
+            self.assertIn('--buffer-time=480000',self.commands[-1])
+            self.processes[-1].stdout.feed(pcm(.1))
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='active'))
+            self.assertIsNone(self.audio.capture_error)
+            self.processes[-1].stdout.end()
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='recovering'))
+            self.audio.stop();count=len(self.processes);time.sleep(.1)
+            self.assertEqual(len(self.processes),count);self.assertFalse(self.audio.active)
+
+    def test_bluetooth_retry_budget_expires_and_explicit_start_can_retry_again(self):
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            self.start()
+            for count in range(1,5):
+                self.assertTrue(eventually(lambda:len(self.processes)==count))
+                self.processes[-1].stdout.end()
+            self.assertTrue(eventually(self.audio.expired));self.assertFalse(self.audio.active)
+            self.assertEqual(len(self.processes),4);self.assertEqual(self.audio.capture_state,'failed')
+            self.audio.start();self.assertTrue(eventually(lambda:len(self.processes)==5))
+            self.assertFalse(self.audio.failed)
+
+    def test_update_during_bluetooth_backoff_cancels_recovery_before_new_capture(self):
+        allowed=[True];self.audio.guard=lambda:allowed[0]
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.08,.08,.08)):
+            first=self.start();first.stdout.end()
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='recovering'))
+            allowed[0]=False
+            self.assertTrue(eventually(lambda:not self.audio.active))
+            self.assertEqual(len(self.processes),1)
+
+    def test_stalled_stream_is_reaped_and_reported_instead_of_remaining_active_forever(self):
+        with patch.object(continuous,'CAPTURE_STALL_SECONDS',.08):
+            process=self.start()
+            self.assertTrue(eventually(self.audio.expired))
+            self.assertIsNotNone(process.poll());self.assertFalse(self.audio.active)
+
     def test_capture_read_failure_ends_session(self):
         process = self.start()
         with self.assertLogs('duck-echo', level='ERROR'):
