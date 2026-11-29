@@ -1665,6 +1665,27 @@ class PadOps(DriveMixin):
             self._step(jid, "trust", "ok")
         # helper/configd 会把已绑定但 Connect 还忙的设备返回；补连有次数和时间上限，不删钥匙、不重开蓝牙。
         tries, retry_at = 0, self.clock() + self.w["reconnect_after"]
+        # padd 出错退出后 systemd 隔 5 秒重启它（Restart=always），这几秒 configd 报 restarting。
+        # 不是 active 时不马上判失败：在这一步自己的时限里等它回来，到时限还没回来才判 padd_down。
+        padd_wait = {"since": None, "drv": None}
+        resume = {"connect": "等它连上…", "padd": "等 padd 打开它…"}
+
+        def padd_away(stage, drv):
+            """drv 不是 active 返回 True（并把这一步的说明改成在等 padd）；回到 active 时把说明改回去。"""
+            if drv is None or drv == "active":
+                if padd_wait["since"] is not None:
+                    padd_wait["since"] = None
+                    self._step(jid, stage, "doing", resume.get(stage))
+                return False
+            if padd_wait["since"] is None:
+                padd_wait["since"] = self.clock()
+            padd_wait["drv"] = drv
+            self._step(jid, stage, "doing", "padd 正在重启，等它起来…" if drv == "restarting" else "padd 没在跑，等它起来…")
+            return True
+
+        def padd_down_raw():
+            waited = 0.0 if padd_wait["since"] is None else max(0.0, self.clock() - padd_wait["since"])
+            return f"padd 是 {padd_wait['drv']}（等了 {waited:.0f} 秒）"
 
         def reconnect(end):
             nonlocal tries, retry_at
@@ -1676,9 +1697,8 @@ class PadOps(DriveMixin):
                     self._fail(jid, "padd", "wrong_input")
                     return False
                 drv = (self._status or {}).get("driver") if isinstance(self._status, dict) else None
-                if drv is not None and drv != "active":
-                    self._fail(jid, "padd", "padd_down", f"padd 是 {drv}")
-                    return False
+                if padd_away(self.wiz.get("phase"), drv):
+                    return True              # padd 起来之前不补连；外层接着等，到这一步的时限再说
                 bus = (self._robot or {}).get("bus")
                 if self._posture() in DRIVING or (isinstance(bus, dict) and bus.get("policy_enabled") is True):
                     self._fail(jid, None, "driving")
@@ -1717,9 +1737,15 @@ class PadOps(DriveMixin):
                 self._fail(jid, "connect", "cancelled")
                 return
         if not connected:
+            if padd_wait["since"] is not None:
+                # 到时限时 padd 还没回来：等的期间没补连，照 padd 没在跑说（跟原来 padd 不在时判的一样）
+                self._fail(jid, "padd", "padd_down", f"{padd_down_raw()}；{name} {mac} 在 pad.status 里也还没连上")
+                return
             self._fail(jid, "connect", "not_connected", f"{name} {mac}：pad.status 里 {self.w['connect']:g} 秒都没连上",
                        retry={"op": "pair", "mac": mac} if mac else None)
             return
+        if padd_wait["since"] is not None:
+            self._step(jid, "connect", "doing", resume["connect"])     # 连上了：说明改回去，等 padd 挪到下一步
         self._step(jid, "connect", "ok")
         # padd：configd 说 padd active，旁路也看到它打开了一个手柄，才算认到
         self._step(jid, "padd", "doing", "等 padd 打开它…")
@@ -1734,9 +1760,12 @@ class PadOps(DriveMixin):
                 attached = self.tap_state == "attached"
                 matching = self._pair_input_matches(mac)
                 tap_dead = self.tap is None or self.tap_state in ("absent", "denied", "error")
-            if drv is not None and drv != "active":
-                self._fail(jid, "padd", "padd_down", f"padd 是 {drv}")
-                return
+            if padd_away("padd", drv):
+                # padd 不在：旁路这时看到的不作数，也不补连，只等它回来
+                if self._sleep(self.w["status_job"]):
+                    self._fail(jid, "padd", "cancelled")
+                    return
+                continue
             if attached:
                 if not matching:
                     self._fail(jid, "padd", "wrong_input")
@@ -1751,6 +1780,9 @@ class PadOps(DriveMixin):
                 self._fail(jid, "padd", "cancelled")
                 return
         else:
+            if padd_wait["since"] is not None:
+                self._fail(jid, "padd", "padd_down", padd_down_raw())
+                return
             # 最后一轮 connect / sleep 期间收到的真实 attached 也有效，不能被稍晚的计时器覆盖。
             with self._lk:
                 matching = self._pair_input_matches(mac)
