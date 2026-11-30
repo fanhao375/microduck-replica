@@ -32,7 +32,7 @@ PACKAGES = (
 DAEMON = '/usr/bin/bluealsa'
 PLUGIN = '/usr/lib/*/alsa-lib/libasound_module_pcm_bluealsa.so'
 PROC = '/proc'
-OVERRIDE = Path('/etc/systemd/system/bluealsa.service.d/50-microduck-hfp.conf')
+OVERRIDE = Path('/etc/systemd/system/bluealsa.service.d/50-microduck-headset.conf')
 OVERRIDE_TEXT = ('# Microduck：蓝牙耳机当麦克风用，只开 HFP 通话网关\n'
                  '[Service]\nExecStart=\nExecStart=/usr/bin/bluealsa -S -p hfp-ag\n')
 UPDATING = '/run/microduck-updater/installing'

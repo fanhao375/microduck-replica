@@ -181,7 +181,7 @@ class ComponentHelperTests(unittest.TestCase):
             (proc/'self').mkdir()
             with patch.object(vc, 'DAEMON', str(daemon)), patch.object(vc, 'PROC', str(proc)), \
                     patch.object(vc, 'PLUGIN', str(root/'lib'/'*'/'alsa-lib'/'libasound_module_pcm_bluealsa.so')), \
-                    patch.object(vc.shutil, 'which', return_value='/usr/bin/bluealsa-cli'),                     patch.object(vc, 'OVERRIDE', root/'etc'/'50-microduck-hfp.conf'):
+                    patch.object(vc.shutil, 'which', return_value='/usr/bin/bluealsa-cli'),                     patch.object(vc, 'OVERRIDE', root/'etc'/'50-microduck-headset.conf'):
                 self.assertEqual(vc.component_state(),
                                  {'state':'missing', 'installed':False, 'daemon':False, 'hfp':False, 'managed':False})
                 plugin.write_bytes(b'')
@@ -190,7 +190,7 @@ class ComponentHelperTests(unittest.TestCase):
                 self.assertEqual(vc.component_state(),
                                  {'state':'stopped', 'installed':True, 'daemon':True, 'hfp':False, 'managed':False})
                 # 覆盖文件是我们写的 = 这套组件归我们管（自动安装只在这种情况下才去修「装了没起来」）
-                (root/'etc').mkdir(); (root/'etc'/'50-microduck-hfp.conf').write_text(vc.OVERRIDE_TEXT, encoding='utf-8')
+                (root/'etc').mkdir(); (root/'etc'/'50-microduck-headset.conf').write_text(vc.OVERRIDE_TEXT, encoding='utf-8')
                 self.assertTrue(vc.component_state()['managed'])
                 process('1203', b'bluealsa', b'bluealsa', b'--profile=hfp-ag')       # 以前手动起的，不是我们的服务
                 self.assertEqual(vc.component_state(),
