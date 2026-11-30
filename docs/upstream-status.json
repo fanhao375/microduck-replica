@@ -20780,6 +20780,157 @@
             "sound": "No current implementation change; document-only ideas proposal, not capability delivery or acceptance."
           },
           "priority": "Low, documentation planning only."
+        },
+        {
+          "tag": "daemon-dev-os-auto-updates",
+          "url": "https://github.com/pollen-robotics/microduck/releases/tag/daemon-dev-os-auto-updates",
+          "release_id": 463246806,
+          "published_at": "2026-11-30T11:01:13Z",
+          "version": "daemon 0.23.1-dev.1884.2925f2a (os-auto-updates)",
+          "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "prerelease": true,
+          "api_version": 70,
+          "source_version": "0.23.1",
+          "change": "New OS owner-switch/ring extension from unmerged PR630, paired with OS PR165. API70 is distinct from phase-skills PR449.",
+          "comparison_to_recorded_main": {
+            "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+            "to_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "file_count": 7,
+            "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+          },
+          "signing_scope": "team.dev per release text; not verified by tracker",
+          "manifest_records": [
+            {
+              "name": "0.23.1-dev.1884.2925f2a.manifest.json",
+              "byte_length": 386,
+              "sha256": "651da6c559ea857bebfebcbc371be367b59623c8c6145fc88a5ff817cffc359e",
+              "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "version": "0.23.1-dev.1884.2925f2a",
+              "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+              "package_size": 20012437,
+              "raw_bytes_match_github_asset_digest": true
+            },
+            {
+              "name": "manifest.json",
+              "byte_length": 566,
+              "sha256": "8135966a8a35e2ddf5337697e44e762842abf3bb3ecf93518ee75d5762c29917",
+              "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "version": "0.23.1-dev.1884.2925f2a",
+              "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+              "package_size": 20012437,
+              "raw_bytes_match_github_asset_digest": true
+            }
+          ],
+          "asset_inventory": [
+            {
+              "id": 812314840,
+              "name": "0.23.1-dev.1884.2925f2a.manifest.json",
+              "size": 386,
+              "digest": "sha256:651da6c559ea857bebfebcbc371be367b59623c8c6145fc88a5ff817cffc359e"
+            },
+            {
+              "id": 812314839,
+              "name": "0.23.1-dev.1884.2925f2a.manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:a96f599074d4936aa43a6c8c6424632d5b13aa990984fc21245108fd862c5f46"
+            },
+            {
+              "id": 812314844,
+              "name": "daemon-0.23.1-dev.1884.2925f2a.tar.zst",
+              "size": 20012437,
+              "digest": "sha256:52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9"
+            },
+            {
+              "id": 812314837,
+              "name": "daemon-0.23.1-dev.1884.2925f2a.tar.zst.minisig",
+              "size": 279,
+              "digest": "sha256:fc1c8ac761c81a91413eb292c94f9338aa82fd66ea9d4fa634f7aebd76aa5d57"
+            },
+            {
+              "id": 812314836,
+              "name": "duckctl-0.23.1-py3-none-macosx_10_12_x86_64.whl",
+              "size": 2317596,
+              "digest": "sha256:cfc4af1be7f60575fa5d2ffb21310e9e6a2742064d03acd940d45dd06b0c26e0"
+            },
+            {
+              "id": 812314869,
+              "name": "duckctl-0.23.1-py3-none-macosx_11_0_arm64.whl",
+              "size": 2209744,
+              "digest": "sha256:a5baf56cb262330f5a17763fb2fb6c828044ce3420d79c58bf4d0f162b201468"
+            },
+            {
+              "id": 812314871,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_aarch64.whl",
+              "size": 3535653,
+              "digest": "sha256:2c9649df40580cb8de86cb0e1f2b5d9e522b874b93e8a7e7e95363adfbf222ed"
+            },
+            {
+              "id": 812314882,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_x86_64.whl",
+              "size": 3761671,
+              "digest": "sha256:a6b1da45988ba3cc23f8755ca032d1878999303ad914467c48707c9a9ea26f07"
+            },
+            {
+              "id": 812314887,
+              "name": "duckctl-0.23.1-py3-none-win_amd64.whl",
+              "size": 2151774,
+              "digest": "sha256:b16802d0fe6ea20632aa26c9c7227209e0cab07541743d35812eeb362f330dde"
+            },
+            {
+              "id": 812314910,
+              "name": "duckctl-linux-aarch64.tar.gz",
+              "size": 361,
+              "digest": "sha256:3a266831dd0cf1f4b5ce11d028a415ce21f0976901cca0f4bc7b6e3fee414eb8"
+            },
+            {
+              "id": 812314906,
+              "name": "duckctl-linux-x86_64.tar.gz",
+              "size": 361,
+              "digest": "sha256:e11a5921c0225d2f0505786b8fdf8f33c3ca52f9bd79f1c0244fe8eee607debf"
+            },
+            {
+              "id": 812314915,
+              "name": "duckctl-macos-arm64.tar.gz",
+              "size": 2085845,
+              "digest": "sha256:47e4186dd8c40f60d59c2130a1b306d37210c23a1c42bb539f15f63db0ae4d06"
+            },
+            {
+              "id": 812314922,
+              "name": "duckctl-macos-x86_64.tar.gz",
+              "size": 2218266,
+              "digest": "sha256:33353a33d06a2c44278b50f3d83aafd0041aa96cc384b9ecece55df6cec05d30"
+            },
+            {
+              "id": 812314920,
+              "name": "duckctl-windows-x86_64.zip",
+              "size": 1972443,
+              "digest": "sha256:879acd8fa5dc6f645b64bc6ecba340e800141802dc952d3ac56ceae917904175"
+            },
+            {
+              "id": 812314926,
+              "name": "manifest.json",
+              "size": 566,
+              "digest": "sha256:8135966a8a35e2ddf5337697e44e762842abf3bb3ecf93518ee75d5762c29917"
+            },
+            {
+              "id": 812314927,
+              "name": "manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:8f1eaadd172bf22cb3b10d0b788dde1505c8e1585cb6c45546ab88332b6bc113"
+            }
+          ],
+          "package": {
+            "name": "daemon-0.23.1-dev.1884.2925f2a.tar.zst",
+            "size": 20012437,
+            "sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9"
+          },
+          "package_downloaded": false,
+          "signatures_verified": false,
+          "priority": "High unattended-update/owner/privacy/OS dependency review before adoption.",
+          "replica_integration": "not_integrated; no runtime/package/image/device/configuration change"
         }
       ],
       "pending_pull_requests": [
@@ -36609,6 +36760,270 @@
           "closed_at_jst": null,
           "merged_at": null,
           "merged_at_jst": null
+        },
+        {
+          "number": 630,
+          "repository": "pollen-robotics/microduck",
+          "title": "os.set: the owner's switch for automatic OS updates, and the early ring",
+          "url": "https://github.com/pollen-robotics/microduck/pull/630",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "FabienDanieau",
+          "author_association": "CONTRIBUTOR",
+          "head_repository": "pollen-robotics/microduck",
+          "head_branch": "os-auto-updates",
+          "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+          "base_branch": "main",
+          "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+          "merge_commit_sha": null,
+          "merge_commit_note": "merged_at is null; a generated test merge is not an accepted merge.",
+          "commit_count": 1,
+          "changed_file_count": 7,
+          "additions": 299,
+          "deletions": 5,
+          "source_committed_at_utc": "2026-11-30T10:53:09Z",
+          "source_committed_at_jst": "2026-11-30T19:53:09+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability.",
+          "replica_integration": "not_integrated",
+          "priority": "High update/privacy/dependency contract review before any adoption; no direct motor/sensor/model/audio feature.",
+          "source_comparison": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "commits": [
+              {
+                "sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+                "committed_at_utc": "2026-11-30T10:53:09Z",
+                "subject": "os.set: the owner's switch for automatic OS updates, and the early ring"
+              }
+            ],
+            "files": [
+              {
+                "path": "btd/src/route.rs",
+                "git_blob_sha": "305c5386311f6e3ca376875718c99c43d0000d4a",
+                "additions": 6,
+                "deletions": 0
+              },
+              {
+                "path": "docs/design/updater-design.md",
+                "git_blob_sha": "ca00b400989d13bcb830baeda9c54c6559dffd9c",
+                "additions": 18,
+                "deletions": 2
+              },
+              {
+                "path": "duck-ipc-proto/src/lib.rs",
+                "git_blob_sha": "3dd710758e01055055aec733692611386fe7c442",
+                "additions": 79,
+                "deletions": 2
+              },
+              {
+                "path": "duckctl/src/main.rs",
+                "git_blob_sha": "165265111172a5883fbd85684a9791fa52ef6db3",
+                "additions": 36,
+                "deletions": 0
+              },
+              {
+                "path": "mediad/src/route.rs",
+                "git_blob_sha": "51f0d3bc945a59c921d5c80192b10761ed993378",
+                "additions": 6,
+                "deletions": 0
+              },
+              {
+                "path": "updater/src/ipc.rs",
+                "git_blob_sha": "3f09324e336e4aade85def1aaa2337a9110f53d3",
+                "additions": 6,
+                "deletions": 0
+              },
+              {
+                "path": "updater/src/os.rs",
+                "git_blob_sha": "a43e243d2c00a39539a9298227f4899605b35291",
+                "additions": 148,
+                "deletions": 1
+              }
+            ]
+          },
+          "fixed_sources": {
+            "btd/src/route.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/btd/src/route.rs",
+            "docs/design/updater-design.md": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/docs/design/updater-design.md",
+            "duck-ipc-proto/src/lib.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/duck-ipc-proto/src/lib.rs",
+            "duckctl/src/main.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/duckctl/src/main.rs",
+            "mediad/src/route.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/mediad/src/route.rs",
+            "updater/src/ipc.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/updater/src/ipc.rs",
+            "updater/src/os.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/updater/src/os.rs"
+          },
+          "impact": {
+            "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
+            "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
+            "ToF": "No ranging, geometry, calibration or avoidance change.",
+            "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
+            "training": "No training recipe, simulator, model or new weight change.",
+            "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
+            "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
+            "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+          },
+          "checked_at_utc": "2026-11-30T11:20:30.591Z",
+          "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+          "tests_executed_by_tracker": false,
+          "package_bytes_downloaded": false,
+          "image_built_or_published_by_tracker": false,
+          "robot_connected": false,
+          "created_at": "2026-11-30T10:58:09Z",
+          "created_at_jst": "2026-11-30T19:58:09+09:00",
+          "updated_at": "2026-11-30T11:03:56Z",
+          "updated_at_jst": "2026-11-30T20:03:56+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null,
+          "source_version": "0.23.1",
+          "api_version": 70,
+          "included_in_formal_release": false,
+          "included_in_formal_release_tag": null,
+          "review": {
+            "protocol": "API69->70 adds os.set {auto_updates?:bool,ring?:alpha-tester|beta-tester|none}; omitted field keeps its value. OsStatus exposes optional auto_updates/ring; absent on old images means no switch, not off. serde rejects unknown OsSet fields/ring variants.",
+            "compatibility": "Old daemon answers METHOD_NOT_FOUND; new daemon on OS script without switch answers NOT_SUPPORTED. API70 here is an OS-update extension and must not be equated to the separate phase-skills PR449 API70 contract.",
+            "dispatch": "OsSet routed through btd/mediad to updaterd, added to guarded/mutating calls like update.pin; updater/src/ipc.rs dispatch deliberately takes no engine lock. This is a route/policy implementation, not a newly completed app UI.",
+            "busy_and_sequence": "Disabling auto updates is BUSY while microduck-osupdate-apply or microduck-osupdate-hawkbit is active, before writing. Script still owns flock. Provided auto and ring are applied sequentially; no combined-transaction atomicity claim.",
+            "cli": "duckctl os set --auto on|off --ring alpha-tester|beta-tester|none; takes effect through same OS script/status path.",
+            "paired_os": {
+              "number": 165,
+              "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+              "state": "open",
+              "merged": false
+            },
+            "source_scope": "Seven files only: protocol, BLE/media routes, duckctl, updater dispatch/OS bridge and design doc. No robot-control policy, weights or hardware implementation."
+          },
+          "author_report": {
+            "evidence_kind": "PR body; tracker did not rerun tests or verify actual CI checkout logs.",
+            "reported_tests_by_scope": {
+              "duck_ipc_proto": 79,
+              "btd": 57,
+              "updater_os": 13,
+              "mediad": 152,
+              "duckctl": 103
+            },
+            "reported_checks": "Rust1.94.1 fmt/clippy -D warnings on touched crates. Selective crate counts, not an inferred whole-workspace or physical total.",
+            "physical_robot_tested": false,
+            "scope": "Author explicitly says daemon/app switch not yet tested on a robot; needs both daemon and hawkbit image branches."
+          },
+          "current_head_checks": [
+            {
+              "name": "publish",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:01:15Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141802077607"
+            },
+            {
+              "name": "check",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:05:52Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404897606/job/141800582449"
+            },
+            {
+              "name": "coverage",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:04:11Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404897606/job/141800582391"
+            },
+            {
+              "name": "board",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:04:07Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404897606/job/141800582057"
+            },
+            {
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T10:57:01Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798098243"
+            },
+            {
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T10:58:12Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798098202"
+            },
+            {
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T10:56:57Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798098114"
+            },
+            {
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T10:55:52Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798098099"
+            },
+            {
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T10:57:26Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798098019"
+            },
+            {
+              "name": "daemon",
+              "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:01:02Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46404183666/job/141798097432"
+            }
+          ],
+          "check_scope": "Successful check/build/publish metadata refer to PR head2925f2a. Actual job checkout SHA/log/test totals not independently inspected; board job name is not robot validation.",
+          "development_release": {
+            "tag": "daemon-dev-os-auto-updates",
+            "release_id": 463246806,
+            "version": "0.23.1-dev.1884.2925f2a",
+            "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "published_at_utc": "2026-11-30T11:01:13Z",
+            "published_at_jst": "2026-11-30T20:01:13+09:00",
+            "signing_scope": "team.dev according to release notes; signatures not verified by tracker",
+            "manifest_records": [
+              {
+                "name": "0.23.1-dev.1884.2925f2a.manifest.json",
+                "byte_length": 386,
+                "sha256": "651da6c559ea857bebfebcbc371be367b59623c8c6145fc88a5ff817cffc359e",
+                "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+                "version": "0.23.1-dev.1884.2925f2a",
+                "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+                "package_size": 20012437,
+                "raw_bytes_match_github_asset_digest": true
+              },
+              {
+                "name": "manifest.json",
+                "byte_length": 566,
+                "sha256": "8135966a8a35e2ddf5337697e44e762842abf3bb3ecf93518ee75d5762c29917",
+                "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+                "version": "0.23.1-dev.1884.2925f2a",
+                "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+                "package_size": 20012437,
+                "raw_bytes_match_github_asset_digest": true
+              }
+            ]
+          }
         }
       ],
       "previous_stable_releases": [
@@ -59934,12 +60349,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-11-30T02:18:40.341Z",
+  "checked_at_utc": "2026-11-30T11:20:30.591Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-11-29T13:50:36.301Z",
-    "source_snapshot_utc": "2026-11-30T02:18:40.341Z",
-    "source_snapshot_jst": "2026-11-30T11:18:40.341000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-11-30T02:25:35.146978Z",
+    "previous_substantive_review_utc": "2026-11-30T02:18:40.341Z",
+    "source_snapshot_utc": "2026-11-30T11:20:30.591Z",
+    "source_snapshot_jst": "2026-11-30T20:20:30.591000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-11-30T11:34:10.117349Z",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
@@ -59948,16 +60363,25 @@
     "main_api_version": 69,
     "main_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
     "stable_release_assets_changed": false,
-    "new_pull_requests": {},
-    "updated_pull_requests": {
+    "new_pull_requests": {
+      "pollen-robotics/microduck": [
+        630
+      ],
       "pollen-robotics/microduck_yocto": [
-        163,
-        164
+        165
       ]
     },
+    "updated_pull_requests": {},
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
-    "new_development_releases": [],
+    "new_development_releases": [
+      {
+        "tag": "daemon-dev-os-auto-updates",
+        "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+        "version": "0.23.1-dev.1884.2925f2a",
+        "api_version": 70
+      }
+    ],
     "moved_development_tags": [],
     "retired_development_tags": [],
     "new_documentation_proposal": null,
@@ -59977,27 +60401,23 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "OSPR163 rewritten10a8ee99->35c4a45 and API draft=false (stale Draft sentence remains in body), still unmerged1commit/9files(+434/-0) over unchanged main6edf. Moves tailscale/tailscaled/thirteen module installs into dev recipe; shipping recipe blob288c7e43 equals main. Seven recipe/default/config blobs unchanged. Unit clears inherited StateDirectory before robot/tailscale and adds --no-logs-no-support. Fixed Tailscale source confirms flag/logpolicy semantics; explicit state paths unchanged. Author separates first image/build203304 plus copied unit/log tests from pushed35c4a45/tree/devbuild204622 report, plus unchanged38085ba41/1 vs66c22c942/0 suites, still QEMU slot-health exemption. Actual final Git SHA/tree verified, no full artifacts/pre-squash tree/run proof, no CI checks/statuses. PR164 only wording image->dev image, source unchanged. Security certificate/Serve issues and actual-board/A-B acceptance remain. Official main/release/dev/model/channel/blog baselines unchanged; not integrated; no tracker tests/builds/packages/environment/preview/robot actions.",
-    "new_os_development_proposal": null,
-    "new_pending_runtime_proposal": null,
+    "notes": "New unmerged daemonPR630/source2925f2a/API70 adds os.set owner auto-update/ring switch and optional status fields, routed via updaterd/btd/mediad/duckctl. New unmerged OSPR165/sourcebcca3b6 adds default-enabled once-per-boot hawkBit enrollment/assigned-build installation with owner opt-out, shared apply checks, no automatic reboot and boot/outcome feedback. Auto off still enrolls/reports and only restores hawkbit-staged boot selection. Design intro no-opt-out sentence conflicts with implemented owner switch. Author reports72fake cases and official FaceBoard dev/shipping partial tests; successful newer shipping install and daemon/app robot validation remain pending. Successful CI metadata is not verified actual checkout/device proof. Dev1884/tag os-auto-updates resolves2925f2a; both small manifests raw-byte hashes/source/package metadata match;20,012,437-byte package/signatures not downloaded/verified. API70 is not equivalence to phase-skillsPR449. Formal daemon0.23.1/API68, main4024/API69, all four heads, OS1.4.2/main/channels, models and blog unchanged. An untracked staging release omitted from one list still resolves by tag/release API, not a new retirement or failure. No local integration, tests/builds/installations/preview/robot/admin service access.",
+    "new_os_development_proposal": {
+      "number": 165,
+      "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "classification": "Open non-draft OS fleet-update implementation proposal; not merged into Yocto main, not an OS1.5 release or any replica-image integration."
+    },
+    "new_pending_runtime_proposal": {
+      "number": 630,
+      "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+      "api_version": 70,
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+      "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability."
+    },
     "new_associated_community_model": null,
     "new_media_diagnostic_followup": null,
-    "updated_os_development_proposal": {
-      "number": 163,
-      "previous_head_sha": "10a8ee99e6c4fd73ecec93609361ce0fee41eae5",
-      "head_sha": "35c4a4549af9ef8b783f41107c46dc42ffde91e0",
-      "source_tree_sha": "1c204f39eb1787b06a8331f2f1b8e4a9de3b0ad9",
-      "draft": false,
-      "direct_changed_paths": [
-        "meta-microduck/recipes-core/images/microduck-image.bb",
-        "meta-microduck/recipes-core/images/microduck-image-dev.bb",
-        "meta-microduck/recipes-connectivity/tailscale/files/microduck.conf"
-      ],
-      "installation_scope": "dev only",
-      "shipping_recipe_equals_main": true,
-      "related_pr164_head_unchanged": true,
-      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/35c4a4549af9ef8b783f41107c46dc42ffde91e0"
-    }
+    "updated_os_development_proposal": null
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -68478,6 +68898,195 @@
       },
       "replica_integration": "not_integrated",
       "tests_executed_by_tracker": false
+    },
+    {
+      "record": "Preserved preceding latest_review before paired unattended OS update proposals",
+      "source_snapshot_utc": "2026-11-30T02:18:40.341Z",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-11-29T13:50:36.301Z",
+        "source_snapshot_utc": "2026-11-30T02:18:40.341Z",
+        "source_snapshot_jst": "2026-11-30T11:18:40.341000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-11-30T02:25:35.146978Z",
+        "default_branch_changes": false,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 69,
+        "main_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+        "stable_release_assets_changed": false,
+        "new_pull_requests": {},
+        "updated_pull_requests": {
+          "pollen-robotics/microduck_yocto": [
+            163,
+            164
+          ]
+        },
+        "previous_tracked_prs_merged": false,
+        "merged_previously_tracked_pull_requests": {},
+        "new_development_releases": [],
+        "moved_development_tags": [],
+        "retired_development_tags": [],
+        "new_documentation_proposal": null,
+        "new_runtime_capabilities": false,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": true,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "OSPR163 rewritten10a8ee99->35c4a45 and API draft=false (stale Draft sentence remains in body), still unmerged1commit/9files(+434/-0) over unchanged main6edf. Moves tailscale/tailscaled/thirteen module installs into dev recipe; shipping recipe blob288c7e43 equals main. Seven recipe/default/config blobs unchanged. Unit clears inherited StateDirectory before robot/tailscale and adds --no-logs-no-support. Fixed Tailscale source confirms flag/logpolicy semantics; explicit state paths unchanged. Author separates first image/build203304 plus copied unit/log tests from pushed35c4a45/tree/devbuild204622 report, plus unchanged38085ba41/1 vs66c22c942/0 suites, still QEMU slot-health exemption. Actual final Git SHA/tree verified, no full artifacts/pre-squash tree/run proof, no CI checks/statuses. PR164 only wording image->dev image, source unchanged. Security certificate/Serve issues and actual-board/A-B acceptance remain. Official main/release/dev/model/channel/blog baselines unchanged; not integrated; no tracker tests/builds/packages/environment/preview/robot actions.",
+        "new_os_development_proposal": null,
+        "new_pending_runtime_proposal": null,
+        "new_associated_community_model": null,
+        "new_media_diagnostic_followup": null,
+        "updated_os_development_proposal": {
+          "number": 163,
+          "previous_head_sha": "10a8ee99e6c4fd73ecec93609361ce0fee41eae5",
+          "head_sha": "35c4a4549af9ef8b783f41107c46dc42ffde91e0",
+          "source_tree_sha": "1c204f39eb1787b06a8331f2f1b8e4a9de3b0ad9",
+          "draft": false,
+          "direct_changed_paths": [
+            "meta-microduck/recipes-core/images/microduck-image.bb",
+            "meta-microduck/recipes-core/images/microduck-image-dev.bb",
+            "meta-microduck/recipes-connectivity/tailscale/files/microduck.conf"
+          ],
+          "installation_scope": "dev only",
+          "shipping_recipe_equals_main": true,
+          "related_pr164_head_unchanged": true,
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/35c4a4549af9ef8b783f41107c46dc42ffde91e0"
+        }
+      }
+    },
+    {
+      "record": "New pending daemon630/OS165 and dev1884: fleet install, owner switch and boot feedback",
+      "checked_at_utc": "2026-11-30T11:20:30.591Z",
+      "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+      "daemon_source_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+      "os_source_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "fixed_daemon_source": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+      "fixed_os_source": "https://github.com/pollen-robotics/microduck_yocto/commit/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "development_release": {
+        "tag": "daemon-dev-os-auto-updates",
+        "version": "0.23.1-dev.1884.2925f2a",
+        "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+        "manifest_records": [
+          {
+            "name": "0.23.1-dev.1884.2925f2a.manifest.json",
+            "byte_length": 386,
+            "sha256": "651da6c559ea857bebfebcbc371be367b59623c8c6145fc88a5ff817cffc359e",
+            "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "version": "0.23.1-dev.1884.2925f2a",
+            "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+            "package_size": 20012437,
+            "raw_bytes_match_github_asset_digest": true
+          },
+          {
+            "name": "manifest.json",
+            "byte_length": 566,
+            "sha256": "8135966a8a35e2ddf5337697e44e762842abf3bb3ecf93518ee75d5762c29917",
+            "source_revision": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "version": "0.23.1-dev.1884.2925f2a",
+            "package_sha256": "52cc96981d09eff737dc7cf21abb53d41d7d9e929efa1b0c5263c90ef90b3df9",
+            "package_size": 20012437,
+            "raw_bytes_match_github_asset_digest": true
+          }
+        ]
+      },
+      "daemon_contract": {
+        "protocol": "API69->70 adds os.set {auto_updates?:bool,ring?:alpha-tester|beta-tester|none}; omitted field keeps its value. OsStatus exposes optional auto_updates/ring; absent on old images means no switch, not off. serde rejects unknown OsSet fields/ring variants.",
+        "compatibility": "Old daemon answers METHOD_NOT_FOUND; new daemon on OS script without switch answers NOT_SUPPORTED. API70 here is an OS-update extension and must not be equated to the separate phase-skills PR449 API70 contract.",
+        "dispatch": "OsSet routed through btd/mediad to updaterd, added to guarded/mutating calls like update.pin; updater/src/ipc.rs dispatch deliberately takes no engine lock. This is a route/policy implementation, not a newly completed app UI.",
+        "busy_and_sequence": "Disabling auto updates is BUSY while microduck-osupdate-apply or microduck-osupdate-hawkbit is active, before writing. Script still owns flock. Provided auto and ring are applied sequentially; no combined-transaction atomicity claim.",
+        "cli": "duckctl os set --auto on|off --ring alpha-tester|beta-tester|none; takes effect through same OS script/status path.",
+        "paired_os": {
+          "number": 165,
+          "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "state": "open",
+          "merged": false
+        },
+        "source_scope": "Seven files only: protocol, BLE/media routes, duckctl, updater dispatch/OS bridge and design doc. No robot-control policy, weights or hardware implementation."
+      },
+      "os_contract": {
+        "schedule_and_default": "Recipe enables hawkbit timer by default. OnBootSec=2min with RandomizedDelaySec=1min; oneshot service retries failure every10min, otherwise once per boot. No manual marker => auto. Nothing installs without a server assignment. Future stable after1.4.2 is proposed, not released.",
+        "identity_and_reporting": "Uses SoC serial, name,24random-byte token persisted as48hex on data partition; directory0700 and auth file uses restrictive umask, token supplied to curl via header file. TOFU enroll sends board/build/tags and configData sends compatible/build/channel/updates. Reflash token mismatch is409 requiring server-side target cleanup, per design.",
+        "opt_out": "auto off writes persistent manual marker and still enrolls/reports/outcomes; assigned deployment is left unfetched/open. Under script flock, if pending.env ACTION names a hawkbit install, mark-active booted restores next-boot selection and clears pending; installed other-slot bytes are not erased. Manual apply remains available and a manual pending update is not undone.",
+        "rings": "alpha-tester/beta-tester/none writes local tags; none writes empty tags to clear. No tags file leaves existing server tags alone. Owner switch/ring changes are reported at next poll.",
+        "install_contract": "hawkBit assigns build id only; client loads public bucket builds/BUILD.env, restricts board/URL fields, verifies size/SHA256 and RAUC-signed build identity, and reuses apply locks/battery/install/known-good-slot logic. Existing healthy-slot reuse follows switch_slot. Dev automation accepts only dev/dev-* manifests. Production downgrade refusal remains.",
+        "reboot_and_outcome": "HB_ACTION makes activate return without systemctl reboot; new slot starts at a later boot. Boot-report writes success/failure outcome, next poll must send/drop it before polling to avoid reinstall after rollback.401/404/410 drops unreceivable feedback, network/5xx retains. Server polling interval and cancel are not implemented; forced UI cancellation is documented.",
+        "page": "Adds auto/ring status and8090 controls using existing X-Microduck cross-origin header guard, not authentication. No local page was opened by tracker.",
+        "promotion": "New register job after promotion, outside production/signing environment; ci role creates distribution sets without artifacts and cannot start rollouts according to author. Human-triggered rollout is distinct from unattended robot install. No signing key/credential inspected.",
+        "documentation_conflict": "hawkbit.md introduction still says stable robots cannot opt out, while source/PR body/later design section implement owner auto off. Treat intro as stale text, not an enforced no-opt-out contract.",
+        "paired_daemon": {
+          "number": 630,
+          "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "api_version": 70,
+          "state": "open",
+          "merged": false
+        }
+      },
+      "daemon_author_report": {
+        "evidence_kind": "PR body; tracker did not rerun tests or verify actual CI checkout logs.",
+        "reported_tests_by_scope": {
+          "duck_ipc_proto": 79,
+          "btd": 57,
+          "updater_os": 13,
+          "mediad": 152,
+          "duckctl": 103
+        },
+        "reported_checks": "Rust1.94.1 fmt/clippy -D warnings on touched crates. Selective crate counts, not an inferred whole-workspace or physical total.",
+        "physical_robot_tested": false,
+        "scope": "Author explicitly says daemon/app switch not yet tested on a robot; needs both daemon and hawkbit image branches."
+      },
+      "os_author_report": {
+        "evidence_kind": "PR body and source. No board logs/artifacts or exact composite deployment SHA independently obtained by tracker.",
+        "software": "72 fake curl/rauc/robotctl cases under dash, other osupdate tests and shellcheck reported passing; tracker did not execute them.",
+        "face_board_dev": {
+          "board": "face-board-v1 duck-583a",
+          "claims": [
+            "Enrollment and reflash-token rejection",
+            "alpha rollout installed in64s and later boot reported success",
+            "published dev build downloaded from bucket in77s with no hawkbit artifact download",
+            "auto off prevents fetching assignment and restores staged boot selection"
+          ],
+          "auto_reboot_note": "Report says a reboot happened; source does not request reboot on automatic path. Do not infer unattended reboot from this wording.",
+          "exact_deployment_sha_verified": false
+        },
+        "face_board_shipping": {
+          "scope": "Author reports read-only branch shipping image enrollment as stable, auto off report and downgrade refusal of assigned old stable.",
+          "successful_new_shipping_install_tested": false
+        },
+        "performance": {
+          "download_install_mb": 145,
+          "robot_loop_hz": 50,
+          "minimum_reported_hz": 49.8,
+          "missed_ticks_reported": 0,
+          "scope": "Author report on official Face Board only; not Feetech/replica latency or acceptance."
+        },
+        "register_live_server": "Author reports idempotent registration, missing-manifest refusal and ci403 on robots/rollouts/settings. Tracker did not contact fleet admin endpoints or inspect private UI.",
+        "explicitly_pending": "Successful install on shipping robot awaits newer production-signed build; proposed first alpha rollout after next promote. Not an existing OS1.5 release or rollout completion."
+      },
+      "impact": {
+        "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
+        "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
+        "ToF": "No ranging, geometry, calibration or avoidance change.",
+        "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
+        "training": "No training recipe, simulator, model or new weight change.",
+        "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
+        "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
+        "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+      },
+      "replica_integration": "not_integrated",
+      "tests_executed_by_tracker": false
     }
   ],
   "replica_public_image": {
@@ -76172,6 +76781,232 @@
         "author_report_source": "New paired-suite/final-image claims are in PR163 body; unchanged originalPR16442/0 report is not relabeled as a new source run.",
         "checked_at_utc": "2026-11-30T02:18:40.341Z"
       }
+    },
+    {
+      "number": 165,
+      "repository": "pollen-robotics/microduck_yocto",
+      "title": "Automatic OS updates through hawkBit, with an owner's switch",
+      "url": "https://github.com/pollen-robotics/microduck_yocto/pull/165",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "author": "FabienDanieau",
+      "author_association": "CONTRIBUTOR",
+      "head_repository": "pollen-robotics/microduck_yocto",
+      "head_branch": "hawkbit",
+      "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "base_sha": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
+      "base_branch": "main",
+      "actual_merge_base": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
+      "merge_commit_sha": null,
+      "merge_commit_note": "merged_at is null; a generated test merge is not an accepted merge.",
+      "commit_count": 2,
+      "changed_file_count": 11,
+      "additions": 754,
+      "deletions": 27,
+      "source_committed_at_utc": "2026-11-30T10:43:44Z",
+      "source_committed_at_jst": "2026-11-30T19:43:44+09:00",
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/6edf276c3006aa8f8863e11af495a5e5c1b5f7f0...bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+      "classification": "Open non-draft OS fleet-update implementation proposal; not merged into Yocto main, not an OS1.5 release or any replica-image integration.",
+      "replica_integration": "not_integrated",
+      "priority": "High update/privacy/dependency contract review before any adoption; no direct motor/sensor/model/audio feature.",
+      "source_comparison": {
+        "status": "ahead",
+        "ahead_by": 2,
+        "behind_by": 0,
+        "commits": [
+          {
+            "sha": "e1b7aa0fb437a181c1ccf03cfa44804514abf439",
+            "committed_at_utc": "2026-11-30T10:43:44Z",
+            "subject": "osupdate: install what the hawkBit fleet server assigns"
+          },
+          {
+            "sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+            "committed_at_utc": "2026-11-30T10:43:44Z",
+            "subject": "promote-os: register each new stable build in hawkBit"
+          }
+        ],
+        "files": [
+          {
+            "path": ".github/workflows/osupdate-page.yml",
+            "git_blob_sha": "0cd66112653b07f167cbdad18c096b0f4e9b95c1",
+            "additions": 2,
+            "deletions": 0
+          },
+          {
+            "path": ".github/workflows/promote-os.yml",
+            "git_blob_sha": "5e0fd955c207cda7af50a25e2321c93827f2ea3d",
+            "additions": 26,
+            "deletions": 0
+          },
+          {
+            "path": "AGENTS.md",
+            "git_blob_sha": "4cd7ebc4a71a531dded034a25a50cac90be692c8",
+            "additions": 3,
+            "deletions": 0
+          },
+          {
+            "path": "docs/agents/hawkbit.md",
+            "git_blob_sha": "44ef0602b068d638ddcc3ebdf024a55314a0ffaf",
+            "additions": 93,
+            "deletions": 0
+          },
+          {
+            "path": "meta-microduck/recipes-microduck/microduck-osupdate/files/index.html",
+            "git_blob_sha": "db64222a2aa8a3027d318f5ac7a13595a143eedf",
+            "additions": 18,
+            "deletions": 0
+          },
+          {
+            "path": "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate",
+            "git_blob_sha": "1c663870ad4c55af75ccad7a99d1ef6f460297f4",
+            "additions": 256,
+            "deletions": 20
+          },
+          {
+            "path": "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.service",
+            "git_blob_sha": "34f60d372f1ab49242b7d5190ec73eb8d981113b",
+            "additions": 12,
+            "deletions": 0
+          },
+          {
+            "path": "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.timer",
+            "git_blob_sha": "05befb57ce9a6d08711eaeb0a76f5703d988f727",
+            "additions": 12,
+            "deletions": 0
+          },
+          {
+            "path": "meta-microduck/recipes-microduck/microduck-osupdate/microduck-osupdate_1.0.bb",
+            "git_blob_sha": "6538a4cc49ad05b3f49997b37f1df85103d6c43a",
+            "additions": 12,
+            "deletions": 7
+          },
+          {
+            "path": "scripts/hawkbit-register.sh",
+            "git_blob_sha": "39dcb6301b96bfd3921fdd02f041f77bf20215e0",
+            "additions": 50,
+            "deletions": 0
+          },
+          {
+            "path": "scripts/test-osupdate-hawkbit.sh",
+            "git_blob_sha": "db9a1688191843c705b2c4de6c580587699bbf8b",
+            "additions": 270,
+            "deletions": 0
+          }
+        ]
+      },
+      "fixed_sources": {
+        ".github/workflows/osupdate-page.yml": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/.github/workflows/osupdate-page.yml",
+        ".github/workflows/promote-os.yml": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/.github/workflows/promote-os.yml",
+        "AGENTS.md": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/AGENTS.md",
+        "docs/agents/hawkbit.md": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/docs/agents/hawkbit.md",
+        "meta-microduck/recipes-microduck/microduck-osupdate/files/index.html": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/index.html",
+        "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate",
+        "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.service": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.service",
+        "meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.timer": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.timer",
+        "meta-microduck/recipes-microduck/microduck-osupdate/microduck-osupdate_1.0.bb": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/microduck-osupdate_1.0.bb",
+        "scripts/hawkbit-register.sh": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/scripts/hawkbit-register.sh",
+        "scripts/test-osupdate-hawkbit.sh": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/scripts/test-osupdate-hawkbit.sh"
+      },
+      "impact": {
+        "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
+        "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
+        "ToF": "No ranging, geometry, calibration or avoidance change.",
+        "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
+        "training": "No training recipe, simulator, model or new weight change.",
+        "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
+        "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
+        "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+      },
+      "checked_at_utc": "2026-11-30T11:20:30.591Z",
+      "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+      "tests_executed_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "image_built_or_published_by_tracker": false,
+      "robot_connected": false,
+      "created_at": "2026-11-30T10:57:59Z",
+      "created_at_jst": "2026-11-30T19:57:59+09:00",
+      "updated_at": "2026-11-30T10:58:17Z",
+      "updated_at_jst": "2026-11-30T19:58:17+09:00",
+      "closed_at": null,
+      "closed_at_jst": null,
+      "merged_at": null,
+      "merged_at_jst": null,
+      "included_in_formal_os_release": false,
+      "review": {
+        "schedule_and_default": "Recipe enables hawkbit timer by default. OnBootSec=2min with RandomizedDelaySec=1min; oneshot service retries failure every10min, otherwise once per boot. No manual marker => auto. Nothing installs without a server assignment. Future stable after1.4.2 is proposed, not released.",
+        "identity_and_reporting": "Uses SoC serial, name,24random-byte token persisted as48hex on data partition; directory0700 and auth file uses restrictive umask, token supplied to curl via header file. TOFU enroll sends board/build/tags and configData sends compatible/build/channel/updates. Reflash token mismatch is409 requiring server-side target cleanup, per design.",
+        "opt_out": "auto off writes persistent manual marker and still enrolls/reports/outcomes; assigned deployment is left unfetched/open. Under script flock, if pending.env ACTION names a hawkbit install, mark-active booted restores next-boot selection and clears pending; installed other-slot bytes are not erased. Manual apply remains available and a manual pending update is not undone.",
+        "rings": "alpha-tester/beta-tester/none writes local tags; none writes empty tags to clear. No tags file leaves existing server tags alone. Owner switch/ring changes are reported at next poll.",
+        "install_contract": "hawkBit assigns build id only; client loads public bucket builds/BUILD.env, restricts board/URL fields, verifies size/SHA256 and RAUC-signed build identity, and reuses apply locks/battery/install/known-good-slot logic. Existing healthy-slot reuse follows switch_slot. Dev automation accepts only dev/dev-* manifests. Production downgrade refusal remains.",
+        "reboot_and_outcome": "HB_ACTION makes activate return without systemctl reboot; new slot starts at a later boot. Boot-report writes success/failure outcome, next poll must send/drop it before polling to avoid reinstall after rollback.401/404/410 drops unreceivable feedback, network/5xx retains. Server polling interval and cancel are not implemented; forced UI cancellation is documented.",
+        "page": "Adds auto/ring status and8090 controls using existing X-Microduck cross-origin header guard, not authentication. No local page was opened by tracker.",
+        "promotion": "New register job after promotion, outside production/signing environment; ci role creates distribution sets without artifacts and cannot start rollouts according to author. Human-triggered rollout is distinct from unattended robot install. No signing key/credential inspected.",
+        "documentation_conflict": "hawkbit.md introduction still says stable robots cannot opt out, while source/PR body/later design section implement owner auto off. Treat intro as stale text, not an enforced no-opt-out contract.",
+        "paired_daemon": {
+          "number": 630,
+          "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "api_version": 70,
+          "state": "open",
+          "merged": false
+        }
+      },
+      "author_report": {
+        "evidence_kind": "PR body and source. No board logs/artifacts or exact composite deployment SHA independently obtained by tracker.",
+        "software": "72 fake curl/rauc/robotctl cases under dash, other osupdate tests and shellcheck reported passing; tracker did not execute them.",
+        "face_board_dev": {
+          "board": "face-board-v1 duck-583a",
+          "claims": [
+            "Enrollment and reflash-token rejection",
+            "alpha rollout installed in64s and later boot reported success",
+            "published dev build downloaded from bucket in77s with no hawkbit artifact download",
+            "auto off prevents fetching assignment and restores staged boot selection"
+          ],
+          "auto_reboot_note": "Report says a reboot happened; source does not request reboot on automatic path. Do not infer unattended reboot from this wording.",
+          "exact_deployment_sha_verified": false
+        },
+        "face_board_shipping": {
+          "scope": "Author reports read-only branch shipping image enrollment as stable, auto off report and downgrade refusal of assigned old stable.",
+          "successful_new_shipping_install_tested": false
+        },
+        "performance": {
+          "download_install_mb": 145,
+          "robot_loop_hz": 50,
+          "minimum_reported_hz": 49.8,
+          "missed_ticks_reported": 0,
+          "scope": "Author report on official Face Board only; not Feetech/replica latency or acceptance."
+        },
+        "register_live_server": "Author reports idempotent registration, missing-manifest refusal and ci403 on robots/rollouts/settings. Tracker did not contact fleet admin endpoints or inspect private UI.",
+        "explicitly_pending": "Successful install on shipping robot awaits newer production-signed build; proposed first alpha rollout after next promote. Not an existing OS1.5 release or rollout completion."
+      },
+      "current_head_checks": [
+        {
+          "name": "oelint",
+          "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at_utc": "2026-11-30T10:59:30Z",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46404873993/job/141800496854"
+        },
+        {
+          "name": "test",
+          "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at_utc": "2026-11-30T10:58:32Z",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46404873971/job/141800496649"
+        },
+        {
+          "name": "test",
+          "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at_utc": "2026-11-30T10:58:12Z",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46404874094/job/141800496570"
+        }
+      ],
+      "check_scope": "Three successful oelint/test check-run metadata at reported head. No exact checkout-log validation or independent physical deployment proof; author board report remains separate."
     }
   ],
   "official_os_main_since_release": {
