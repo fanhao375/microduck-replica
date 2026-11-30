@@ -593,7 +593,7 @@ export function VoicePage({ st, pad, live, name, say }) {
       <p class="m-tip">
         ${boardOn
           ? html`它在听：<b>直接说</b>「站起来」「点头」「停下」。说完点一下关掉，省电。`
-          : html`使用鸭子设置里选的麦克风。安静的时候最准，吵起来就换「手机说话」。`}
+          : html`使用鸭子「麦克风」页里选的输入。安静的时候最准，吵起来就换「手机说话」。`}
       </p>
       ${!boardOk ? html`<div class="m-banner bad" style="text-align:left">
         鸭子的语音服务没连上。 ${audio.why || audio.error || 'duck-echo 没在跑'}。先用「手机说话」或打字。
@@ -601,6 +601,8 @@ export function VoicePage({ st, pad, live, name, say }) {
         鸭子的语音识别还没准备好${audio.error ? `（${audio.error}）` : '（模型加载中，稍等十几秒，仍未就绪时请查看 duck-echo 日志）'}。
       </div>` : audio.error ? html`<div class="m-banner bad" style="text-align:left">
         鸭子的语音服务报错（${audio.error}）
+      </div>` : audio.notice ? html`<div class="m-banner" style="text-align:left">
+        ${audio.notice}
       </div>` : null}
     </div>` : html`<div>
       <div class=${'m-mic-wrap' + (listening ? ' live' : '')}>

@@ -14,14 +14,75 @@ class SnapshotTests(unittest.TestCase):
     def test_existing_voice_and_music_status_accepts_optional_mic_fields(self):
         status = {'listening': True, 'music': False,
                   'rhythm': {'bpm': None, 'confidence': 0, 'feel': 'unknown'}}
-        for source in ('onboard', None):
+        for source in ('onboard', 'external_j2', 'external_j9', 'bluetooth', None):
             record = {**status, 'microphone_source': source, 'microphone_level_dbfs': -42.5}
             self.assertEqual(audio.validate_status(record), record)
         self.assertEqual(audio.validate_status(status), status)
         for field in ({'microphone_source': 'usb'}, {'microphone_level_dbfs': True},
+                      {'capture_state':'connected'},
                       {'microphone_level_dbfs': float('nan')}, {'microphone_level_dbfs': 8}):
             with self.assertRaises(ValueError):
                 audio.validate_status({**status, **field})
+
+    def test_headset_fallback_notice_from_the_voice_service_is_accepted_and_passed_on(self):
+        # duck-echo 在耳机掉线临时用板载时多报两项；中控不认就会把整个语音状态判成无效
+        status = {'listening': True, 'music': False, 'microphone_source': 'onboard',
+                  'rhythm': {'bpm': None, 'confidence': 0, 'feel': 'unknown'}}
+        notice = '蓝牙耳机已断开，已改用板载麦克风继续收音；耳机连回后，下次开启监听会自动换回'
+        record = {**status, 'notice': notice, 'microphone_fallback': True}
+        self.assertEqual(audio.validate_status(record), record)
+        self.assertEqual(audio.validate_status({**status, 'notice': None, 'microphone_fallback': False})['notice'], None)
+        fields = audio._microphone_fields(record)
+        self.assertEqual((fields['notice'], fields['microphone_fallback']), (notice, True))
+        # 老版本语音服务不报这两项：返回的字段集合跟以前一样
+        self.assertEqual(set(audio._microphone_fields(status)),
+                         {'self_test', 'capture_state', 'microphone_source', 'microphone_level_dbfs', 'listening', 'error'})
+        for change in ({'notice': 5}, {'notice': 'x' * 241}, {'microphone_fallback': 'yes'}, {'microphone_fallback': 1}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                audio.validate_status({**status, **change})
+
+    def test_microphone_request_keeps_the_fallback_notice_for_the_page(self):
+        reply = {'ok': True, 'status': {'listening': False, 'microphone_source': 'onboard', 'error': None,
+                                        'notice': '蓝牙耳机未连接，已改用板载麦克风', 'microphone_fallback': True}}
+        original = audio.audio_request
+        audio.audio_request = lambda message, timeout=.4: reply
+        try:
+            data = audio.microphone_request({'method': 'status'})
+        finally:
+            audio.audio_request = original
+        self.assertEqual((data['notice'], data['microphone_fallback'], data['microphone_source']),
+                         ('蓝牙耳机未连接，已改用板载麦克风', True, 'onboard'))
+
+    def test_status_built_by_the_real_voice_service_passes_studio_validation(self):
+        # 两边分开拿假数据测，测不出字段对不上：这里拿语音服务真正拼出来的状态过一遍中控的校验
+        import sys
+        from types import SimpleNamespace
+        echo = str(Path(__file__).resolve().parents[2] / 'duck-echo')
+        sys.path.insert(0, echo)
+        try:
+            from audio_control import AudioControl
+            from microphone_inputs import InputRoutes, DROPPED_NOTICE
+        finally:
+            sys.path.remove(echo)
+
+        class Analog:
+            path = None
+            def select(self, source): self.source = source
+
+        routes = InputRoutes(Analog(), 'mic', ready=lambda: None)
+        routes.select('bluetooth')
+        sound = SimpleNamespace(active=True, music_mode=False, failed=False, voice=None, music=None,
+                                capture_error=None, microphone_level_dbfs=-30., echo_replay=False,
+                                capture_state='active')
+        control = AudioControl(sound, SimpleNamespace(snapshot=lambda: {'bpm': None, 'confidence': 0, 'feel': 'unknown'}), routes)
+        self.addCleanup(control.close)
+        normal = audio.validate_status(control.status())
+        self.assertEqual((normal['microphone_source'], normal['microphone_fallback'], normal['notice']),
+                         ('bluetooth', False, None))
+        routes.fall_back(DROPPED_NOTICE)
+        fields = audio._microphone_fields(audio.validate_status(control.status()))
+        self.assertEqual((fields['microphone_source'], fields['microphone_fallback'], fields['notice']),
+                         ('onboard', True, DROPPED_NOTICE))
 
     def test_only_validated_small_music_status_is_accepted(self):
         state = audio.validate_status({'listening': True, 'music': True,

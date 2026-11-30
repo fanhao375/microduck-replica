@@ -43,3 +43,5 @@ software/image/calib/**          text eol=lf
 software/image/tests/fixtures/** text eol=lf
 software/studio/deploy/**        text eol=lf
 software/studio/run.py           text eol=lf
+# 随升级包带的蓝牙录音组件安装包：二进制，一个字节都不能变（上面那条 deploy/** 会把它当文本改换行）
+software/studio/deploy/bluetooth-audio/*.deb binary

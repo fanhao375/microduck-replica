@@ -80,7 +80,7 @@ VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
          "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
-         "skill-table", "sensors-power", "pad-diag")
+         "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components")
 
 EXIT_OK, EXIT_ARGS, EXIT_STATE, EXIT_BUSY, EXIT_FAIL, EXIT_RETAKE = 0, 2, 3, 4, 5, 6
 
@@ -3805,6 +3805,17 @@ def run(argv, ctx):
             raise Stop(EXIT_ARGS, "bad_verb", f"只认这几个动词：{', '.join(VERBS)}（参数走 stdin 的 JSON）")
         if not ctx.is_root():
             raise Stop(EXIT_STATE, "not_root", "要用 root 跑（sudo -n /usr/local/sbin/microduck-helper …）")
+        if verb == "voice-bluetooth":
+            # Fixed root-owned sibling, with its own bounded JSON protocol and
+            # the same helper.lock used by gamepad pairing and calibration.
+            deploy = os.path.dirname(os.path.realpath(__file__))
+            os.execve("/usr/bin/python3", ["/usr/bin/python3", "-IS",
+                      os.path.join(deploy, "voice_bluetooth.py")], CHILD_ENV)
+        if verb == "voice-components":
+            # 蓝牙录音组件（BlueALSA）离线安装：脚本自己读 stdin、拿 helper.lock，安装时自己挪进独立的临时单元
+            deploy = os.path.dirname(os.path.realpath(__file__))
+            os.execve("/usr/bin/python3", ["/usr/bin/python3", "-IS",
+                      os.path.join(deploy, "voice_components.py")], CHILD_ENV)
         if verb == "phone-tls" or verb.startswith("maintenance-"):
             # The installed launcher points into a root-owned signed release. Resolve
             # once so a concurrent switch cannot mix helpers from different releases.

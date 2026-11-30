@@ -59,6 +59,45 @@ class MicrophoneRoutesTests(unittest.TestCase):
         # 左声道那两路一直没动
         self.assertEqual((self.values['Left PGA Mixer Line1L Switch'], self.values['Left PGA Mixer Line1R Switch']), ('off', 'off'))
 
+    def test_single_ports_close_the_unused_input_in_both_directions(self):
+        routes = self.routes()
+        for source, j2, j9 in [('external', 'on', 'on'), ('external_j2', 'on', 'off'),
+                               ('external_j9', 'off', 'on'), ('external_j2', 'on', 'off')]:
+            routes.select(source)
+            self.assertEqual((self.values[self.mic], self.values[self.line], self.values[self.line_j9]),
+                             ('off', j2, j9))
+            self.assertEqual(routes.source, source)
+            self.assertEqual(self.values[install.CAPTURE_GAIN], '40,40' if source == 'external' else '50,50')
+
+    def test_explicit_j9_without_codec_support_does_not_write(self):
+        del self.values[self.line_j9]
+        routes = self.routes()
+        with self.assertRaisesRegex(RuntimeError, 'J9'):
+            routes.select('external_j9')
+        self.assertEqual(self.calls, [])
+        self.assertEqual(routes.source, 'onboard')
+
+    def test_failed_switch_between_single_ports_restores_mixer_and_gain(self):
+        routes = self.routes()
+        routes.select('external_j2')
+        expected = self.values.copy()
+        self.reject = lambda n, v: n == self.line_j9 and v == 'on'
+        with self.assertRaises((RuntimeError, subprocess.SubprocessError)):
+            routes.select('external_j9')
+        self.assertEqual(self.values, expected)
+        self.assertEqual(routes.source, 'external_j2')
+
+    def test_each_saved_single_port_is_restored_after_boot_preparation(self):
+        for source, j2, j9 in [('external_j2', 'on', 'off'), ('external_j9', 'off', 'on')]:
+            with self.subTest(source=source):
+                self.path.write_text(json.dumps({'source': source}))
+                install.prepare_microphone('aic3104', self.path.with_name('boot-baseline.json'))
+                routes = self.routes()
+                routes.restore()
+                self.assertEqual(routes.source, source)
+                self.assertEqual((self.values[self.mic], self.values[self.line], self.values[self.line_j9]),
+                                 ('off', j2, j9))
+
     def test_codec_without_the_j9_switch_keeps_the_j2_only_route_and_gain(self):
         del self.values[self.line_j9]
         routes = self.routes()

@@ -212,6 +212,64 @@ class MeasuredEndpointTests(unittest.TestCase):
         self.assertEqual(len(segmenter.feed(measured_pcm(.7, amplitude=750))), 1)
 
 
+class DenoisedAmbientTests(unittest.TestCase):
+    def test_ambient_above_denoised_minimum_does_not_latch_a_maximum_phrase(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        self.assertEqual(segmenter.feed(measured_pcm(12, amplitude=500)), [])
+        self.assertTrue(segmenter.noise_calibrated)
+        self.assertGreater(segmenter.noise_floor, 300)
+        self.assertLessEqual(segmenter.buffered_bytes, round(.14 * 48000) * 4)
+
+    def test_calibrated_background_ends_short_speech_promptly(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        self.assertEqual(segmenter.feed(measured_pcm(.8)), [])
+        self.assertEqual(segmenter.feed(measured_pcm(.5, amplitude=5000)), [])
+        phrases = segmenter.feed(measured_pcm(.7))
+        self.assertEqual(len(phrases), 1)
+        self.assertLess(len(phrases[0]) / 192000, 1.5)
+
+    def test_first_short_word_is_replayed_instead_of_discarded_during_bootstrap(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        raw = measured_pcm(.35, amplitude=5000) + measured_pcm(1)
+        phrases = []
+        for start in range(0, len(raw), 997):
+            phrases.extend(segmenter.feed(raw[start:start+997]))
+        self.assertEqual(len(phrases), 1)
+        samples = array.array('h', phrases[0])[::2]
+        self.assertGreater(max(map(abs, samples)), 4900)
+        self.assertLess(segmenter.buffered_bytes, 30000)
+
+    def test_noise_calibration_is_retained_after_playback_but_reset_for_new_source(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        segmenter.feed(measured_pcm(.8))
+        old = segmenter.noise_floor
+        segmenter.reset()
+        self.assertTrue(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.noise_floor, old)
+        segmenter.reset_noise()
+        segmenter.reset()
+        self.assertFalse(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.feed(measured_pcm(.8, amplitude=1500)), [])
+        self.assertGreater(segmenter.noise_floor, old*2)
+
+    def test_bounded_calibration_and_suppressed_audio_cannot_train_the_floor(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60)
+        segmenter.feed(measured_pcm(.4))
+        self.assertLess(segmenter.buffered_bytes, 192000)
+        segmenter.reset()
+        segmenter.feed(measured_pcm(1, amplitude=10000), detect_speech=False)
+        self.assertEqual(segmenter.calibration, [])
+        self.assertFalse(segmenter.noise_calibrated)
+        self.assertEqual(segmenter.feed(measured_pcm(.8)), [])
+
+    def test_speech_after_bootstrap_does_not_raise_the_environment_floor(self):
+        segmenter = continuous.PcmSegmenter(threshold=-60, maximum=1, minimum=.1)
+        segmenter.feed(measured_pcm(.8))
+        old = segmenter.noise_floor
+        self.assertEqual(len(segmenter.feed(measured_pcm(2.2, amplitude=6000))), 2)
+        self.assertEqual(segmenter.noise_floor, old)
+
+
 class BlockingStream:
     def __init__(self):
         self.condition = threading.Condition()
@@ -255,6 +313,19 @@ class CaptureProcess:
 
     def wait(self, timeout=None):
         return self.returncode
+
+
+class FakeAnalog:
+    path = None
+
+    def __init__(self):
+        self.source, self.calls, self.broken = None, [], False
+
+    def select(self, source):
+        if self.broken:
+            raise RuntimeError('onboard AIC3x microphone control unavailable')
+        self.calls.append(source)
+        self.source = source
 
 
 class ContinuousTests(unittest.TestCase):
@@ -384,6 +455,28 @@ class ContinuousTests(unittest.TestCase):
         self.assertIn('48000', self.commands[0])
         self.assertFalse(self.audio.expired())
 
+    def test_source_switch_reopens_the_correct_pcm_and_restores_input_sensitivity(self):
+        process = self.start()
+        class Routes:
+            source, capture_device = 'onboard', 'mic'
+            def select(self, source):
+                self.source = source
+                self.capture_device = 'microduck_bt_microphone' if source == 'bluetooth' else 'mic'
+            def speech_threshold(self, default):
+                return min(default, -46) if self.source == 'bluetooth' else default
+        routes = Routes()
+        self.audio.change_microphone(routes, 'bluetooth')
+        self.assertTrue(eventually(lambda: len(self.processes) >= 2))
+        command = self.commands[-1]
+        self.assertEqual(command[command.index('-D')+1], 'microduck_bt_microphone')
+        self.assertEqual(self.audio.segmenter.threshold, -46)
+        self.assertIsNotNone(process.poll())
+        self.audio.change_microphone(routes, 'onboard')
+        self.assertTrue(eventually(lambda: len(self.processes) >= 3))
+        command = self.commands[-1]
+        self.assertEqual(command[command.index('-D')+1], 'mic')
+        self.assertEqual(self.audio.segmenter.threshold, -42)
+
     def test_denoise_runs_capture_through_webrtc_and_stop_reaps_both_processes(self):
         """开了降噪，arecord 的输出接到 webrtcdsp，识别读降噪进程的输出；停的时候两个都收掉。"""
         self.audio.denoise = continuous.denoise_command(1, 'high')
@@ -494,6 +587,240 @@ class ContinuousTests(unittest.TestCase):
         time.sleep(.03)
         self.assertEqual(len(self.processes), 1)
         self.assertFalse(self.backend.played.is_set())
+
+    def test_bluetooth_eof_reopens_pcm_but_stop_during_backoff_cannot_restart(self):
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.05,.05,.05)):
+            first=self.start();first.stdout.end()
+            self.assertTrue(eventually(lambda:len(self.processes)==2))
+            self.assertTrue(self.audio.active);self.assertFalse(self.audio.failed)
+            self.assertIn('--buffer-time=480000',self.commands[-1])
+            self.processes[-1].stdout.feed(pcm(.1))
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='active'))
+            self.assertIsNone(self.audio.capture_error)
+            self.processes[-1].stdout.end()
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='recovering'))
+            self.audio.stop();count=len(self.processes);time.sleep(.1)
+            self.assertEqual(len(self.processes),count);self.assertFalse(self.audio.active)
+
+    def test_bluetooth_retry_budget_expires_and_explicit_start_can_retry_again(self):
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            self.start()
+            for count in range(1,5):
+                self.assertTrue(eventually(lambda:len(self.processes)==count))
+                self.processes[-1].stdout.end()
+            self.assertTrue(eventually(self.audio.expired));self.assertFalse(self.audio.active)
+            self.assertEqual(len(self.processes),4);self.assertEqual(self.audio.capture_state,'failed')
+            self.audio.start();self.assertTrue(eventually(lambda:len(self.processes)==5))
+            self.assertFalse(self.audio.failed)
+
+    def test_update_during_bluetooth_backoff_cancels_recovery_before_new_capture(self):
+        allowed=[True];self.audio.guard=lambda:allowed[0]
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.08,.08,.08)):
+            first=self.start();first.stdout.end()
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='recovering'))
+            allowed[0]=False
+            self.assertTrue(eventually(lambda:not self.audio.active))
+            self.assertEqual(len(self.processes),1)
+
+    def test_update_before_bluetooth_retry_stops_listening_without_marking_failure(self):
+        allowed=[True];self.audio.guard=lambda:allowed[0]
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.05,.05,.05)):
+            first=self.start();allowed[0]=False;first.stdout.end()
+            self.assertTrue(eventually(lambda:not self.audio.active))
+            time.sleep(.1)
+            self.assertFalse(self.audio.failed);self.assertEqual(self.audio.capture_state,'off')
+            self.assertEqual(len(self.processes),1)
+
+    def test_stalled_stream_is_reaped_and_reported_instead_of_remaining_active_forever(self):
+        self.audio.capture_device=continuous.BLUETOOTH_PCM
+        with patch.object(continuous,'CAPTURE_STALL_SECONDS',.08),patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            process=self.start()
+            self.assertTrue(eventually(self.audio.expired,timeout=2))
+            self.assertTrue(eventually(lambda:not self.audio.active))   # failed 先置位、随后才 stop
+            self.assertIsNotNone(process.poll())
+            self.assertEqual(len(self.processes),4)
+
+    def test_analog_stream_gap_longer_than_stall_limit_is_not_reaped(self):
+        with patch.object(continuous,'CAPTURE_STALL_SECONDS',.08):
+            process=self.start()
+            time.sleep(.3)
+            self.assertIsNone(process.poll());self.assertTrue(self.audio.active)
+            self.assertFalse(self.audio.expired());self.assertEqual(len(self.processes),1)
+            process.stdout.feed(pcm(.1))
+            self.assertTrue(eventually(lambda:self.audio.capture_state=='active'))
+
+    def headset_routes(self, source='bluetooth'):
+        """Real InputRoutes wired like duck_echo.main(), with a counted fake headset probe."""
+        from microphone_inputs import InputRoutes, DROPPED_NOTICE
+        self.analog, self.probes, self.headset = FakeAnalog(), [], [True]
+        def ready():
+            self.probes.append(True)
+            if not self.headset[0]:
+                raise RuntimeError('蓝牙耳机麦克风未连接，请先连接耳机后重试')
+        routes = InputRoutes(self.analog, 'mic', ready=ready)
+        routes.select(source)
+        self.audio.bluetooth_lost = lambda: routes.fall_back(DROPPED_NOTICE)
+        self.audio.bluetooth_resume = routes.resume_bluetooth
+        self.audio.capture_device = routes.capture_device
+        self.audio.segmenter.threshold = routes.speech_threshold(-42)
+        self.probes.clear()
+        return routes
+
+    def drop_headset(self):
+        # The first capture and all three retries end: the retry budget is spent.
+        for count in range(1, 5):
+            self.assertTrue(eventually(lambda: len(self.processes) == count))
+            self.processes[-1].stdout.end()
+
+    def control(self, routes):
+        from audio_control import AudioControl
+        hub = AudioControl(self.audio, SimpleNamespace(snapshot=lambda: {}), routes)
+        self.addCleanup(hub.close)
+        return hub
+
+    def device(self, index=-1):
+        command = self.commands[index]
+        return command[command.index('-D')+1]
+
+    def test_headset_loss_after_retries_keeps_listening_on_onboard_with_notice(self):
+        from microphone_inputs import DROPPED_NOTICE
+        routes = self.headset_routes()
+        self.assertEqual(self.audio.segmenter.threshold, -46)
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            with self.assertLogs('duck-echo', level='WARNING') as logged:
+                self.start()
+                self.drop_headset()
+                self.assertTrue(eventually(lambda: len(self.processes) == 5))
+        self.assertEqual(self.device(), 'mic')
+        self.assertIn('--buffer-time=80000', self.commands[-1])
+        self.assertTrue(self.audio.active)
+        self.assertFalse(self.audio.failed)
+        self.assertFalse(self.audio.expired())
+        self.assertEqual(self.audio.segmenter.threshold, -42)
+        self.assertEqual((routes.source, self.analog.calls[-1]), ('onboard', 'onboard'))
+        self.assertTrue(any('continues on the onboard' in line for line in logged.output))
+        status = self.control(routes).status()
+        self.assertEqual((status['microphone_source'], status['microphone_fallback'], status['notice']),
+                         ('onboard', True, DROPPED_NOTICE))
+        self.assertIsNone(status['error'])
+        self.assertTrue(status['listening'])
+        self.feed_phrase(self.processes[-1])
+        self.assertTrue(self.backend.played.wait(1), 'onboard capture did not continue after the switch')
+
+    def test_failed_onboard_switch_takes_the_original_failure_path(self):
+        routes = self.headset_routes()
+        self.analog.broken = True
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            with self.assertLogs('duck-echo', level='WARNING'):
+                self.start()
+                self.drop_headset()
+                self.assertTrue(eventually(self.audio.expired))
+                self.assertTrue(eventually(lambda: not self.audio.active))   # failed 先置位、随后才 stop
+        time.sleep(.05)
+        self.assertEqual(len(self.processes), 4)
+        self.assertEqual((routes.source, routes.fallback), ('bluetooth', False))
+        self.assertEqual(self.audio.capture_state, 'failed')
+        self.assertIn('蓝牙耳机需保持', self.control(routes).status()['error'])
+
+    def test_update_when_retries_run_out_only_stops_without_switching(self):
+        allowed=[True];self.audio.guard=lambda:allowed[0]
+        routes = self.headset_routes()
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            self.start()
+            for count in range(1, 4):
+                self.assertTrue(eventually(lambda: len(self.processes) == count))
+                self.processes[-1].stdout.end()
+            self.assertTrue(eventually(lambda: len(self.processes) == 4))
+            allowed[0] = False
+            self.processes[-1].stdout.end()
+            self.assertTrue(eventually(lambda: not self.audio.active))
+            time.sleep(.05)
+        self.assertFalse(self.audio.failed)
+        self.assertEqual(self.audio.capture_state, 'off')
+        self.assertEqual(len(self.processes), 4)
+        self.assertEqual((routes.source, routes.fallback, self.analog.calls), ('bluetooth', False, []))
+
+    def test_next_start_returns_to_a_reconnected_headset(self):
+        from microphone_inputs import DROPPED_NOTICE
+        routes = self.headset_routes()
+        routes.fall_back(DROPPED_NOTICE)
+        self.audio.capture_device = routes.capture_device
+        self.audio.segmenter.threshold = routes.speech_threshold(-42)
+        with self.assertLogs('duck-echo', level='INFO') as logged:
+            self.start()
+        self.assertEqual(self.device(), continuous.BLUETOOTH_PCM)
+        self.assertEqual(self.audio.segmenter.threshold, -46)
+        self.assertEqual(len(self.probes), 1)
+        self.assertTrue(any('headset again' in line for line in logged.output))
+        status = self.control(routes).status()
+        self.assertEqual((status['microphone_source'], status['microphone_fallback'], status['notice']),
+                         ('bluetooth', False, None))
+
+    def test_next_start_without_the_headset_stays_on_onboard_and_keeps_notice(self):
+        from microphone_inputs import DROPPED_NOTICE
+        routes = self.headset_routes()
+        routes.fall_back(DROPPED_NOTICE)
+        self.audio.capture_device = routes.capture_device
+        self.audio.segmenter.threshold = -42
+        self.headset[0] = False
+        self.start()
+        self.assertEqual((self.device(), self.audio.segmenter.threshold), ('mic', -42))
+        self.assertEqual((routes.fallback, routes.notice, len(self.probes)), (True, DROPPED_NOTICE, 1))
+        self.audio.stop()
+        self.audio.start()
+        self.assertTrue(eventually(lambda: len(self.processes) == 2))
+        self.assertEqual((self.device(), len(self.probes)), ('mic', 2))   # 每次开监听都试一次
+
+    def test_start_without_fallback_never_probes_the_headset(self):
+        for source in ('onboard', 'external_j2', 'bluetooth'):
+            routes = self.headset_routes(source)
+            self.audio.start()
+            self.assertTrue(eventually(lambda: self.audio.capture_state != 'off' and self.processes))
+            self.audio.stop()
+            self.assertEqual(self.probes, [], source)
+            self.assertEqual(routes.source, source)
+
+    def test_explicit_onboard_ends_fallback_and_later_starts_do_not_probe(self):
+        from microphone_inputs import DROPPED_NOTICE
+        routes = self.headset_routes()
+        routes.fall_back(DROPPED_NOTICE)
+        self.audio.change_microphone(routes, 'onboard')
+        self.assertEqual((routes.fallback, routes.notice), (False, None))
+        self.start()
+        self.audio.stop()
+        self.audio.start()
+        self.assertTrue(eventually(lambda: len(self.processes) == 2))
+        self.assertEqual(self.probes, [])
+        self.assertEqual(self.device(), 'mic')
+
+    def test_self_test_continues_on_onboard_after_headset_loss(self):
+        from speech_control import VoiceControl
+        routes = self.headset_routes()
+        class Recognizer:
+            def recognize(self, data): return {'text': '', 'confidence': 0}
+        voice = VoiceControl(Recognizer, SimpleNamespace(execute=lambda *a, **kw: None),
+                             lambda data: self.audio.play(data) if self.audio.echo_replay else None,
+                             guard=lambda: True)
+        self.addCleanup(voice.close)
+        self.assertTrue(voice.ready.wait(1))
+        self.audio.voice = voice
+        self.backend.pitch = 1.25
+        hub = self.control(routes)
+        with patch.object(continuous,'BLUETOOTH_RETRY_DELAYS',(.01,.01,.01)):
+            with self.assertLogs('duck-echo', level='WARNING'):
+                self.assertTrue(hub.request({'method': 'self-test', 'action': 'start'})['ok'])
+                self.drop_headset()
+                self.assertTrue(eventually(lambda: len(self.processes) == 5))
+        status = hub.status()
+        self.assertTrue(status['self_test'] and status['listening'])
+        self.assertTrue(status['microphone_fallback'])
+        self.assertIsNone(status['error'])
+        self.feed_phrase(self.processes[-1])
+        self.assertTrue(self.backend.played.wait(1), 'self-test echo stopped after the switch')
 
     def test_capture_read_failure_ends_session(self):
         process = self.start()

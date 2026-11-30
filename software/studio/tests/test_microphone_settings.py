@@ -31,6 +31,56 @@ class TestMicrophoneSettings(unittest.IsolatedAsyncioTestCase):
         await MicrophoneSettings(self.dir).apply('both', self.request)
         self.assertEqual(sum(m['method'] == 'microphone' for m in self.calls), 1)
 
+    async def test_forced_bluetooth_selection_reopens_even_when_source_name_is_unchanged(self):
+        await self.settings.apply('bluetooth', self.request)
+        self.calls.clear()
+        await self.settings.apply('bluetooth', self.request, force=True)
+        self.assertEqual([c for c in self.calls if c['method'] == 'microphone'],
+                         [{'method':'microphone','source':'bluetooth'}])
+
+    async def test_reselecting_current_input_retries_only_when_status_reports_an_error(self):
+        # 保存的是蓝牙、开机退回板载并留了报错：点「板载麦克风」要发一次切换把报错清掉
+        self.path.write_text('{"source":"bluetooth"}')
+        error = ['蓝牙耳机未连接，已退回板载麦克风']
+        async def request(message):
+            self.calls.append(message)
+            if message['method'] == 'microphone':
+                self.source, error[0] = message['source'], None
+            return {'microphone_source': self.source, 'listening': False, 'error': error[0]}
+        status = await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}, {'method': 'microphone', 'source': 'onboard'}])
+        self.assertIsNone(status['error'])
+        self.assertEqual(json.loads(self.path.read_text()), {'source': 'onboard'})
+        self.calls.clear()
+        await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}])
+
+    async def test_choosing_onboard_during_headset_fallback_settles_it_and_saves(self):
+        # 耳机掉线临时用板载：实际是板载、保存的是蓝牙，点「板载」也要发切换，语音服务才会定下来
+        self.path.write_text('{"source":"bluetooth"}')
+        fallback = [True]
+        async def request(message):
+            self.calls.append(message)
+            if message['method'] == 'microphone':
+                self.source, fallback[0] = message['source'], False
+            return {'microphone_source': self.source, 'listening': True, 'error': None,
+                    'microphone_fallback': fallback[0]}
+        status = await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}, {'method': 'microphone', 'source': 'onboard'}])
+        self.assertFalse(status['microphone_fallback'])
+        self.assertEqual(json.loads(self.path.read_text()), {'source': 'onboard'})
+        self.calls.clear()
+        await self.settings.apply('onboard', request)
+        self.assertEqual(self.calls, [{'method': 'status'}])
+
+    async def test_single_ports_survive_new_settings_instances(self):
+        for source in ('external_j2', 'external_j9', 'bluetooth'):
+            await self.settings.apply(source, self.request)
+            again = MicrophoneSettings(self.dir)
+            self.assertEqual(again._saved(), source)
+            await again.apply(source, self.request)
+            self.assertEqual(self.source, source)
+
     async def test_new_pref_is_saved_if_hardware_already_matches(self):
         self.source = 'external'
         await self.settings.apply('external', self.request)

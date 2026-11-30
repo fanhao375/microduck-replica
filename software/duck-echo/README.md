@@ -14,7 +14,9 @@
 
 实际手柄为 Nintendo Switch Pro Controller，输入设备 /dev/input/event4。安装前后 robotd PID 1090、padd PID 1128 及启动时间均未变化，控制环保持 50 Hz。已设置服务 enabled，未为此重启整机；已配对手柄开机回连后，复读服务会自动检测。
 
-适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，选外接时两个口一起混入右 ADC（`--channel 1`），可以只用外接或和板载一起用。外接选项需要声卡提供 `Right PGA Mixer Line1L Switch`；没有 `Right PGA Mixer Line1R Switch` 时只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：只接 J2 时 25 dB，J2、J9 都接时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
+适用硬件：64 位 Linux、TLV320AIC3104 HAT、已有正常的喇叭播放通路、支持 BTN_THUMBR 的实体手柄。默认使用板载 Mic3R。外接 J2 使用 Line1L、J9 使用 Line1R，在 Studio「麦克风」页可选仅 J2、仅 J9 或 J2＋J9，未选中的端口关闭，重启后恢复所选输入；信号混入右 ADC（`--channel 1`）。原有 `external` 设置仍表示双口，`both` 仍表示板载加双口。仅 J2 需要 `Right PGA Mixer Line1L Switch`，仅 J9 需要 `Right PGA Mixer Line1R Switch`；选择缺失的接口会报错且不写声卡。旧的双口选项在没有 J9 开关的声卡上仍只接 J2。HAT 的外接输入各自带约 20 mV 直流，放大太高会削顶出滋啦声，所以用到外接口时采集放大降下来：仅打开 J2 或 J9 时 25 dB，J2、J9 都打开时 20 dB，只用板载回到 30 dB。持续监听时录音先过 GStreamer 的 webrtcdsp 降噪：左声道保留原始声音给听音乐，右声道是降噪后的声音给口令和复读；档位在遥控页语音卡上选（关 / 低 / 中 / 高 / 最高），没选过按 `ECHO_DENOISE`（默认 high）；系统里没有 webrtcdsp 时不降噪，页面上也不出档位。不支持网页模拟手柄的 R3。
+
+降噪模式下，开启监听或切换麦克风 / 降噪档位后，会用最初约 0.6 秒的有效录音估计背景声。提示声后先安静约 1 秒，再说口令；这段录音会在估计后重新判断，避免直接丢掉第一句短口令。普通回放结束沿用已学习的背景声，不反复校准。这样可避免较高底噪一直被判作人声、每次拖满 10 秒才送识别。噪声估计不改变口令执行条件，也不能修复模拟输入已经削顶的录音。
 
 ## 听音乐与明确提问（已上机，外放与动作效果待验收）
 
@@ -26,7 +28,7 @@
 
 仅 toggle 模式提供私有 `/run/duck-echo/control.sock`（目录 0700、socket 0600）。每连接一条 UTF-8 JSON 行，最多 8192 字节。`{"method":"status"}` 读取状态，`{"method":"set","listening":true,"music":true}` 调整开关，布尔值必须是 JSON true/false。hold 保留旧的按住说话行为。
 
-`{"method":"microphone","source":"external"}` 切换实际输入，source 可选 `onboard`、`external`、`both`。切换保留监听及音乐开关，丢弃旧输入的待处理语音。状态中的 `microphone_source` 表示已确认的路由，`microphone_level_dbfs` 表示右 ADC 当前窗口去直流后的 RMS 电平，显示下限为 −96 dBFS。无法确认路由、没有新鲜电平时，对应字段为 null。Studio 把用户选择保存在 `/var/lib/microduck-studio/microphone-source.json`。服务启动后按该选择恢复路由，监听初始为关闭。
+`{"method":"microphone","source":"external"}` 切换实际输入，source 可选 `onboard`、`external_j2`、`external_j9`、`external`、`both`、`bluetooth`。切换保留监听及音乐开关，丢弃旧输入的待处理语音。状态中的 `microphone_source` 表示已确认的路由，`microphone_level_dbfs` 表示右 ADC 当前窗口去直流后的 RMS 电平，显示下限为 −96 dBFS。无法确认路由、没有新鲜电平时，对应字段为 null。Studio 把用户选择保存在 `/var/lib/microduck-studio/microphone-source.json`。服务启动后按该选择恢复路由，监听初始为关闭。
 
 音乐问答需要已安装本地识别模型。模型未就绪会在状态里显示音乐识别故障；单独的录音回放及显式 echo 模式仍可使用。软件假 ALSA/UNIX socket 测试不等于真实外放音乐、混响和提问识别已通过验收。
 
@@ -114,3 +116,33 @@ python3 duck_echo.py --help
 ```
 
 Linux 集成测试用临时假 arecord/aplay/amixer 程序运行真实子进程，覆盖录放、限时、断线、声卡忙碌、麦克风设置恢复；不代表真机声音已经验收。
+
+
+### 可选 RNNoise 实时降噪
+
+安装 RNNoise 资源后，遥控页的“最高”降噪档使用 RNNoise 0.2；其他档位保持原来的 WebRTC 处理。资源未安装或本机无法加载时，“最高”仍使用原来的 WebRTC，关闭降噪仍保留原始采集。处理结果保持左声道为所选麦克风原声、右声道为降噪语音，音乐分析继续使用原声。
+
+在鸭子上构建可选资源（需要 gcc、网络；已有输出目录不会被覆盖）：
+
+```sh
+sudo python3 build_rnnoise.py
+```
+
+构建器固定上游代码提交 `904a876dce1f9ab8860c0a5000ed151f9f6eef58` 和模型 `0b50c45`，校验两份下载的 SHA256，保留上游 BSD 许可、作者和构建记录。也可用 `--source`、`--model` 提供校验一致的离线压缩包。模型在本机以原生 CPU 指令构建，资源目录不可直接复制到不同 CPU。v0.2 的两个 ARM 头文件按上游修复切换到 `common.h` / `RNN_CLEAR`。
+
+默认资源目录为 `/opt/microduck/resources/denoise/rnnoise-0.2`，可用 `ECHO_RNNOISE_LIBRARY` 指定同目录含 `rnnoise-stream` 的其他库。新增的原生适配器每次处理 10 ms 音频，保持双声道长度、输入选择和有界内存，不等待录音结束。仅改变语音处理，不提高麦克风模拟增益。
+
+本机鸭子测试：32 秒录音处理约 19 秒；同一段安静录音经原 WebRTC 高档约 -46 dBFS，RNNoise 完整版约 -88 dBFS。这些数字是该次录音的离线测量，不代表所有环境的降噪效果，也不证明一米口令识别已解决。真人录音和噪声样本仅保存在维护备份目录，不随代码提交。
+
+
+### 蓝牙通话麦克风输入
+
+中控导航中有独立的“麦克风”页面（`/#/microphone`），不加入主线六步调试。页面提供板载、外接 J2/J9 和蓝牙耳机输入选择，以及专用语音蓝牙搜索、配对、连接、断开和忘记耳机。点击“配对并使用”或“连接并使用”后会切换并保存蓝牙输入。断开保留配对；忘记只移除指定耳机的配对和当前保存的音频配置，不影响手柄。操作当前蓝牙输入前会先停止自测并切回板载。复读自测暂时停用语音识别和动作执行，使用原声从鸭子喇叭回放；停止、离开或隐藏页面后恢复原来的语音设置，浏览器失联时约 30 秒自动恢复。
+
+蓝牙录音组件（BlueALSA 守护进程、`bluealsa-cli` 和 ALSA 蓝牙插件）随软件包一起带：`software/studio/deploy/bluetooth-audio/` 下三个 Debian 13 arm64 包，离线安装，不联网、不调 apt。软件升级后中控自动安装一次（鸭子在走路、软件更新进行中或其他蓝牙操作进行中时等条件满足再装；同一版本真失败最多自动试 3 次），也可以在“麦克风”页点“安装蓝牙录音组件”。已经装好（有带 `hfp-ag` 参数的 `bluealsa` 进程，包括以前手动装的）就什么都不动。安装由 root 小助手的 `voice-components` 动词（`deploy/voice_components.py`）完成：先写 `bluealsa.service` 的覆盖文件 `/etc/systemd/system/bluealsa.service.d/50-microduck-headset.conf`，只启用 HFP Audio Gateway（`bluealsa -S -p hfp-ag`），再装包；这次新装的话停用 `bluealsa-aplay`（把手机音乐放到鸭子喇叭的服务）。不重启 Bluetooth 服务，不动手柄配对。连接成功后固定 root 小助手自动写入 ALSA 采集 PCM `microduck_bt_microphone`（`type plug`，从指定耳机 SCO source 采集）和 `/etc/microduck/bluetooth-microphone.json`，格式为 `{"address":"AA:BB:CC:DD:EE:FF","name":"耳机名称"}`。搜索和新配对前需要停止动作并卸力；已连接的通话麦克风可直接选用。此流程不重启 Bluetooth 服务，不清除手柄或其他设备的配对。
+
+只改变录音输入；播放继续使用原来的鸭子声卡。切换时先取消旧语音和播放，再重开采集。连接检查仅接受配置中指定耳机的 HFP source；断开的耳机不会被误报为已切换成功。保存的蓝牙输入在启动时未就绪，会临时改用板载采集并给出提示（不算错误），保存的蓝牙偏好仍保留；之后每次开启监听（R3、页面开监听、复读自测）先试一次换回耳机，耳机就绪就自动换回并清掉提示。状态里 `microphone_source` 报实际在用的输入，`microphone_fallback` 表示是否处于这种临时板载，`notice` 是给页面显示的提示。在页面上明确选一次输入会结束临时状态，之后以这次选的为准。
+
+蓝牙近嘴通话输入使用独立的最低噪声估计 -46 dBFS（关闭额外降噪时），保留短而轻的口令；模拟声卡的门槛不变，命令置信度、否定句和动作条件不变。FreeBuds 4i 的本次一米录音在此配置下，分开说的“叫一声 / 坐下 / 站起来”两轮共六条均正确识别，单条识别约 0.25–0.35 秒；这次是离线重放验收，未执行坐站动作，不代表长期稳定性已验收。真人录音不进入代码仓库。
+
+蓝牙服务连接与实际采集分别报告：`capture_state` 区分关闭、等待数据、正在采集、恢复中和失败。蓝牙采集使用 40 ms 周期、480 ms 缓冲；意外 EOF 或连续 5 秒没有 PCM 数据时关闭旧进程（「5 秒没数据」只对蓝牙生效，板载和外接麦不会因此被关闭），取消旧口令与回放，最多按 0.5 / 1 / 2 秒间隔重试三次。三次都不行就切到板载麦克风继续监听（混音器、门槛和底噪按板载重来，复读自测不中断），并提示耳机已断开；下次开启监听时如果耳机已连回会自动换回。只有切板载本身失败才停监听并报录音中断，此时自测退出，保留人工重试入口。用户停止、切源和软件更新会取消恢复（更新中只停监听，不切板载、不算失败）；连续收到五秒音频后恢复重试额度。页面不会仅凭蓝牙服务存在就显示“可收音”。录音错误日志只保留末尾 2 KiB。

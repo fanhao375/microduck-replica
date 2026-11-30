@@ -1,8 +1,15 @@
 import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
 
-const SOURCES = { onboard: '板载麦克风', external: '外接麦克风（J2、J9）', both: '板载＋外接' };
+const SOURCES = {
+  onboard: '板载麦克风',
+  bluetooth: '蓝牙耳机',
+  external_j2: '外接 · 仅 J2',
+  external_j9: '外接 · 仅 J9',
+  external: '外接 · J2＋J9',
+  both: '板载＋外接（J2＋J9）',
+};
 
-export function MicrophoneSettings({ api }) {
+export function MicrophoneSettings({ api, blocked = false }) {
   const [data, setData] = useState(null);
   const [readError, setReadError] = useState('');
   const [writeError, setWriteError] = useState('');
@@ -70,17 +77,19 @@ export function MicrophoneSettings({ api }) {
     <h2 id="microphone-title">麦克风输入</h2>
     <div class="microphone-sources" role="group" aria-label="选择麦克风输入源">
       ${Object.entries(SOURCES).map(([source, label]) => html`<button type="button" key=${source}
-        aria-pressed=${data?.microphone_source === source ? 'true' : 'false'} disabled=${saving || !data}
+        aria-pressed=${data?.microphone_source === source ? 'true' : 'false'} disabled=${blocked || saving || !data}
         onClick=${() => select.current?.(source)}>${label}</button>`)}
     </div>
     <p role="status">${saving ? '正在切换输入源…' : data?.microphone_source
       ? '当前输入 · ' + SOURCES[data.microphone_source] : data || readError || writeError ? '当前输入未确认' : '正在读取输入源…'}</p>
-    ${data ? html`<p class="num">${!data.listening ? '监听已关闭' : Number.isFinite(level)
+    ${data ? html`<p class="num">${data.capture_state === 'failed' ? '录音已中断，可在下方重试自测'
+      : data.capture_state === 'recovering' ? '正在恢复收音…' : !data.listening ? '监听已关闭' : Number.isFinite(level)
       ? `输入电平 ${level.toFixed(1)} dBFS` : '监听中，等待输入电平…'}</p>` : null}
     ${(writeError || readError || data?.error) && html`<p role="alert">${[...new Set([writeError, readError, data?.error].filter(Boolean))].join(' ')}</p>`}
+    <p>只接一颗外置麦克风时，选择它所在的 J2 或 J9；另一个接口会关闭。两口都需要时再选 J2＋J9。蓝牙耳机需先完成配对并连接通话麦克风。选择会在重启后保留。</p>
     <details><summary>比较收音距离</summary>
       <p>在总览的「语音与音乐互动」开启监听。外接麦放在壳外，避开风扇出风口。保持风扇正常运转，先看不说话时的电平，再在 0.5 米、1 米、2 米处用平常音量说“叫一声”。每处试 5 次，两次间等鸭子回应完。</p>
-      <p>三种输入各试一轮，保持位置、朝向和风扇转速一致。记下每处成功回应的次数，例如“外接，2 米，4/5”。可以把至少成功 4 次的最远距离当作本机参考距离，2 米仍稳定就继续往后测。</p>
+      <p>要比较的输入各试一轮，保持位置、朝向和风扇转速一致。记下每处成功回应的次数，例如“外接，2 米，4/5”。可以把至少成功 4 次的最远距离当作本机参考距离，2 米仍稳定就继续往后测。</p>
     </details>
   </section>`;
 }
