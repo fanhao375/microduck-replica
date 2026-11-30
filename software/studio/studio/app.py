@@ -42,6 +42,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .auth import COOKIE, REMEMBER_S, Auth, OriginGuard
 from . import helper, voice_bluetooth
+from .voice_components import VoiceComponents
 from .rpc import open_conn
 from .servo import boot_id, readonly_view
 from .sshkeys import BadKey, SshKeys
@@ -94,7 +95,8 @@ class HostGuard:
         self.app, self.guard, self.log = app, guard, log
 
     async def __call__(self, scope, receive, send):
-        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone', '/api/voice-bluetooth', '/api/microphone-test')
+        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone', '/api/voice-bluetooth',
+                                                               '/api/voice-components', '/api/microphone-test')
                                        or scope.get('path','').startswith('/api/updates')):
             original_send = send
             async def private_send(message):
@@ -205,6 +207,18 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         models.auto_busy = updates.installing        # 软件正在更新时不自动装出厂动作
     update_commands = set()
     mapping_requests = set()
+
+    def track_update_command(task):
+        update_commands.add(task)
+        task.add_done_callback(update_commands.discard)
+    # 蓝牙录音组件：升级后自动装一次；安装进行中软件更新的就绪检查会等它。
+    # 次数按套件版本算（Studio 自己的 VERSION 各版都一样，换版本就不会从头计）
+    def model_driving():
+        # 中控每秒都在读主程序的状态：明确看到模型在接管才算（读不到的时候交给小助手自己判断）
+        bus = robotd.bus.value
+        return isinstance(bus, dict) and (bus.get('policy_enabled') is True or bus.get('policy_motion_enabled') is True)
+    voice_components = VoiceComponents(state_dir or getattr(auth, 'dir', None), SUITE_VERSION or VERSION, log,
+                                       busy=updates.installing, track=track_update_command, moving=model_driving)
 
     def update_readiness(*,software=False,native_transaction=None,ignore_motion_lock=False):
         busy = any(not task.done() for task in update_commands) or model_upload_gate.locked()
@@ -384,7 +398,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                             current = await read_microphone({'method':'status'})
                             saved = await asyncio.to_thread(voice_bluetooth.request, {'action':'status'})
                             selected = saved.get('configured') or {}
-                            if current.get('microphone_source') == 'bluetooth' and selected.get('address') == body['address']:
+                            if ((current.get('microphone_source') == 'bluetooth' or current.get('microphone_fallback'))
+                                    and selected.get('address') == body['address']):
                                 await read_microphone({'method':'self-test','action':'stop'})
                                 await microphone_settings.apply('onboard', read_microphone)
                         data = await asyncio.to_thread(voice_bluetooth.request, body)
@@ -418,6 +433,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                     update_commands.discard(job)
             else:
                 data = await asyncio.to_thread(voice_bluetooth.request, body)
+            data['component'] = voice_components.merge(data.get('component'), data.get('available'))
             return JSONResponse({'ok':True, 'data':data})
         except OverflowError:
             return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
@@ -425,6 +441,23 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return JSONResponse({'ok':False, 'error':'语音蓝牙请求格式不正确。'}, status_code=400)
         except (RuntimeError, OSError) as error:
             return JSONResponse({'ok':False, 'error':str(error)}, status_code=503)
+
+    async def api_voice_components(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        try:
+            body = json.loads(await limited_body(request, 1024))
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            body = None
+        if not isinstance(body, dict) or body != {'action':'install'}:
+            return JSONResponse({'ok':False, 'error':'蓝牙录音组件请求格式不正确。'}, status_code=400)
+        if updates.installing():
+            return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+        # 后台装，马上返回：页面靠轮询 /api/voice-bluetooth 看结果
+        voice_components.start(_client_desc(request))
+        return JSONResponse({'ok':True, 'data':voice_components.view()})
 
     async def api_updates(request):
         try:
@@ -1869,6 +1902,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         # 随软件带的动作进库后，鸭子卸力停在运动模式时自动装上一次（不用开着页面）
         actions_task = (asyncio.create_task(models.auto_install_loop())
                         if getattr(models, "auto_install_loop", None) is not None else None)
+        # 升级后自动装蓝牙录音组件（已经装好就什么都不动）
+        voice_task = asyncio.create_task(voice_components.auto_loop())
         robotd.start()
         if net is not None:
             net.start()
@@ -1888,6 +1923,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         if actions_task is not None:
             actions_task.cancel()
             await asyncio.gather(actions_task, return_exceptions=True)
+        voice_task.cancel()
+        await asyncio.gather(voice_task, return_exceptions=True)
         if tune_task is not None:
             tune_task.cancel()
         if bat_task is not None:
@@ -1994,6 +2031,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/ai", api_ai, methods=["GET", "POST"]),
         Route("/api/microphone", api_microphone, methods=["GET", "POST"]),
         Route("/api/voice-bluetooth", api_voice_bluetooth, methods=["GET", "POST"]),
+        Route("/api/voice-components", api_voice_components, methods=["POST"]),
         Route("/api/microphone-test", api_microphone_test, methods=["GET", "POST"]),
         Route('/api/updates',api_updates,methods=['GET','POST']),
         Route('/api/updates/upload',api_updates,methods=['POST']),

@@ -55,6 +55,9 @@ class AudioControl:
                 last = None
         status = {'listening': bool(self.audio.active), 'music': bool(self.audio.music_mode),
                 'microphone_source': self.routes.source if self.routes is not None else None,
+                # 耳机掉线临时用板载：microphone_source 报实际在用的，保存的选择不变
+                'microphone_fallback': bool(getattr(self.routes, 'fallback', False)),
+                'notice': getattr(self.routes, 'notice', None),
                 'microphone_level_dbfs': getattr(self.audio, 'microphone_level_dbfs', None),
                 'runtime_root':RUNTIME_ROOT,'voice_ready':voice_ready,
                 'rhythm': self.feel.snapshot(), 'error': str(error)[:240] if error else None,

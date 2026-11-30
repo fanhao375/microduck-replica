@@ -30,7 +30,10 @@ class ProtocolTests(unittest.TestCase):
         status = self.hub.request({'method': 'status'})
         self.assertEqual(set(status['status']),
                          {'listening', 'music', 'rhythm', 'error', 'runtime_root', 'voice_ready', 'last',
-                          'microphone_source', 'microphone_level_dbfs', 'echo', 'self_test', 'capture_state'})
+                          'microphone_source', 'microphone_level_dbfs', 'echo', 'self_test', 'capture_state',
+                          'microphone_fallback', 'notice'})
+        self.assertFalse(status['status']['microphone_fallback'])
+        self.assertIsNone(status['status']['notice'])
         self.assertFalse(status['status']['echo'])
         self.assertFalse(status['status']['listening'])
         self.assertFalse(status['status']['voice_ready'])
@@ -132,6 +135,32 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(self.hub.request({'method': 'microphone', 'source': 'both'})['ok'])
         self.assertEqual(self.hub.status()['microphone_source'], 'onboard')
         self.assertIn('readback', self.hub.status()['error'])
+
+    def test_temporary_onboard_is_a_notice_and_only_an_explicit_choice_ends_it(self):
+        from microphone_inputs import InputRoutes, BOOT_NOTICE
+        class Analog:
+            path, source = None, None
+            def select(self, source): self.source = source
+        def missing():
+            raise RuntimeError('蓝牙耳机麦克风未连接，请先连接耳机后重试')
+        routes = InputRoutes(Analog(), 'mic', ready=missing)
+        routes.fall_back(BOOT_NOTICE)
+        self.audio.change_microphone = lambda routes, source: routes.select(source)
+        self.hub = control.AudioControl(self.audio, self.feel, routes)
+        status = self.hub.status()
+        self.assertEqual((status['microphone_source'], status['microphone_fallback'], status['notice']),
+                         ('onboard', True, BOOT_NOTICE))
+        self.assertIsNone(status['error'])
+        # 当场选蓝牙但耳机没就绪：照旧报错，不偷偷变成「临时板载」成功
+        result = self.hub.request({'method': 'microphone', 'source': 'bluetooth'})
+        self.assertFalse(result['ok'])
+        self.assertIn('未连接', result['error'])
+        self.assertIn('未连接', self.hub.status()['error'])
+        self.assertEqual(self.hub.status()['microphone_source'], 'onboard')
+        result = self.hub.request({'method': 'microphone', 'source': 'onboard'})
+        self.assertTrue(result['ok'])
+        self.assertEqual((result['status']['microphone_fallback'], result['status']['notice'],
+                          result['status']['error']), (False, None, None))
 
     def test_stale_last_command_drops_out(self):
         class Voice:

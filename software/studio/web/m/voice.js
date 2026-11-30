@@ -601,6 +601,8 @@ export function VoicePage({ st, pad, live, name, say }) {
         鸭子的语音识别还没准备好${audio.error ? `（${audio.error}）` : '（模型加载中，稍等十几秒，仍未就绪时请查看 duck-echo 日志）'}。
       </div>` : audio.error ? html`<div class="m-banner bad" style="text-align:left">
         鸭子的语音服务报错（${audio.error}）
+      </div>` : audio.notice ? html`<div class="m-banner" style="text-align:left">
+        ${audio.notice}
       </div>` : null}
     </div>` : html`<div>
       <div class=${'m-mic-wrap' + (listening ? ' live' : '')}>

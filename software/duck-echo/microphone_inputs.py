@@ -1,13 +1,17 @@
 """Select a physical HAT input or a preconfigured Bluetooth HFP microphone."""
 import json
+import logging
 from pathlib import Path
 import re
 import subprocess
 
 from install import MicrophoneRoutes, MICROPHONE_SOURCES
 
+LOG = logging.getLogger('duck-echo')
 BLUETOOTH_CONFIG = Path('/etc/microduck/bluetooth-microphone.json')
 BLUETOOTH_PCM = 'microduck_bt_microphone'
+BOOT_NOTICE = '蓝牙耳机未连接，已改用板载麦克风；耳机连回后，下次开启监听会自动换回'
+DROPPED_NOTICE = '蓝牙耳机已断开，已改用板载麦克风继续收音；耳机连回后，下次开启监听会自动换回'
 
 
 def bluetooth_ready(path=BLUETOOTH_CONFIG):
@@ -42,6 +46,10 @@ class InputRoutes:
         self.path = analog.path
         self.source = None
         self.capture_device = device
+        # True = the headset is the chosen input but is missing, so onboard is
+        # used only until a later listening start finds the headset again.
+        self.fallback = False
+        self.notice = None
 
     @classmethod
     def for_capture(cls, device, channel):
@@ -64,8 +72,10 @@ class InputRoutes:
             try:
                 self.select(source)
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-                self.select('onboard')
-                raise RuntimeError('蓝牙麦克风未就绪，当前已恢复板载输入：' + str(error)) from error
+                # A headset that is off at boot is expected, not an error. An
+                # onboard failure here still propagates as a real route error.
+                self.fall_back(BOOT_NOTICE)
+                LOG.warning('Bluetooth microphone not ready at boot; using onboard until it returns: %s', error)
         else:
             # Preserve the existing analog restoration and mixer rollback contract.
             self.analog.restore()
@@ -83,6 +93,24 @@ class InputRoutes:
             device = self.device
         self.capture_device = device
         self.source = source
+        # Any successful selection is a definite route; it ends a temporary fallback.
+        self.fallback, self.notice = False, None
+
+    def fall_back(self, notice):
+        """Use onboard while the chosen headset is missing; the saved choice is untouched."""
+        self.select('onboard')
+        self.fallback, self.notice = True, notice
+        return self
+
+    def resume_bluetooth(self):
+        """Return self after switching back to the headset, else None. Only probes while falling back."""
+        if not self.fallback:
+            return None
+        try:
+            self.select('bluetooth')
+        except Exception:
+            return None
+        return self
 
     def speech_threshold(self, default):
         # The near-mouth HFP signal has a much lower floor than the HAT analog

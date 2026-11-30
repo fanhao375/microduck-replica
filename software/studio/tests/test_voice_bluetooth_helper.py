@@ -135,6 +135,27 @@ class HeadsetHelperTests(unittest.TestCase):
             self.assertNotIn('arbitrary',alsa.read_text())
             self.assertIn('microduck_bt_microphone',alsa.read_text())
 
+    def test_status_is_available_only_when_component_is_ready(self):
+        module = bt.components()     # 按路径加载同目录的 voice_components.py（-I 下不在 sys.path 里）
+        self.assertTrue(callable(module.component_state))
+        for state, available in (('ready', True), ('stopped', False), ('missing', False)):
+            component = {'state':state, 'installed':state != 'missing', 'daemon':state == 'ready', 'hfp':state == 'ready'}
+            fake = type('Components', (), {'component_state':staticmethod(lambda c=component: dict(c))})
+            backend = bt.Backend()
+            with patch.object(bt,'components',return_value=fake), patch.object(bt,'saved_headset',return_value=None), \
+                    patch.object(bt.shutil,'which',return_value='/usr/bin/bluealsa-cli'), \
+                    patch.object(backend,'run',return_value='Controller x\n\tPowered: yes\n'):
+                result = backend.status()
+            self.assertEqual(result, {'available':available, 'component':component, 'powered':True, 'configured':None})
+
+    def test_missing_component_message_points_to_the_microphone_page(self):
+        backend = FakeBackend()
+        with patch.object(bt.shutil,'which',return_value=None):
+            with self.assertRaisesRegex(RuntimeError,'请先在「麦克风」页安装'): backend.connect(ADDRESS)
+            with patch.object(backend,'idle'), self.assertRaisesRegex(RuntimeError,'请先在「麦克风」页安装'):
+                bt.Backend.scan(backend)
+        self.assertEqual(backend.calls,[])
+
     def test_scan_fails_closed_when_motion_state_is_not_idle(self):
         for bus in ({'policy_enabled':True,'native':{'torque_enabled':False}},
                     {'policy_enabled':False,'native':{'torque_enabled':True}}, {}):

@@ -491,6 +491,12 @@ def main(argv=None):
             audio.capture_device = routes.capture_device
     toggle_daemon = args.action == 'daemon' and args.trigger_mode == 'toggle'
     music_channel = args.channel
+    route_hooks = {}
+    if toggle_daemon and routes is not None:
+        # 耳机断线临时改用板载、下次开监听再换回；保存的选择（Studio 写的文件）不动
+        from microphone_inputs import DROPPED_NOTICE
+        route_hooks = {'bluetooth_lost': lambda: routes.fall_back(DROPPED_NOTICE),
+                       'bluetooth_resume': routes.resume_bluetooth}
     if toggle_daemon:
         from continuous_audio import ContinuousAudio, denoise_available, denoise_command, denoise_threshold
         if denoise_available():
@@ -502,7 +508,7 @@ def main(argv=None):
             threshold = denoise_threshold(level)
             if routes is not None:
                 threshold = routes.speech_threshold(threshold)
-            audio = ContinuousAudio(audio, channel=1, threshold=threshold)
+            audio = ContinuousAudio(audio, channel=1, threshold=threshold, **route_hooks)
             audio.denoise = denoise_command(args.channel, level)
             audio.denoise_level = level
             def set_denoise(new, audio=audio, hardware=args.channel):
@@ -518,7 +524,7 @@ def main(argv=None):
         else:
             LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
             threshold = routes.speech_threshold(-42) if routes is not None else -42
-            audio = ContinuousAudio(audio, threshold=threshold)
+            audio = ContinuousAudio(audio, threshold=threshold, **route_hooks)
     if args.action == 'daemon' and (args.voice_mode != 'off' or toggle_daemon or args.reply_mode == 'duck'):
         from speech_control import MandarinRecognizer, VoiceControl
         from voice_commands import PostureCommands, RobotClient

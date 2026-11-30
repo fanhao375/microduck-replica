@@ -5,6 +5,12 @@ import { TwoStep } from './confirm.js';
 const LABELS = { onboard:'板载麦克风', external_j2:'外接 · 仅 J2', external_j9:'外接 · 仅 J9',
   external:'外接 · J2＋J9', both:'板载＋外接（J2＋J9）', bluetooth:'蓝牙耳机' };
 
+// 蓝牙录音组件的状态；旧中控不回 component，退回看 available
+function componentOf(bt) {
+  if (!bt) return null;
+  return bt.component || { state: bt.available ? 'ready' : 'unknown' };
+}
+
 export function MicrophonePage({ api }) {
   const [bt, setBt] = useState(null);
   const [audio, setAudio] = useState(null);
@@ -21,7 +27,15 @@ export function MicrophonePage({ api }) {
   const ownedTest = useRef(false);
   const running = useRef(false);
   const btEpoch = useRef(0);   // 蓝牙操作开始时加一：之前发出的状态读取作废，以操作返回值为准
+  const compState = useRef(null);   // 蓝牙录音组件上一次的状态：装的时候轮询加快，装好时提示一次
+  const btKick = useRef(() => {});
   function own(value) { ownedTest.current = value; if (alive.current) setOwned(value); }
+  function showBt(data) {
+    const next = componentOf(data)?.state ?? null, before = compState.current;
+    compState.current = next;
+    setBt(data);
+    if (next === 'ready' && before && before !== 'ready') setNotice('蓝牙录音组件已装好，可以搜索耳机了。');
+  }
 
   useEffect(() => {
     alive.current = true;
@@ -47,7 +61,7 @@ export function MicrophonePage({ api }) {
         if (alive.current && controller === mine) timer = setTimeout(refresh, ownedTest.current ? 700 : 2000);
       }
     }
-    // 蓝牙状态每次都要起一次 root 小助手：进页面、切回可见时读一次，之外 10 秒一次；操作进行中不读
+    // 蓝牙状态每次都要起一次 root 小助手：进页面、切回可见时读一次，之外 10 秒一次（装组件期间 2 秒）；操作进行中不读
     async function refreshBt() {
       if (document.hidden || running.current) { btTimer = setTimeout(refreshBt, 10000); return; }
       const mine = btController = new AbortController(), epoch = btEpoch.current;
@@ -55,15 +69,17 @@ export function MicrophonePage({ api }) {
         const bluetooth = await api('/api/voice-bluetooth', undefined, 12000, mine.signal);
         if (!alive.current || mine.signal.aborted || epoch !== btEpoch.current) return;
         if (!bluetooth.ok) throw Error(bluetooth.error || '无法读取语音蓝牙状态');
-        setBt(bluetooth.data); setBtReadError('');
+        showBt(bluetooth.data); setBtReadError('');
       } catch (e) {
         if (alive.current && !mine.signal.aborted && epoch === btEpoch.current) {
           setBt(null); setBtReadError(e.message || '语音蓝牙状态读取失败，请重试');
         }
       } finally {
-        if (alive.current && btController === mine) btTimer = setTimeout(refreshBt, 10000);
+        if (alive.current && btController === mine)
+          btTimer = setTimeout(refreshBt, compState.current === 'installing' ? 2000 : 10000);
       }
     }
+    btKick.current = () => { clearTimeout(btTimer); btController?.abort(); refreshBt(); };
     function stopOwned() {
       if (ownedTest.current) {
         own(false);
@@ -92,7 +108,7 @@ export function MicrophonePage({ api }) {
       const result = await api('/api/voice-bluetooth', address ? { action, address } : { action }, 90000);
       if (!result.ok) throw Error(result.error || '语音蓝牙操作失败');
       if (!alive.current) return;
-      setBt(result.data); setBtReadError('');
+      showBt(result.data); setBtReadError('');
       if (action === 'scan') { setDevices(result.data.devices || []); setSearched(true); }
       else if (action === 'disconnect' || action === 'forget') {
         if (action === 'forget') setDevices(rows => rows.filter(d => d.address !== address));
@@ -108,6 +124,24 @@ export function MicrophonePage({ api }) {
       }
     } catch (e) { if (alive.current) setError(e.message || '语音蓝牙操作失败'); }
     finally { running.current = false; if (alive.current) setBusy(''); }
+  }
+
+  // 装蓝牙录音组件：中控在后台装，这里马上返回，之后靠轮询看结果
+  async function installComponent() {
+    if (running.current) return;
+    running.current = true; btEpoch.current++; setBusy('install'); setError(''); setNotice('');
+    try {
+      const result = await api('/api/voice-components', { action:'install' }, 10000);
+      if (!result.ok) throw Error(result.error || '蓝牙录音组件没有开始安装');
+      if (!alive.current) return;
+      const component = { ...componentOf(bt), ...result.data };
+      compState.current = component.state;
+      setBt(value => ({ ...value, component }));
+    } catch (e) { if (alive.current) setError(e.message || '蓝牙录音组件没有开始安装'); }
+    finally {
+      running.current = false;
+      if (alive.current) { setBusy(''); btKick.current(); }
+    }
   }
 
   async function selfTest(action) {
@@ -133,6 +167,10 @@ export function MicrophonePage({ api }) {
   }
 
   const connected = bt?.configured;
+  const component = componentOf(bt);
+  const componentReady = component?.state === 'ready';
+  const installing = component?.state === 'installing';
+  const btBlocked = !!busy || installing;
   const source = LABELS[audio?.microphone_source] || '等待确认';
   const level = audio?.microphone_level_dbfs;
   const active = !!audio?.self_test;
@@ -148,7 +186,7 @@ export function MicrophonePage({ api }) {
       <h2 id="voice-bluetooth-title">语音蓝牙</h2>
       <p>让耳机进入配对模式并靠近鸭子。连接并使用后，声音从耳机麦克风输入，继续由鸭子的喇叭播放。</p>
       <div class="microphone-toolbar">
-        <button class="btn-dark" disabled=${!!busy || active || !bt?.available}
+        <button class="btn-dark" disabled=${btBlocked || active || !componentReady}
           onClick=${() => bluetooth('scan')}>${busy === 'scan' ? '正在搜索耳机…' : '搜索蓝牙耳机'}</button>
         <span role="status">${busy === 'pair' || busy === 'connect' ? '正在连接通话麦克风…'
           : busy === 'disconnect' ? '正在断开耳机…' : busy === 'forget' ? '正在移除耳机配对…'
@@ -158,16 +196,26 @@ export function MicrophonePage({ api }) {
           : connected?.paired ? '耳机已配对，通话麦克风未连接' : '尚未连接蓝牙麦克风'}</span>
       </div>
       ${btReadError ? html`<p role="alert">${btReadError}</p>` : null}
-      ${bt && !bt.available ? html`<p role="alert">蓝牙录音组件未就绪，请先安装组件或更新控制器软件。</p>` : null}
+      ${installing ? html`<p role="status">正在安装蓝牙录音组件，大约半分钟…</p>` : null}
+      ${component && !componentReady && !installing ? html`
+        <p>${component.state === 'stopped'
+          ? '系统里已经有蓝牙录音组件，但耳机通话麦克风的服务没开。点一下就按耳机麦克风配好并启动，大约半分钟；安装时别让鸭子走路。'
+          : '蓝牙录音组件还没装上。不用联网，点一下就装，大约半分钟；安装时别让鸭子走路。'}</p>
+        ${component.waiting ? html`<p role="status">${component.waiting}${component.auto ? '。条件满足后会自动安装。' : '。'}</p>` : null}
+        ${component.error ? html`<p role="alert">上次安装没成功：${component.error}</p>` : null}
+        <div class="microphone-toolbar">
+          <button class="btn-dark" disabled=${!!busy} onClick=${installComponent}>${busy === 'install' ? '正在开始安装…'
+            : component.error ? '重新安装' : '安装蓝牙录音组件'}</button>
+        </div>` : null}
       ${connected ? html`<div class="voice-device-row">
         <div><strong>${connected.name}</strong><p class="num">${connected.microphone_ready ? '已配对 · 已连接 · 通话服务就绪'
           : connected.paired ? '已配对 · 等待连接' : '已保存的耳机'}</p></div>
         <div class="voice-device-actions">
-          <button class="btn-light" disabled=${!!busy || active}
+          <button class="btn-light" disabled=${btBlocked || active}
             onClick=${() => bluetooth('connect', connected.address)}>连接并使用</button>
-          <button class="btn-light" disabled=${!!busy || !connected.connected}
+          <button class="btn-light" disabled=${btBlocked || !connected.connected}
             onClick=${() => bluetooth('disconnect', connected.address)}>断开连接</button>
-          <${TwoStep} label="忘记耳机" ask="确认忘记" disabled=${!!busy}
+          <${TwoStep} label="忘记耳机" ask="确认忘记" disabled=${btBlocked}
             onConfirm=${() => bluetooth('forget', connected.address)} />
         </div>
       </div>` : null}
@@ -175,7 +223,7 @@ export function MicrophonePage({ api }) {
       ${devices.length ? html`<ul class="voice-device-list" aria-label="搜索到的语音蓝牙设备">
         ${devices.map(d => html`<li key=${d.address} class="voice-device-row">
           <div><strong>${d.name}</strong><p class="num">${d.address}${d.paired ? ' · 已配对' : ''}</p></div>
-          <button class="btn-light" disabled=${!!busy || active}
+          <button class="btn-light" disabled=${btBlocked || active}
             onClick=${() => bluetooth(d.paired ? 'connect' : 'pair', d.address)}>${d.paired ? '连接并使用' : '配对并使用'}</button>
         </li>`)}
       </ul>` : searched ? html`<p>未搜到支持通话麦克风的耳机。请重新进入配对模式，再搜索一次。</p>` : null}
@@ -196,6 +244,7 @@ export function MicrophonePage({ api }) {
       <p class="num">${active && Number.isFinite(level) ? `输入电平 ${level.toFixed(1)} dBFS` : '开始自测后可查看收音电平'}</p>
       <p>说完一句，等待鸭子回放结束后再说下一句。停止自测或离开本页后恢复原来的语音设置。</p>
       ${audio?.error ? html`<p role="alert">${audio.error}</p>` : null}
+      ${audio?.notice && !audio?.error ? html`<p class="microphone-notice" role="status">${audio.notice}</p>` : null}
     </section>
     ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${notice}</p>` : null}
     ${(error || readError) ? html`<p role="alert">${error || readError}</p>` : null}

@@ -2,12 +2,16 @@
 import asyncio
 import json
 import os
+import threading
 import unittest
 from unittest import mock
 
 from tests import test_http as http
 from tests import test_vpad_e2e as browser
+from studio import app as studio_app
 from studio import audio_interaction as audio
+from studio import voice_components
+from studio.updates import Updates
 
 try:
     from playwright.async_api import async_playwright, expect
@@ -165,6 +169,163 @@ class MicrophoneHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((failed['level'],failed['step']),('warn','voice-bluetooth scan'))
         self.assertIn('搜索没成功',failed['msg']); self.assertIn('没有响应',failed['msg'])
         self.assertRegex(failed['msg'],r'用时 \d+\.\d 秒'); self.assertIn('RuntimeError',failed['raw'])
+
+    async def test_component_install_endpoint_requires_login_csrf_and_waits_for_updates(self):
+        with mock.patch('studio.voice_components.request') as backend:
+            for headers, expected in (({}, 401), ({'Cookie':self.cookie, 'Origin':self.origin}, 403),
+                    ({**self.headers, 'Origin':'https://other.example'}, 403)):
+                code, _, _ = await self.call('POST', '/api/voice-components', {'action':'install'}, headers)
+                self.assertEqual(code, expected, headers)
+            for body in ({'action':'status'}, {'action':'install', 'extra':1}, {'action':[]}, b'null', b'{'):
+                code, _, _ = await self.call('POST', '/api/voice-components', body, self.headers)
+                self.assertEqual(code, 400, body)
+            code, _, _ = await self.call('GET', '/api/voice-components', headers=self.headers)
+            self.assertIn(code, (404, 405))       # 只有 POST；GET 落到静态文件那层
+            with mock.patch.object(Updates, 'installing', return_value=True):
+                code, headers, raw = await self.call('POST', '/api/voice-components', {'action':'install'}, self.headers)
+            self.assertEqual(code, 409); self.assertEqual(headers['cache-control'], 'no-store')
+            self.assertIn('软件更新正在进行', json.loads(raw)['error'])
+            backend.assert_not_called()
+
+    async def test_bluetooth_status_carries_component_state_even_from_an_old_helper(self):
+        component = {'state':'missing', 'installed':False, 'daemon':False, 'hfp':False}
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':False, 'component':dict(component), 'configured':None}):
+            code, _, raw = await self.call('GET', '/api/voice-bluetooth', headers=self.headers)
+        self.assertEqual(code, 200, raw)
+        self.assertEqual(json.loads(raw)['data']['component'], {**component, 'error':None, 'waiting':None, 'auto':False})
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':True, 'configured':None}):
+            code, _, raw = await self.call('GET', '/api/voice-bluetooth', headers=self.headers)
+        self.assertEqual(code, 200, raw)
+        self.assertEqual(json.loads(raw)['data']['component']['state'], 'ready')
+
+    async def test_component_install_runs_in_background_and_reports_through_status(self):
+        release, installed = threading.Event(), [False]
+        def install(body):
+            self.assertEqual(body, {'action':'install'})
+            release.wait(10); installed[0] = True
+            return {'state':'ready', 'installed':True, 'daemon':True, 'hfp':True, 'changed':True, 'installed_now':['bluez-alsa-utils']}
+        def status(body):
+            state = 'ready' if installed[0] else 'missing'
+            return {'available':installed[0], 'configured':None,
+                    'component':{'state':state, 'installed':installed[0], 'daemon':installed[0], 'hfp':installed[0]}}
+        try:
+            with mock.patch('studio.voice_components.request', side_effect=install) as backend, \
+                    mock.patch('studio.voice_bluetooth.request', side_effect=status):
+                code, _, raw = await self.call('POST', '/api/voice-components', {'action':'install'}, self.headers)
+                self.assertEqual(code, 200, raw); self.assertEqual(json.loads(raw)['data']['state'], 'installing')
+                code, _, raw = await self.call('POST', '/api/voice-components', {'action':'install'}, self.headers)
+                self.assertEqual((code, json.loads(raw)['data']['state']), (200, 'installing'))
+                code, _, raw = await self.call('GET', '/api/voice-bluetooth', headers=self.headers)
+                self.assertEqual(json.loads(raw)['data']['component']['state'], 'installing')
+                release.set()
+                for _ in range(100):
+                    code, _, raw = await self.call('GET', '/api/voice-bluetooth', headers=self.headers)
+                    if json.loads(raw)['data']['component']['state'] == 'ready': break
+                    await asyncio.sleep(.05)
+                self.assertEqual(json.loads(raw)['data']['component'], {'state':'ready', 'installed':True, 'daemon':True,
+                                 'hfp':True, 'error':None, 'waiting':None, 'auto':False})
+                self.assertEqual(backend.call_count, 1)
+        finally: release.set()
+        lines = [e for e in self.log.recent(limit=500) if e['cat'] == '语音']
+        self.assertEqual(len(lines), 1); self.assertRegex(lines[0]['msg'], r'^蓝牙录音组件已装好（电脑 127\.0\.0\.1 点的，用时')
+
+    async def test_disconnect_while_onboard_stands_in_for_the_headset_restores_onboard(self):
+        device = {'address':'AA:BB:CC:DD:EE:01','name':'示例耳机'}
+        (self.auth.dir/'microphone-source.json').write_text(json.dumps({'source':'bluetooth'}))
+        self.state.update(microphone_source='onboard', self_test=False)
+        real = studio_app.microphone_request
+        def fallback(message):
+            data = real(message)
+            if message.get('method') == 'status': data['microphone_fallback'] = True
+            return data
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':True, 'configured':device}), \
+                mock.patch.object(studio_app, 'microphone_request', side_effect=fallback):
+            code, _, raw = await self.call('POST', '/api/voice-bluetooth', {'action':'disconnect','address':device['address']}, self.headers)
+        self.assertEqual(code, 200, raw)
+        self.assertIn({'method':'microphone', 'source':'onboard'}, self.requests)
+        self.assertEqual(json.loads((self.auth.dir/'microphone-source.json').read_text()), {'source':'onboard'})
+
+    @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
+    async def test_missing_component_is_installed_from_the_page(self):
+        release, installed = threading.Event(), [False]
+        def install(body):
+            release.wait(10); installed[0] = True
+            return {'state':'ready', 'installed':True, 'daemon':True, 'hfp':True, 'changed':True, 'installed_now':[]}
+        def status(body):
+            state = 'ready' if installed[0] else 'missing'
+            data = {'available':installed[0], 'powered':True, 'configured':None,
+                    'component':{'state':state, 'installed':installed[0], 'daemon':installed[0], 'hfp':installed[0]}}
+            if body['action'] == 'scan': data['devices'] = [{'address':'AA:BB:CC:DD:EE:01', 'name':'示例耳机', 'paired':False}]
+            return data
+        try:
+            with mock.patch('studio.voice_components.request', side_effect=install), \
+                    mock.patch('studio.voice_bluetooth.request', side_effect=status):
+                async with async_playwright() as pw:
+                    edge = await pw.chromium.launch(executable_path=browser.EDGE, headless=True)
+                    try:
+                        page = await edge.new_page(viewport={'width':390,'height':844})
+                        await page.context.add_cookies([{'name':http.COOKIE,'value':self.token,'url':self.origin}])
+                        await page.goto(self.origin + '/#/microphone')
+                        panel = page.get_by_role('region', name='语音蓝牙')
+                        await expect(panel).to_contain_text('蓝牙录音组件还没装上。不用联网，点一下就装，大约半分钟；安装时别让鸭子走路。')
+                        await expect(panel).not_to_contain_text('未就绪')
+                        search = panel.get_by_role('button', name='搜索蓝牙耳机', exact=True)
+                        await expect(search).to_be_disabled()
+                        await panel.get_by_role('button', name='安装蓝牙录音组件', exact=True).click()
+                        await expect(panel.get_by_text('正在安装蓝牙录音组件，大约半分钟…', exact=True)).to_be_visible()
+                        await expect(panel.get_by_role('button', name='安装蓝牙录音组件', exact=True)).to_have_count(0)
+                        await expect(search).to_be_disabled()
+                        release.set()
+                        await expect(page.get_by_text('蓝牙录音组件已装好，可以搜索耳机了。', exact=True)).to_be_visible(timeout=8000)
+                        await expect(panel.get_by_text('正在安装蓝牙录音组件，大约半分钟…', exact=True)).to_have_count(0)
+                        await expect(search).to_be_enabled()
+                        await search.click()
+                        await expect(page.get_by_role('list', name='搜索到的语音蓝牙设备')).to_contain_text('示例耳机')
+                    finally: await edge.close()
+        finally: release.set()
+
+    @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
+    async def test_failed_or_waiting_install_is_explained_with_a_retry_button(self):
+        component = {'state':'stopped', 'installed':True, 'daemon':False, 'hfp':False}
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':False, 'configured':None, 'component':component}), \
+                mock.patch('studio.voice_components.request', side_effect=voice_components.Busy('鸭子正在走路，停下后再安装')):
+            async with async_playwright() as pw:
+                edge = await pw.chromium.launch(executable_path=browser.EDGE, headless=True)
+                try:
+                    page = await edge.new_page(viewport={'width':390,'height':844})
+                    await page.context.add_cookies([{'name':http.COOKIE,'value':self.token,'url':self.origin}])
+                    await page.goto(self.origin + '/#/microphone')
+                    panel = page.get_by_role('region', name='语音蓝牙')
+                    await panel.get_by_role('button', name='安装蓝牙录音组件', exact=True).click()
+                    await expect(panel).to_contain_text('鸭子正在走路，停下后再安装。', timeout=8000)
+                    await expect(panel).not_to_contain_text('条件满足后会自动安装')
+                    with mock.patch('studio.voice_components.request', side_effect=voice_components.Failed('安装包校验没通过')):
+                        await panel.get_by_role('button', name='安装蓝牙录音组件', exact=True).click()
+                        await expect(panel.get_by_role('alert')).to_have_text('上次安装没成功：安装包校验没通过', timeout=8000)
+                    await expect(panel.get_by_role('button', name='重新安装', exact=True)).to_be_enabled()
+                finally: await edge.close()
+
+    @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
+    async def test_microphone_notice_from_voice_service_is_shown(self):
+        text = '蓝牙耳机已断开，已改用板载麦克风继续收音；耳机连回后，下次开启监听会自动换回'
+        real = studio_app.microphone_request
+        def with_notice(message):
+            data = real(message); data['notice'] = text
+            return data
+        with mock.patch('studio.voice_bluetooth.request', return_value={'available':True, 'configured':None}), \
+                mock.patch.object(studio_app, 'microphone_request', side_effect=with_notice):
+            async with async_playwright() as pw:
+                edge = await pw.chromium.launch(executable_path=browser.EDGE, headless=True)
+                try:
+                    page = await edge.new_page(viewport={'width':390,'height':844})
+                    await page.context.add_cookies([{'name':http.COOKIE,'value':self.token,'url':self.origin}])
+                    await page.goto(self.origin + '/#/microphone')
+                    test = page.get_by_role('region', name='复读自测')
+                    await expect(test.get_by_role('status').filter(has_text=text)).to_be_visible()
+                    self.state['error'] = '录音已中断，请重试'
+                    await expect(test.get_by_role('alert')).to_have_text('录音已中断，请重试', timeout=5000)
+                    await expect(page.get_by_text(text)).to_have_count(0)
+                finally: await edge.close()
 
     @unittest.skipUnless(async_playwright and browser.EDGE and os.getenv('STUDIO_E2E') != '0', 'requires Playwright and Edge')
     async def test_bluetooth_status_failure_does_not_block_onboard_self_test(self):

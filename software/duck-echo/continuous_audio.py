@@ -207,9 +207,14 @@ class ContinuousAudio:
     """
     def __init__(self, backend, capture_device=None, channel=None, maximum=None,
                  silence=.6, minimum=.25, tail=.35, clock=time.monotonic, observer=None,
-                 threshold=-42,guard=updates_allowed,lease=motion_lease):
+                 threshold=-42,guard=updates_allowed,lease=motion_lease,
+                 bluetooth_lost=None,bluetooth_resume=None):
         self.backend = backend
         self.guard,self.lease=guard,lease
+        # Route hooks, both returning the route now in use (capture_device +
+        # speech_threshold): bluetooth_lost() switches to onboard or raises;
+        # bluetooth_resume() returns None unless it switched back to the headset.
+        self.bluetooth_lost, self.bluetooth_resume = bluetooth_lost, bluetooth_resume
         self.capture_device = capture_device or backend.capture_device
         self.channel = backend.channel if channel is None else channel
         self.maximum = backend.maximum if maximum is None else maximum
@@ -267,11 +272,16 @@ class ContinuousAudio:
                 generation = self._invalidate()
                 self.segmenter.reset_noise()
                 capture_stop = self.capture_stop
+            # Still inactive and under dispatch_lock: no capture runs and a
+            # concurrent change_microphone() waits, so the route cannot race.
+            routes = self._resume_input()
             if self.voice is not None:
                 self.voice.cancel()
             if self.music is not None:
                 self.music.set_enabled(False)
             with self.condition:
+                if routes is not None:
+                    self._use_route(routes)
                 if self.closed or generation != self.generation:
                     return
                 self.active, self.failed = True, False
@@ -689,6 +699,15 @@ class ContinuousAudio:
                         if not self.guard():    # 软件更新中：跟模拟麦一样只停监听，不算录音失败
                             self.stop(play=False, expected_generation=generation)
                             continue
+                    elif device == BLUETOOTH_PCM and self.bluetooth_lost is not None:
+                        if not self.guard():    # 软件更新中：只停监听，不切板载、不算失败
+                            self.stop(play=False, expected_generation=generation)
+                            continue
+                        # 重试用完：改用板载继续听；只有切板载本身失败才算录音失败
+                        switched, generation = self._fall_back(generation)
+                        if switched:
+                            retries, retry_generation = 0, generation
+                            continue
                     with self.condition:
                         if self.active and generation == self.generation:
                             self.failed = True
@@ -714,6 +733,61 @@ class ContinuousAudio:
                                     timeout=BLUETOOTH_RETRY_DELAYS[attempt-1])
         if not self.guard(): self.stop(play=False, expected_generation=generation)
         return generation
+
+    def _fall_back(self, generation):
+        """Capture thread: the headset stayed gone, so keep listening on onboard.
+
+        Same lock order and invalidation as change_microphone(); a user stop or
+        source change that got dispatch_lock first wins through the generation.
+        Returns (switched, generation now owned by this capture loop).
+        """
+        with self.dispatch_lock:
+            with self.condition:
+                if self.closed or not self.active or generation != self.generation:
+                    return False, generation
+                self.switching_source = True
+                generation = self._invalidate()
+                self.segmenter.reset_noise()
+                self.stop_output = True
+                self.condition.notify_all()
+            try:
+                if self.voice is not None: self.voice.cancel()
+                if self.music is not None: self.music.cancel()
+                routes = self.bluetooth_lost()
+                with self.condition:
+                    self._use_route(routes)
+                    self.capture_error, self.last_pcm_at = None, None
+                    self._capture_state = 'starting' if self.active else 'off'
+            except Exception:
+                LOG.exception('could not fall back to the onboard microphone')
+                return False, generation
+            finally:
+                with self.condition:
+                    self.switching_source = False
+                    self.condition.notify_all()
+        LOG.warning('Bluetooth microphone lost; listening continues on the onboard microphone')
+        return True, generation
+
+    def _resume_input(self):
+        """Caller holds dispatch_lock. Only a temporary onboard fallback probes the headset."""
+        if self.bluetooth_resume is None:
+            return None
+        try:
+            routes = self.bluetooth_resume()
+        except Exception:   # 换不回就当耳机没就绪，照旧用板载开监听
+            LOG.exception('Bluetooth microphone resume check failed')
+            return None
+        if routes is not None:
+            LOG.info('Bluetooth microphone is back; listening on the headset again')
+        return routes
+
+    def _use_route(self, routes):
+        # Caller holds condition. Device, speech threshold and ambient estimate follow the route.
+        self.capture_device = routes.capture_device
+        self.segmenter.threshold = routes.speech_threshold(
+            denoise_threshold(getattr(self, 'denoise_level', 'off')))
+        self.segmenter.reset_noise()
+        self.segmenter.reset()
 
     def close(self):
         self.stop(play=False)

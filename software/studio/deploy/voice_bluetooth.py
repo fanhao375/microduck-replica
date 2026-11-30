@@ -59,6 +59,15 @@ def atomic(path, text):
         if temporary is not None: temporary.unlink(missing_ok=True)
 
 
+def components():
+    # -I 隔离模式下脚本目录不在 sys.path 里：组件状态只在 voice_components.py 实现一份，按路径加载
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('microduck_voice_components',
+                                                  Path(__file__).resolve().parent / 'voice_components.py')
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module
+
+
 def saved_headset():
     try:
         with CONFIG.open('rb') as stream: raw = stream.read(1025)
@@ -102,6 +111,7 @@ class Backend:
         return any(p.startswith('/org/bluealsa/') and p.endswith(suffix) for p in out.splitlines())
 
     def status(self):
+        component = components().component_state()
         installed = bool(shutil.which('bluealsa-cli'))
         show = self.run(['bluetoothctl', 'show'], check=False)
         configured = None
@@ -112,8 +122,8 @@ class Backend:
                 configured = {'address':value['address'], 'name':value['name'], 'paired':False,
                               'bonded':False, 'trusted':False, 'connected':False, 'headset':True}
             configured['microphone_ready'] = installed and self.ready(value['address'])
-        return {'available':installed, 'powered':bool(re.search(r'Powered: yes', show)),
-                'configured':configured}
+        return {'available':component['state'] == 'ready', 'component':component,
+                'powered':bool(re.search(r'Powered: yes', show)), 'configured':configured}
 
     def disconnect(self, address, forget=False):
         saved = saved_headset()
@@ -150,7 +160,7 @@ class Backend:
     def scan(self):
         self.idle()
         if not shutil.which('bluealsa-cli'):
-            raise RuntimeError('蓝牙录音组件未安装，请先安装 BlueALSA 与 ALSA 蓝牙插件')
+            raise RuntimeError('蓝牙录音组件还没装好，请先在「麦克风」页安装')
         self.run(['bluetoothctl', 'power', 'on'])
         self.run(['bluetoothctl', '--timeout', '16', 'scan', 'on'], timeout=22, check=False)
         devices = self.run(['bluetoothctl', 'devices'])
@@ -179,7 +189,7 @@ class Backend:
 
     def connect(self, address):
         if not shutil.which('bluealsa-cli'):
-            raise RuntimeError('蓝牙录音组件未安装，请先安装 BlueALSA 与 ALSA 蓝牙插件')
+            raise RuntimeError('蓝牙录音组件还没装好，请先在「麦克风」页安装')
         info = self.info(address)
         if info and info['headset'] and info['paired'] and info['bonded']:
             # A saved headset can reconnect without scanning or pairing again.

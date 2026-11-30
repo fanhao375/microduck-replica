@@ -36,14 +36,25 @@ def _microphone_fields(value):
     capture = value.get('capture_state','unknown')
     if capture not in ('off','starting','active','recovering','failed','unknown'):
         raise ValueError('invalid capture state')
-    return {'self_test': value.get('self_test', False), 'capture_state':capture,
+    notice = value.get('notice')
+    if notice is not None and (not isinstance(notice, str) or len(notice) > 240):
+        raise ValueError('invalid microphone notice')
+    if type(value.get('microphone_fallback', False)) is not bool:
+        raise ValueError('invalid microphone fallback state')
+    data = {'self_test': value.get('self_test', False), 'capture_state':capture,
             'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
             'listening': listening, 'error': error}
+    # 耳机掉线临时用板载（新版 duck-echo 才报）：有就原样带给页面，老版本没有这两项
+    for name in ('notice', 'microphone_fallback'):
+        if name in value:
+            data[name] = value[name]
+    return data
 
 
 def validate_status(value):
     if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
-                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test','capture_state'}:
+                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test','capture_state',
+                                                  'notice','microphone_fallback'}:
         raise ValueError('invalid audio status fields')
     _microphone_fields(value)
     if 'echo' in value and type(value['echo']) is not bool:
