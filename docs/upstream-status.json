@@ -20931,6 +20931,157 @@
           "signatures_verified": false,
           "priority": "High unattended-update/owner/privacy/OS dependency review before adoption.",
           "replica_integration": "not_integrated; no runtime/package/image/device/configuration change"
+        },
+        {
+          "tag": "daemon-dev-duck-detect-fractional-boxes",
+          "url": "https://github.com/pollen-robotics/microduck/releases/tag/daemon-dev-duck-detect-fractional-boxes",
+          "release_id": 463303402,
+          "published_at": "2026-11-30T11:52:55Z",
+          "version": "daemon 0.23.1-dev.1886.88f74d5 (duck-detect-fractional-boxes)",
+          "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+          "prerelease": true,
+          "api_version": 69,
+          "source_version": "0.23.1",
+          "change": "Pending PR631 fractional detector decoding and fresh-board v3 seed; unchanged API69 does not negotiate RKNN coordinate units.",
+          "comparison_to_recorded_main": {
+            "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+            "to_sha": "88f74d5842887352438414a32459686c423ee02e",
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "file_count": 7,
+            "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+          },
+          "signing_scope": "team.dev per release text; not verified by tracker",
+          "manifest_records": [
+            {
+              "name": "0.23.1-dev.1886.88f74d5.manifest.json",
+              "byte_length": 386,
+              "sha256": "56effbc0bfccb985150219eb83a71bbdd66b7ce98e47137abde1bd61963392d9",
+              "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+              "version": "0.23.1-dev.1886.88f74d5",
+              "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+              "package_size": 20020909,
+              "raw_bytes_match_github_asset_digest": true
+            },
+            {
+              "name": "manifest.json",
+              "byte_length": 592,
+              "sha256": "513b3937c25082e6f8bb1d8b3b30a2f85e8ab79b59940555ec98c8680ee909a0",
+              "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+              "version": "0.23.1-dev.1886.88f74d5",
+              "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+              "package_size": 20020909,
+              "raw_bytes_match_github_asset_digest": true
+            }
+          ],
+          "asset_inventory": [
+            {
+              "id": 812480294,
+              "name": "0.23.1-dev.1886.88f74d5.manifest.json",
+              "size": 386,
+              "digest": "sha256:56effbc0bfccb985150219eb83a71bbdd66b7ce98e47137abde1bd61963392d9"
+            },
+            {
+              "id": 812480311,
+              "name": "0.23.1-dev.1886.88f74d5.manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:252761214c529066b8a0d63a45f15a7f2a126bfa248264bee2fde1c1d8081435"
+            },
+            {
+              "id": 812480299,
+              "name": "daemon-0.23.1-dev.1886.88f74d5.tar.zst",
+              "size": 20020909,
+              "digest": "sha256:c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c"
+            },
+            {
+              "id": 812480307,
+              "name": "daemon-0.23.1-dev.1886.88f74d5.tar.zst.minisig",
+              "size": 279,
+              "digest": "sha256:73aff738be46afd90f67ec4da1d197de41e9a3fcb02448da95014ff7f34f9a61"
+            },
+            {
+              "id": 812480306,
+              "name": "duckctl-0.23.1-py3-none-macosx_10_12_x86_64.whl",
+              "size": 2309502,
+              "digest": "sha256:7b0fbcc6aba17434ff5bf1a5f75b6d5e87d0bdb5a89a17b383b0d8f220d71f22"
+            },
+            {
+              "id": 812480321,
+              "name": "duckctl-0.23.1-py3-none-macosx_11_0_arm64.whl",
+              "size": 2203534,
+              "digest": "sha256:29c793e8649037212c8324fbba4c3071d0cdd0f5d97122fc88a9a545c4e12878"
+            },
+            {
+              "id": 812480324,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_aarch64.whl",
+              "size": 3529495,
+              "digest": "sha256:69a5bed76a7fb447c52d5a21d64937cb7d29c53fb1090fc73a88498a5ec96a75"
+            },
+            {
+              "id": 812480327,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_x86_64.whl",
+              "size": 3754937,
+              "digest": "sha256:7174ddb71ef409af8021b6a29503dbecc0513e1ce2b7cbdada8d689e349dcaef"
+            },
+            {
+              "id": 812480347,
+              "name": "duckctl-0.23.1-py3-none-win_amd64.whl",
+              "size": 2144236,
+              "digest": "sha256:83c9a05273fc422efc725d115fb504c8eb82b224fcde176c7bdc64888967e462"
+            },
+            {
+              "id": 812480361,
+              "name": "duckctl-linux-aarch64.tar.gz",
+              "size": 362,
+              "digest": "sha256:e8a378f78b18780a039838a4a3163024494e491a12778fbd52cc9aeedbbe0d34"
+            },
+            {
+              "id": 812480375,
+              "name": "duckctl-linux-x86_64.tar.gz",
+              "size": 361,
+              "digest": "sha256:9e6a8a1573363ec82135d64fc67e93670505b158213bf6cfb97cb4e1ffa8d0c4"
+            },
+            {
+              "id": 812480377,
+              "name": "duckctl-macos-arm64.tar.gz",
+              "size": 2075103,
+              "digest": "sha256:8530b059e37e67e30562121a7b35645e5e31e7104fbc0f0e44d67364f5e27193"
+            },
+            {
+              "id": 812480383,
+              "name": "duckctl-macos-x86_64.tar.gz",
+              "size": 2209766,
+              "digest": "sha256:0b23e5d5e3fbf564b1e4b167ec9e1d10607ba3ad8be7abbdcae6b63160af8fa2"
+            },
+            {
+              "id": 812480386,
+              "name": "duckctl-windows-x86_64.zip",
+              "size": 1965261,
+              "digest": "sha256:5155c8fe9cfd94a2cf73a716c9a81b70e2e9cc8524a059e8346fd69c8002b38b"
+            },
+            {
+              "id": 812480394,
+              "name": "manifest.json",
+              "size": 592,
+              "digest": "sha256:513b3937c25082e6f8bb1d8b3b30a2f85e8ab79b59940555ec98c8680ee909a0"
+            },
+            {
+              "id": 812480402,
+              "name": "manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:d8cf51be8c90622b78e042c6996fcd00146d8dadab9f9e20304f500e2c9be284"
+            }
+          ],
+          "package": {
+            "name": "daemon-0.23.1-dev.1886.88f74d5.tar.zst",
+            "size": 20020909,
+            "sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c"
+          },
+          "package_downloaded": false,
+          "signatures_verified": false,
+          "priority": "High decoder/model compatibility; no automatic replica adoption.",
+          "replica_integration": "not_integrated"
         }
       ],
       "pending_pull_requests": [
@@ -37024,6 +37175,271 @@
               }
             ]
           }
+        },
+        {
+          "number": 631,
+          "repository": "pollen-robotics/microduck",
+          "title": "duck-detect: fractional boxes, and seed boards with detector v3",
+          "url": "https://github.com/pollen-robotics/microduck/pull/631",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "apirrone",
+          "author_association": "CONTRIBUTOR",
+          "head_repository": "pollen-robotics/microduck",
+          "head_branch": "duck-detect-fractional-boxes",
+          "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+          "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+          "base_branch": "main",
+          "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+          "merge_commit_sha": null,
+          "merge_commit_note": "merged_at is null; generated test merge is not an accepted merge.",
+          "commit_count": 2,
+          "changed_file_count": 7,
+          "additions": 90,
+          "deletions": 16,
+          "source_committed_at_utc": "2026-11-30T11:48:29Z",
+          "source_committed_at_jst": "2026-11-30T20:48:29+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/88f74d5842887352438414a32459686c423ee02e",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...88f74d5842887352438414a32459686c423ee02e",
+          "source_version": "0.23.1",
+          "api_version": 69,
+          "included_in_formal_release": false,
+          "classification": "Open non-draft daemon detector proposal with team.dev dev1886; model v3 separately published and training-tool PR1 merged, but daemon main/formal release and replica unchanged.",
+          "replica_integration": "not_integrated",
+          "priority": "High decoder/model pairing and local-camera acceptance; medium tool/training reference.",
+          "source_comparison": {
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "commits": [
+              {
+                "sha": "c8514cfc505c491db31cb2cc505fa0afa81344aa",
+                "committed_at_utc": "2026-11-30T11:32:01Z",
+                "subject": "duck-detect: decode a model whose boxes are fractions of the input"
+              },
+              {
+                "sha": "88f74d5842887352438414a32459686c423ee02e",
+                "committed_at_utc": "2026-11-30T11:48:29Z",
+                "subject": "Seed boards with duck detector v3, the first with fractional boxes"
+              }
+            ],
+            "files": [
+              {
+                "path": "Cargo.toml",
+                "git_blob_sha": "6ed707e8cbd7868809e967ba8821d8465dfda9c1",
+                "additions": 1,
+                "deletions": 1
+              },
+              {
+                "path": "deploy/robotd.toml",
+                "git_blob_sha": "e1bd698a953cdab767667a3f39c161947be42b22",
+                "additions": 4,
+                "deletions": 4
+              },
+              {
+                "path": "docs/project/npu-bringup.md",
+                "git_blob_sha": "b3946b081659cc9984a3f32ea0d0db588ac809d2",
+                "additions": 15,
+                "deletions": 2
+              },
+              {
+                "path": "duck-detect/src/lib.rs",
+                "git_blob_sha": "a0134ea71d078a269859e08a544b3f8a513a0509",
+                "additions": 64,
+                "deletions": 4
+              },
+              {
+                "path": "robotd-params/src/lib.rs",
+                "git_blob_sha": "c1ec168ab96db9bb012b5dc9674b52642f8499cb",
+                "additions": 4,
+                "deletions": 3
+              },
+              {
+                "path": "robotd-params/src/registry.rs",
+                "git_blob_sha": "35a24dcf099aae48ce462ab9647fa6c7bf90fe42",
+                "additions": 1,
+                "deletions": 1
+              },
+              {
+                "path": "scripts/seed-detector.sh",
+                "git_blob_sha": "69d8e9e320f3184ee77fd708259539cc7637898e",
+                "additions": 1,
+                "deletions": 1
+              }
+            ]
+          },
+          "fixed_sources": {
+            "Cargo.toml": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/Cargo.toml",
+            "deploy/robotd.toml": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/deploy/robotd.toml",
+            "docs/project/npu-bringup.md": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/docs/project/npu-bringup.md",
+            "duck-detect/src/lib.rs": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/duck-detect/src/lib.rs",
+            "robotd-params/src/lib.rs": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/robotd-params/src/lib.rs",
+            "robotd-params/src/registry.rs": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/robotd-params/src/registry.rs",
+            "scripts/seed-detector.sh": "https://github.com/pollen-robotics/microduck/blob/88f74d5842887352438414a32459686c423ee02e/scripts/seed-detector.sh"
+          },
+          "review": {
+            "decoder": "box_unit scans all cx values: max>4 => pixels/unit1; otherwise round(sqrt(N*1024/21)) yields input-side multiplier,320 for2100. Applies to cx/cy/w/h before existing letterbox undo/NMS. Assumes YOLO stride8/16/32 grid; no generic shape/unit negotiation added. Pixel models and ONNX fallback retained.",
+            "quantisation": "Shared INT8 head scale previously let pixel coordinates dominate scores. Training converter rescales existing single-use stride Constant by1/320 without adding nodes; exported ONNX CPU model remains pixel-unit. Do not equate unchanged API69 with identical detector contract.",
+            "seed_and_update": "Cargo detector pin and seed-detector default duck-v1->v3. Seeder exits when current symlink is nonempty, preserving installed sets. Manual detector updater selects newest version-shaped tag and can see v3 even on older daemon lacking decoder. Detector disabled by default; no new behavior consumer.",
+            "test_source_boundary": "New fractional/pixel equivalence unit test is source evidence only. Current-head CI metadata succeeded; actual checkout logs not inspected and board job is not physical validation.",
+            "documentation_staleness": "Author board comment still says next seed pin v2 despite final v3 source. Training pipeline retains old --tag v2 example/duck-v1 pin and old one-frame wording; actual final source and HF peeled tags take precedence."
+          },
+          "author_report": {
+            "software": "PR body: duck-detect8 + robotd-params167 pass, fmt/clippy clean and xtask seed_detector pin check; tracker did not rerun.",
+            "held_out_dvt_session": "Author: float model finds30/49 ducks at67%precision vs duck-v1 18/49 at60%. Separate quantisation simulator report: pixel conversion2/25 versus fractional27/30 float detections retained. Not comparable denominators or local-camera result.",
+            "board_comment_url": "https://github.com/pollen-robotics/microduck/pull/631#issuecomment-7277513320",
+            "board_comment_created_at_utc": "2026-11-30T11:46:47Z",
+            "board_comment_updated_at_utc": "2026-11-30T11:59:08Z",
+            "board_scope": "Author reports dev branch install plus --version duck-v2 on DVT NPU: two ducks tightly boxed, no background detections, screenshot. No immutable deployed daemon SHA/log/model binary digest bound to observation; comment created11:46:47 before final11:48:29 seed-only commit, edited11:59:08 after it; edit time does not prove a final-source rerun or HD1910 acceptance."
+          },
+          "current_head_checks": [
+            {
+              "name": "publish",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:52:57Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141829463760"
+            },
+            {
+              "name": "board",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:51:33Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412699391/job/141827399325"
+            },
+            {
+              "name": "coverage",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:57:58Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412699391/job/141827399180"
+            },
+            {
+              "name": "check",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:54:29Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412699391/job/141827398859"
+            },
+            {
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:52:15Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827375552"
+            },
+            {
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:51:42Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827375433"
+            },
+            {
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:51:22Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827375314"
+            },
+            {
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:52:12Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827375206"
+            },
+            {
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:52:25Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827375198"
+            },
+            {
+              "name": "daemon",
+              "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+              "status": "completed",
+              "conclusion": "success",
+              "completed_at_utc": "2026-11-30T11:52:35Z",
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/46412692213/job/141827374796"
+            }
+          ],
+          "associated_model": {
+            "key": "official-duck-detector-v3",
+            "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+            "tag": "v3",
+            "tag_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64"
+          },
+          "related_training_tool": {
+            "repository": "pollen-robotics/duck_detector",
+            "number": 1,
+            "merge_commit_sha": "def1b06275647aab587006b54d4e6905bab30b7a",
+            "merged_at_utc": "2026-11-30T11:50:49Z"
+          },
+          "development_release": {
+            "tag": "daemon-dev-duck-detect-fractional-boxes",
+            "release_id": 463303402,
+            "version": "0.23.1-dev.1886.88f74d5",
+            "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+            "published_at_utc": "2026-11-30T11:52:55Z",
+            "published_at_jst": "2026-11-30T20:52:55+09:00",
+            "manifest_records": [
+              {
+                "name": "0.23.1-dev.1886.88f74d5.manifest.json",
+                "byte_length": 386,
+                "sha256": "56effbc0bfccb985150219eb83a71bbdd66b7ce98e47137abde1bd61963392d9",
+                "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+                "version": "0.23.1-dev.1886.88f74d5",
+                "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+                "package_size": 20020909,
+                "raw_bytes_match_github_asset_digest": true
+              },
+              {
+                "name": "manifest.json",
+                "byte_length": 592,
+                "sha256": "513b3937c25082e6f8bb1d8b3b30a2f85e8ab79b59940555ec98c8680ee909a0",
+                "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+                "version": "0.23.1-dev.1886.88f74d5",
+                "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+                "package_size": 20020909,
+                "raw_bytes_match_github_asset_digest": true
+              }
+            ]
+          },
+          "impact": {
+            "HD1910": "No Feetech motor bus, ID, gain, torque or gait change. Official DVT NPU/camera report is not HD-1910 robot acceptance.",
+            "camera": "High decoder/model compatibility priority: fractional RKNN boxes require PR631; older daemon draws v3 boxes near top-left. DVT/beta landscape/wider-FOV training does not establish local camera geometry or detector quality. No capture pipeline or preview change in daemon PR.",
+            "ToF": "No ranging, calibration, SLAM or avoidance change.",
+            "model_management": "High: v3 and duck-v2 peel to the same immutable model commit; September v2 is different. Fresh-board seed pin changes only in pending PR; installed current detector is retained. Existing updater can choose v3 independently of daemon update, so deployment must pair decoder and model despite unchanged API69. Weights not downloaded or replaced.",
+            "training": "Medium reference priority: merged separate duck_detector tool PR1 adds authenticated capture/watch, DVT aspect handling, MPS prelabels and fractional INT8 conversion/check. Official DVT session/build metrics are not HD1910/camera training or our rerun.",
+            "motion": "No action/locomotion policy or autonomous duck-following integration. Detector is off by default and PR author says no current behavior consumes it.",
+            "sound": "No sounds, synthesis, playback, microphone or speaker change."
+          },
+          "checked_at_utc": "2026-11-30T12:22:01.759Z",
+          "checked_at_jst": "2026-11-30T21:22:01.759000+09:00",
+          "tests_executed_by_tracker": false,
+          "package_bytes_downloaded": false,
+          "robot_connected": false,
+          "image_built_or_published_by_tracker": false,
+          "created_at": "2026-11-30T11:32:15Z",
+          "created_at_jst": "2026-11-30T20:32:15+09:00",
+          "updated_at": "2026-11-30T11:59:08Z",
+          "updated_at_jst": "2026-11-30T20:59:08+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null
         }
       ],
       "previous_stable_releases": [
@@ -52075,6 +52491,163 @@
           "api_url": "https://huggingface.co/api/models/apirrone/microduck-footsteps",
           "kind": "model_sha",
           "sha": "19c38fae6afabddf9c0821009028d0a37963f05f"
+        },
+        {
+          "key": "official-duck-detector-v3",
+          "api_url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/v3?blobs=true",
+          "refs_api_url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/refs",
+          "kind": "required_tag",
+          "tag": "v3",
+          "present": true,
+          "tag_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+          "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+          "tag_is_annotated": true,
+          "peeled_tag_verified_with_git_ls_remote": true,
+          "aliases": {
+            "duck-v2": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae"
+          },
+          "previous_distinct_version": {
+            "tag": "v2",
+            "sha": "da261782ed87dbc465e67d46a5ec86ed31fc807f",
+            "last_modified_utc": "2026-09-10T15:50:27.000Z",
+            "box_unit": "pixels"
+          },
+          "last_modified_utc": "2026-11-30T11:30:12.000Z",
+          "checked_at_utc": "2026-11-30T12:22:01.759Z",
+          "checked_at_jst": "2026-11-30T21:22:01.759000+09:00",
+          "fixed_model_card_url": "https://huggingface.co/pollen-robotics/microduck-duck-detector/blob/9b24ae0589c97b43611dfd97247a2fcbec9c8bae/README.md",
+          "fixed_build_url": "https://huggingface.co/pollen-robotics/microduck-duck-detector/blob/9b24ae0589c97b43611dfd97247a2fcbec9c8bae/runs/duck-v2/build.json",
+          "fixed_summary_url": "https://huggingface.co/pollen-robotics/microduck-duck-detector/blob/9b24ae0589c97b43611dfd97247a2fcbec9c8bae/runs/duck-v2/summary.json",
+          "files": [
+            {
+              "path": "duck_detect.onnx",
+              "git_blob_sha": "99e3b4f1d9bd81bf8088ac274b76d460b87990d6",
+              "size": 10438679,
+              "lfs": {
+                "sha256": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+                "size": 10438679,
+                "pointerSize": 133
+              }
+            },
+            {
+              "path": "duck_detect.pt",
+              "git_blob_sha": "49a87c16914b7af3a864916310f098dacd785aff",
+              "size": 5433178,
+              "lfs": {
+                "sha256": "dfa4465ad775c9dca5d39bc5d79550d3612e70a932e626e8c81ff199addf507e",
+                "size": 5433178,
+                "pointerSize": 132
+              }
+            },
+            {
+              "path": "duck_detect.rknn",
+              "git_blob_sha": "1854e3b6b8f8f486b469e8c36bfb516d7405d37d",
+              "size": 3852239,
+              "lfs": {
+                "sha256": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+                "size": 3852239,
+                "pointerSize": 132
+              }
+            }
+          ],
+          "build_metadata": {
+            "train_frames": 349,
+            "val_frames": 50,
+            "smoke": false,
+            "sessions": [
+              {
+                "session": "20260826T120316Z_test1_graphite",
+                "tag": "test1",
+                "frames": 50,
+                "boxes": 51,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20260826T130804Z_test2_graphite",
+                "tag": "test2",
+                "frames": 50,
+                "boxes": 32,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20260826T131044Z_test3_graphite",
+                "tag": "test3",
+                "frames": 50,
+                "boxes": 31,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20260910T152049Z_office-afternoon_graphite",
+                "tag": "office-afternoon",
+                "frames": 50,
+                "boxes": 21,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20260910T154138Z_office-afternoon_graphite",
+                "tag": "office-afternoon",
+                "frames": 50,
+                "boxes": 22,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20261130T102556Z_empty-JJ-openspace-rainyday_cream-dvt-antoine",
+                "tag": "empty-JJ-openspace-rainyday",
+                "frames": 49,
+                "boxes": 0,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20261130T103729Z_2ducks-JJ-openspace-rainyday_cream-dvt-antoine",
+                "tag": "2ducks-JJ-openspace-rainyday",
+                "frames": 50,
+                "boxes": 44,
+                "reviewed": true,
+                "split": "train"
+              },
+              {
+                "session": "20261130T104718Z_2ducks2-JJ-openspace-rainyday_cream-dvt-antoine",
+                "tag": "2ducks2-JJ-openspace-rainyday",
+                "frames": 50,
+                "boxes": 49,
+                "reviewed": true,
+                "split": "val"
+              }
+            ]
+          },
+          "summary_metadata": {
+            "map50": 0.8035,
+            "map50_95": 0.4934,
+            "precision": 0.794,
+            "recall": 0.7082,
+            "imgsz": 320,
+            "model": "yolo11n.pt",
+            "smoke": false,
+            "sessions": [
+              "20260826T120316Z_test1_graphite",
+              "20260826T130804Z_test2_graphite",
+              "20260826T131044Z_test3_graphite",
+              "20260910T152049Z_office-afternoon_graphite",
+              "20260910T154138Z_office-afternoon_graphite",
+              "20261130T102556Z_empty-JJ-openspace-rainyday_cream-dvt-antoine",
+              "20261130T103729Z_2ducks-JJ-openspace-rainyday_cream-dvt-antoine",
+              "20261130T104718Z_2ducks2-JJ-openspace-rainyday_cream-dvt-antoine"
+            ],
+            "val_sessions": [
+              "20261130T104718Z_2ducks2-JJ-openspace-rainyday_cream-dvt-antoine"
+            ]
+          },
+          "runtime_contract": "Single-class YOLO11n,320x320 RGB letterbox,1x5x2100 head; RKNN INT8 boxes fractional, ONNX float boxes pixels. Requires PR631 decoder for RKNN v3. No generic coordinate-unit negotiation/version gate added; API remains69.",
+          "metrics_scope": "Published model-card mAP/precision/recall differ from PR held-out session counts/precision and from INT8 simulator retention. Do not combine these into a new metric or hardware acceptance.",
+          "weights_downloaded": false,
+          "inference_executed_by_tracker": false,
+          "replica_integration": "not_integrated"
         }
       ],
       "head_history": [
@@ -57166,6 +57739,67 @@
             ]
           },
           "priority": "Medium for Bluetooth reconnect diagnosis; separate from current replica kernel."
+        },
+        {
+          "repository": "pollen-robotics/duck_detector",
+          "number": 1,
+          "title": "DVT camera, the authenticated gateway, and an INT8 model that keeps its scores",
+          "url": "https://github.com/pollen-robotics/duck_detector/pull/1",
+          "state": "closed",
+          "draft": false,
+          "merged": true,
+          "merged_at": "2026-11-30T11:50:49Z",
+          "merged_at_jst": "2026-11-30T20:50:49+09:00",
+          "default_branch": "main",
+          "default_branch_sha": "def1b06275647aab587006b54d4e6905bab30b7a",
+          "head_sha": "db7b4935b41be3adc1982d35d6b27666c49c3e78",
+          "base_sha": "cc1b52eb3ace9643c8948320e63f46a85cf6fb65",
+          "merge_commit_sha": "def1b06275647aab587006b54d4e6905bab30b7a",
+          "merged_tree_sha": "f31d3ee22912fa287bfd5c9443a89388691ab78c",
+          "head_tree_equals_merged_tree": true,
+          "commit_count": 7,
+          "changed_file_count": 15,
+          "additions": 855,
+          "deletions": 193,
+          "formal_release_count": 0,
+          "classification": "Merged training/capture-tool change in separate official repo; no daemon merge or replica integration implied.",
+          "fixed_source_url": "https://github.com/pollen-robotics/duck_detector/commit/def1b06275647aab587006b54d4e6905bab30b7a",
+          "fixed_sources": {
+            "README.md": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/README.md",
+            "docs/pipeline.md": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/docs/pipeline.md",
+            "pyproject.toml": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/pyproject.toml",
+            "scripts/to_rknn.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/scripts/to_rknn.py",
+            "src/duck_detector/autolabel.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/autolabel.py",
+            "src/duck_detector/capture.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/capture.py",
+            "src/duck_detector/gateway.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/gateway.py",
+            "src/duck_detector/hub.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/hub.py",
+            "src/duck_detector/model.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/model.py",
+            "src/duck_detector/review.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/review.py",
+            "src/duck_detector/robot.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/robot.py",
+            "src/duck_detector/torchsetup.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/torchsetup.py",
+            "src/duck_detector/watch.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/src/duck_detector/watch.py",
+            "tests/test_gateway.py": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/tests/test_gateway.py",
+            "uv.lock": "https://github.com/pollen-robotics/duck_detector/blob/def1b06275647aab587006b54d4e6905bab30b7a/uv.lock"
+          },
+          "review": {
+            "gateway": "capture/watch use Noise_NNpsk0_25519_ChaChaPoly_SHA256, setup-code file and loopback bridge to9443; --robot picks code, --direct retains pre0.19LAN8443 path. Only signaling tunneled; video/datachannel ICE and JPEG callback stay direct LAN. Loopback bridge has no browser token, so this is not an authorization/security audit.",
+            "labelling": "Label Studio titles capped50characters with stable hash suffix/full description; clearer HTTP errors. MPS fp32 opt-in only for GroundingDINO autolabel, not all training/watch. Contact sheet respects actual landscape/portrait aspect.",
+            "conversion": "Existing single-use YOLO stride Constant divided by320 before INT8, no new node. RKNN converter environment documents toolkit2.3.2,onnx1.16.1,setuptools<81/Python3.12Linux; author says toolkit2.5crashes. Simulator compares newest reviewed boxed session via greedyIoU>=0.5 and fails if retained<90% of float detections. No simulator/no boxed frames skips check; zero float detections also does not fail. Gate is not recall/precision against ground truth.",
+            "publishing": "Warnings for non-version tags and missing ONNX/RKNN; model data independent of daemon release. Final docs still contain old v2 seed/publish examples; authoritative final daemon pin is v3.",
+            "test_scope": "Author24pytest/4new gateway tests+ruff. Committed gateway tests use Python stand-in, not Rust snow; source comment separately reports once-manual Rust responder wrong-key/id rejection and1MBinterop. No independent execution, model inference or robot validation by tracker."
+          },
+          "impact": {
+            "HD1910": "No Feetech motor bus, ID, gain, torque or gait change. Official DVT NPU/camera report is not HD-1910 robot acceptance.",
+            "camera": "High decoder/model compatibility priority: fractional RKNN boxes require PR631; older daemon draws v3 boxes near top-left. DVT/beta landscape/wider-FOV training does not establish local camera geometry or detector quality. No capture pipeline or preview change in daemon PR.",
+            "ToF": "No ranging, calibration, SLAM or avoidance change.",
+            "model_management": "High: v3 and duck-v2 peel to the same immutable model commit; September v2 is different. Fresh-board seed pin changes only in pending PR; installed current detector is retained. Existing updater can choose v3 independently of daemon update, so deployment must pair decoder and model despite unchanged API69. Weights not downloaded or replaced.",
+            "training": "Medium reference priority: merged separate duck_detector tool PR1 adds authenticated capture/watch, DVT aspect handling, MPS prelabels and fractional INT8 conversion/check. Official DVT session/build metrics are not HD1910/camera training or our rerun.",
+            "motion": "No action/locomotion policy or autonomous duck-following integration. Detector is off by default and PR author says no current behavior consumes it.",
+            "sound": "No sounds, synthesis, playback, microphone or speaker change."
+          },
+          "replica_integration": "not_integrated",
+          "checked_at_utc": "2026-11-30T12:22:01.759Z",
+          "checked_at_jst": "2026-11-30T21:22:01.759000+09:00"
         }
       ],
       "stable_change_history": [
@@ -60349,12 +60983,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-11-30T11:20:30.591Z",
+  "checked_at_utc": "2026-11-30T12:22:01.759Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-11-30T02:18:40.341Z",
-    "source_snapshot_utc": "2026-11-30T11:20:30.591Z",
-    "source_snapshot_jst": "2026-11-30T20:20:30.591000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-11-30T11:34:10.117349Z",
+    "previous_substantive_review_utc": "2026-11-30T11:20:30.591Z",
+    "source_snapshot_utc": "2026-11-30T12:22:01.759Z",
+    "source_snapshot_jst": "2026-11-30T21:22:01.759000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-11-30T12:34:26.837040Z",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
@@ -60365,10 +60999,7 @@
     "stable_release_assets_changed": false,
     "new_pull_requests": {
       "pollen-robotics/microduck": [
-        630
-      ],
-      "pollen-robotics/microduck_yocto": [
-        165
+        631
       ]
     },
     "updated_pull_requests": {},
@@ -60376,10 +61007,10 @@
     "merged_previously_tracked_pull_requests": {},
     "new_development_releases": [
       {
-        "tag": "daemon-dev-os-auto-updates",
-        "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
-        "version": "0.23.1-dev.1884.2925f2a",
-        "api_version": 70
+        "tag": "daemon-dev-duck-detect-fractional-boxes",
+        "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+        "version": "0.23.1-dev.1886.88f74d5",
+        "api_version": 69
       }
     ],
     "moved_development_tags": [],
@@ -60389,10 +61020,10 @@
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
-    "model_metadata_changed": false,
+    "model_metadata_changed": true,
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_pull_requests_changed": true,
+    "official_os_pull_requests_changed": false,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
     "runtime_code_changed_by_heartbeat": false,
@@ -60401,23 +61032,30 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "New unmerged daemonPR630/source2925f2a/API70 adds os.set owner auto-update/ring switch and optional status fields, routed via updaterd/btd/mediad/duckctl. New unmerged OSPR165/sourcebcca3b6 adds default-enabled once-per-boot hawkBit enrollment/assigned-build installation with owner opt-out, shared apply checks, no automatic reboot and boot/outcome feedback. Auto off still enrolls/reports and only restores hawkbit-staged boot selection. Design intro no-opt-out sentence conflicts with implemented owner switch. Author reports72fake cases and official FaceBoard dev/shipping partial tests; successful newer shipping install and daemon/app robot validation remain pending. Successful CI metadata is not verified actual checkout/device proof. Dev1884/tag os-auto-updates resolves2925f2a; both small manifests raw-byte hashes/source/package metadata match;20,012,437-byte package/signatures not downloaded/verified. API70 is not equivalence to phase-skillsPR449. Formal daemon0.23.1/API68, main4024/API69, all four heads, OS1.4.2/main/channels, models and blog unchanged. An untracked staging release omitted from one list still resolves by tag/release API, not a new retirement or failure. No local integration, tests/builds/installations/preview/robot/admin service access.",
-    "new_os_development_proposal": {
-      "number": 165,
-      "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
-      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
-      "classification": "Open non-draft OS fleet-update implementation proposal; not merged into Yocto main, not an OS1.5 release or any replica-image integration."
-    },
+    "notes": "New pending daemonPR631/source88f74/API69 adds data-inferred fractional/pixel decoding and fresh-board v3 seed. Dev1886 actual tag and both small manifest byte hashes/source/package metadata verified;20,020,909byte package/signatures not downloaded/verified. Official detector v3 annotated tag144d peels9b24, same as duck-v2; Septemberv2/da261 is different. Model metadata/build/card inspected without weights/inference. Related separate official duck_detectorPR1 mergeddef1/tree f31d, no formal tool release; capture gateway, DVT aspect/MPS prelabels and fractional INT8 conversion with conditional90%retention check reviewed. Author software/simulator/DVT-NPU reports separately attributed; board comment was created before final seed-only commit and edited afterward, with no immutable deployed SHA or verified final-source rerun. DVT results not local camera or HD1910 acceptance. Main4024/API69/formal0.23.1API68/all four heads/OS1.4.2/main/channels/other tracked models/blog unchanged. Existing detector seed retained; manual v3 install on older daemon misplaces boxes, high model/decoder pairing priority despite unchangedAPI. No replica runtime/model/config/image integration, tests/builds/installations/preview/robot access.",
+    "new_os_development_proposal": null,
     "new_pending_runtime_proposal": {
-      "number": 630,
-      "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
-      "api_version": 70,
-      "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
-      "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability."
+      "number": 631,
+      "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+      "api_version": 69,
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/88f74d5842887352438414a32459686c423ee02e",
+      "classification": "Open non-draft daemon detector proposal with team.dev dev1886; model v3 separately published and training-tool PR1 merged, but daemon main/formal release and replica unchanged."
     },
     "new_associated_community_model": null,
     "new_media_diagnostic_followup": null,
-    "updated_os_development_proposal": null
+    "updated_os_development_proposal": null,
+    "new_related_merged_pull_requests": [
+      {
+        "repository": "pollen-robotics/duck_detector",
+        "number": 1,
+        "merge_commit_sha": "def1b06275647aab587006b54d4e6905bab30b7a"
+      }
+    ],
+    "new_official_detector_model": {
+      "tag": "v3",
+      "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+      "tag_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64"
+    }
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -69084,6 +69722,151 @@
         "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
         "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
         "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+      },
+      "replica_integration": "not_integrated",
+      "tests_executed_by_tracker": false
+    },
+    {
+      "record": "Preserved preceding latest_review before detector-v3 proposal/model/tool update",
+      "source_snapshot_utc": "2026-11-30T11:20:30.591Z",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-11-30T02:18:40.341Z",
+        "source_snapshot_utc": "2026-11-30T11:20:30.591Z",
+        "source_snapshot_jst": "2026-11-30T20:20:30.591000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-11-30T11:34:10.117349Z",
+        "default_branch_changes": false,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 69,
+        "main_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+        "stable_release_assets_changed": false,
+        "new_pull_requests": {
+          "pollen-robotics/microduck": [
+            630
+          ],
+          "pollen-robotics/microduck_yocto": [
+            165
+          ]
+        },
+        "updated_pull_requests": {},
+        "previous_tracked_prs_merged": false,
+        "merged_previously_tracked_pull_requests": {},
+        "new_development_releases": [
+          {
+            "tag": "daemon-dev-os-auto-updates",
+            "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "version": "0.23.1-dev.1884.2925f2a",
+            "api_version": 70
+          }
+        ],
+        "moved_development_tags": [],
+        "retired_development_tags": [],
+        "new_documentation_proposal": null,
+        "new_runtime_capabilities": false,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": true,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "New unmerged daemonPR630/source2925f2a/API70 adds os.set owner auto-update/ring switch and optional status fields, routed via updaterd/btd/mediad/duckctl. New unmerged OSPR165/sourcebcca3b6 adds default-enabled once-per-boot hawkBit enrollment/assigned-build installation with owner opt-out, shared apply checks, no automatic reboot and boot/outcome feedback. Auto off still enrolls/reports and only restores hawkbit-staged boot selection. Design intro no-opt-out sentence conflicts with implemented owner switch. Author reports72fake cases and official FaceBoard dev/shipping partial tests; successful newer shipping install and daemon/app robot validation remain pending. Successful CI metadata is not verified actual checkout/device proof. Dev1884/tag os-auto-updates resolves2925f2a; both small manifests raw-byte hashes/source/package metadata match;20,012,437-byte package/signatures not downloaded/verified. API70 is not equivalence to phase-skillsPR449. Formal daemon0.23.1/API68, main4024/API69, all four heads, OS1.4.2/main/channels, models and blog unchanged. An untracked staging release omitted from one list still resolves by tag/release API, not a new retirement or failure. No local integration, tests/builds/installations/preview/robot/admin service access.",
+        "new_os_development_proposal": {
+          "number": 165,
+          "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+          "classification": "Open non-draft OS fleet-update implementation proposal; not merged into Yocto main, not an OS1.5 release or any replica-image integration."
+        },
+        "new_pending_runtime_proposal": {
+          "number": 630,
+          "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "api_version": 70,
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability."
+        },
+        "new_associated_community_model": null,
+        "new_media_diagnostic_followup": null,
+        "updated_os_development_proposal": null
+      }
+    },
+    {
+      "record": "Pending daemon631/dev1886; published detector v3; merged separate training-tool PR1",
+      "checked_at_utc": "2026-11-30T12:22:01.759Z",
+      "checked_at_jst": "2026-11-30T21:22:01.759000+09:00",
+      "daemon_source_sha": "88f74d5842887352438414a32459686c423ee02e",
+      "training_merge_sha": "def1b06275647aab587006b54d4e6905bab30b7a",
+      "model_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+      "v3_tag_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+      "fixed_daemon_source": "https://github.com/pollen-robotics/microduck/commit/88f74d5842887352438414a32459686c423ee02e",
+      "fixed_training_source": "https://github.com/pollen-robotics/duck_detector/commit/def1b06275647aab587006b54d4e6905bab30b7a",
+      "fixed_model_card": "https://huggingface.co/pollen-robotics/microduck-duck-detector/blob/9b24ae0589c97b43611dfd97247a2fcbec9c8bae/README.md",
+      "development_release": {
+        "tag": "daemon-dev-duck-detect-fractional-boxes",
+        "version": "0.23.1-dev.1886.88f74d5",
+        "head_sha": "88f74d5842887352438414a32459686c423ee02e",
+        "manifest_records": [
+          {
+            "name": "0.23.1-dev.1886.88f74d5.manifest.json",
+            "byte_length": 386,
+            "sha256": "56effbc0bfccb985150219eb83a71bbdd66b7ce98e47137abde1bd61963392d9",
+            "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+            "version": "0.23.1-dev.1886.88f74d5",
+            "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+            "package_size": 20020909,
+            "raw_bytes_match_github_asset_digest": true
+          },
+          {
+            "name": "manifest.json",
+            "byte_length": 592,
+            "sha256": "513b3937c25082e6f8bb1d8b3b30a2f85e8ab79b59940555ec98c8680ee909a0",
+            "source_revision": "88f74d5842887352438414a32459686c423ee02e",
+            "version": "0.23.1-dev.1886.88f74d5",
+            "package_sha256": "c58c342a3463f2bdc7fc0972bd3a45fc962c8250169aa6d7125ea3e4c2c8e71c",
+            "package_size": 20020909,
+            "raw_bytes_match_github_asset_digest": true
+          }
+        ]
+      },
+      "review": {
+        "decoder": "box_unit scans all cx values: max>4 => pixels/unit1; otherwise round(sqrt(N*1024/21)) yields input-side multiplier,320 for2100. Applies to cx/cy/w/h before existing letterbox undo/NMS. Assumes YOLO stride8/16/32 grid; no generic shape/unit negotiation added. Pixel models and ONNX fallback retained.",
+        "quantisation": "Shared INT8 head scale previously let pixel coordinates dominate scores. Training converter rescales existing single-use stride Constant by1/320 without adding nodes; exported ONNX CPU model remains pixel-unit. Do not equate unchanged API69 with identical detector contract.",
+        "seed_and_update": "Cargo detector pin and seed-detector default duck-v1->v3. Seeder exits when current symlink is nonempty, preserving installed sets. Manual detector updater selects newest version-shaped tag and can see v3 even on older daemon lacking decoder. Detector disabled by default; no new behavior consumer.",
+        "test_source_boundary": "New fractional/pixel equivalence unit test is source evidence only. Current-head CI metadata succeeded; actual checkout logs not inspected and board job is not physical validation.",
+        "documentation_staleness": "Author board comment still says next seed pin v2 despite final v3 source. Training pipeline retains old --tag v2 example/duck-v1 pin and old one-frame wording; actual final source and HF peeled tags take precedence."
+      },
+      "author_report": {
+        "software": "PR body: duck-detect8 + robotd-params167 pass, fmt/clippy clean and xtask seed_detector pin check; tracker did not rerun.",
+        "held_out_dvt_session": "Author: float model finds30/49 ducks at67%precision vs duck-v1 18/49 at60%. Separate quantisation simulator report: pixel conversion2/25 versus fractional27/30 float detections retained. Not comparable denominators or local-camera result.",
+        "board_comment_url": "https://github.com/pollen-robotics/microduck/pull/631#issuecomment-7277513320",
+        "board_comment_created_at_utc": "2026-11-30T11:46:47Z",
+        "board_comment_updated_at_utc": "2026-11-30T11:59:08Z",
+        "board_scope": "Author reports dev branch install plus --version duck-v2 on DVT NPU: two ducks tightly boxed, no background detections, screenshot. No immutable deployed daemon SHA/log/model binary digest bound to observation; comment created11:46:47 before final11:48:29 seed-only commit, edited11:59:08 after it; edit time does not prove a final-source rerun or HD1910 acceptance."
+      },
+      "training_review": {
+        "gateway": "capture/watch use Noise_NNpsk0_25519_ChaChaPoly_SHA256, setup-code file and loopback bridge to9443; --robot picks code, --direct retains pre0.19LAN8443 path. Only signaling tunneled; video/datachannel ICE and JPEG callback stay direct LAN. Loopback bridge has no browser token, so this is not an authorization/security audit.",
+        "labelling": "Label Studio titles capped50characters with stable hash suffix/full description; clearer HTTP errors. MPS fp32 opt-in only for GroundingDINO autolabel, not all training/watch. Contact sheet respects actual landscape/portrait aspect.",
+        "conversion": "Existing single-use YOLO stride Constant divided by320 before INT8, no new node. RKNN converter environment documents toolkit2.3.2,onnx1.16.1,setuptools<81/Python3.12Linux; author says toolkit2.5crashes. Simulator compares newest reviewed boxed session via greedyIoU>=0.5 and fails if retained<90% of float detections. No simulator/no boxed frames skips check; zero float detections also does not fail. Gate is not recall/precision against ground truth.",
+        "publishing": "Warnings for non-version tags and missing ONNX/RKNN; model data independent of daemon release. Final docs still contain old v2 seed/publish examples; authoritative final daemon pin is v3.",
+        "test_scope": "Author24pytest/4new gateway tests+ruff. Committed gateway tests use Python stand-in, not Rust snow; source comment separately reports once-manual Rust responder wrong-key/id rejection and1MBinterop. No independent execution, model inference or robot validation by tracker."
+      },
+      "impact": {
+        "HD1910": "No Feetech motor bus, ID, gain, torque or gait change. Official DVT NPU/camera report is not HD-1910 robot acceptance.",
+        "camera": "High decoder/model compatibility priority: fractional RKNN boxes require PR631; older daemon draws v3 boxes near top-left. DVT/beta landscape/wider-FOV training does not establish local camera geometry or detector quality. No capture pipeline or preview change in daemon PR.",
+        "ToF": "No ranging, calibration, SLAM or avoidance change.",
+        "model_management": "High: v3 and duck-v2 peel to the same immutable model commit; September v2 is different. Fresh-board seed pin changes only in pending PR; installed current detector is retained. Existing updater can choose v3 independently of daemon update, so deployment must pair decoder and model despite unchanged API69. Weights not downloaded or replaced.",
+        "training": "Medium reference priority: merged separate duck_detector tool PR1 adds authenticated capture/watch, DVT aspect handling, MPS prelabels and fractional INT8 conversion/check. Official DVT session/build metrics are not HD1910/camera training or our rerun.",
+        "motion": "No action/locomotion policy or autonomous duck-following integration. Detector is off by default and PR author says no current behavior consumes it.",
+        "sound": "No sounds, synthesis, playback, microphone or speaker change."
       },
       "replica_integration": "not_integrated",
       "tests_executed_by_tracker": false
