@@ -35,6 +35,7 @@ PROC = '/proc'
 OVERRIDE = Path('/etc/systemd/system/bluealsa.service.d/50-microduck-headset.conf')
 OVERRIDE_TEXT = ('# Microduck：蓝牙耳机当麦克风用，只开 HFP 通话网关\n'
                  '[Service]\nExecStart=\nExecStart=/usr/bin/bluealsa -S -p hfp-ag\n')
+APLAY = 'bluealsa-aplay.service'
 UPDATING = '/run/microduck-updater/installing'
 WORKER = 'MICRODUCK_VOICE_COMPONENTS_WORKER'
 SYSTEMD_RUN = '/usr/bin/systemd-run'
@@ -190,9 +191,15 @@ def install(b):
                 b.remove(OVERRIDE)
                 b.run(['systemctl', 'daemon-reload'])
 
+        # 包里带一个「把手机音乐放到鸭子喇叭」的服务，我们不要；以前别人装的不归我们管
+        aplay = 'bluez-alsa-utils' in fresh
         if todo:
+            # 跟真机上手动装那次同一个顺序：装之前先临时挡住它（只在这次开机内有效），包的安装脚本就起不来它；
+            # 装完不管成不成都马上放开，下面再正式停用
+            if aplay: b.run(['systemctl', 'mask', '--runtime', APLAY], timeout=30)
             code, out = b.run(['dpkg', '-i', '--force-confdef', '--force-confold',
                                *[str(DEBS / filename) for _, filename in todo]], timeout=DPKG_TIMEOUT)
+            if aplay: b.run(['systemctl', 'unmask', '--runtime', APLAY], timeout=30)
             if code != 0:
                 if code is not None and re.search(r'\block(ed)?\b', out, re.I):
                     undo_override()
@@ -201,9 +208,7 @@ def install(b):
                 undo_override()
                 raise Failed('安装组件出错：' + tail(out))
         b.run(['systemctl', 'daemon-reload'])
-        if 'bluez-alsa-utils' in fresh:
-            # 把手机音乐放到鸭子喇叭的服务，我们不要；以前别人装的不归我们管
-            b.run(['systemctl', 'disable', '--now', 'bluealsa-aplay.service'], timeout=30)
+        if aplay: b.run(['systemctl', 'disable', '--now', APLAY], timeout=30)
         b.run(['systemctl', 'enable', 'bluealsa.service'], timeout=30)
         if not b.state()['hfp']: b.run(['systemctl', 'restart', 'bluealsa.service'], timeout=30)
         deadline = b.clock() + READY_WAIT

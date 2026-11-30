@@ -96,8 +96,11 @@ class ComponentHelperTests(unittest.TestCase):
         self.assertLess(write, dpkg)
         self.assertEqual(backend.calls[dpkg], ['dpkg', '-i', '--force-confdef', '--force-confold',
                                                *[str(vc.DEBS/f) for _, _, f, _ in vc.PACKAGES]])
+        # 跟真机上手动装那次同一个顺序：装之前临时挡住自动播放的服务，装完放开，再正式停用
+        self.assertEqual(backend.calls[dpkg-1], ['systemctl', 'mask', '--runtime', 'bluealsa-aplay.service'])
         tail = backend.calls[dpkg+1:]
-        self.assertEqual(tail, [['systemctl', 'daemon-reload'], ['systemctl', 'disable', '--now', 'bluealsa-aplay.service'],
+        self.assertEqual(tail, [['systemctl', 'unmask', '--runtime', 'bluealsa-aplay.service'], ['systemctl', 'daemon-reload'],
+                                ['systemctl', 'disable', '--now', 'bluealsa-aplay.service'],
                                 ['systemctl', 'enable', 'bluealsa.service']])
         self.assertFalse(any('bluetooth.service' in c or c[0] in ('apt', 'apt-get') or 'robotd' in ' '.join(c)
                              for c in backend.calls))
@@ -112,6 +115,13 @@ class ComponentHelperTests(unittest.TestCase):
         self.assertEqual(backend.ran('systemctl', 'restart'), [['systemctl', 'restart', 'bluealsa.service']])
         self.assertLess(backend.calls.index(['systemctl', 'daemon-reload']),
                         backend.calls.index(['systemctl', 'restart', 'bluealsa.service']))
+
+    def test_playback_service_someone_else_installed_is_never_masked_or_disabled(self):
+        # 三个包都是别人以前装的旧版本：我们只升级，不碰他那个自动播放的服务
+        backend = FakeBackend(packages={name:'4.0.0-1' for name in NAMES})
+        result = vc.install(backend)
+        self.assertEqual(result['installed_now'], NAMES)
+        self.assertFalse(any('bluealsa-aplay.service' in c for c in backend.calls))
 
     def test_same_override_is_not_rewritten(self):
         backend = FakeBackend(packages=OURS, override=vc.OVERRIDE_TEXT)
@@ -149,6 +159,13 @@ class ComponentHelperTests(unittest.TestCase):
         self.assertIsNone(backend.override); self.assertIn(['remove', vc.OVERRIDE.name], backend.calls)
         self.assertEqual(backend.calls[-1], ['systemctl', 'daemon-reload'])
         self.assertFalse(backend.ran('systemctl', 'enable'))
+        # 装失败也要把临时挡住的放开，而且在卸掉新包之前
+        calls = backend.calls
+        self.assertLess(calls.index(['systemctl', 'mask', '--runtime', 'bluealsa-aplay.service']), calls.index(dpkg))
+        self.assertLess(calls.index(dpkg), calls.index(['systemctl', 'unmask', '--runtime', 'bluealsa-aplay.service']))
+        self.assertLess(calls.index(['systemctl', 'unmask', '--runtime', 'bluealsa-aplay.service']),
+                        calls.index(['dpkg', '--purge', 'bluez-alsa-utils']))
+        self.assertFalse(backend.ran('systemctl', 'disable'))
         backend = FakeBackend(override=vc.OVERRIDE_TEXT, dpkg=(1, 'dpkg: dependency problems'))
         with self.assertRaises(vc.Failed): vc.install(backend)
         self.assertEqual(backend.override, vc.OVERRIDE_TEXT)          # 以前就有的覆盖文件不删
@@ -158,6 +175,7 @@ class ComponentHelperTests(unittest.TestCase):
         backend = FakeBackend(dpkg=(2, 'dpkg: error: dpkg frontend lock was locked by another process with pid 812'))
         with self.assertRaisesRegex(vc.Busy, '别的软件包'): vc.install(backend)
         self.assertEqual(backend.ran('dpkg', '--purge'), []); self.assertIsNone(backend.override)
+        self.assertEqual(len(backend.ran('systemctl', 'unmask', '--runtime')), 1)
 
     def test_service_that_never_gets_hfp_fails_with_status_and_journal(self):
         backend = FakeBackend(starts=False)
