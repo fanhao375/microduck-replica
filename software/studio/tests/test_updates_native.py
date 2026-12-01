@@ -380,10 +380,79 @@ class NativeHttp(unittest.IsolatedAsyncioTestCase):
                 return json.loads(connection.recv(8192))
         with (self.updates.marker.parent / 'motion.lock').open('wb') as gate:
             fcntl.flock(gate, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            self.assertFalse((await asyncio.to_thread(ask, 'readiness'))['ready'])
             self.assertTrue((await asyncio.to_thread(ask, 'maintenance-readiness'))['ready'])
             self.servo.state = 'open'
             self.assertFalse((await asyncio.to_thread(ask, 'maintenance-readiness'))['ready'])
+
+    @unittest.skipUnless(os.name == 'posix', 'Linux advisory motion lock')
+    async def test_readiness_answers_whoever_already_holds_the_motion_lock(self):
+        """软件升级服务（updater/control.py 的 begin_mutation）和配套驱动小助手（lock_all）都是先写标记、
+        先独占 motion.lock，再来问空不空闲。锁是它们自己的：算成「别人在忙」，网页上什么都装不上
+        （2026.11.27–2026.12.1 的问题）。"""
+        import fcntl
+        snapshot = self.updates.readiness_snapshot
+        await self.updates.stop_readiness()
+        self.updates.readiness = Path(self.tmp.name) / 'holder-ready.sock'
+        self.updates.marker = Path(self.tmp.name) / 'holder-installing'
+        await self.updates.start_readiness(snapshot)
+        def ask(request):
+            with socket.socket(socket.AF_UNIX) as connection:
+                connection.settimeout(2)
+                connection.connect(str(self.updates.readiness))
+                connection.sendall(json.dumps(request).encode() + b'\n')
+                return json.loads(connection.recv(8192))
+        self.updates.marker.write_text('job-1', encoding='utf-8')
+        with (self.updates.marker.parent / 'motion.lock').open('wb') as gate:
+            fcntl.flock(gate, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.assertTrue(self.updates.motion_locked(), 'the fixture really holds the lock Studio sees')
+            self.assertEqual(await asyncio.to_thread(ask, {'op': 'software-readiness'}), {'ready': True})
+            self.assertEqual(await asyncio.to_thread(ask, {'op': 'readiness'}), {'ready': True})
+            # 别的拒绝理由照旧：舵机会话挡配套驱动，不挡软件更新；主程序更新进行中两样都挡
+            self.servo.state = 'open'
+            self.assertEqual(await asyncio.to_thread(ask, {'op': 'software-readiness'}), {'ready': True})
+            self.assertFalse((await asyncio.to_thread(ask, {'op': 'readiness'}))['ready'])
+            self.servo.state = 'closed'
+            self.native.update(active=True, phase='guarded')
+            self.assertFalse((await asyncio.to_thread(ask, {'op': 'software-readiness'}))['ready'])
+            self.assertFalse((await asyncio.to_thread(ask, {'op': 'readiness'}))['ready'])
+            self.native.update(active=False, phase='idle')
+
+    @unittest.skipUnless(os.name == 'posix', 'Linux advisory motion lock')
+    async def test_the_real_software_updater_preflight_passes_while_it_holds_its_own_gate(self):
+        """用卡上升级服务的真代码走一遍装前检查：先写标记、独占 motion.lock（和它的 begin_mutation 一样），
+        再调它的 preflight 来问这个真的中控。"""
+        import fcntl, importlib.util, sys, types
+        updater = Path(__file__).resolve().parents[2] / 'updater'
+        saved = {name: sys.modules.get(name) for name in ('package', 'health')}
+        sys.path.insert(0, str(updater))
+        try:
+            sys.modules['health'] = types.SimpleNamespace(identities=lambda: {})
+            spec = importlib.util.spec_from_file_location('updater_control_under_test', updater / 'control.py')
+            control = importlib.util.module_from_spec(spec); spec.loader.exec_module(control)
+        finally:
+            sys.path.remove(str(updater))
+        def restore():
+            for name, module in saved.items():
+                if module is None: sys.modules.pop(name, None)
+                else: sys.modules[name] = module
+        self.addCleanup(restore)
+        snapshot = self.updates.readiness_snapshot
+        await self.updates.stop_readiness()
+        self.updates.readiness = Path(self.tmp.name) / 'updater-ready.sock'
+        self.updates.marker = Path(self.tmp.name) / 'updater-installing'
+        await self.updates.start_readiness(snapshot)
+        control.require_model_idle = lambda robot: None       # 鸭子已卸力、模型没接管
+        config = {'studio_socket': str(self.updates.readiness), 'robot_socket': str(Path(self.tmp.name) / 'no-robot.sock'),
+                  'state_dir': self.tmp.name, 'marker': str(self.updates.marker)}
+        self.updates.marker.write_text('job-1', encoding='utf-8')
+        (self.updates.marker.parent / 'motion.lock').touch()
+        descriptor = os.open(self.updates.marker.parent / 'motion.lock', os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0))
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            await asyncio.to_thread(control.preflight, config)
+        finally:
+            os.close(descriptor)
+        self.assertTrue((self.updates.marker.parent / 'protected-services.json').is_file())
 
 
 if __name__=='__main__':unittest.main()

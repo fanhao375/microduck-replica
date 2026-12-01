@@ -230,11 +230,12 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         # The software updater writes its own marker before this query, so the plain
         # query must not count it or no install can ever pass preflight. Native updates
         # check that marker themselves as root; native recovery still counts it here.
-        # Shutdown already holds the motion lock when it asks, so that one query
-        # sets ignore_motion_lock. Any other holder still blocks this check.
+        # 来问的每一方（软件升级服务、配套驱动小助手、关机 / 重启）都是自己先独占了运动锁再来问的，
+        # 所以运动锁不能算成「别人在忙」：算进去，谁都过不了自己的装前检查——2026.11.27 到 2026.12.1
+        # 就是这样，网页上的软件更新、退回旧版、装配套驱动全被拒。ignore_motion_lock 只为兼容
+        # 「maintenance-readiness」这个问法留着，不再有区别。
         guarded=((native_transaction is not None and updates.marker.exists())
-                 or (native.get('active') is True and not own_prepared)
-                 or (not ignore_motion_lock and bool(getattr(updates,'motion_locked',None) and updates.motion_locked())))
+                 or (native.get('active') is True and not own_prepared))
         if guarded or busy:
             return {'ready':False,'error':'另一项更新或控制指令正在执行，请稍后重试'}
         if software:
