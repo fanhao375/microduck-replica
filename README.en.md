@@ -133,7 +133,7 @@ As of **2026-10-25**, **the Feetech replica, first-use workflow and robot motion
 <!-- Keep one row each for the current software and disk image. Put full release notes in the history, newest first. -->
 | Date | ZERO 3W release | When to use it |
 |---|---|---|
-| 2026-12-01 | [Stable software 2026.12.1](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.1) | Update an existing card in Studio. A Bluetooth headset can now be the duck's microphone: pair it and run the echo self-test on the new Microphone page; the Bluetooth capture component installs itself after the update (no network needed), and the duck falls back to the onboard microphone when the headset drops. External microphones on J2 and J9 can be selected separately. Includes everything up to 11.30. [Motion plaza](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
+| 2026-12-02 | [Stable software 2026.12.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2) | Update an existing card in Studio. Fixes every software update, rollback and companion-driver install being refused from the web page since 2026.11.27. **A card already on 2026.11.27 through 2026.12.1 cannot install this from the page; follow the one-time manual step on the release page first.** Includes the Bluetooth headset microphone from 12.1 and everything before it. [Motion plaza](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
 | 2026-11-04 | [Disk image 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | Flash a new SD card. The release page lists the preinstalled software version and image checksum. [Flashing guide (Chinese)](docs/更新说明-20261104.md) |
 
 <details>
