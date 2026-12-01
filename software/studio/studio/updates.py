@@ -75,7 +75,7 @@ class Updates:
         try: ok,code,detail=await asyncio.to_thread(self.native_call,'Studio','status',timeout=10)
         except Exception: ok,code,detail=False,'unavailable',None
         fields=('active','phase','transaction_id','available','installed_sha256','target_sha256','running_verified','mode','reason',
-                'bundle_schema','bundle_current','components','restorable')
+                'bundle_schema','bundle_current','components','restorable','direct_upgrade')
         value={key:detail[key] for key in fields if isinstance(detail,dict) and key in detail} if ok else dict(persisted)
         if persisted.get('active') is True:
             value['active']=True

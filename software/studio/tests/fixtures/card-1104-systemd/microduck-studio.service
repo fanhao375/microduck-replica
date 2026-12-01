@@ -1,0 +1,22 @@
+[Unit]
+Description=Microduck Studio
+After=network.target microduck-update-control.service
+[Service]
+User=radxa
+Group=radxa
+RuntimeDirectory=microduck-studio
+RuntimeDirectoryMode=0700
+StateDirectory=microduck-studio
+StateDirectoryMode=0700
+LogsDirectory=microduck-studio
+LogsDirectoryMode=0750
+WorkingDirectory=/opt/microduck/software/current/studio
+ExecStart=/usr/bin/python3 -I run.py --listen 0.0.0.0:8000 --state-dir /var/lib/microduck-studio --log-dir /var/log/microduck-studio
+Restart=on-failure
+RestartSec=3
+Nice=10
+CPUWeight=20
+CPUQuota=60%
+MemoryMax=300M
+[Install]
+WantedBy=multi-user.target

@@ -241,12 +241,25 @@ def servo_orphan_view(servo):
 
 
 def control_features(rd):
-    """Control RPCs are introduced at IPC52 (laser) and IPC60 (autonomous)."""
+    """追激光 / 自主模式能不能用。
+
+    官方 v0.23 主程序（legacy_bus is False）：按接口版本判断，IPC52 起有追激光、IPC60 起有自主模式（不变）。
+    复刻主程序（legacy_bus is True，走 busStatus）：接口版本号和官方不是一回事，按 busStatus 自己上报的
+    control_features 判断；没有这个字段（control.48 及以前）两项都没有。还没探测完（None）也都当没有。
+    """
     hello = getattr(getattr(rd, "hello", None), "value", None)
     version = hello.get("api_version") if isinstance(hello, dict) else None
     known = rd.present is True and isinstance(version, int) and not isinstance(version, bool)
-    return {"autonomous": bool(known and version >= 60),
-            "laser_track": bool(known and version >= 52)}
+    legacy_bus = getattr(rd, "legacy_bus", None)
+    if legacy_bus is False:
+        return {"autonomous": bool(known and version >= 60),
+                "laser_track": bool(known and version >= 52)}
+    bus = getattr(getattr(rd, "bus", None), "value", None)
+    reported = bus.get("control_features") if legacy_bus is True and known and isinstance(bus, dict) else None
+    if not isinstance(reported, dict):
+        reported = {}
+    return {"autonomous": reported.get("autonomous") is True,
+            "laser_track": reported.get("laser_track") is True}
 
 
 def autonomy_of(present, st, supported=False):

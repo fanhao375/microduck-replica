@@ -129,6 +129,15 @@ class TestPadModeBindings(unittest.TestCase):
                     self.ops.handle({"op": mode}, conn="c1")
         self.assertFalse(any(method in ("robot.laserTrack", "robot.autonomous") for method, _ in self.robot.calls))
 
+    def test_laser_on_autonomous_off_sends_only_laser(self):
+        # 复刻 control.60 上报的能力：追激光有、自主模式没有
+        self.ops.feed_robot({**_robot_view(self.now), "control_features": {"laser_track": True, "autonomous": False}})
+        self.ops.handle({"op": "laser_track"}, by="test", conn="c1")
+        self.assertIn(("robot.laserTrack", {"active": True}), self.robot.calls)
+        with self.assertRaises(Refused):
+            self.ops.handle({"op": "autonomous"}, conn="c1")
+        self.assertFalse(any(method == "robot.autonomous" for method, _ in self.robot.calls))
+
     def test_recording_session_blocks_mode_switches(self):
         self.ops._tick_stop.set()
         self.ops._tick_evt.set()
