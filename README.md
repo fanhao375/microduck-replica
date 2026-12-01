@@ -133,7 +133,7 @@
 <!-- 首页各保留一行当前软件和烧卡镜像，完整版本说明按日期倒序写入历史更新。 -->
 | 日期 | ZERO 3W 版本 | 用途 |
 |---|---|---|
-| 2026-12-02 | [正式软件 2026.12.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2) | 已有卡在 Studio 里检查更新。修复 2026.11.27 起网页上的软件更新、退回旧版和配套驱动安装全部被拒的问题。**已经装了 2026.11.27 到 2026.12.1 的卡，网页上装不了这一版，要先按发布页的说明手动处理一次。** 含 12.1 的蓝牙耳机麦克风及以前的全部内容。[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
+| 2026-12-03 | [正式软件 2026.12.3](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3) | 已有卡在 Studio 里检查更新。新增追激光：鸭子的头和腿跟着地上的红色激光点走，需要摄像头，并在「设置 → 配套驱动更新」里另装新版主程序、手柄和摄像头程序（可选，装完可恢复旧的，**没有在真鸭子上验证过**）。不装新驱动照常使用。还停在 2026.11.27 到 2026.12.1 的卡，先按 [2026.12.2 的说明](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2) 手动处理一次。[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
 | 2026-11-04 | [烧卡镜像 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 给新 SD 卡安装系统。发布页列出当前预装的软件版本和镜像校验值。[烧录说明](docs/更新说明-20261104.md) |
 
 <details>
