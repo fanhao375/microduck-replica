@@ -39860,6 +39860,267 @@
           "included_in_formal_release": false,
           "replica_integration": "not_integrated",
           "checked_at_utc": "2026-12-01T02:44:43.208Z"
+        },
+        {
+          "number": 634,
+          "repository": "pollen-robotics/microduck",
+          "title": "autod: laser and soccer stop at an edge",
+          "url": "https://github.com/pollen-robotics/microduck/pull/634",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "Nixxx19",
+          "author_association": "CONTRIBUTOR",
+          "head_repository": "Nixxx19/microduck",
+          "head_branch": "hands-off-stops-at-an-edge",
+          "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "base_sha": "1f24c194a72783e678b92df03f457db601e51544",
+          "base_branch": "main",
+          "actual_merge_base": "1f24c194a72783e678b92df03f457db601e51544",
+          "merge_commit_sha": null,
+          "merge_commit_note": "Open PR API may expose a provisional merge commit; not recorded as an actual merge.",
+          "source_version": "0.23.1",
+          "api_version": 70,
+          "source_committed_at_utc": "2026-12-01T07:37:10Z",
+          "source_committed_at_jst": "2026-12-01T16:37:10+09:00",
+          "commit_count": 6,
+          "changed_file_count": 10,
+          "additions": 1588,
+          "deletions": 69,
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/1f24c194a72783e678b92df03f457db601e51544...eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "classification": "New open unmerged stacked proposal onPR600/c28; onlylastcommit/3files are new. Autonomous-controller edge hand-back,not formalrelease/mainmerge,robotd-widefallprevention or replica integration.",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "replica_integration": "not_integrated",
+          "priority": "High ToF/autonomous boundary review before any adoption; no automatic local runtime change.",
+          "impact": {
+            "HD1910": "High reference/adoption priority for autonomous edge behavior,but no Feetech servo gain,braking,geometry,beak-offset or original-card compatibility validation. Local autonomy/laser/soccer remain disabled/restricted.",
+            "camera": "Laser/soccer switches are disabled/released on a detected edge; no ISP,detector model,frame timing or preview acceptance change. Off retry0.5s is not a measured camera/actuation stop deadline.",
+            "ToF": "High: builds on pending600 below-floor classification; newBrainconsumer interrupts its ownlaser/ball state for drop_m<0.15m and nearby rememberededge. Confirmedhazardsstill1.5s,edge memory60s; blind/no-return/reflective cases and geometry assumptions remain. Not robotd-wide fall prevention.",
+            "model_management": "No model weights,slot,detector layout or protocol field change; API70 blob equals parent600/main. Separatepending632/630 API70 contracts remain distinct.",
+            "training": "No training/checkpoint/dataset change. Eight new source regression functions and author table simulation report are not tracker test execution or final-source/physical acceptance.",
+            "motion": "High beforeadoption: endsautod-ownedlaser/ballgame,turnsaway,blocksrestart nearrememberededge,laser30s cooldown plus0.6m hysteresis. Externalpad soccer explicitlyyields/noedge gate;3s release grace and actualswitch acknowledgment need combined validation. Doesnotmodify632zero-commandownership.",
+            "sound": "No new sounds,chorale or audio pipeline. Existingturn/quack cues from obstacle gate reused,not new sound acceptance."
+          },
+          "checked_at_utc": "2026-12-01T07:57:18.328Z",
+          "checked_at_jst": "2026-12-01T16:57:18.328000+09:00",
+          "tests_executed_by_tracker": false,
+          "robot_connected": false,
+          "package_bytes_downloaded": false,
+          "image_built_or_published_by_tracker": false,
+          "created_at": "2026-12-01T07:37:23Z",
+          "created_at_jst": "2026-12-01T16:37:23+09:00",
+          "updated_at": "2026-12-01T07:37:23Z",
+          "updated_at_jst": "2026-12-01T16:37:23+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null,
+          "source_comparison": {
+            "from_main": {
+              "from_sha": "1f24c194a72783e678b92df03f457db601e51544",
+              "to_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "actual_merge_base": "1f24c194a72783e678b92df03f457db601e51544",
+              "ahead_by": 6,
+              "behind_by": 0,
+              "file_count": 10,
+              "additions": 1588,
+              "deletions": 69
+            },
+            "own_increment": {
+              "from_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+              "to_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "actual_merge_base": "c28a395ff9fcff1b3640a362191e459fe862f269",
+              "ahead_by": 1,
+              "behind_by": 0,
+              "file_count": 3,
+              "additions": 296,
+              "deletions": 15,
+              "fixed_url": "https://github.com/pollen-robotics/microduck/compare/c28a395ff9fcff1b3640a362191e459fe862f269...eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "files": [
+                {
+                  "path": "autod/src/brain.rs",
+                  "git_blob_sha": "96ba215f1e5809b674f1120eb73ddba705e780bb",
+                  "additions": 264,
+                  "deletions": 4
+                },
+                {
+                  "path": "autod/src/main.rs",
+                  "git_blob_sha": "4febad9fb69bdbcd8e47ed3c1a24e96a797818d2",
+                  "additions": 21,
+                  "deletions": 5
+                },
+                {
+                  "path": "docs/design/autonomous.md",
+                  "git_blob_sha": "e6751e9ab54c255c43cf73788d5ea38fb5095781",
+                  "additions": 11,
+                  "deletions": 6
+                }
+              ]
+            },
+            "dependency": {
+              "number": 600,
+              "head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+              "state": "open",
+              "merged": false,
+              "inherited_commit_count": 5
+            },
+            "same_protocol_blob_as_parent": true,
+            "protocol_git_blob_sha": "a5b17c0688941e8103a5e97b0482278896dbb791"
+          },
+          "fixed_sources": {
+            "autod/src/brain.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/brain.rs",
+            "autod/src/main.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/main.rs",
+            "autod/src/obstacle.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/obstacle.rs",
+            "autod/tests/fixtures/edge_approach.json": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/tests/fixtures/edge_approach.json",
+            "autod/tests/fixtures/edge_approach.py": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/tests/fixtures/edge_approach.py",
+            "docs/design/autonomous.md": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/docs/design/autonomous.md",
+            "docs/robot/cheatsheet.md": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/docs/robot/cheatsheet.md",
+            "kinematics/src/tof.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/kinematics/src/tof.rs",
+            "robotctl/src/duck.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/robotctl/src/duck.rs",
+            "robotctl/src/monitor.rs": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/robotctl/src/monitor.rs"
+          },
+          "review": {
+            "stack": "Targetmain1f24 butdirectparentc28iscurrentPR600head. WholePR6commits/10filesincludes5inheritedcommits;actualnewcommit3files+296/-15. Do not count inherited drop projection/recorded fixture as new634 work.",
+            "trigger": "Brainstop_at_edgechecksdrop_m<STOP_M(0.15mbeakgap) duringLaser/BallPlay,orlaser-on+dotwhilestanding includingSurvey/Brace. It invokesexistinggatewithpathage_sforced0;thisdoesnotmakeoldhazardsfresh:summary independently retainsconfirmedhazardsonly1.5s. Existingseen-path requirementstillapplies.",
+            "remembered_edge": "Existingedgepointmemory60s;0.45mnearradiusendslaser/ballreturnandpreventsnewball choice. Laseruses0.45->0.6mhysteresis,and30sedgecooldownafterchase. Ballusesexisting180sretry. Turnawayisnotinstantaneousbraking/hardwaresafetyproof.",
+            "ownership_and_retry": "Autodmainasksitssoccer offevenifjust-startedgamehasnotyetappearedinstate;records3sreleasegracetopreventstaleonframebeingmistakenforpadgame. Laser-offretry0.5sversusnormal3s. ActualRPCack/latencyandgenuinenewpadgamewithinreleasewindowarenotvalidatedhere.",
+            "exclusions": "Wallsnotnewlyblocked;seatedNapnotforcedintoedge-turn. Externalpad-startedsoccerkeepsstand-aside/continuepath,so explicitlynoedgeprotectionthere. No robotdinterlock,followmoduleorarbitrationchange;separate632zero-commandriskand630offlineopt-outriskremainopen.",
+            "source_evidence": {
+              "autod/src/brain.rs": {
+                "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/brain.rs",
+                "git_blob_sha": "96ba215f1e5809b674f1120eb73ddba705e780bb",
+                "raw_sha256": "3a2c02b1971c174a7e73ed7aec0db32e25bce052daacc86a7c6edecccbb18c82",
+                "byte_length": 140315,
+                "reviewed_line_ranges": [
+                  [
+                    240,
+                    290
+                  ],
+                  [
+                    618,
+                    665
+                  ],
+                  [
+                    900,
+                    920
+                  ],
+                  [
+                    1036,
+                    1050
+                  ],
+                  [
+                    1681,
+                    1741
+                  ],
+                  [
+                    1856,
+                    1916
+                  ]
+                ]
+              },
+              "autod/src/main.rs": {
+                "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/main.rs",
+                "git_blob_sha": "4febad9fb69bdbcd8e47ed3c1a24e96a797818d2",
+                "raw_sha256": "b03879e5927e52f5bfeaf363088facf4749d4bc70822019c14c7a7aaec973731",
+                "byte_length": 51436,
+                "reviewed_line_ranges": [
+                  [
+                    91,
+                    98
+                  ],
+                  [
+                    773,
+                    780
+                  ],
+                  [
+                    909,
+                    924
+                  ],
+                  [
+                    1066,
+                    1100
+                  ]
+                ]
+              },
+              "autod/src/obstacle.rs": {
+                "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/obstacle.rs",
+                "git_blob_sha": "d4d351f7bf6e26145cce488dd51cffa5140c8b83",
+                "raw_sha256": "d63afa0fe9e375b25a5f8577a79d4bc3bd4b632df2dccdb5def69e412bc3c75d",
+                "byte_length": 42151,
+                "reviewed_line_ranges": [
+                  [
+                    30,
+                    62
+                  ],
+                  [
+                    385,
+                    433
+                  ]
+                ]
+              },
+              "duck-ipc-proto/src/lib.rs": {
+                "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/duck-ipc-proto/src/lib.rs",
+                "git_blob_sha": "a5b17c0688941e8103a5e97b0482278896dbb791",
+                "raw_sha256": "c7cc35bc59c1ea2e6b2c3c514dd3759de3f52af554238e08752cfd48fdaebd6e",
+                "byte_length": 438757,
+                "reviewed_line_ranges": []
+              }
+            },
+            "added_test_functions": [
+              "a_drop_ends_the_chase_and_the_ball_game",
+              "the_laser_comes_back_only_well_clear_of_an_edge",
+              "a_seated_duck_is_not_stopped_at_an_edge",
+              "a_wall_does_not_end_the_chase_or_the_ball_game",
+              "a_drop_ends_the_ball_game_however_old_the_look_ahead",
+              "a_game_that_comes_back_near_an_edge_ends",
+              "a_dot_past_an_edge_stops_a_surveying_duck",
+              "no_ball_game_next_to_an_edge"
+            ],
+            "added_test_function_count": 8,
+            "test_scope": "Source-only regression coverage forchase/ballstop,hysteresis,seated/wall,oldpathage,returnnear,Surveyandball-startguard. Not executed bytracker.",
+            "inherited_limitations": "Depends on600 drop classification andgeometry;no-return255andreflectivefloorscannotbeclaimedcovered. No physicalsensor/brakingorHD1910acceptance;3shand-backwindowandotherproducercompositionrequireadoptionreview."
+          },
+          "author_report": {
+            "source": "PRbodyonly,notindependentlyreproduced.",
+            "simulation": "Duck-simtableballruns,4percomparisonconfigurationasreported;closestedgegap7cm->17cm,timewithin20cmfromupto18%->1%.",
+            "exact_reported_run_source_sha": null,
+            "seed_commands_logs_or_metric_definition_provided": false,
+            "claim_scope": "No source-pinned execution log or full metric definition supplied; do not label as verified finaleea634run,whole600+634safetyproof or physicalrobot result.",
+            "physical_robot_acceptance": false,
+            "tracker_reran": false
+          },
+          "current_head_checks": [
+            {
+              "name": "board",
+              "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "status": "completed",
+              "conclusion": "success",
+              "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478130283"
+            },
+            {
+              "name": "coverage",
+              "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "status": "completed",
+              "conclusion": "success",
+              "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478130279"
+            },
+            {
+              "name": "check",
+              "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+              "status": "completed",
+              "conclusion": "success",
+              "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478129856"
+            }
+          ],
+          "check_scope": "Check/coverage/board check-run metadata onhead eea reports success. Actualjobcheckout logs andtestcounts notverified;boardisnotphysicalrobot test. No trackerexecution.",
+          "development_release": {
+            "matching_development_release_observed": false,
+            "matching_git_tag_observed": false,
+            "package_bytes_downloaded": false,
+            "scope": "Allobserveddevtag/releaseinventoriesunchanged,noactualtagat634head;notnewdevpackageorimagepublication."
+          }
         }
       ],
       "previous_stable_releases": [
@@ -63940,12 +64201,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-01T06:56:17.558Z",
+  "checked_at_utc": "2026-12-01T07:57:18.328Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-01T02:44:43.208Z",
-    "source_snapshot_utc": "2026-12-01T06:56:17.558Z",
-    "source_snapshot_jst": "2026-12-01T15:56:17.558000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-01T07:06:21.697472Z",
+    "previous_substantive_review_utc": "2026-12-01T06:56:17.558Z",
+    "source_snapshot_utc": "2026-12-01T07:57:18.328Z",
+    "source_snapshot_jst": "2026-12-01T16:57:18.328000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-01T08:05:59.613060Z",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
@@ -63954,13 +64215,12 @@
     "main_api_version": 70,
     "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
     "stable_release_assets_changed": false,
-    "new_pull_requests": {},
-    "updated_pull_requests": {
+    "new_pull_requests": {
       "pollen-robotics/microduck": [
-        630,
-        632
+        634
       ]
     },
+    "updated_pull_requests": {},
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
     "new_development_releases": [],
@@ -63983,9 +64243,18 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "Two new contributor concerns at unchanged unmerged sources:630/2925 ownerauto-offBUSY onhawkbitactivating/retry withpairedOS165/bcca;632/cb23 followcanoverwrite earlierzero laser/soccerdrive andsoccerneutralhead becausenonzeroisusedasownership. Sourcebranchblobs/commitsread;reference systemdv258/781d9mapsauto-restart->activating,notinstalledOSversionproof. Latestcomments7303500723/06:58:39Z and7303501263/06:58:41Zrecordedwithbodyhashes. Firstcontributorsaystestingbutnorepro/log/versionprovided,secondcodereading;trackerstaticanalysisonly,noreproduction/fix/maintaineracceptance. Priorityhighbeforeadoption;followdefaultoff,laterskill/mode/safetygatesretained,localautonomyrestrictionsunchanged. All4defaultheads,stable0.23.1/API68,main1f24/API70,43activedevtags/50retired,models/toolmain,OSmain7454/formal1.4.2/channelsand3articleblogunchanged. Onlytrackingdocs;no tests/builds/packages/models/robot/preview/services/production/migrationchanges.",
+    "notes": "NewunmergedPR634/Nixxx19/eea,created07:37:23Z,source07:37:10Z,directparentPR600/c28. Whole6commits/10files+1588/-69;onlynew1commit/3files+296/-15,8newsource-regressionfunctionsnotrun. Autod-ownedlaser/ballstopforconfirmedbeakdropgap<0.15m,rememberededge60s/0.45m,laser0.6mhysteresis/30scooldown,existingball180sretry;source-onlyoldpathageoverridewithhazardsstill1.5s. Offswitchretry0.5snotbrakingdeadline;3sreleasegracehandlesstalestatebutnewpadgameownershipwindowunverified. Externalpad-soccer/walls/seatsexcluded;notrobotdglobalToFinterlockanddoesnotfixpending632followzeroownershipor630offlineopt-out. Authors4perconfigtableballsim7->17cm/<=18%->1%reportunboundtorunSHA/logs/seed/metricdefinition,nofinal-sourceorphysicalacceptanceclaim. Check/coverage/boardmetadatahead eeasuccessonly,nocheckoutlog/testcountverification. API70blobidenticalparent,noweights/protocol/developmentpackage/imagechange. PreserveuserFFcd3212026.12.2publicationnavigation. All4defaultheads/stabledaemon0.23.1/main1f24,43active50retiredtags,models/toolmain,OS1.4.2/main7454/channels/blogunchanged;630/632latesttimestampsmatchalreadyarchivedreviews. Trackeronlydocs,no tests/builds/models/packages/robot/preview/services/production/migrationchanges.",
     "new_os_development_proposal": null,
-    "new_pending_runtime_proposal": null,
+    "new_pending_runtime_proposal": {
+      "number": 634,
+      "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+      "parent_pr": 600,
+      "parent_head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+      "own_commit_count": 1,
+      "own_file_count": 3,
+      "api_version": 70,
+      "classification": "New open unmerged stacked proposal onPR600/c28; onlylastcommit/3files are new. Autonomous-controller edge hand-back,not formalrelease/mainmerge,robotd-widefallprevention or replica integration."
+    },
     "new_associated_community_model": null,
     "new_media_diagnostic_followup": null,
     "updated_os_development_proposal": null,
@@ -63993,24 +64262,7 @@
     "new_official_detector_model": null,
     "new_os_merged_pull_requests": [],
     "new_os_main_change": null,
-    "new_source_review_followups": [
-      {
-        "number": 630,
-        "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
-        "comment_id": 7303500723,
-        "comment_url": "https://github.com/pollen-robotics/microduck/pull/630#issuecomment-7303500723",
-        "static_finding": "set(auto_updates=false) calls active(HAWKBIT_UNIT),which matches ActiveState activating. PairedOS165 oneshot has Restart=on-failure/RestartSec=10min; network enroll/poll errors retry beforetheactualinstallflock. Itsauto-off path separately takesflock andcreatesmanualmarker. This daemon precheck can therefore prevent reaching the lock-protected localopt-out whileonlypoll/retryisunderway.",
-        "priority": "High correctness review before any combined/local adoption; documentation only."
-      },
-      {
-        "number": 632,
-        "head_sha": "cb23a30844b5d7f58088996901fda10937c85941",
-        "comment_id": 7303501263,
-        "comment_url": "https://github.com/pollen-robotics/microduck/pull/632#issuecomment-7303501263",
-        "static_finding": "mainapplieslaserthenSoccerthenfollow. EveryproducerprioritycheckrequirestwistagefreshANDanynonzeroaxis;laserwalk_toreturnsSomezeroinside stop_m,soccerplanreturnsSomezeroatliningup/ready. Those earlierwritesresetagebutstillfailnonzero,so validfollowdrivecanoverwrite snapshot. Soccerreadyalso requestsSome[0;4]head,whichfailsabs>1e-3andcanbereplacedindependently.",
-        "priority": "High correctness review before any combined/local adoption; documentation only."
-      }
-    ]
+    "new_source_review_followups": []
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -74413,6 +74665,286 @@
       "default_heads_releases_models_unchanged": true,
       "tests_executed_by_tracker": false,
       "replica_integration": "not_integrated"
+    },
+    {
+      "record": "Preserved preceding latest_review before stacked edge-stop proposal634",
+      "source_snapshot_utc": "2026-12-01T06:56:17.558Z",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-12-01T02:44:43.208Z",
+        "source_snapshot_utc": "2026-12-01T06:56:17.558Z",
+        "source_snapshot_jst": "2026-12-01T15:56:17.558000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-12-01T07:06:21.697472Z",
+        "default_branch_changes": false,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 70,
+        "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
+        "stable_release_assets_changed": false,
+        "new_pull_requests": {},
+        "updated_pull_requests": {
+          "pollen-robotics/microduck": [
+            630,
+            632
+          ]
+        },
+        "previous_tracked_prs_merged": false,
+        "merged_previously_tracked_pull_requests": {},
+        "new_development_releases": [],
+        "moved_development_tags": [],
+        "retired_development_tags": [],
+        "new_documentation_proposal": null,
+        "new_runtime_capabilities": false,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": false,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "Two new contributor concerns at unchanged unmerged sources:630/2925 ownerauto-offBUSY onhawkbitactivating/retry withpairedOS165/bcca;632/cb23 followcanoverwrite earlierzero laser/soccerdrive andsoccerneutralhead becausenonzeroisusedasownership. Sourcebranchblobs/commitsread;reference systemdv258/781d9mapsauto-restart->activating,notinstalledOSversionproof. Latestcomments7303500723/06:58:39Z and7303501263/06:58:41Zrecordedwithbodyhashes. Firstcontributorsaystestingbutnorepro/log/versionprovided,secondcodereading;trackerstaticanalysisonly,noreproduction/fix/maintaineracceptance. Priorityhighbeforeadoption;followdefaultoff,laterskill/mode/safetygatesretained,localautonomyrestrictionsunchanged. All4defaultheads,stable0.23.1/API68,main1f24/API70,43activedevtags/50retired,models/toolmain,OSmain7454/formal1.4.2/channelsand3articleblogunchanged. Onlytrackingdocs;no tests/builds/packages/models/robot/preview/services/production/migrationchanges.",
+        "new_os_development_proposal": null,
+        "new_pending_runtime_proposal": null,
+        "new_associated_community_model": null,
+        "new_media_diagnostic_followup": null,
+        "updated_os_development_proposal": null,
+        "new_related_merged_pull_requests": [],
+        "new_official_detector_model": null,
+        "new_os_merged_pull_requests": [],
+        "new_os_main_change": null,
+        "new_source_review_followups": [
+          {
+            "number": 630,
+            "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+            "comment_id": 7303500723,
+            "comment_url": "https://github.com/pollen-robotics/microduck/pull/630#issuecomment-7303500723",
+            "static_finding": "set(auto_updates=false) calls active(HAWKBIT_UNIT),which matches ActiveState activating. PairedOS165 oneshot has Restart=on-failure/RestartSec=10min; network enroll/poll errors retry beforetheactualinstallflock. Itsauto-off path separately takesflock andcreatesmanualmarker. This daemon precheck can therefore prevent reaching the lock-protected localopt-out whileonlypoll/retryisunderway.",
+            "priority": "High correctness review before any combined/local adoption; documentation only."
+          },
+          {
+            "number": 632,
+            "head_sha": "cb23a30844b5d7f58088996901fda10937c85941",
+            "comment_id": 7303501263,
+            "comment_url": "https://github.com/pollen-robotics/microduck/pull/632#issuecomment-7303501263",
+            "static_finding": "mainapplieslaserthenSoccerthenfollow. EveryproducerprioritycheckrequirestwistagefreshANDanynonzeroaxis;laserwalk_toreturnsSomezeroinside stop_m,soccerplanreturnsSomezeroatliningup/ready. Those earlierwritesresetagebutstillfailnonzero,so validfollowdrivecanoverwrite snapshot. Soccerreadyalso requestsSome[0;4]head,whichfailsabs>1e-3andcanbereplacedindependently.",
+            "priority": "High correctness review before any combined/local adoption; documentation only."
+          }
+        ]
+      }
+    },
+    {
+      "record": "Newpending634stackedon600,autod-ownedlaser/socceredgehandback",
+      "checked_at_utc": "2026-12-01T07:57:18.328Z",
+      "checked_at_jst": "2026-12-01T16:57:18.328000+09:00",
+      "number": 634,
+      "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+      "parent_head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+      "source_comparison": {
+        "from_main": {
+          "from_sha": "1f24c194a72783e678b92df03f457db601e51544",
+          "to_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "actual_merge_base": "1f24c194a72783e678b92df03f457db601e51544",
+          "ahead_by": 6,
+          "behind_by": 0,
+          "file_count": 10,
+          "additions": 1588,
+          "deletions": 69
+        },
+        "own_increment": {
+          "from_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+          "to_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "actual_merge_base": "c28a395ff9fcff1b3640a362191e459fe862f269",
+          "ahead_by": 1,
+          "behind_by": 0,
+          "file_count": 3,
+          "additions": 296,
+          "deletions": 15,
+          "fixed_url": "https://github.com/pollen-robotics/microduck/compare/c28a395ff9fcff1b3640a362191e459fe862f269...eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "files": [
+            {
+              "path": "autod/src/brain.rs",
+              "git_blob_sha": "96ba215f1e5809b674f1120eb73ddba705e780bb",
+              "additions": 264,
+              "deletions": 4
+            },
+            {
+              "path": "autod/src/main.rs",
+              "git_blob_sha": "4febad9fb69bdbcd8e47ed3c1a24e96a797818d2",
+              "additions": 21,
+              "deletions": 5
+            },
+            {
+              "path": "docs/design/autonomous.md",
+              "git_blob_sha": "e6751e9ab54c255c43cf73788d5ea38fb5095781",
+              "additions": 11,
+              "deletions": 6
+            }
+          ]
+        },
+        "dependency": {
+          "number": 600,
+          "head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+          "state": "open",
+          "merged": false,
+          "inherited_commit_count": 5
+        },
+        "same_protocol_blob_as_parent": true,
+        "protocol_git_blob_sha": "a5b17c0688941e8103a5e97b0482278896dbb791"
+      },
+      "review": {
+        "stack": "Targetmain1f24 butdirectparentc28iscurrentPR600head. WholePR6commits/10filesincludes5inheritedcommits;actualnewcommit3files+296/-15. Do not count inherited drop projection/recorded fixture as new634 work.",
+        "trigger": "Brainstop_at_edgechecksdrop_m<STOP_M(0.15mbeakgap) duringLaser/BallPlay,orlaser-on+dotwhilestanding includingSurvey/Brace. It invokesexistinggatewithpathage_sforced0;thisdoesnotmakeoldhazardsfresh:summary independently retainsconfirmedhazardsonly1.5s. Existingseen-path requirementstillapplies.",
+        "remembered_edge": "Existingedgepointmemory60s;0.45mnearradiusendslaser/ballreturnandpreventsnewball choice. Laseruses0.45->0.6mhysteresis,and30sedgecooldownafterchase. Ballusesexisting180sretry. Turnawayisnotinstantaneousbraking/hardwaresafetyproof.",
+        "ownership_and_retry": "Autodmainasksitssoccer offevenifjust-startedgamehasnotyetappearedinstate;records3sreleasegracetopreventstaleonframebeingmistakenforpadgame. Laser-offretry0.5sversusnormal3s. ActualRPCack/latencyandgenuinenewpadgamewithinreleasewindowarenotvalidatedhere.",
+        "exclusions": "Wallsnotnewlyblocked;seatedNapnotforcedintoedge-turn. Externalpad-startedsoccerkeepsstand-aside/continuepath,so explicitlynoedgeprotectionthere. No robotdinterlock,followmoduleorarbitrationchange;separate632zero-commandriskand630offlineopt-outriskremainopen.",
+        "source_evidence": {
+          "autod/src/brain.rs": {
+            "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/brain.rs",
+            "git_blob_sha": "96ba215f1e5809b674f1120eb73ddba705e780bb",
+            "raw_sha256": "3a2c02b1971c174a7e73ed7aec0db32e25bce052daacc86a7c6edecccbb18c82",
+            "byte_length": 140315,
+            "reviewed_line_ranges": [
+              [
+                240,
+                290
+              ],
+              [
+                618,
+                665
+              ],
+              [
+                900,
+                920
+              ],
+              [
+                1036,
+                1050
+              ],
+              [
+                1681,
+                1741
+              ],
+              [
+                1856,
+                1916
+              ]
+            ]
+          },
+          "autod/src/main.rs": {
+            "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/main.rs",
+            "git_blob_sha": "4febad9fb69bdbcd8e47ed3c1a24e96a797818d2",
+            "raw_sha256": "b03879e5927e52f5bfeaf363088facf4749d4bc70822019c14c7a7aaec973731",
+            "byte_length": 51436,
+            "reviewed_line_ranges": [
+              [
+                91,
+                98
+              ],
+              [
+                773,
+                780
+              ],
+              [
+                909,
+                924
+              ],
+              [
+                1066,
+                1100
+              ]
+            ]
+          },
+          "autod/src/obstacle.rs": {
+            "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/autod/src/obstacle.rs",
+            "git_blob_sha": "d4d351f7bf6e26145cce488dd51cffa5140c8b83",
+            "raw_sha256": "d63afa0fe9e375b25a5f8577a79d4bc3bd4b632df2dccdb5def69e412bc3c75d",
+            "byte_length": 42151,
+            "reviewed_line_ranges": [
+              [
+                30,
+                62
+              ],
+              [
+                385,
+                433
+              ]
+            ]
+          },
+          "duck-ipc-proto/src/lib.rs": {
+            "url": "https://github.com/pollen-robotics/microduck/blob/eea4684b9c924f3580ff5fa5f8c3f2882f1ead06/duck-ipc-proto/src/lib.rs",
+            "git_blob_sha": "a5b17c0688941e8103a5e97b0482278896dbb791",
+            "raw_sha256": "c7cc35bc59c1ea2e6b2c3c514dd3759de3f52af554238e08752cfd48fdaebd6e",
+            "byte_length": 438757,
+            "reviewed_line_ranges": []
+          }
+        },
+        "added_test_functions": [
+          "a_drop_ends_the_chase_and_the_ball_game",
+          "the_laser_comes_back_only_well_clear_of_an_edge",
+          "a_seated_duck_is_not_stopped_at_an_edge",
+          "a_wall_does_not_end_the_chase_or_the_ball_game",
+          "a_drop_ends_the_ball_game_however_old_the_look_ahead",
+          "a_game_that_comes_back_near_an_edge_ends",
+          "a_dot_past_an_edge_stops_a_surveying_duck",
+          "no_ball_game_next_to_an_edge"
+        ],
+        "added_test_function_count": 8,
+        "test_scope": "Source-only regression coverage forchase/ballstop,hysteresis,seated/wall,oldpathage,returnnear,Surveyandball-startguard. Not executed bytracker.",
+        "inherited_limitations": "Depends on600 drop classification andgeometry;no-return255andreflectivefloorscannotbeclaimedcovered. No physicalsensor/brakingorHD1910acceptance;3shand-backwindowandotherproducercompositionrequireadoptionreview."
+      },
+      "author_report": {
+        "source": "PRbodyonly,notindependentlyreproduced.",
+        "simulation": "Duck-simtableballruns,4percomparisonconfigurationasreported;closestedgegap7cm->17cm,timewithin20cmfromupto18%->1%.",
+        "exact_reported_run_source_sha": null,
+        "seed_commands_logs_or_metric_definition_provided": false,
+        "claim_scope": "No source-pinned execution log or full metric definition supplied; do not label as verified finaleea634run,whole600+634safetyproof or physicalrobot result.",
+        "physical_robot_acceptance": false,
+        "tracker_reran": false
+      },
+      "current_head_checks": [
+        {
+          "name": "board",
+          "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478130283"
+        },
+        {
+          "name": "coverage",
+          "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478130279"
+        },
+        {
+          "name": "check",
+          "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck/actions/runs/46599879243/job/142478129856"
+        }
+      ],
+      "impact": {
+        "HD1910": "High reference/adoption priority for autonomous edge behavior,but no Feetech servo gain,braking,geometry,beak-offset or original-card compatibility validation. Local autonomy/laser/soccer remain disabled/restricted.",
+        "camera": "Laser/soccer switches are disabled/released on a detected edge; no ISP,detector model,frame timing or preview acceptance change. Off retry0.5s is not a measured camera/actuation stop deadline.",
+        "ToF": "High: builds on pending600 below-floor classification; newBrainconsumer interrupts its ownlaser/ball state for drop_m<0.15m and nearby rememberededge. Confirmedhazardsstill1.5s,edge memory60s; blind/no-return/reflective cases and geometry assumptions remain. Not robotd-wide fall prevention.",
+        "model_management": "No model weights,slot,detector layout or protocol field change; API70 blob equals parent600/main. Separatepending632/630 API70 contracts remain distinct.",
+        "training": "No training/checkpoint/dataset change. Eight new source regression functions and author table simulation report are not tracker test execution or final-source/physical acceptance.",
+        "motion": "High beforeadoption: endsautod-ownedlaser/ballgame,turnsaway,blocksrestart nearrememberededge,laser30s cooldown plus0.6m hysteresis. Externalpad soccer explicitlyyields/noedge gate;3s release grace and actualswitch acknowledgment need combined validation. Doesnotmodify632zero-commandownership.",
+        "sound": "No new sounds,chorale or audio pipeline. Existingturn/quack cues from obstacle gate reused,not new sound acceptance."
+      },
+      "included_in_main": false,
+      "replica_integration": "not_integrated",
+      "tests_executed_by_tracker": false
     }
   ],
   "replica_public_image": {
