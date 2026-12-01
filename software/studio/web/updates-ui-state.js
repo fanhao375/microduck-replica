@@ -90,7 +90,9 @@ export function nativeMessage(native){
 export function nativeActions(data,pending=false,confirmed=false){
   const native=data?.native;
   const idle=!!native?.service_available&&!data?.busy&&!native.submitting&&!pending&&confirmed===true;
-  return {install:idle&&native.available===true&&native.supported===true&&!native.current&&!native.active&&native.restorable!==true,
+  // 有可恢复的旧配套驱动时先恢复再装；后端明说可以直接升级（已完成的 .48）时例外
+  return {install:idle&&native.available===true&&native.supported===true&&!native.current&&!native.active
+      &&(native.restorable!==true||native.direct_upgrade===true),
     recover:idle&&native.active===true,restore:idle&&native.supported===true&&native.bundle_schema==='microduck-controller-payload/1'
       &&native.restorable===true&&(native.current===true||native.phase==='completed')&&!native.active};
 }

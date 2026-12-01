@@ -58,13 +58,43 @@ class CompatibilitySafetyTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(autonomy_of(True, {"move": {"source": "padd"}})[0])
 
     def test_protocol_capabilities_distinguish_old_and_new(self):
+        # 官方 v0.23 主程序：照旧按接口版本判断
         self.rd.present = True
+        self.rd.legacy_bus = False
         for version, autonomous, laser in ((43, False, False), (52, False, True), (68, True, True)):
             self.rd.hello.set({"api_version": version})
             self.assertEqual(control_features(self.rd), {"autonomous": autonomous, "laser_track": laser})
         self.assertIs(autonomy_of(True, {}, supported=True)[0], False)
         self.rd.present = False
         self.assertFalse(any(control_features(self.rd).values()))
+
+    def test_replica_daemon_capabilities_come_from_bus_status(self):
+        self.rd.present = True
+        self.rd.legacy_bus = True
+        # control.60：接口 62，busStatus 上报追激光开、自主关
+        self.rd.hello.set({"api_version": 62})
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": False}})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": True})
+        # control.48 及以前：接口 43，没有这个字段，两项都没有（和原来一样）
+        self.rd.hello.set({"api_version": 43})
+        self.rd.bus.set({"mode": "motion"})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        # 接口版本再高也不按版本号猜
+        self.rd.hello.set({"api_version": 68})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        # 字段不是 True 就不算
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": 1, "autonomous": "yes"}})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": True}})
+        self.rd.present = False
+        self.assertFalse(any(control_features(self.rd).values()))
+
+    def test_unprobed_daemon_has_no_control_features(self):
+        self.rd.present = True
+        self.rd.legacy_bus = None
+        self.rd.hello.set({"api_version": 68})
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": True}})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
 
     def test_buffered_pre_command_state_cannot_confirm_relax(self):
         self.rd.legacy_bus = False

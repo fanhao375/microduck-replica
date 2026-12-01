@@ -56,6 +56,16 @@ const predecessor={...bundle,current:false,phase:'completed',reason:'已完成�
 assert.equal(nativeMessage(predecessor),predecessor.reason,'show the signed updater restore-first procedure');
 assert.equal(nativeActions({...stage2,native:predecessor},false,true).restore,true,'completed verified predecessor remains explicitly restorable');
 assert.equal(nativeActions({...stage2,native:predecessor},false,true).install,false,'restore the old owned bundle before installing');
+assert.equal(nativeActions({...stage2,native:{...predecessor,direct_upgrade:false}},false,true).install,false,'.47 still restores first');
+// 已完成的 .48：后端明说可以直接升级，安装按钮可点；恢复按钮照旧可点
+const completed48={...bundle,current:false,phase:'completed',direct_upgrade:true};
+assert.equal(nativeActions({...stage2,native:completed48},false,true).install,true,'completed .48 upgrades directly');
+assert.equal(nativeActions({...stage2,native:completed48},false,true).restore,true);
+assert.equal(nativeActions({...stage2,native:completed48},false,false).install,false,'explicit acknowledgement still required');
+for(const changed of [{supported:false},{active:true},{available:false},{current:true},{direct_upgrade:'true'}]){
+  assert.equal(nativeActions({...stage2,native:{...completed48,...changed}},false,true).install,false);
+}
+assert.doesNotMatch(nativeMessage(completed48),/请先恢复/);
 for(const changed of [{supported:false},{active:true},{submitting:true},{restorable:false},{service_available:false},
   {bundle_schema:'foreign'},{phase:'recovery_required'}]){
   assert.equal(nativeActions({...stage2,native:{...predecessor,...changed}},false,true).restore,false);

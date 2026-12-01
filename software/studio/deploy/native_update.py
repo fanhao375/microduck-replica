@@ -17,23 +17,43 @@ import uuid
 
 SCHEMA = 'microduck-native-update/1'
 PAYLOAD_SCHEMA = 'microduck-native-payload/1'
-REVIEWED_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
-REVIEWED_SIZE = 7275792
+# ---------------------------------------------------------------------------
+# 已冻结：新版 robotd（基于官方 daemon 0.21.1 的 replica-0211-feetech-control.60）的审核身份。
+# 取自源码提交 4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8 的定版产物
+# artifacts/runtime-0211-laser-auto-20261130/arm64-4334c533/robotd（两次从头独立编译逐字节相同，
+# 同目录 SHA256SUMS）；DEPLOYMENT_INFO 是在公版镜像的模拟环境里用这份 robotd 实跑
+# `robotd deployment-info` 的完整输出（安装核验要求输出和它整体相等，多一个字段少一个字段都不行）。
+# 以后出下一版：先把这几项换回下面的占位值（PENDING_*，DEPLOYMENT_INFO 里带「待冻结」键），
+# 打包和安装会明确拒绝，直到填成新版的真值；摘要 / 大小 / 源码提交要和 controller_bundle.py 的 ROBOTD_* 逐字一致。
+PENDING_SHA256 = '0' * 64
+PENDING_SOURCE = '0' * 40
+REVIEWED_SHA256 = '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35'
+REVIEWED_SIZE = 8493392
+SOURCE = '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'
+DEPLOYMENT_INFO = {'api_version': 62, 'build': 'replica-0211-feetech-control.60', 'experimental': True,
+                   'identity': {'built_at': None, 'revision': '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8', 'version': '0.21.1'},
+                   'model_api': 2, 'official_version': '0.21.1',
+                   'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'}
+# ---------------------------------------------------------------------------
+BUILD = 'replica-0211-feetech-control.60'
+IPC_API = 62
 LEGACY_OLD_SHA256 = 'edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16'
 LEGACY_TARGET_SHA256 = 'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063'
 LEGACY_STARTUP_SHA256 = '3dbbf1723c0315afc15fd9f28787c0cfc194622a67802adcd1f5aa397ea47422'
 LEGACY_PUBLISHED_SHA256 = '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00'
-SUPPORTED_SHA256 = (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)
+# control.48：公版 1104 镜像出厂就是它，也是 2026.12.1 及以前的审核目标；现在是可以直接升级的前一版
+LEGACY_CONTROL48_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
+SUPPORTED_SHA256 = (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256,
+                    LEGACY_CONTROL48_SHA256)
 PREDECESSOR_IPC_API = {LEGACY_OLD_SHA256: 40, LEGACY_TARGET_SHA256: 40, LEGACY_STARTUP_SHA256: 41,
-                       LEGACY_PUBLISHED_SHA256: 42}
+                       LEGACY_PUBLISHED_SHA256: 42, LEGACY_CONTROL48_SHA256: 43}
 LEGACY_TRANSACTIONS = {(LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256): '.45',
                        (LEGACY_OLD_SHA256, LEGACY_STARTUP_SHA256): '.46',
                        (LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256): '.46',
                        **{(old, LEGACY_PUBLISHED_SHA256): '.47' for old in
-                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256)}}
-SOURCE = 'eecac1878136d3188370a5f6460b7d0521cf845d'
-BUILD = 'replica-imu-verify-control.48'
-IPC_API = 43
+                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256)},
+                       **{(old, LEGACY_CONTROL48_SHA256): '.48' for old in
+                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)}}
 TARGET = '/opt/robot/feetech-ft5-r5/robotd'
 CONFIG = '/etc/robot/feetech-ft5/robotd.toml'
 CALIB = '/etc/robot/feetech-ft5/hd1910-calibration.toml'
@@ -64,14 +84,28 @@ def is_aarch64(data):
             and data[16:18] in (b'\x02\x00',b'\x03\x00') and data[18:20] == b'\xb7\x00')
 
 
+def pending_pins():
+    """待冻结块里还是占位值的常量名；不为空时不能打包，也不能当成审核过的程序安装。"""
+    names = [name for name, value, placeholder in (
+        ('REVIEWED_SHA256', REVIEWED_SHA256, PENDING_SHA256), ('REVIEWED_SIZE', REVIEWED_SIZE, 0),
+        ('SOURCE', SOURCE, PENDING_SOURCE)) if value == placeholder]
+    if not isinstance(DEPLOYMENT_INFO, dict) or not DEPLOYMENT_INFO or '待冻结' in DEPLOYMENT_INFO:
+        names.append('DEPLOYMENT_INFO')
+    return names
+
+
 def native_manifest(version, data):
+    info = DEPLOYMENT_INFO if isinstance(DEPLOYMENT_INFO, dict) else {}
     return {'schema': PAYLOAD_SCHEMA, 'architecture': 'aarch64', 'software_version': version,
-            'source_revision': SOURCE, 'build': BUILD, 'official_version': '0.15.1',
-            'model_api': 2, 'ipc_api': IPC_API, 'size': len(data), 'sha256': sha(data),
+            'source_revision': SOURCE, 'build': BUILD, 'official_version': info.get('official_version'),
+            'model_api': info.get('model_api'), 'ipc_api': IPC_API, 'size': len(data), 'sha256': sha(data),
             'supported_installed_sha256': list(SUPPORTED_SHA256)}
 
 
 def validate_payload(data, manifest, version):
+    pending = pending_pins()
+    if pending:
+        raise ValueError('待冻结常量还是占位值，新版 robotd 还没审核冻结，不能打包或安装：' + '、'.join(pending))
     expected = native_manifest(version, data)
     if (not is_aarch64(data) or len(data) != REVIEWED_SIZE or sha(data) != REVIEWED_SHA256
             or manifest != expected):
@@ -143,7 +177,11 @@ class Transaction:
         self.write(JOURNAL, (json.dumps(m, ensure_ascii=False, allow_nan=False)+'\n').encode(), 0o644)
         self.op.emit('native', 'info', phase, {key:m.get(key) for key in PUBLIC if key in m})
 
-    def load(self):
+    def load(self, terminal_identity=True):
+        # terminal_identity=False：只给配套驱动（v2）分流 / 准备时用，只看这条单独 robotd 记录自己有没有做完。
+        # v2 装过三件套以后 robotd 已经不是这条老记录装的那份了，再核对「磁盘上的就是它装的」会把每次调用都判成被篡改；
+        # v2 事务进行中 / 停在待恢复时，共享的保护标记（ACTIVE 等）属于 v2，也不能算成这条老记录没做完，
+        # 否则 status / recover 到不了配套驱动事务，鸭子卡在标定模式。那些保护由 v2 自己核对归属。
         if not self.present(JOURNAL): return None
         try:
             m = json.loads(self.read(JOURNAL, 65536))
@@ -155,7 +193,8 @@ class Transaction:
                     or not re.fullmatch('[0-9a-f]{32}', m.get('transaction_id', ''))
                     or m.get('old_sha256') not in (*SUPPORTED_SHA256, REVIEWED_SHA256)
                     or m.get('target_sha256') not in (REVIEWED_SHA256, LEGACY_TARGET_SHA256,
-                                                       LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)
+                                                       LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256,
+                                                       LEGACY_CONTROL48_SHA256)
                     or m.get('mode') not in ('motion', 'startup', 'commissioning')
                     or set(m.get('controllers', {})) != set(CONTROLLERS)
                     or any(type(v) is not bool for v in m['controllers'].values())
@@ -165,8 +204,9 @@ class Transaction:
                     or [row.get('path') for row in m.get('files', [])] != list(USER_FILES)):
                 raise ValueError('journal schema mismatch')
             if m['target_sha256'] != REVIEWED_SHA256:
-                self.legacy_terminal(m)
-            if m['active'] or m.get('restore_pending') or m.get('cleanup_pending') or self.has_exclusion():
+                self.legacy_terminal(m, terminal_identity)
+            if (m['active'] or m.get('restore_pending') or m.get('cleanup_pending')
+                    or (terminal_identity and self.has_exclusion())):
                 directory = STATE + '/' + m['transaction_id']
                 if sha(self.read(directory+'/robotd')) != m['old_sha256']:
                     raise ValueError('binary backup changed')
@@ -179,20 +219,20 @@ class Transaction:
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
             self.refuse('主程序更新记录读不回：保留现场并恢复', 'native_tampered')
 
-    def legacy_terminal(self, m):
+    def legacy_terminal(self, m, terminal_identity=True):
         # Only actual known predecessor transactions may become history. Their
         # in-flight recovery belongs to the original signed updater and payload.
         build = LEGACY_TRANSACTIONS.get((m['old_sha256'], m['target_sha256']))
         if build is None:
             raise ValueError('unknown predecessor transaction')
         if (m['active'] or m.get('restore_pending') is not False or m.get('cleanup_pending') is not False
-                or m['phase'] not in ('completed', 'rolled_back') or self.has_exclusion()):
+                or m['phase'] not in ('completed', 'rolled_back') or (terminal_identity and self.has_exclusion())):
             self.refuse('上一版 '+build+' 主程序更新尚未完成：请使用该版已签名软件包的更新器恢复后再更新',
                         'native_recovery_required')
         installed = m['target_sha256'] if m['phase'] == 'completed' else m['old_sha256']
         if (m.get('completion') != m['phase'] or m.get('installed_sha256') != installed
                 or m.get('commit_sha256') != installed or m.get('running_verified') is not True
-                or sha(self.read(TARGET)) != installed):
+                or (terminal_identity and sha(self.read(TARGET)) != installed)):
             raise ValueError('predecessor terminal identity mismatch')
         for row in m['files']:
             if (type(row.get('existed')) is not bool
@@ -432,7 +472,7 @@ class Transaction:
                 if hello.get('api_version')!=expected_ipc: self.refuse('主程序 IPC 版本不匹配')
                 if expected==REVIEWED_SHA256:
                     rc,out,_ = self.ctx.run([TARGET,'deployment-info'])
-                    if rc or json.loads(out)!={'build':BUILD,'model_api':2,'official_version':'0.15.1'}:
+                    if rc or json.loads(out)!=DEPLOYMENT_INFO:
                         self.refuse('主程序 deployment-info 与已审核构建不一致')
                 if self.gate()!=mode: self.refuse('主程序没有进入预期模式')
                 self.assert_controllers_stopped()
@@ -694,7 +734,7 @@ def handle(helper, op, args, release):
     bundle=any(os.path.lexists(op.ctx.p(release+'/studio/deploy/native/'+name)) for name in members)
     journal=any(os.path.lexists(op.ctx.p('/var/lib/microduck-helper/controller-update/'+name)) for name in ('journal.json','prepared.json'))
     # A pending v1 transaction always retains its exact original recover path.
-    previous=Transaction(helper,op,release).load()
+    previous=Transaction(helper,op,release).load(terminal_identity=False)
     legacy_pending=bool(previous and (previous['active'] or previous.get('restore_pending') or previous.get('cleanup_pending')))
     if (bundle or journal) and not legacy_pending:
         if dependency is None:raise helper.Stop(helper.EXIT_STATE,'native_untrusted_release','伴随升级依赖未经签名软件校验')

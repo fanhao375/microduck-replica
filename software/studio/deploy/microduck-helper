@@ -3728,7 +3728,7 @@ def load_native_update(op):
         if suite.get('version')!=version or not isinstance(suite.get('files'),dict): raise ValueError('invalid suite provenance')
         names = ['studio/deploy/microduck-helper','studio/deploy/native_update.py']
         native = ['studio/deploy/native/robotd','studio/deploy/native/manifest.json']
-        companion = ['studio/deploy/native/padd','studio/deploy/native/controller-manifest.json']
+        companion = ['studio/deploy/native/padd','studio/deploy/native/mediad','studio/deploy/native/controller-manifest.json']
         has_companion=any(os.path.lexists(ctx.p(release+'/'+name)) or name in suite['files'] for name in companion)
         controller='studio/deploy/controller_bundle.py'
         controller_state=any(os.path.lexists(ctx.p('/var/lib/microduck-helper/controller-update/'+n)) for n in ('journal.json','prepared.json'))

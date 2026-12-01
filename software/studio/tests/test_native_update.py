@@ -28,12 +28,19 @@ def elf(tail):
 
 OLD, PREVIOUS, STARTUP, PUBLISHED, NEW = (elf(b'old'), elf(b'previous-reviewed'),
                               elf(b'startup-status-reviewed'), elf(b'published47'), elf(b'new'))
+# control.48 的替身：现在是可以直接升级的前一版（接口 43）；NEW 是本版目标（接口 62）
+CONTROL48 = elf(b'control48')
 SHA = lambda data: hashlib.sha256(data).hexdigest()
-APPROVED_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
+CONTROL48_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
 PREDECESSOR_SHA256 = ('edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16',
                       'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063',
                       '3dbbf1723c0315afc15fd9f28787c0cfc194622a67802adcd1f5aa397ea47422',
-                      '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00')
+                      '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00',
+                      CONTROL48_SHA256)
+DEPLOYMENT48 = {'build': 'replica-imu-verify-control.48', 'model_api': 2, 'official_version': '0.15.1'}
+# 本版 deployment-info 的测试替身：比老版多字段，official_version 是 0.21.1（真值待冻结，测试不依赖它）
+DEPLOYMENT60 = {'build': 'replica-0211-feetech-control.60', 'model_api': 2, 'official_version': '0.21.1',
+                'daemon_version': 'fixture-0.21.1', 'control_features': ['laser_track']}
 TARGET = '/opt/robot/feetech-ft5-r5/robotd'
 ARGS = [TARGET, '--socket', '/run/robotd.sock', '--params', H.IMU_CONFIG, '--port', '/dev/ttyS2']
 STATE = '/var/lib/microduck-helper/native-update'
@@ -49,15 +56,50 @@ class NativeReleaseTest(unittest.TestCase):
             if path.exists(): return path.read_bytes()
         self.skipTest('reviewed local release input not present')
 
-    def test_reviewed_identity_and_supported_predecessors_are_exact(self):
-        self.assertEqual(N.REVIEWED_SHA256, APPROVED_SHA256)
-        self.assertEqual(N.REVIEWED_SIZE, 7275792)
-        self.assertEqual(N.SOURCE, 'eecac1878136d3188370a5f6460b7d0521cf845d')
-        self.assertEqual(N.BUILD, 'replica-imu-verify-control.48')
-        self.assertEqual(N.IPC_API, 43)
-        self.assertEqual(N.SUPPORTED_SHA256, PREDECESSOR_SHA256)
-        self.assertEqual((N.LEGACY_OLD_SHA256, N.LEGACY_TARGET_SHA256), PREDECESSOR_SHA256[:2])
+    def test_target_identity_is_frozen_control60(self):
+        self.assertEqual(N.BUILD, 'replica-0211-feetech-control.60')
+        self.assertEqual(N.IPC_API, 62)
+        self.assertEqual((N.REVIEWED_SHA256, N.REVIEWED_SIZE, N.SOURCE),
+                         ('659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35', 8493392,
+                          '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'))
+        self.assertEqual(N.DEPLOYMENT_INFO, {
+            'api_version': 62, 'build': 'replica-0211-feetech-control.60', 'experimental': True,
+            'identity': {'built_at': None, 'revision': '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8', 'version': '0.21.1'},
+            'model_api': 2, 'official_version': '0.21.1', 'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'})
+        self.assertEqual(N.pending_pins(), [])
         self.assertNotIn(N.REVIEWED_SHA256, N.SUPPORTED_SHA256)
+        # 以后出下一版时先换回占位值：明确列为未冻结
+        with mock.patch.multiple(N, REVIEWED_SHA256=N.PENDING_SHA256, REVIEWED_SIZE=0, SOURCE=N.PENDING_SOURCE,
+                                 DEPLOYMENT_INFO={'build': N.BUILD, '待冻结': True}):
+            self.assertEqual(N.pending_pins(), ['REVIEWED_SHA256', 'REVIEWED_SIZE', 'SOURCE', 'DEPLOYMENT_INFO'])
+
+    def frozen_robotd(self):
+        for root in ('F:/', '/mnt/f/'):
+            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0211-laser-auto-20261130/arm64-4334c533/robotd')
+            if path.exists(): return path.read_bytes()
+        self.skipTest('frozen 0211 release artifact not present')
+
+    def test_actual_frozen_robotd_is_accepted_with_exact_manifest(self):
+        data = self.frozen_robotd()
+        self.assertTrue(N.is_aarch64(data))
+        manifest = N.native_manifest('2026.12.2', data)
+        self.assertEqual(manifest, {
+            'schema': 'microduck-native-payload/1', 'architecture': 'aarch64', 'software_version': '2026.12.2',
+            'source_revision': '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8', 'build': 'replica-0211-feetech-control.60',
+            'official_version': '0.21.1', 'model_api': 2, 'ipc_api': 62, 'size': 8493392,
+            'sha256': '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35',
+            'supported_installed_sha256': list(PREDECESSOR_SHA256)})
+        N.validate_payload(data, manifest, '2026.12.2')
+        for field, value in (('ipc_api', 43), ('official_version', '0.15.1'), ('build', 'replica-imu-verify-control.48')):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                N.validate_payload(data, {**manifest, field: value}, '2026.12.2')
+        with self.assertRaises(ValueError):
+            N.validate_payload(data[:-1] + bytes([data[-1] ^ 1]), manifest, '2026.12.2')
+
+    def test_supported_predecessors_now_include_control48(self):
+        self.assertEqual(N.SUPPORTED_SHA256, PREDECESSOR_SHA256)
+        self.assertEqual(N.LEGACY_CONTROL48_SHA256, CONTROL48_SHA256)
+        self.assertEqual((N.LEGACY_OLD_SHA256, N.LEGACY_TARGET_SHA256), PREDECESSOR_SHA256[:2])
 
     def test_known_predecessor_contracts_and_journal_pairs_are_exact(self):
         baseline, previous = PREDECESSOR_SHA256[:2]
@@ -65,41 +107,42 @@ class NativeReleaseTest(unittest.TestCase):
         self.assertEqual(N.LEGACY_STARTUP_SHA256, startup)
         published=PREDECESSOR_SHA256[3]
         self.assertEqual(N.LEGACY_PUBLISHED_SHA256,published)
-        self.assertEqual(N.PREDECESSOR_IPC_API, {baseline: 40, previous: 40, startup: 41,published:42})
+        self.assertEqual(N.PREDECESSOR_IPC_API, {baseline: 40, previous: 40, startup: 41,published:42,CONTROL48_SHA256:43})
         self.assertEqual(N.LEGACY_TRANSACTIONS, {(baseline, previous): '.45',
                                                (baseline, startup): '.46', (previous, startup): '.46',
-                                               **{(old,published):'.47' for old in (baseline,previous,startup)}})
+                                               **{(old,published):'.47' for old in (baseline,previous,startup)},
+                                               **{(old,CONTROL48_SHA256):'.48' for old in (baseline,previous,startup,published)}})
 
-    def test_actual_approved_artifact_matches_exact_manifest(self):
+    def test_pending_pins_refuse_any_payload_with_reason(self):
+        with mock.patch.multiple(N, REVIEWED_SHA256='0'*64, REVIEWED_SIZE=0, SOURCE='0'*40,
+                                 DEPLOYMENT_INFO={'build': N.BUILD, '待冻结': True}):
+            with self.assertRaisesRegex(ValueError, '待冻结'):
+                N.validate_payload(NEW, N.native_manifest('2026.12.2', NEW), '2026.12.2')
+
+    def test_actual_control48_artifact_is_a_predecessor_not_payload(self):
         data = self.artifact()
         self.assertTrue(N.is_aarch64(data))
         self.assertEqual(len(data), 7275792)
-        self.assertEqual(SHA(data), APPROVED_SHA256)
-        self.assertEqual(N.native_manifest('2026.10.30', data), {
-            'schema': 'microduck-native-payload/1', 'architecture': 'aarch64',
-            'software_version': '2026.10.30',
-            'source_revision': 'eecac1878136d3188370a5f6460b7d0521cf845d',
-            'build': 'replica-imu-verify-control.48', 'official_version': '0.15.1',
-            'model_api': 2, 'ipc_api': 43, 'size': 7275792, 'sha256': APPROVED_SHA256,
-            'supported_installed_sha256': list(PREDECESSOR_SHA256)})
-
-    def test_actual_approved_payload_is_accepted(self):
-        data = self.artifact()
-        try:
-            N.validate_payload(data, N.native_manifest('2026.10.30', data), '2026.10.30')
-        except ValueError as error:
-            self.fail(str(error))
-
-    def test_actual_payload_refuses_altered_manifest_or_bytes(self):
-        data = self.artifact()
-        manifest = N.native_manifest('2026.10.30', data)
-        for field, value in (('schema', 'foreign'), ('ipc_api', 40), ('ipc_api', 41), ('ipc_api',42), ('model_api', 3),
-                             ('source_revision', 'a' * 40), ('build', 'foreign'),
-                             ('supported_installed_sha256', []), ('unexpected', True)):
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                N.validate_payload(data, {**manifest, field: value}, '2026.10.30')
+        self.assertEqual(SHA(data), CONTROL48_SHA256)
+        self.assertIn(SHA(data), N.SUPPORTED_SHA256)
+        self.assertEqual(N.PREDECESSOR_IPC_API[SHA(data)], 43)
         with self.assertRaises(ValueError):
-            N.validate_payload(data[:-1] + bytes([data[-1] ^ 1]), manifest, '2026.10.30')
+            N.validate_payload(data, N.native_manifest('2026.10.30', data), '2026.10.30')
+
+    def test_frozen_payload_refuses_altered_manifest_or_bytes(self):
+        data = NEW
+        with mock.patch.multiple(N, REVIEWED_SHA256=SHA(NEW), REVIEWED_SIZE=len(NEW), SOURCE='b'*40,
+                                 DEPLOYMENT_INFO=DEPLOYMENT60):
+            manifest = N.native_manifest('2026.10.30', data)
+            N.validate_payload(data, manifest, '2026.10.30')
+            self.assertEqual((manifest['official_version'], manifest['model_api'], manifest['ipc_api']), ('0.21.1', 2, 62))
+            for field, value in (('schema', 'foreign'), ('ipc_api', 43), ('ipc_api', 42), ('model_api', 3),
+                                 ('source_revision', 'a' * 40), ('build', 'foreign'), ('official_version', '0.15.1'),
+                                 ('supported_installed_sha256', []), ('unexpected', True)):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    N.validate_payload(data, {**manifest, field: value}, '2026.10.30')
+            with self.assertRaises(ValueError):
+                N.validate_payload(data[:-1] + bytes([data[-1] ^ 1]), manifest, '2026.10.30')
 
     def test_actual_predecessor46_cannot_be_reused_as_current_payload(self):
         relative = 'chengshenzhilu/Robot/Microduck/artifacts/imu-only-20261029/robotd-startup-status-arm64'
@@ -123,7 +166,8 @@ class NativeWorld(RedoWorld):
         self.fail = None
         self.hook = None
         self.absent_units=set()
-        self.hello_apis = {OLD: 40, PREVIOUS: 40, STARTUP: 41, PUBLISHED: 42, NEW: 43}
+        self.hello_apis = {OLD: 40, PREVIOUS: 40, STARTUP: 41, PUBLISHED: 42, CONTROL48: 43, NEW: 62}
+        self.deployment_info = dict(DEPLOYMENT60)
         self.hello_seen = []
         self.units['duck-echo'] = 'active'
         self.exec_override = ' '.join(ARGS)
@@ -193,8 +237,9 @@ class NativeWorld(RedoWorld):
             return 0, '', ''
         if argv == [TARGET, 'deployment-info']:
             data=self.path(TARGET).read_bytes()
-            build = ('replica-imu-verify-control.48' if data==NEW else
-                     '0791fcd-feetech-qinmo-control'+{OLD: '.44', PREVIOUS: '.45', STARTUP: '.46', PUBLISHED: '.47'}[data])
+            if data==NEW: return 0, json.dumps(self.deployment_info), ''
+            if data==CONTROL48: return 0, json.dumps(DEPLOYMENT48), ''
+            build = '0791fcd-feetech-qinmo-control'+{OLD: '.44', PREVIOUS: '.45', STARTUP: '.46', PUBLISHED: '.47'}[data]
             return 0, json.dumps({'build': build, 'model_api': 2, 'official_version': '0.15.1'}), ''
         return super().run(argv)
 
@@ -233,15 +278,18 @@ class NativeTest(unittest.TestCase):
             p = self.w.path(self.release + '/' + name); p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
         self.ctx = NativeCtx(self.w, b'{}')
         self.op = H.Op(self.ctx, 'robotd-update')
-        self.pins = mock.patch.multiple(N, REVIEWED_SHA256=SHA(NEW), REVIEWED_SIZE=len(NEW),
-            BUILD='replica-imu-verify-control.48', IPC_API=43,
-            SUPPORTED_SHA256=(SHA(OLD), SHA(PREVIOUS), SHA(STARTUP), SHA(PUBLISHED)),
+        # 只换审核身份（含待冻结块），测试不依赖真正的占位值
+        self.pins = mock.patch.multiple(N, REVIEWED_SHA256=SHA(NEW), REVIEWED_SIZE=len(NEW), SOURCE='b'*40,
+            BUILD='replica-0211-feetech-control.60', IPC_API=62, DEPLOYMENT_INFO=self.w.deployment_info,
+            SUPPORTED_SHA256=(SHA(OLD), SHA(PREVIOUS), SHA(STARTUP), SHA(PUBLISHED), SHA(CONTROL48)),
             LEGACY_OLD_SHA256=SHA(OLD), LEGACY_TARGET_SHA256=SHA(PREVIOUS), LEGACY_STARTUP_SHA256=SHA(STARTUP),
-            PREDECESSOR_IPC_API={SHA(OLD): 40, SHA(PREVIOUS): 40, SHA(STARTUP): 41, SHA(PUBLISHED):42},
+            LEGACY_CONTROL48_SHA256=SHA(CONTROL48),
+            PREDECESSOR_IPC_API={SHA(OLD): 40, SHA(PREVIOUS): 40, SHA(STARTUP): 41, SHA(PUBLISHED):42, SHA(CONTROL48):43},
             LEGACY_TRANSACTIONS={(SHA(OLD), SHA(PREVIOUS)): '.45',
                                  (SHA(OLD), SHA(STARTUP)): '.46',
                                  (SHA(PREVIOUS), SHA(STARTUP)): '.46',
-                                 **{(SHA(old),SHA(PUBLISHED)):'.47' for old in (OLD,PREVIOUS,STARTUP)}})
+                                 **{(SHA(old),SHA(PUBLISHED)):'.47' for old in (OLD,PREVIOUS,STARTUP)},
+                                 **{(SHA(old),SHA(CONTROL48)):'.48' for old in (OLD,PREVIOUS,STARTUP,PUBLISHED)}})
         self.pins.start(); self.addCleanup(self.pins.stop)
         published=mock.patch.object(N,'LEGACY_PUBLISHED_SHA256',SHA(PUBLISHED),create=True)
         published.start();self.addCleanup(published.stop)
@@ -286,7 +334,7 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(self.w.live_mode, 'motion')
         self.assertTrue(all(self.w.path(p).read_bytes()==v for p,v in self.saved.items()))
         self.assertEqual(self.w.units['padd'], 'active')
-        self.assertEqual(self.w.hello_seen, [(NEW, 'commissioning', 43), (NEW, 'motion', 43)])
+        self.assertEqual(self.w.hello_seen, [(NEW, 'commissioning', 62), (NEW, 'motion', 62)])
 
     def test_previous_reviewed_binary_can_upgrade_to_current(self):
         self.w.path(TARGET).write_bytes(PREVIOUS)
@@ -321,12 +369,12 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(self.journal()['phase'], 'rolled_back')
         self.assertEqual(self.w.hello_seen[-2:], [(PREVIOUS, 'commissioning', 40), (PREVIOUS, 'motion', 40)])
 
-    def test_startup46_binary_can_upgrade_to_current_api43(self):
+    def test_startup46_binary_can_upgrade_to_current_api62(self):
         self.w.path(TARGET).write_bytes(STARTUP)
         self.w.publish_process()
         self.assertEqual(self.update(), 0)
         self.assertEqual(self.journal()['old_sha256'], SHA(STARTUP))
-        self.assertEqual(self.w.hello_seen, [(NEW, 'commissioning', 43), (NEW, 'motion', 43)])
+        self.assertEqual(self.w.hello_seen, [(NEW, 'commissioning', 62), (NEW, 'motion', 62)])
 
     def test_published47_binary_upgrade_and_rollback_require_exact_api42(self):
         self.w.path(TARGET).write_bytes(PUBLISHED);self.w.publish_process()
@@ -335,10 +383,75 @@ class NativeTest(unittest.TestCase):
         self.assertEqual(self.journal()['phase'],'rolled_back')
         self.assertEqual(self.w.hello_seen[-2:],[(PUBLISHED,'commissioning',42),(PUBLISHED,'motion',42)])
 
-    def test_api42_target_cannot_be_mistaken_for_api43(self):
+    def test_api42_target_cannot_be_mistaken_for_api62(self):
         self.w.hello_apis[NEW]=42
         self.assertEqual(self.update(),5)
         self.assertEqual(self.journal()['phase'],'rolled_back')
+
+    def test_api43_target_cannot_be_mistaken_for_api62(self):
+        self.w.hello_apis[NEW]=43
+        self.assertEqual(self.update(),5)
+        self.assertEqual(self.journal()['phase'],'rolled_back')
+
+    def test_control48_upgrade_and_rollback_verify_exact_api43(self):
+        self.w.path(TARGET).write_bytes(CONTROL48);self.w.publish_process()
+        self.w.hello_apis[NEW]=43
+        self.assertEqual(self.update(),5)
+        self.assertEqual(self.journal()['old_sha256'],SHA(CONTROL48))
+        self.assertEqual(self.journal()['phase'],'rolled_back')
+        self.assertEqual(self.w.path(TARGET).read_bytes(),CONTROL48)
+        self.assertEqual(self.w.hello_seen[-2:],[(CONTROL48,'commissioning',43),(CONTROL48,'motion',43)])
+
+    def test_control48_upgrades_to_target_api62(self):
+        self.w.path(TARGET).write_bytes(CONTROL48);self.w.publish_process()
+        self.assertEqual(self.update(),0)
+        self.assertEqual(self.w.path(TARGET).read_bytes(),NEW)
+        self.assertEqual(self.w.hello_seen,[(NEW,'commissioning',62),(NEW,'motion',62)])
+
+    def test_deployment_info_must_equal_frozen_output_as_a_whole(self):
+        # 多一个字段、少一个字段、改一个值都不算同一个构建：整体退回旧主程序
+        for output in ({**DEPLOYMENT60,'extra':True},{k:v for k,v in DEPLOYMENT60.items() if k!='daemon_version'},
+                       {**DEPLOYMENT60,'official_version':'0.15.1'},DEPLOYMENT48):
+            fixture=NativeTest();fixture.setUp()
+            try:
+                with self.subTest(output=output):
+                    fixture.w.run_original=fixture.w.run
+                    def run(argv,fixture=fixture,output=output):
+                        if argv==[TARGET,'deployment-info'] and fixture.w.path(TARGET).read_bytes()==NEW:
+                            return 0,json.dumps(output),''
+                        return fixture.w.run_original(argv)
+                    fixture.w.run=run
+                    self.assertEqual(fixture.update(),5)
+                    self.assertEqual(fixture.w.path(TARGET).read_bytes(),OLD)
+                    self.assertEqual(fixture.journal()['phase'],'rolled_back')
+            finally:fixture.doCleanups()
+
+    def test_completed48_record_survives_bundle_replacing_its_robotd(self):
+        # v1 记录是 completed control.48，三件套已经把 robotd 换掉：分流时不能判成被篡改
+        record, raw = self.legacy_terminal('completed', PUBLISHED, CONTROL48)
+        self.w.path(TARGET).write_bytes(NEW);self.w.publish_process()
+        transaction = N.Transaction(H, self.op, self.release)
+        with self.assertRaises(H.Stop) as error:transaction.load()
+        self.assertEqual(error.exception.result, 'native_tampered')
+        self.assertEqual(transaction.load(terminal_identity=False)['transaction_id'], record['transaction_id'])
+        self.w.path(self.release+'/studio/deploy/native/padd').write_bytes(b'bundle member')
+        seen = []
+        bundle = mock.Mock();bundle.handle.side_effect = lambda *args: seen.append(args[2]['action']) or 0
+        with mock.patch.object(N, 'CONTROLLER_BUNDLE', bundle, create=True):
+            for action in ('status', 'install', 'recover', 'restore'):
+                self.assertEqual(N.handle(H, self.op, {'by':'Studio','action':action,
+                                 **({'confirmed':True} if action!='status' else {})}, self.release), 0)
+        self.assertEqual(seen, ['status', 'install', 'recover', 'restore'])
+        self.assertEqual(self.w.path(N.JOURNAL).read_bytes(), raw)
+
+    def test_pending_completed48_record_still_requires_its_signed_updater(self):
+        record, _ = self.legacy_terminal('completed', PUBLISHED, CONTROL48)
+        record.update(active=True)
+        self.w.path(N.JOURNAL).write_text(json.dumps(record))
+        with self.assertRaises(H.Stop) as error:
+            N.Transaction(H, self.op, self.release).load(terminal_identity=False)
+        self.assertEqual(error.exception.result, 'native_recovery_required')
+        self.assertIn('.48', str(error.exception))
 
     def test_startup46_rollback_requires_original_api41_readiness(self):
         self.w.path(TARGET).write_bytes(STARTUP)
@@ -450,6 +563,12 @@ class NativeTest(unittest.TestCase):
 
     def test_legacy_rolled_back47_to46_preserves_history(self):
         self.assert_legacy_upgrade('rolled_back',STARTUP,PUBLISHED)
+
+    def test_legacy_completed48_from47_preserves_history(self):
+        self.assert_legacy_upgrade('completed',PUBLISHED,CONTROL48)
+
+    def test_legacy_rolled_back48_to46_preserves_history(self):
+        self.assert_legacy_upgrade('rolled_back',STARTUP,CONTROL48)
 
     def test_legacy47_archive_power_cut_is_idempotent(self):
         self.assert_legacy_archive_power_cut(STARTUP,PUBLISHED)
@@ -637,7 +756,8 @@ class NativeTest(unittest.TestCase):
         with mock.patch.object(H,'__file__',str(helper)):
             loaded, pinned = H.load_native_update(self.op)
             self.assertEqual(pinned,self.release)
-            self.assertEqual(loaded.SOURCE,N.SOURCE)
+            # 测试替身改过 N 的审核身份；装载的是磁盘上真正的模块（待冻结块原样）
+            self.assertEqual((loaded.BUILD,loaded.IPC_API),('replica-0211-feetech-control.60',62))
             module.write_bytes(b'raise RuntimeError("must never execute")')
             with self.assertRaises(H.Stop) as error: H.load_native_update(self.op)
             self.assertEqual(error.exception.result,'native_untrusted_release')
