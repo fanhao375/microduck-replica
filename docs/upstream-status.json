@@ -60784,25 +60784,25 @@
           "state": "open",
           "draft": true,
           "created_at": "2026-11-12T21:46:29Z",
-          "updated_at": "2026-11-12T21:46:29Z",
+          "updated_at": "2026-12-01T08:33:32Z",
           "merged_at": null,
           "closed_at": null,
           "url": "https://github.com/pollen-robotics/microduck_yocto/pull/133",
-          "head_sha": "a0c9c4411d0a94bee80a04fdddba833200c696a7",
-          "base_sha": "5451d13f768c8ca974777fca011c2cdfeadc4924",
+          "head_sha": "f7d9e40d5c5bbee411512e95d1cee4cf2c9a6ed9",
+          "base_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "base_branch": "main",
-          "actual_merge_base": "5451d13f768c8ca974777fca011c2cdfeadc4924",
+          "actual_merge_base": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "commit_count": 1,
           "changed_file_count": 2,
           "created_at_jst": "2026-11-13T06:46:29+09:00",
-          "updated_at_jst": "2026-11-13T06:46:29+09:00",
+          "updated_at_jst": "2026-12-01T17:33:32+09:00",
           "merged_at_jst": null,
           "closed_at_jst": null,
-          "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/5451d13f768c8ca974777fca011c2cdfeadc4924...a0c9c4411d0a94bee80a04fdddba833200c696a7",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/ad73d891dbe5b272bced65820d62bc4f1410acb2...f7d9e40d5c5bbee411512e95d1cee4cf2c9a6ed9",
           "included_in_formal_release": false,
           "replica_integration": "not_integrated",
           "repository": "pollen-robotics/microduck_yocto",
-          "classification": "Draft OS PR.",
+          "classification": "Open draft rebasedontoOSad73;unchanged0015featurepatch,notmainfixornewboardtest.",
           "review": {
             "change": "Backports an upstream Linux Bluetooth fix to avoid rejecting fast reconnects from already-bonded gamepads. Author reports limited Face Board v1 bench observations with a phone connected, using a manually swapped kernel. Zero 3W and signed-bundle validation remain pending.",
             "files": [
@@ -60820,7 +60820,72 @@
               }
             ]
           },
-          "priority": "Medium for Bluetooth reconnect diagnosis; separate from current replica kernel."
+          "priority": "Medium for Bluetooth reconnect diagnosis; separate from current replica kernel.",
+          "merge_commit_sha": null,
+          "source_committed_at_utc": "2026-12-01T08:32:59Z",
+          "source_committed_at_jst": "2026-12-01T17:32:59+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/f7d9e40d5c5bbee411512e95d1cee4cf2c9a6ed9",
+          "history": [
+            {
+              "number": 133,
+              "title": "Kernel: stop refusing a gamepad that reconnects faster than the key-size read",
+              "state": "open",
+              "draft": true,
+              "created_at": "2026-11-12T21:46:29Z",
+              "updated_at": "2026-11-12T21:46:29Z",
+              "merged_at": null,
+              "closed_at": null,
+              "url": "https://github.com/pollen-robotics/microduck_yocto/pull/133",
+              "head_sha": "a0c9c4411d0a94bee80a04fdddba833200c696a7",
+              "base_sha": "5451d13f768c8ca974777fca011c2cdfeadc4924",
+              "base_branch": "main",
+              "actual_merge_base": "5451d13f768c8ca974777fca011c2cdfeadc4924",
+              "commit_count": 1,
+              "changed_file_count": 2,
+              "created_at_jst": "2026-11-13T06:46:29+09:00",
+              "updated_at_jst": "2026-11-13T06:46:29+09:00",
+              "merged_at_jst": null,
+              "closed_at_jst": null,
+              "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/5451d13f768c8ca974777fca011c2cdfeadc4924...a0c9c4411d0a94bee80a04fdddba833200c696a7",
+              "included_in_formal_release": false,
+              "replica_integration": "not_integrated",
+              "repository": "pollen-robotics/microduck_yocto",
+              "classification": "Draft OS PR.",
+              "review": {
+                "change": "Backports an upstream Linux Bluetooth fix to avoid rejecting fast reconnects from already-bonded gamepads. Author reports limited Face Board v1 bench observations with a phone connected, using a manually swapped kernel. Zero 3W and signed-bundle validation remain pending.",
+                "files": [
+                  {
+                    "filename": "meta-microduck-bsp/recipes-kernel/linux/files/0015-Bluetooth-hci_event-Fix-not-using-key-encryption-size.patch",
+                    "status": "added",
+                    "additions": 204,
+                    "deletions": 0
+                  },
+                  {
+                    "filename": "meta-microduck-bsp/recipes-kernel/linux/linux-rockchip_6.1.bbappend",
+                    "status": "modified",
+                    "additions": 12,
+                    "deletions": 0
+                  }
+                ]
+              },
+              "priority": "Medium for Bluetooth reconnect diagnosis; separate from current replica kernel."
+            }
+          ],
+          "source_refresh": {
+            "checked_at_utc": "2026-12-01T08:57:49.402Z",
+            "previous_head_sha": "a0c9c4411d0a94bee80a04fdddba833200c696a7",
+            "actual_merge_base": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+            "ahead_by": 1,
+            "file_count": 2,
+            "additions": 216,
+            "deletions": 0,
+            "bluetooth_patch_git_blob_sha": "d8031f7448eb93ac73abe6f83237883ed8573d95",
+            "normalized_feature_patch_unchanged": true,
+            "validation_scope": "Originalunpatched2/4earlyrequestsrefusedvs patched2/3accepted,manualkernelImage swap,752/753module/435CRCreportsremainoldsource. Notrerunagainstcurrentkernelpin/f7source,nosignedbundle/Zero3W/BLEacceptance.",
+            "not_in_current_main_or_dev_candidate_images": true
+          },
+          "checked_at_utc": "2026-12-01T08:57:49.402Z",
+          "checked_at_jst": "2026-12-01T17:57:49.402000+09:00"
         },
         {
           "repository": "pollen-robotics/duck_detector",
@@ -64201,12 +64266,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-01T07:57:18.328Z",
+  "checked_at_utc": "2026-12-01T08:57:49.402Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-01T06:56:17.558Z",
-    "source_snapshot_utc": "2026-12-01T07:57:18.328Z",
-    "source_snapshot_jst": "2026-12-01T16:57:18.328000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-01T08:05:59.613060Z",
+    "previous_substantive_review_utc": "2026-12-01T07:57:18.328Z",
+    "source_snapshot_utc": "2026-12-01T08:57:49.402Z",
+    "source_snapshot_jst": "2026-12-01T17:57:49.402000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-01T09:16:55.052589Z",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
@@ -64216,11 +64281,15 @@
     "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
     "stable_release_assets_changed": false,
     "new_pull_requests": {
-      "pollen-robotics/microduck": [
-        634
+      "pollen-robotics/microduck_yocto": [
+        167
       ]
     },
-    "updated_pull_requests": {},
+    "updated_pull_requests": {
+      "pollen-robotics/microduck_yocto": [
+        133
+      ]
+    },
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
     "new_development_releases": [],
@@ -64233,9 +64302,9 @@
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
     "official_os_release_changed": false,
-    "official_os_main_changed": false,
-    "official_os_pull_requests_changed": false,
-    "official_os_development_channels_changed": false,
+    "official_os_main_changed": true,
+    "official_os_pull_requests_changed": true,
+    "official_os_development_channels_changed": true,
     "local_migration_record_changed": false,
     "runtime_code_changed_by_heartbeat": false,
     "tests_executed_by_tracker": false,
@@ -64243,25 +64312,26 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "NewunmergedPR634/Nixxx19/eea,created07:37:23Z,source07:37:10Z,directparentPR600/c28. Whole6commits/10files+1588/-69;onlynew1commit/3files+296/-15,8newsource-regressionfunctionsnotrun. Autod-ownedlaser/ballstopforconfirmedbeakdropgap<0.15m,rememberededge60s/0.45m,laser0.6mhysteresis/30scooldown,existingball180sretry;source-onlyoldpathageoverridewithhazardsstill1.5s. Offswitchretry0.5snotbrakingdeadline;3sreleasegracehandlesstalestatebutnewpadgameownershipwindowunverified. Externalpad-soccer/walls/seatsexcluded;notrobotdglobalToFinterlockanddoesnotfixpending632followzeroownershipor630offlineopt-out. Authors4perconfigtableballsim7->17cm/<=18%->1%reportunboundtorunSHA/logs/seed/metricdefinition,nofinal-sourceorphysicalacceptanceclaim. Check/coverage/boardmetadatahead eeasuccessonly,nocheckoutlog/testcountverification. API70blobidenticalparent,noweights/protocol/developmentpackage/imagechange. PreserveuserFFcd3212026.12.2publicationnavigation. All4defaultheads/stabledaemon0.23.1/main1f24,43active50retiredtags,models/toolmain,OS1.4.2/main7454/channels/blogunchanged;630/632latesttimestampsmatchalreadyarchivedreviews. Trackeronlydocs,no tests/builds/models/packages/robot/preview/services/production/migrationchanges.",
+    "notes": "OS167mergedad73/head30dequalGit treedcd:kernelpin e97->a0e,42commits/91files,same6.1.172,IPv4RCU65f1138fix/CNA9.8/NVDscoreunsetandCVE_STATUSannotation;0010-14remain. OptionalASoCGPIOpropertynotsetbetasoundnode;othercameraoverlaysnotselectedDTBs,noISPclaim. OS133draftrebasedf7 ontoad73,exact0015blobd803andnormalizedfeaturepatchunchanged,oldmanualkernel/bench/modCRCclaimsnotfinalrerun;0015stillabsentmain/newimages. BothmainCIjobactualcheckoutad73,dev/shippingbuild+publishsuccesswithcache,4fixed/channelenvbyteequal/stableenvunchanged. AuthorFaceBoard57/57no--motion/limitedProconnect/kernelstampreportandCVEscanclaimseparate,nobinaryhash/physicaloriginalcardacceptance. FormalOS1.4.2/daemonstable0.23.1and4repoheads/devtags/models/toolmain/blogunchanged;OSdevrecipe93b26/API68notdaemonmainAPI70. User67existingmastercommitsfast-forwardpreserved;trackeronlydocs,no tests/builds/package/modeldownloads/robot/preview/services/independentbranchmerge.",
     "new_os_development_proposal": null,
-    "new_pending_runtime_proposal": {
-      "number": 634,
-      "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
-      "parent_pr": 600,
-      "parent_head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
-      "own_commit_count": 1,
-      "own_file_count": 3,
-      "api_version": 70,
-      "classification": "New open unmerged stacked proposal onPR600/c28; onlylastcommit/3files are new. Autonomous-controller edge hand-back,not formalrelease/mainmerge,robotd-widefallprevention or replica integration."
-    },
+    "new_pending_runtime_proposal": null,
     "new_associated_community_model": null,
     "new_media_diagnostic_followup": null,
-    "updated_os_development_proposal": null,
+    "updated_os_development_proposal": {
+      "number": 133,
+      "head_sha": "f7d9e40d5c5bbee411512e95d1cee4cf2c9a6ed9",
+      "feature_patch_unchanged": true
+    },
     "new_related_merged_pull_requests": [],
     "new_official_detector_model": null,
-    "new_os_merged_pull_requests": [],
-    "new_os_main_change": null,
+    "new_os_merged_pull_requests": [
+      167
+    ],
+    "new_os_main_change": {
+      "number": 167,
+      "merge_commit_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "kernel_source_sha": "a0e08036e6c71576b1039325033245bbd90b370b"
+    },
     "new_source_review_followups": []
   },
   "replica_migration": {
@@ -74945,6 +75015,350 @@
       "included_in_main": false,
       "replica_integration": "not_integrated",
       "tests_executed_by_tracker": false
+    },
+    {
+      "record": "Preserved preceding latest_review beforeOS167/kernelmain/channelchange",
+      "source_snapshot_utc": "2026-12-01T07:57:18.328Z",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-12-01T06:56:17.558Z",
+        "source_snapshot_utc": "2026-12-01T07:57:18.328Z",
+        "source_snapshot_jst": "2026-12-01T16:57:18.328000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-12-01T08:05:59.613060Z",
+        "default_branch_changes": false,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 70,
+        "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
+        "stable_release_assets_changed": false,
+        "new_pull_requests": {
+          "pollen-robotics/microduck": [
+            634
+          ]
+        },
+        "updated_pull_requests": {},
+        "previous_tracked_prs_merged": false,
+        "merged_previously_tracked_pull_requests": {},
+        "new_development_releases": [],
+        "moved_development_tags": [],
+        "retired_development_tags": [],
+        "new_documentation_proposal": null,
+        "new_runtime_capabilities": false,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": false,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "NewunmergedPR634/Nixxx19/eea,created07:37:23Z,source07:37:10Z,directparentPR600/c28. Whole6commits/10files+1588/-69;onlynew1commit/3files+296/-15,8newsource-regressionfunctionsnotrun. Autod-ownedlaser/ballstopforconfirmedbeakdropgap<0.15m,rememberededge60s/0.45m,laser0.6mhysteresis/30scooldown,existingball180sretry;source-onlyoldpathageoverridewithhazardsstill1.5s. Offswitchretry0.5snotbrakingdeadline;3sreleasegracehandlesstalestatebutnewpadgameownershipwindowunverified. Externalpad-soccer/walls/seatsexcluded;notrobotdglobalToFinterlockanddoesnotfixpending632followzeroownershipor630offlineopt-out. Authors4perconfigtableballsim7->17cm/<=18%->1%reportunboundtorunSHA/logs/seed/metricdefinition,nofinal-sourceorphysicalacceptanceclaim. Check/coverage/boardmetadatahead eeasuccessonly,nocheckoutlog/testcountverification. API70blobidenticalparent,noweights/protocol/developmentpackage/imagechange. PreserveuserFFcd3212026.12.2publicationnavigation. All4defaultheads/stabledaemon0.23.1/main1f24,43active50retiredtags,models/toolmain,OS1.4.2/main7454/channels/blogunchanged;630/632latesttimestampsmatchalreadyarchivedreviews. Trackeronlydocs,no tests/builds/models/packages/robot/preview/services/production/migrationchanges.",
+        "new_os_development_proposal": null,
+        "new_pending_runtime_proposal": {
+          "number": 634,
+          "head_sha": "eea4684b9c924f3580ff5fa5f8c3f2882f1ead06",
+          "parent_pr": 600,
+          "parent_head_sha": "c28a395ff9fcff1b3640a362191e459fe862f269",
+          "own_commit_count": 1,
+          "own_file_count": 3,
+          "api_version": 70,
+          "classification": "New open unmerged stacked proposal onPR600/c28; onlylastcommit/3files are new. Autonomous-controller edge hand-back,not formalrelease/mainmerge,robotd-widefallprevention or replica integration."
+        },
+        "new_associated_community_model": null,
+        "new_media_diagnostic_followup": null,
+        "updated_os_development_proposal": null,
+        "new_related_merged_pull_requests": [],
+        "new_official_detector_model": null,
+        "new_os_merged_pull_requests": [],
+        "new_os_main_change": null,
+        "new_source_review_followups": []
+      }
+    },
+    {
+      "record": "OS167kernelpinandfourdev/candidatechannels,133draftsourcerefresh",
+      "checked_at_utc": "2026-12-01T08:57:49.402Z",
+      "checked_at_jst": "2026-12-01T17:57:49.402000+09:00",
+      "main_change": {
+        "observed_at_utc": "2026-12-01T08:57:49.402Z",
+        "observed_at_jst": "2026-12-01T17:57:49.402000+09:00",
+        "merged_pull_requests": [
+          167
+        ],
+        "merge_commit_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+        "diff_since_previous_head": {
+          "from_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "to_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "ahead_by": 1,
+          "behind_by": 0,
+          "file_count": 2,
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/7454ff25bd60fdef7746f650ee90076d7fc25020...ad73d891dbe5b272bced65820d62bc4f1410acb2"
+        },
+        "diff_from_formal_os": {
+          "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
+          "to_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "ahead_by": 31,
+          "file_count": 92
+        },
+        "formal_os_tag": "microduck-os-v1.4.2",
+        "formal_os_daemon": "0.21.1",
+        "classification": "MergedOSmainkernelpin/CVEannotation andpublisheddev/candidate;notnewformalOSrelease,fullhardwareacceptance or tracker runtimeintegration.",
+        "kernel_review": {
+          "source_range": {
+            "repository": "armbian/linux-rockchip",
+            "branch": "rk-6.1-rkr7.2",
+            "previous_sha": "e97b8a3f30473ea345e0603a1390bb46fa7cc4f2",
+            "sha": "a0e08036e6c71576b1039325033245bbd90b370b",
+            "ahead_by": 42,
+            "behind_by": 0,
+            "file_count": 91,
+            "fixed_url": "https://github.com/armbian/linux-rockchip/compare/e97b8a3f30473ea345e0603a1390bb46fa7cc4f2...a0e08036e6c71576b1039325033245bbd90b370b",
+            "kernel_version": "6.1.172",
+            "scope": "Complete compare commit/file inventory plus relevant networking,audio,Bluetooth,camera/config source review; not a full independent audit/build of every board DTS."
+          },
+          "ipv4_fix": {
+            "commit_sha": "65f1138eaa83f662c6973210e2c4d51bfd726b99",
+            "fixed_url": "https://github.com/armbian/linux-rockchip/commit/65f1138eaa83f662c6973210e2c4d51bfd726b99",
+            "change": "inet_sock_destruct inet_opt andtcp_v4_reqsk_destructor ireq_opt plainkfree->kfree_rcu(...,rcu),preserving RCU reader lifetime. Not allnetworksecurityissuesfixed.",
+            "cve": "CVE-2026-98432",
+            "primary_sources": [
+              "https://www.cve.org/CVERecord?id=CVE-2026-98432",
+              "https://nvd.nist.gov/vuln/detail/CVE-2026-98432"
+            ],
+            "cna": "kernel.org",
+            "cna_cvss_3_1": 9.8,
+            "nvd_independent_score_provided": false,
+            "recipe_annotation": "CVE_STATUS backported-patch refers65f1138e; scannerannotation is not tracker vulnerability exploit/scan verification."
+          },
+          "audio": {
+            "commit_sha": "f282cec8b015759a6ae317226505b3a6c8e9e3e2",
+            "change": "rockchip_multicodecs optional rockchip,hp-det-gpio-cansleep selects gpiod_get_value_cansleep inwork/thread paths. BetaDTS usesmulticodecs but its soundnode doesnotsetthisproperty; no measured/currentboard headphone/microphone improvement claimed."
+          },
+          "bluetooth": {
+            "change": "SYN43711 SDIO/UART matching anduwe5622 Park quirk aredevice-gated,not133key-size-cache fix. Currentmainrecipe hasno0015; successfulone-offProControllerconnectdoesnotresolveintermittent race.",
+            "hand_backport_133_in_main": false
+          },
+          "camera": {
+            "change": "Armbianadds456MHz link-frequencies toseveralIMX219overlays inclradxa-zero3-rpi-camera-v2; configuredOSDTBs arecustomZero3/beta/faceboard,withunchanged0003IMX219patch/betaGC2093DTS. GC02M0driveradditionnotcurrentGC2093ISPupdate. No newselected-camera calibration/previewproof.",
+            "configured_dtbs": [
+              "rockchip/rk3566-radxa-zero-3w-aic8800ds2.dtb",
+              "rockchip/rk3566-microduck-beta.dtb",
+              "rockchip/rk3566-microduck-face-board-v1.dtb"
+            ]
+          },
+          "other_scope": "MostremainingchangesareotherboardsDTS/overlays,touchscreen,CAN,RTCandzswap. AuthorstatesHID_SONY/ZSWAPoff;readrecipeconfigsdo notenablethem,butfinalmerged.configwasnotretrieved. Do notlabelDS4MACchangeasa deployedgamepadfix.",
+          "existing_backports_unchanged": [
+            {
+              "path": "meta-microduck-bsp/recipes-kernel/linux/files/0010-net-skbuff-preserve-shared-frag-marker-during-coalescing.patch",
+              "git_blob_sha": "c6e5127d79b0bf535ff878332dfe26fbf4e7d067"
+            },
+            {
+              "path": "meta-microduck-bsp/recipes-kernel/linux/files/0011-netfilter-bridge-make-ebt-snat-ARP-rewrite-writable.patch",
+              "git_blob_sha": "14e316a8fda34dd13be7f71f573c32d58baa6637"
+            },
+            {
+              "path": "meta-microduck-bsp/recipes-kernel/linux/files/0012-ipv6-account-for-fraggap-on-the-paged-allocation-path.patch",
+              "git_blob_sha": "6485157d2ba8069a7332878436d21f57906e934a"
+            },
+            {
+              "path": "meta-microduck-bsp/recipes-kernel/linux/files/0013-rtmutex-Use-waiter-task-instead-of-current-in.patch",
+              "git_blob_sha": "03d6896e2e3167324a7d958540b04c1a95bbe44c"
+            },
+            {
+              "path": "meta-microduck-bsp/recipes-kernel/linux/files/0014-ipv6-mcast-extend-RCU-protection-in-igmp6-send.patch",
+              "git_blob_sha": "bbbc135ef9a624e50cdfebeefbdfa73e5ff0372b"
+            }
+          ],
+          "device_tree_patch": "0000refreshesMakefilehunkcontext/offsetfornewrk3566-torder-r10d.dtb;noMicroduckDTSpayloadchangeinthe2fileOSincrement.",
+          "source_built_or_executed_by_tracker": false
+        },
+        "author_report": {
+          "source": "PRbody,notindependentlyreproduced.",
+          "premerge_build_job_short_id": "6b0d90a7",
+          "reported_hardware": "FaceBoardv1fromslotB,kernelstampconsistentwitha0ecommitdate,wq_wlanloads,12faceLEDs,noBUG/Oops/WARNING,board-test57/57without--motion,ProControllerconnectsandpadddrives.",
+          "exact_kernel_or_composite_binary_digest_supplied": false,
+          "motion_test_executed": false,
+          "motion_limit": "Authorbatteryexhausted;--motionnotrun. NoZero3W/betawithoutFaceBoardvalidationclaimed.",
+          "cve_scan_job_short_id": "6b0d973d",
+          "cve_scan_claim": "Only98432leftkernelunpatchedlist;otherchangesnewdatabaseentries. Fullreport/exactscancheckoutnot independentlyverified;notallCVEsclosed."
+        },
+        "build_jobs": [
+          {
+            "name": "build (microduck-face-board-v1)",
+            "job_id": 142498416178,
+            "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+            "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+            "checkout_verified_in_job_log": true,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at_utc": "2026-12-01T08:19:30Z",
+            "completed_at_utc": "2026-12-01T08:26:06Z",
+            "completed_at_jst": "2026-12-01T17:26:06+09:00",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416178",
+            "targets": [
+              "microduck-bundle",
+              "microduck-bundle-shipping"
+            ],
+            "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+            "os_update_publish_step": "success",
+            "qemu_test_step_present": false,
+            "log_byte_length": 192706,
+            "log_sha256": "5ecf1cb956f12dc19f83a16947969ecc9c3bb58fb331c3b340da8cd64829e127",
+            "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5889 didn't need to be rerun and all succeeded.",
+            "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
+          },
+          {
+            "name": "build (microduck-beta)",
+            "job_id": 142498416711,
+            "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+            "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+            "checkout_verified_in_job_log": true,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at_utc": "2026-12-01T08:19:30Z",
+            "completed_at_utc": "2026-12-01T08:42:35Z",
+            "completed_at_jst": "2026-12-01T17:42:35+09:00",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416711",
+            "targets": [
+              "microduck-bundle",
+              "microduck-bundle-shipping"
+            ],
+            "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+            "os_update_publish_step": "success",
+            "qemu_test_step_present": false,
+            "log_byte_length": 165221,
+            "log_sha256": "6852e8bf1d871d52fcc7ea9e0b81e2727ab603a527c298524f328081dc3ed4b0",
+            "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5761 didn't need to be rerun and all succeeded.",
+            "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
+          }
+        ],
+        "impact": {
+          "HD1910": "No servo,bus,gain,torque or gait change. High kernel/module/DTB/ABI review before adoption; no original27card,Zero3Wlocal image or Feetech physical acceptance.",
+          "camera": "OtherIMX219overlayschangedbutselectedOSDTB/0003/betaGC2093sources unchanged; no measuredcapture/ISP/preview improvement.",
+          "ToF": "No ToFsampling,geometry,SLAM or drop-stop change; pending600/634 remainunmerged.",
+          "model_management": "No model weights/layout change. DevelopmentOSstillpackagesdaemon0.23.1/93b26/API68,notdaemonmainAPI70 orpending632follow.",
+          "training": "No newpolicy,dataset,trainingrecipe or tracker tests.",
+          "motion": "Author57/57 excludes--motion. ProControllerconnect/padd islimitedfunctionalreport,not133reconnectracefix orFeetech safe-motion acceptance.",
+          "sound": "OptionalASoCsleepableGPIOsupport,notnewTTS/microuting/assets;currentbeta soundnodedoesnotrequestproperty,noacousticverification.",
+          "system": "High IPv4security-sourcepriority:RCUfix,CNA9.8withNVDassessmentunset. Mainad73andfourdev/candidatepublished;stableOS1.4.2unchanged. Packagebytes/signatures notverified bytracker."
+        }
+      },
+      "development_channels": [
+        {
+          "board": "microduck-beta",
+          "channel": "dev",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
+          "raw_sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
+          "byte_length": 367,
+          "fields": {
+            "VERSION": "1.4.2+20261201082232",
+            "BUILD": "20261201082232",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082232/dev.raucb",
+            "SHA256": "a492cd1008d4515011139ae56fa7d8c828dcba515f34acd6bf3fe27a5dd917d1",
+            "SIZE": "144234519",
+            "COMPATIBLE": "microduck-beta",
+            "JOB": "6b0e831c54072e8b71745818",
+            "CHANNEL": "dev",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082232.env",
+            "sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-beta",
+          "channel": "candidate",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+          "raw_sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
+          "byte_length": 379,
+          "fields": {
+            "VERSION": "1.4.2+20261201082233",
+            "BUILD": "20261201082233",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082233/candidate.raucb",
+            "SHA256": "8a06a5ec6811735cc1d063474905e42b2fbd66dabe55bc76f7666d423a6daafd",
+            "SIZE": "137005075",
+            "COMPATIBLE": "microduck-beta",
+            "JOB": "6b0e831c54072e8b71745818",
+            "CHANNEL": "candidate",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082233.env",
+            "sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-face-board-v1",
+          "channel": "dev",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+          "raw_sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
+          "byte_length": 385,
+          "fields": {
+            "VERSION": "1.4.2+20261201082230",
+            "BUILD": "20261201082230",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082230/dev.raucb",
+            "SHA256": "b11a99aed48fbe7b4cf1e15475374056b177c0764e4e64a2c2a7dd319b28c654",
+            "SIZE": "144234537",
+            "COMPATIBLE": "microduck-face-board-v1",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
+            "CHANNEL": "dev",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082230.env",
+            "sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-face-board-v1",
+          "channel": "candidate",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+          "raw_sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
+          "byte_length": 397,
+          "fields": {
+            "VERSION": "1.4.2+20261201082231",
+            "BUILD": "20261201082231",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082231/candidate.raucb",
+            "SHA256": "8104dfd4ca054b8517f37562b8b97440da0c47267734be7c055ed8ec3885bd87",
+            "SIZE": "137009189",
+            "COMPATIBLE": "microduck-face-board-v1",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
+            "CHANNEL": "candidate",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082231.env",
+            "sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        }
+      ],
+      "os133_source_refresh": {
+        "checked_at_utc": "2026-12-01T08:57:49.402Z",
+        "previous_head_sha": "a0c9c4411d0a94bee80a04fdddba833200c696a7",
+        "actual_merge_base": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+        "ahead_by": 1,
+        "file_count": 2,
+        "additions": 216,
+        "deletions": 0,
+        "bluetooth_patch_git_blob_sha": "d8031f7448eb93ac73abe6f83237883ed8573d95",
+        "normalized_feature_patch_unchanged": true,
+        "validation_scope": "Originalunpatched2/4earlyrequestsrefusedvs patched2/3accepted,manualkernelImage swap,752/753module/435CRCreportsremainoldsource. Notrerunagainstcurrentkernelpin/f7source,nosignedbundle/Zero3W/BLEacceptance.",
+        "not_in_current_main_or_dev_candidate_images": true
+      },
+      "tests_executed_by_tracker": false,
+      "replica_integration": "not_integrated_by_tracker"
     }
   ],
   "replica_public_image": {
@@ -84448,24 +84862,342 @@
           }
         }
       ]
+    },
+    {
+      "number": 167,
+      "repository": "pollen-robotics/microduck_yocto",
+      "title": "linux-rockchip: bump armbian rk-6.1-rkr7.2 to a0e0803",
+      "url": "https://github.com/pollen-robotics/microduck_yocto/pull/167",
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "author": "FabienDanieau",
+      "author_association": "CONTRIBUTOR",
+      "head_sha": "30d4cdd1a15a21f805b73e0507035d02df2eed3d",
+      "base_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+      "actual_merge_base": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+      "base_branch": "main",
+      "merge_commit_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "source_committed_at_utc": "2026-12-01T08:17:34Z",
+      "source_committed_at_jst": "2026-12-01T17:17:34+09:00",
+      "merge_committed_at_utc": "2026-12-01T08:19:24Z",
+      "merge_committed_at_jst": "2026-12-01T17:19:24+09:00",
+      "source_tree_sha": "dcd13830addb70d955c19de8614daa6171aa13f5",
+      "head_tree_equals_merged_tree": true,
+      "commit_count": 1,
+      "changed_file_count": 2,
+      "additions": 6,
+      "deletions": 3,
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "fixed_pr_head_url": "https://github.com/pollen-robotics/microduck_yocto/commit/30d4cdd1a15a21f805b73e0507035d02df2eed3d",
+      "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/7454ff25bd60fdef7746f650ee90076d7fc25020...ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "classification": "MergedOSmainkernelpin/CVEannotation andpublisheddev/candidate;notnewformalOSrelease,fullhardwareacceptance or tracker runtimeintegration.",
+      "included_in_formal_os_release": false,
+      "included_in_os_main": true,
+      "replica_integration": "not_integrated_by_tracker",
+      "priority": "High kernel/networksecurity review;noautomaticimage/driverdeployment.",
+      "review": {
+        "source_range": {
+          "repository": "armbian/linux-rockchip",
+          "branch": "rk-6.1-rkr7.2",
+          "previous_sha": "e97b8a3f30473ea345e0603a1390bb46fa7cc4f2",
+          "sha": "a0e08036e6c71576b1039325033245bbd90b370b",
+          "ahead_by": 42,
+          "behind_by": 0,
+          "file_count": 91,
+          "fixed_url": "https://github.com/armbian/linux-rockchip/compare/e97b8a3f30473ea345e0603a1390bb46fa7cc4f2...a0e08036e6c71576b1039325033245bbd90b370b",
+          "kernel_version": "6.1.172",
+          "scope": "Complete compare commit/file inventory plus relevant networking,audio,Bluetooth,camera/config source review; not a full independent audit/build of every board DTS."
+        },
+        "ipv4_fix": {
+          "commit_sha": "65f1138eaa83f662c6973210e2c4d51bfd726b99",
+          "fixed_url": "https://github.com/armbian/linux-rockchip/commit/65f1138eaa83f662c6973210e2c4d51bfd726b99",
+          "change": "inet_sock_destruct inet_opt andtcp_v4_reqsk_destructor ireq_opt plainkfree->kfree_rcu(...,rcu),preserving RCU reader lifetime. Not allnetworksecurityissuesfixed.",
+          "cve": "CVE-2026-98432",
+          "primary_sources": [
+            "https://www.cve.org/CVERecord?id=CVE-2026-98432",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-98432"
+          ],
+          "cna": "kernel.org",
+          "cna_cvss_3_1": 9.8,
+          "nvd_independent_score_provided": false,
+          "recipe_annotation": "CVE_STATUS backported-patch refers65f1138e; scannerannotation is not tracker vulnerability exploit/scan verification."
+        },
+        "audio": {
+          "commit_sha": "f282cec8b015759a6ae317226505b3a6c8e9e3e2",
+          "change": "rockchip_multicodecs optional rockchip,hp-det-gpio-cansleep selects gpiod_get_value_cansleep inwork/thread paths. BetaDTS usesmulticodecs but its soundnode doesnotsetthisproperty; no measured/currentboard headphone/microphone improvement claimed."
+        },
+        "bluetooth": {
+          "change": "SYN43711 SDIO/UART matching anduwe5622 Park quirk aredevice-gated,not133key-size-cache fix. Currentmainrecipe hasno0015; successfulone-offProControllerconnectdoesnotresolveintermittent race.",
+          "hand_backport_133_in_main": false
+        },
+        "camera": {
+          "change": "Armbianadds456MHz link-frequencies toseveralIMX219overlays inclradxa-zero3-rpi-camera-v2; configuredOSDTBs arecustomZero3/beta/faceboard,withunchanged0003IMX219patch/betaGC2093DTS. GC02M0driveradditionnotcurrentGC2093ISPupdate. No newselected-camera calibration/previewproof.",
+          "configured_dtbs": [
+            "rockchip/rk3566-radxa-zero-3w-aic8800ds2.dtb",
+            "rockchip/rk3566-microduck-beta.dtb",
+            "rockchip/rk3566-microduck-face-board-v1.dtb"
+          ]
+        },
+        "other_scope": "MostremainingchangesareotherboardsDTS/overlays,touchscreen,CAN,RTCandzswap. AuthorstatesHID_SONY/ZSWAPoff;readrecipeconfigsdo notenablethem,butfinalmerged.configwasnotretrieved. Do notlabelDS4MACchangeasa deployedgamepadfix.",
+        "existing_backports_unchanged": [
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0010-net-skbuff-preserve-shared-frag-marker-during-coalescing.patch",
+            "git_blob_sha": "c6e5127d79b0bf535ff878332dfe26fbf4e7d067"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0011-netfilter-bridge-make-ebt-snat-ARP-rewrite-writable.patch",
+            "git_blob_sha": "14e316a8fda34dd13be7f71f573c32d58baa6637"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0012-ipv6-account-for-fraggap-on-the-paged-allocation-path.patch",
+            "git_blob_sha": "6485157d2ba8069a7332878436d21f57906e934a"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0013-rtmutex-Use-waiter-task-instead-of-current-in.patch",
+            "git_blob_sha": "03d6896e2e3167324a7d958540b04c1a95bbe44c"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0014-ipv6-mcast-extend-RCU-protection-in-igmp6-send.patch",
+            "git_blob_sha": "bbbc135ef9a624e50cdfebeefbdfa73e5ff0372b"
+          }
+        ],
+        "device_tree_patch": "0000refreshesMakefilehunkcontext/offsetfornewrk3566-torder-r10d.dtb;noMicroduckDTSpayloadchangeinthe2fileOSincrement.",
+        "source_built_or_executed_by_tracker": false
+      },
+      "impact": {
+        "HD1910": "No servo,bus,gain,torque or gait change. High kernel/module/DTB/ABI review before adoption; no original27card,Zero3Wlocal image or Feetech physical acceptance.",
+        "camera": "OtherIMX219overlayschangedbutselectedOSDTB/0003/betaGC2093sources unchanged; no measuredcapture/ISP/preview improvement.",
+        "ToF": "No ToFsampling,geometry,SLAM or drop-stop change; pending600/634 remainunmerged.",
+        "model_management": "No model weights/layout change. DevelopmentOSstillpackagesdaemon0.23.1/93b26/API68,notdaemonmainAPI70 orpending632follow.",
+        "training": "No newpolicy,dataset,trainingrecipe or tracker tests.",
+        "motion": "Author57/57 excludes--motion. ProControllerconnect/padd islimitedfunctionalreport,not133reconnectracefix orFeetech safe-motion acceptance.",
+        "sound": "OptionalASoCsleepableGPIOsupport,notnewTTS/microuting/assets;currentbeta soundnodedoesnotrequestproperty,noacousticverification.",
+        "system": "High IPv4security-sourcepriority:RCUfix,CNA9.8withNVDassessmentunset. Mainad73andfourdev/candidatepublished;stableOS1.4.2unchanged. Packagebytes/signatures notverified bytracker."
+      },
+      "author_report": {
+        "source": "PRbody,notindependentlyreproduced.",
+        "premerge_build_job_short_id": "6b0d90a7",
+        "reported_hardware": "FaceBoardv1fromslotB,kernelstampconsistentwitha0ecommitdate,wq_wlanloads,12faceLEDs,noBUG/Oops/WARNING,board-test57/57without--motion,ProControllerconnectsandpadddrives.",
+        "exact_kernel_or_composite_binary_digest_supplied": false,
+        "motion_test_executed": false,
+        "motion_limit": "Authorbatteryexhausted;--motionnotrun. NoZero3W/betawithoutFaceBoardvalidationclaimed.",
+        "cve_scan_job_short_id": "6b0d973d",
+        "cve_scan_claim": "Only98432leftkernelunpatchedlist;otherchangesnewdatabaseentries. Fullreport/exactscancheckoutnot independentlyverified;notallCVEsclosed."
+      },
+      "build_jobs": [
+        {
+          "name": "build (microduck-face-board-v1)",
+          "job_id": 142498416178,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "checkout_verified_in_job_log": true,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:26:06Z",
+          "completed_at_jst": "2026-12-01T17:26:06+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416178",
+          "targets": [
+            "microduck-bundle",
+            "microduck-bundle-shipping"
+          ],
+          "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+          "os_update_publish_step": "success",
+          "qemu_test_step_present": false,
+          "log_byte_length": 192706,
+          "log_sha256": "5ecf1cb956f12dc19f83a16947969ecc9c3bb58fb331c3b340da8cd64829e127",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5889 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
+        },
+        {
+          "name": "build (microduck-beta)",
+          "job_id": 142498416711,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "checkout_verified_in_job_log": true,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:42:35Z",
+          "completed_at_jst": "2026-12-01T17:42:35+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416711",
+          "targets": [
+            "microduck-bundle",
+            "microduck-bundle-shipping"
+          ],
+          "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+          "os_update_publish_step": "success",
+          "qemu_test_step_present": false,
+          "log_byte_length": 165221,
+          "log_sha256": "6852e8bf1d871d52fcc7ea9e0b81e2727ab603a527c298524f328081dc3ed4b0",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5761 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
+        }
+      ],
+      "development_channels": [
+        {
+          "board": "microduck-beta",
+          "channel": "dev",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
+          "raw_sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
+          "byte_length": 367,
+          "fields": {
+            "VERSION": "1.4.2+20261201082232",
+            "BUILD": "20261201082232",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082232/dev.raucb",
+            "SHA256": "a492cd1008d4515011139ae56fa7d8c828dcba515f34acd6bf3fe27a5dd917d1",
+            "SIZE": "144234519",
+            "COMPATIBLE": "microduck-beta",
+            "JOB": "6b0e831c54072e8b71745818",
+            "CHANNEL": "dev",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082232.env",
+            "sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-beta",
+          "channel": "candidate",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+          "raw_sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
+          "byte_length": 379,
+          "fields": {
+            "VERSION": "1.4.2+20261201082233",
+            "BUILD": "20261201082233",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082233/candidate.raucb",
+            "SHA256": "8a06a5ec6811735cc1d063474905e42b2fbd66dabe55bc76f7666d423a6daafd",
+            "SIZE": "137005075",
+            "COMPATIBLE": "microduck-beta",
+            "JOB": "6b0e831c54072e8b71745818",
+            "CHANNEL": "candidate",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082233.env",
+            "sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-face-board-v1",
+          "channel": "dev",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+          "raw_sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
+          "byte_length": 385,
+          "fields": {
+            "VERSION": "1.4.2+20261201082230",
+            "BUILD": "20261201082230",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082230/dev.raucb",
+            "SHA256": "b11a99aed48fbe7b4cf1e15475374056b177c0764e4e64a2c2a7dd319b28c654",
+            "SIZE": "144234537",
+            "COMPATIBLE": "microduck-face-board-v1",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
+            "CHANNEL": "dev",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082230.env",
+            "sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        },
+        {
+          "board": "microduck-face-board-v1",
+          "channel": "candidate",
+          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+          "raw_sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
+          "byte_length": 397,
+          "fields": {
+            "VERSION": "1.4.2+20261201082231",
+            "BUILD": "20261201082231",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082231/candidate.raucb",
+            "SHA256": "8104dfd4ca054b8517f37562b8b97440da0c47267734be7c055ed8ec3885bd87",
+            "SIZE": "137009189",
+            "COMPATIBLE": "microduck-face-board-v1",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
+            "CHANNEL": "candidate",
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
+          },
+          "fixed_build_manifest": {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082231.env",
+            "sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
+            "raw_bytes_equal_channel_manifest": true
+          }
+        }
+      ],
+      "checked_at_utc": "2026-12-01T08:57:49.402Z",
+      "checked_at_jst": "2026-12-01T17:57:49.402000+09:00",
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "package_bytes_downloaded": false,
+      "image_built_or_published_by_tracker": false,
+      "created_at": "2026-12-01T08:17:48Z",
+      "created_at_jst": "2026-12-01T17:17:48+09:00",
+      "updated_at": "2026-12-01T08:19:25Z",
+      "updated_at_jst": "2026-12-01T17:19:25+09:00",
+      "closed_at": "2026-12-01T08:19:25Z",
+      "closed_at_jst": "2026-12-01T17:19:25+09:00",
+      "merged_at": "2026-12-01T08:19:25Z",
+      "merged_at_jst": "2026-12-01T17:19:25+09:00",
+      "current_main_checks": [
+        {
+          "name": "build (microduck-beta)",
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416711"
+        },
+        {
+          "name": "build (microduck-face-board-v1)",
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416178"
+        },
+        {
+          "name": "test",
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605881975/job/142498415387"
+        },
+        {
+          "name": "test",
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882022/job/142498415274"
+        },
+        {
+          "name": "oelint",
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882028/job/142498414952"
+        }
+      ]
     }
   ],
   "official_os_main_since_release": {
     "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
-    "to_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+    "to_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
     "merge_base_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
-    "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/635c41113cf129504c7e8ae1a7a896e0e4f94153...7454ff25bd60fdef7746f650ee90076d7fc25020",
+    "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/635c41113cf129504c7e8ae1a7a896e0e4f94153...ad73d891dbe5b272bced65820d62bc4f1410acb2",
     "status": "ahead",
-    "ahead_by": 30,
+    "ahead_by": 31,
     "behind_by": 0,
-    "file_count": 91,
-    "commit_count": 30,
+    "file_count": 92,
+    "commit_count": 31,
     "head": {
-      "sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-      "committed_at": "2026-11-30T14:58:52Z",
-      "committed_at_jst": "2026-11-30T23:58:52+09:00",
-      "subject": "wq9201s: take Seeed's 2.2.3.94-3, drop our failed-roam patch (#166)",
-      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/7454ff25bd60fdef7746f650ee90076d7fc25020"
+      "sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "committed_at": "2026-12-01T08:19:24Z",
+      "committed_at_jst": "2026-12-01T17:19:24+09:00",
+      "subject": "linux-rockchip: bump armbian rk-6.1-rkr7.2 to a0e0803 (#167)",
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/ad73d891dbe5b272bced65820d62bc4f1410acb2"
     },
     "merged_pull_requests": [
       137,
@@ -84495,11 +85227,12 @@
       161,
       136,
       140,
-      166
+      166,
+      167
     ],
     "formal_os_tag": "microduck-os-v1.4.2",
     "formal_os_daemon": "0.21.1",
-    "classification": "PR166mergedandbothboardsdev/candidatepublishedat7454;formalOS1.4.2/source635cunchanged,no147QEMUgateorreplicaintegration.",
+    "classification": "OS167mergedad73/kernel6.1.172a0eandfourdev/candidatepublished;formalOS1.4.2unchanged,notreplicaruntimeacceptance.",
     "history": [
       {
         "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
@@ -87817,27 +88550,8 @@
           "formal_os_daemon": "0.21.1",
           "classification": "Main-only merge; Beta dev/candidate channels published, Face Board v1 channel did not publish a new build; no new formal OS release."
         }
-      }
-    ],
-    "latest_change": {
-      "observed_at_utc": "2026-11-30T15:28:04.883Z",
-      "observed_at_jst": "2026-12-01T00:28:04.883000+09:00",
-      "merged_pull_requests": [
-        166
-      ],
-      "merge_commit_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-      "diff_since_previous_head": {
-        "from_sha": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
-        "to_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-        "merge_base_sha": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
-        "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/6edf276c3006aa8f8863e11af495a5e5c1b5f7f0...7454ff25bd60fdef7746f650ee90076d7fc25020",
-        "status": "ahead",
-        "ahead_by": 1,
-        "behind_by": 0,
-        "commit_count": 1,
-        "file_count": 3
       },
-      "diff_from_formal_os": {
+      {
         "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
         "to_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
         "merge_base_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
@@ -87845,150 +88559,271 @@
         "status": "ahead",
         "ahead_by": 30,
         "behind_by": 0,
+        "file_count": 91,
         "commit_count": 30,
-        "file_count": 91
+        "head": {
+          "sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "committed_at": "2026-11-30T14:58:52Z",
+          "committed_at_jst": "2026-11-30T23:58:52+09:00",
+          "subject": "wq9201s: take Seeed's 2.2.3.94-3, drop our failed-roam patch (#166)",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/7454ff25bd60fdef7746f650ee90076d7fc25020"
+        },
+        "merged_pull_requests": [
+          137,
+          135,
+          132,
+          138,
+          141,
+          142,
+          139,
+          143,
+          144,
+          145,
+          146,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          158,
+          157,
+          159,
+          160,
+          161,
+          136,
+          140,
+          166
+        ],
+        "formal_os_tag": "microduck-os-v1.4.2",
+        "formal_os_daemon": "0.21.1",
+        "classification": "PR166mergedandbothboardsdev/candidatepublishedat7454;formalOS1.4.2/source635cunchanged,no147QEMUgateorreplicaintegration."
+      }
+    ],
+    "latest_change": {
+      "observed_at_utc": "2026-12-01T08:57:49.402Z",
+      "observed_at_jst": "2026-12-01T17:57:49.402000+09:00",
+      "merged_pull_requests": [
+        167
+      ],
+      "merge_commit_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+      "diff_since_previous_head": {
+        "from_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+        "to_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 2,
+        "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/7454ff25bd60fdef7746f650ee90076d7fc25020...ad73d891dbe5b272bced65820d62bc4f1410acb2"
+      },
+      "diff_from_formal_os": {
+        "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
+        "to_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+        "ahead_by": 31,
+        "file_count": 92
       },
       "formal_os_tag": "microduck-os-v1.4.2",
       "formal_os_daemon": "0.21.1",
-      "classification": "MergedOSmainkernel/WiFidriverchangeandpublisheddev/candidate channels;notnewformalOSrelease,whole-imagehardwareacceptanceorreplica integration.",
-      "vendor_pin": "7830aac0f0f94140d30f12094a7dc140b8c07dfd",
-      "vendor_version": "2.2.3.94-3",
-      "included_daemon_recipe": {
-        "version": "0.23.1",
-        "api_version": 68,
-        "source_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
-        "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/meta-microduck/recipes-microduck/microduck-daemon/microduck-daemon_0.23.1.bb"
+      "classification": "MergedOSmainkernelpin/CVEannotation andpublisheddev/candidate;notnewformalOSrelease,fullhardwareacceptance or tracker runtimeintegration.",
+      "kernel_review": {
+        "source_range": {
+          "repository": "armbian/linux-rockchip",
+          "branch": "rk-6.1-rkr7.2",
+          "previous_sha": "e97b8a3f30473ea345e0603a1390bb46fa7cc4f2",
+          "sha": "a0e08036e6c71576b1039325033245bbd90b370b",
+          "ahead_by": 42,
+          "behind_by": 0,
+          "file_count": 91,
+          "fixed_url": "https://github.com/armbian/linux-rockchip/compare/e97b8a3f30473ea345e0603a1390bb46fa7cc4f2...a0e08036e6c71576b1039325033245bbd90b370b",
+          "kernel_version": "6.1.172",
+          "scope": "Complete compare commit/file inventory plus relevant networking,audio,Bluetooth,camera/config source review; not a full independent audit/build of every board DTS."
+        },
+        "ipv4_fix": {
+          "commit_sha": "65f1138eaa83f662c6973210e2c4d51bfd726b99",
+          "fixed_url": "https://github.com/armbian/linux-rockchip/commit/65f1138eaa83f662c6973210e2c4d51bfd726b99",
+          "change": "inet_sock_destruct inet_opt andtcp_v4_reqsk_destructor ireq_opt plainkfree->kfree_rcu(...,rcu),preserving RCU reader lifetime. Not allnetworksecurityissuesfixed.",
+          "cve": "CVE-2026-98432",
+          "primary_sources": [
+            "https://www.cve.org/CVERecord?id=CVE-2026-98432",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-98432"
+          ],
+          "cna": "kernel.org",
+          "cna_cvss_3_1": 9.8,
+          "nvd_independent_score_provided": false,
+          "recipe_annotation": "CVE_STATUS backported-patch refers65f1138e; scannerannotation is not tracker vulnerability exploit/scan verification."
+        },
+        "audio": {
+          "commit_sha": "f282cec8b015759a6ae317226505b3a6c8e9e3e2",
+          "change": "rockchip_multicodecs optional rockchip,hp-det-gpio-cansleep selects gpiod_get_value_cansleep inwork/thread paths. BetaDTS usesmulticodecs but its soundnode doesnotsetthisproperty; no measured/currentboard headphone/microphone improvement claimed."
+        },
+        "bluetooth": {
+          "change": "SYN43711 SDIO/UART matching anduwe5622 Park quirk aredevice-gated,not133key-size-cache fix. Currentmainrecipe hasno0015; successfulone-offProControllerconnectdoesnotresolveintermittent race.",
+          "hand_backport_133_in_main": false
+        },
+        "camera": {
+          "change": "Armbianadds456MHz link-frequencies toseveralIMX219overlays inclradxa-zero3-rpi-camera-v2; configuredOSDTBs arecustomZero3/beta/faceboard,withunchanged0003IMX219patch/betaGC2093DTS. GC02M0driveradditionnotcurrentGC2093ISPupdate. No newselected-camera calibration/previewproof.",
+          "configured_dtbs": [
+            "rockchip/rk3566-radxa-zero-3w-aic8800ds2.dtb",
+            "rockchip/rk3566-microduck-beta.dtb",
+            "rockchip/rk3566-microduck-face-board-v1.dtb"
+          ]
+        },
+        "other_scope": "MostremainingchangesareotherboardsDTS/overlays,touchscreen,CAN,RTCandzswap. AuthorstatesHID_SONY/ZSWAPoff;readrecipeconfigsdo notenablethem,butfinalmerged.configwasnotretrieved. Do notlabelDS4MACchangeasa deployedgamepadfix.",
+        "existing_backports_unchanged": [
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0010-net-skbuff-preserve-shared-frag-marker-during-coalescing.patch",
+            "git_blob_sha": "c6e5127d79b0bf535ff878332dfe26fbf4e7d067"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0011-netfilter-bridge-make-ebt-snat-ARP-rewrite-writable.patch",
+            "git_blob_sha": "14e316a8fda34dd13be7f71f573c32d58baa6637"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0012-ipv6-account-for-fraggap-on-the-paged-allocation-path.patch",
+            "git_blob_sha": "6485157d2ba8069a7332878436d21f57906e934a"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0013-rtmutex-Use-waiter-task-instead-of-current-in.patch",
+            "git_blob_sha": "03d6896e2e3167324a7d958540b04c1a95bbe44c"
+          },
+          {
+            "path": "meta-microduck-bsp/recipes-kernel/linux/files/0014-ipv6-mcast-extend-RCU-protection-in-igmp6-send.patch",
+            "git_blob_sha": "bbbc135ef9a624e50cdfebeefbdfa73e5ff0372b"
+          }
+        ],
+        "device_tree_patch": "0000refreshesMakefilehunkcontext/offsetfornewrk3566-torder-r10d.dtb;noMicroduckDTSpayloadchangeinthe2fileOSincrement.",
+        "source_built_or_executed_by_tracker": false
       },
-      "build_workflow_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616",
+      "author_report": {
+        "source": "PRbody,notindependentlyreproduced.",
+        "premerge_build_job_short_id": "6b0d90a7",
+        "reported_hardware": "FaceBoardv1fromslotB,kernelstampconsistentwitha0ecommitdate,wq_wlanloads,12faceLEDs,noBUG/Oops/WARNING,board-test57/57without--motion,ProControllerconnectsandpadddrives.",
+        "exact_kernel_or_composite_binary_digest_supplied": false,
+        "motion_test_executed": false,
+        "motion_limit": "Authorbatteryexhausted;--motionnotrun. NoZero3W/betawithoutFaceBoardvalidationclaimed.",
+        "cve_scan_job_short_id": "6b0d973d",
+        "cve_scan_claim": "Only98432leftkernelunpatchedlist;otherchangesnewdatabaseentries. Fullreport/exactscancheckoutnot independentlyverified;notallCVEsclosed."
+      },
       "build_jobs": [
         {
           "name": "build (microduck-face-board-v1)",
-          "job_id": 141939919061,
-          "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-          "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "job_id": 142498416178,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "checkout_verified_in_job_log": true,
           "status": "completed",
           "conclusion": "success",
-          "started_at_utc": "2026-11-30T14:58:58Z",
-          "completed_at_utc": "2026-11-30T15:23:05Z",
-          "completed_at_jst": "2026-12-01T00:23:05+09:00",
-          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919061",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:26:06Z",
+          "completed_at_jst": "2026-12-01T17:26:06+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416178",
           "targets": [
             "microduck-bundle",
             "microduck-bundle-shipping"
           ],
           "dev_and_shipping_rootfs_image_tasks_succeeded": true,
           "os_update_publish_step": "success",
-          "release_attachment_step": "skipped",
           "qemu_test_step_present": false,
-          "log_byte_length": 168702,
-          "log_sha256": "938cd4567b9c831cbfdbcd38513774243f962c1a453df0324c8f448ceb0a859d",
-          "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          "log_byte_length": 192706,
+          "log_sha256": "5ecf1cb956f12dc19f83a16947969ecc9c3bb58fb331c3b340da8cd64829e127",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5889 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
         },
         {
           "name": "build (microduck-beta)",
-          "job_id": 141939919786,
-          "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-          "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "job_id": 142498416711,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "checkout_verified_in_job_log": true,
           "status": "completed",
           "conclusion": "success",
-          "started_at_utc": "2026-11-30T14:58:58Z",
-          "completed_at_utc": "2026-11-30T15:23:26Z",
-          "completed_at_jst": "2026-12-01T00:23:26+09:00",
-          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919786",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:42:35Z",
+          "completed_at_jst": "2026-12-01T17:42:35+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416711",
           "targets": [
             "microduck-bundle",
             "microduck-bundle-shipping"
           ],
           "dev_and_shipping_rootfs_image_tasks_succeeded": true,
           "os_update_publish_step": "success",
-          "release_attachment_step": "skipped",
           "qemu_test_step_present": false,
-          "log_byte_length": 155078,
-          "log_sha256": "856d9591caf0a1c081ae9b15086ff574f6f6096e35de6ed8c9a37c0c2e920cc2",
-          "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          "log_byte_length": 165221,
+          "log_sha256": "6852e8bf1d871d52fcc7ea9e0b81e2727ab603a527c298524f328081dc3ed4b0",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5761 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
         }
       ],
       "impact": {
-        "HD1910": "No Feetech transport,servo ID,gain,torque or policy change. Newdriver targetsWQ9201SWL6201Sofficialboards;not proof oforiginal27card/Zero3WorHD1910kernel-modulecompatibility.",
-        "camera": "Installedcamera_engine_rkaiq/GC2093IQblobtreeunchanged. WiFilink recoverymayaffecttransportavailability,but no measuredpreview/frame-timestamp/latency/ISP improvement or local webpage acceptance.",
-        "ToF": "No ToFdriver,geometry,sampling,SLAMoravoidancechange.",
-        "model_management": "No model weight,detectorlayout or IPCcontract change. Includeddaemonrecipe remains0.23.1/source93b26/API68,not pendingdetector/followAPI70.",
-        "training": "No training recipe,dataset,policy or retraining change.",
-        "motion": "No gait/action/autonomylogic change;networkreconnectandkernel-lockfixarenot a newactuation-safety or resume-on-reconnect acceptance.",
-        "sound": "No sound assets,audio pipeline,microphone/speaker or firmware-byte update.",
-        "system": "High WiFi/kernelstabilityreference on actualWQ9201Sboards. Mainand4developmentchannelmanifests now7454;stableOS1.4.2unchanged. Existing147kernel-logcheckisstillcommentedanditsownheadlacksthismerge;candidatepublicationisnot147QEMUgateexecution."
-      },
-      "author_report": {
-        "source": "PRbodyandcommitmessage,notindependentlyrerun;scopekeptseparatefromCIimages.",
-        "new_module_on_old_image": "OfficialFaceBoardv1build20261126161140withthismodule:loads/associates~2s,no badmagic/oops/warnings over2boots. No modulebinarydigest/compositeimageSHA/fulllogs supplied;notnewmainimageboot.",
-        "previous_week_stress": "SeparateSeeedPR-branchbuildlastweek:~1GBreceive,120ADDBA/119DELBA,noBUG;forcedhostapdroamrejectionrecovered0.6s.Authorclaimssameeffective6.1code;notrelabelednew7830/7454rerun.",
-        "router_observation": "Authorbothstock/newdriverone5GHzassociationtimeoutstatus16before2.4GHzsuccess;router-sideinterpretationisauthorinference,notindependentAPdiagnosis.",
-        "pr_image_build": {
-          "hf_job_id_as_reported": "6b0d7e7e54072e8b7172aba2",
-          "machine": "microduck-face-board-v1",
-          "scope": "Authorimage/bundlebuildbeforemerge;separatefromverifiedmainCIrun46444992616."
-        }
+        "HD1910": "No servo,bus,gain,torque or gait change. High kernel/module/DTB/ABI review before adoption; no original27card,Zero3Wlocal image or Feetech physical acceptance.",
+        "camera": "OtherIMX219overlayschangedbutselectedOSDTB/0003/betaGC2093sources unchanged; no measuredcapture/ISP/preview improvement.",
+        "ToF": "No ToFsampling,geometry,SLAM or drop-stop change; pending600/634 remainunmerged.",
+        "model_management": "No model weights/layout change. DevelopmentOSstillpackagesdaemon0.23.1/93b26/API68,notdaemonmainAPI70 orpending632follow.",
+        "training": "No newpolicy,dataset,trainingrecipe or tracker tests.",
+        "motion": "Author57/57 excludes--motion. ProControllerconnect/padd islimitedfunctionalreport,not133reconnectracefix orFeetech safe-motion acceptance.",
+        "sound": "OptionalASoCsleepableGPIOsupport,notnewTTS/microuting/assets;currentbeta soundnodedoesnotrequestproperty,noacousticverification.",
+        "system": "High IPv4security-sourcepriority:RCUfix,CNA9.8withNVDassessmentunset. Mainad73andfourdev/candidatepublished;stableOS1.4.2unchanged. Packagebytes/signatures notverified bytracker."
       }
     },
     "update_channel_observation": {
-      "checked_at_utc": "2026-11-30T15:28:04.883Z",
-      "checked_at_jst": "2026-12-01T00:28:04.883000+09:00",
-      "source_workflow_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/.github/workflows/build-image.yml",
-      "publish_script_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/scripts/publish-os.sh",
-      "workflow_run_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616",
-      "workflow_run_id": 46444992616,
-      "workflow_source_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+      "checked_at_utc": "2026-12-01T08:57:49.402Z",
+      "checked_at_jst": "2026-12-01T17:57:49.402000+09:00",
+      "source_workflow_url": "https://github.com/pollen-robotics/microduck_yocto/blob/ad73d891dbe5b272bced65820d62bc4f1410acb2/.github/workflows/build-image.yml",
+      "publish_script_url": "https://github.com/pollen-robotics/microduck_yocto/blob/ad73d891dbe5b272bced65820d62bc4f1410acb2/scripts/publish-os.sh",
+      "workflow_run_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039",
+      "workflow_run_id": 46605882039,
+      "workflow_source_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
       "workflow_conclusion": "success",
       "board_jobs": [
         {
           "name": "build (microduck-face-board-v1)",
-          "job_id": 141939919061,
-          "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-          "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "job_id": 142498416178,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "checkout_verified_in_job_log": true,
           "status": "completed",
           "conclusion": "success",
-          "started_at_utc": "2026-11-30T14:58:58Z",
-          "completed_at_utc": "2026-11-30T15:23:05Z",
-          "completed_at_jst": "2026-12-01T00:23:05+09:00",
-          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919061",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:26:06Z",
+          "completed_at_jst": "2026-12-01T17:26:06+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416178",
           "targets": [
             "microduck-bundle",
             "microduck-bundle-shipping"
           ],
           "dev_and_shipping_rootfs_image_tasks_succeeded": true,
           "os_update_publish_step": "success",
-          "release_attachment_step": "skipped",
           "qemu_test_step_present": false,
-          "log_byte_length": 168702,
-          "log_sha256": "938cd4567b9c831cbfdbcd38513774243f962c1a453df0324c8f448ceb0a859d",
-          "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          "log_byte_length": 192706,
+          "log_sha256": "5ecf1cb956f12dc19f83a16947969ecc9c3bb58fb331c3b340da8cd64829e127",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5889 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
         },
         {
           "name": "build (microduck-beta)",
-          "job_id": 141939919786,
-          "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-          "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "job_id": 142498416711,
+          "head_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+          "actual_checkout_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
           "checkout_verified_in_job_log": true,
           "status": "completed",
           "conclusion": "success",
-          "started_at_utc": "2026-11-30T14:58:58Z",
-          "completed_at_utc": "2026-11-30T15:23:26Z",
-          "completed_at_jst": "2026-12-01T00:23:26+09:00",
-          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919786",
+          "started_at_utc": "2026-12-01T08:19:30Z",
+          "completed_at_utc": "2026-12-01T08:42:35Z",
+          "completed_at_jst": "2026-12-01T17:42:35+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46605882039/job/142498416711",
           "targets": [
             "microduck-bundle",
             "microduck-bundle-shipping"
           ],
           "dev_and_shipping_rootfs_image_tasks_succeeded": true,
           "os_update_publish_step": "success",
-          "release_attachment_step": "skipped",
           "qemu_test_step_present": false,
-          "log_byte_length": 155078,
-          "log_sha256": "856d9591caf0a1c081ae9b15086ff574f6f6096e35de6ed8c9a37c0c2e920cc2",
-          "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          "log_byte_length": 165221,
+          "log_sha256": "6852e8bf1d871d52fcc7ea9e0b81e2727ab603a527c298524f328081dc3ed4b0",
+          "task_summary": "Tasks Summary: Attempted 6310 tasks of which 5761 didn't need to be rerun and all succeeded.",
+          "scope": "Official main CI builds/publishes dev+shipping bundles using cache; not tracker rebuild,binary verification,physical boot or pending147QEMU gate."
         }
       ],
       "channels": [
@@ -87996,22 +88831,22 @@
           "board": "microduck-beta",
           "channel": "dev",
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
-          "raw_sha256": "af48bcadeb73ccffa454409147611c9ff4d11539d5ac619820c0f39ce1aa3faf",
+          "raw_sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
           "byte_length": 367,
           "fields": {
-            "VERSION": "1.4.2+20261130150210",
-            "BUILD": "20261130150210",
-            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261130150210/dev.raucb",
-            "SHA256": "b3fd71208b1ceee81d3fa3871906e9a363fe1ed0eed8148e321f70cc2cdc3ca4",
-            "SIZE": "144230423",
+            "VERSION": "1.4.2+20261201082232",
+            "BUILD": "20261201082232",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082232/dev.raucb",
+            "SHA256": "a492cd1008d4515011139ae56fa7d8c828dcba515f34acd6bf3fe27a5dd917d1",
+            "SIZE": "144234519",
             "COMPATIBLE": "microduck-beta",
-            "JOB": "6b0d8f4354072e8b7172c6d8",
+            "JOB": "6b0e831c54072e8b71745818",
             "CHANNEL": "dev",
-            "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
           },
           "fixed_build_manifest": {
-            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261130150210.env",
-            "sha256": "af48bcadeb73ccffa454409147611c9ff4d11539d5ac619820c0f39ce1aa3faf",
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082232.env",
+            "sha256": "1b7a5a678962f1520d33406308b0671f1a564764ee27c02d6ea908c32f35b760",
             "raw_bytes_equal_channel_manifest": true
           }
         },
@@ -88019,22 +88854,22 @@
           "board": "microduck-beta",
           "channel": "candidate",
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
-          "raw_sha256": "456fb715e21030ab8232aea54a843cfe236a31679e7795b76e416977d17d5588",
+          "raw_sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
           "byte_length": 379,
           "fields": {
-            "VERSION": "1.4.2+20261130150211",
-            "BUILD": "20261130150211",
-            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261130150211/candidate.raucb",
-            "SHA256": "5daf80b322abf6fc880561dc176073a89d1efffc01b749bb1a63740ad76e811d",
+            "VERSION": "1.4.2+20261201082233",
+            "BUILD": "20261201082233",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261201082233/candidate.raucb",
+            "SHA256": "8a06a5ec6811735cc1d063474905e42b2fbd66dabe55bc76f7666d423a6daafd",
             "SIZE": "137005075",
             "COMPATIBLE": "microduck-beta",
-            "JOB": "6b0d8f4354072e8b7172c6d8",
+            "JOB": "6b0e831c54072e8b71745818",
             "CHANNEL": "candidate",
-            "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
           },
           "fixed_build_manifest": {
-            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261130150211.env",
-            "sha256": "456fb715e21030ab8232aea54a843cfe236a31679e7795b76e416977d17d5588",
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261201082233.env",
+            "sha256": "ff776be2d1eb258ca76410903d000aeace5d2e8d15679816f028897745ce62df",
             "raw_bytes_equal_channel_manifest": true
           }
         },
@@ -88060,22 +88895,22 @@
           "board": "microduck-face-board-v1",
           "channel": "dev",
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
-          "raw_sha256": "b8438ec759817573d02ec55f73556fe5d3b04640a677b33acbbdf892ab2c7e6d",
+          "raw_sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
           "byte_length": 385,
           "fields": {
-            "VERSION": "1.4.2+20261130150206",
-            "BUILD": "20261130150206",
-            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261130150206/dev.raucb",
-            "SHA256": "3ab316a538301f3eb3a26cf9e3261d6e56395a38ff38d88eedfb2772879ab37c",
-            "SIZE": "144222249",
+            "VERSION": "1.4.2+20261201082230",
+            "BUILD": "20261201082230",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082230/dev.raucb",
+            "SHA256": "b11a99aed48fbe7b4cf1e15475374056b177c0764e4e64a2c2a7dd319b28c654",
+            "SIZE": "144234537",
             "COMPATIBLE": "microduck-face-board-v1",
-            "JOB": "6b0d8f3d54072e8b7172c6c7",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
             "CHANNEL": "dev",
-            "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
           },
           "fixed_build_manifest": {
-            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261130150206.env",
-            "sha256": "b8438ec759817573d02ec55f73556fe5d3b04640a677b33acbbdf892ab2c7e6d",
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082230.env",
+            "sha256": "5124571b03212bc93eb1f5061f86acc1069e13bebcebe4df0f110b084a620e30",
             "raw_bytes_equal_channel_manifest": true
           }
         },
@@ -88083,22 +88918,22 @@
           "board": "microduck-face-board-v1",
           "channel": "candidate",
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
-          "raw_sha256": "101716195be93eaefa8943e31360db801e8ffeb81d9e1d7a4f919644a8e872d5",
+          "raw_sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
           "byte_length": 397,
           "fields": {
-            "VERSION": "1.4.2+20261130150207",
-            "BUILD": "20261130150207",
-            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261130150207/candidate.raucb",
-            "SHA256": "3d1845998851eaa44c2effe76e210e23102695b65dd5bca8ad0a679f58dca458",
+            "VERSION": "1.4.2+20261201082231",
+            "BUILD": "20261201082231",
+            "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261201082231/candidate.raucb",
+            "SHA256": "8104dfd4ca054b8517f37562b8b97440da0c47267734be7c055ed8ec3885bd87",
             "SIZE": "137009189",
             "COMPATIBLE": "microduck-face-board-v1",
-            "JOB": "6b0d8f3d54072e8b7172c6c7",
+            "JOB": "6b0e831d6c5d61fff192e9ce",
             "CHANNEL": "candidate",
-            "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+            "COMMIT": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
           },
           "fixed_build_manifest": {
-            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261130150207.env",
-            "sha256": "101716195be93eaefa8943e31360db801e8ffeb81d9e1d7a4f919644a8e872d5",
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261201082231.env",
+            "sha256": "454156b8d315dbe3fc3a939235170749b22498e1857235304cd33a6d815376e4",
             "raw_bytes_equal_channel_manifest": true
           }
         },
@@ -88130,13 +88965,13 @@
       "stable_release_unchanged": true,
       "formal_os_release_tag": "microduck-os-v1.4.2",
       "formal_os_source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
-      "last_fully_observed_development_source_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+      "last_fully_observed_development_source_sha": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
       "last_fully_observed_development_source_sha_by_board": {
-        "microduck-beta": "7454ff25bd60fdef7746f650ee90076d7fc25020",
-        "microduck-face-board-v1": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+        "microduck-beta": "ad73d891dbe5b272bced65820d62bc4f1410acb2",
+        "microduck-face-board-v1": "ad73d891dbe5b272bced65820d62bc4f1410acb2"
       },
       "qemu_candidate_gate_executed": false,
-      "note": "Bothboardsfourdev/candidatepointersandfixedbuildenvmatchnewmain7454,includingFaceBoardadvancefromprevious5fda. Bothstableenvrawhashesunchanged. Metadata/source/logproofisnotbinaryhash/signatureverification,boot,originalcardABIorreplicaacceptance. PendingPR147gateisnotinthismainworkflow.",
+      "note": "FourdevelopmentchannelandfixedbuildenvbyteequalCOMMITad73;stableenvrawhashesunchanged. ActualCIcheckoutverified,dev/shippingrootfs/image/publishsuccesswithcache. NoQEMUstep,currentmainlacks1330015andpending147gate. Includeddaemonremains0.23.1/93b26/API68. No package/signaturebyteverification,physicalboot ororiginalcardABIacceptance.",
       "history": [
         {
           "checked_at_utc": "2026-11-19T10:42:40Z",
@@ -89619,6 +90454,212 @@
             "microduck-beta": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
             "microduck-face-board-v1": "5fda21c4f55a828ff49fc4b2ebbb40c2e19c65a6"
           }
+        },
+        {
+          "checked_at_utc": "2026-11-30T15:28:04.883Z",
+          "checked_at_jst": "2026-12-01T00:28:04.883000+09:00",
+          "source_workflow_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/.github/workflows/build-image.yml",
+          "publish_script_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/scripts/publish-os.sh",
+          "workflow_run_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616",
+          "workflow_run_id": 46444992616,
+          "workflow_source_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "workflow_conclusion": "success",
+          "board_jobs": [
+            {
+              "name": "build (microduck-face-board-v1)",
+              "job_id": 141939919061,
+              "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+              "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+              "checkout_verified_in_job_log": true,
+              "status": "completed",
+              "conclusion": "success",
+              "started_at_utc": "2026-11-30T14:58:58Z",
+              "completed_at_utc": "2026-11-30T15:23:05Z",
+              "completed_at_jst": "2026-12-01T00:23:05+09:00",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919061",
+              "targets": [
+                "microduck-bundle",
+                "microduck-bundle-shipping"
+              ],
+              "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+              "os_update_publish_step": "success",
+              "release_attachment_step": "skipped",
+              "qemu_test_step_present": false,
+              "log_byte_length": 168702,
+              "log_sha256": "938cd4567b9c831cbfdbcd38513774243f962c1a453df0324c8f448ceb0a859d",
+              "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+            },
+            {
+              "name": "build (microduck-beta)",
+              "job_id": 141939919786,
+              "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+              "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+              "checkout_verified_in_job_log": true,
+              "status": "completed",
+              "conclusion": "success",
+              "started_at_utc": "2026-11-30T14:58:58Z",
+              "completed_at_utc": "2026-11-30T15:23:26Z",
+              "completed_at_jst": "2026-12-01T00:23:26+09:00",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919786",
+              "targets": [
+                "microduck-bundle",
+                "microduck-bundle-shipping"
+              ],
+              "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+              "os_update_publish_step": "success",
+              "release_attachment_step": "skipped",
+              "qemu_test_step_present": false,
+              "log_byte_length": 155078,
+              "log_sha256": "856d9591caf0a1c081ae9b15086ff574f6f6096e35de6ed8c9a37c0c2e920cc2",
+              "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+            }
+          ],
+          "channels": [
+            {
+              "board": "microduck-beta",
+              "channel": "dev",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
+              "raw_sha256": "af48bcadeb73ccffa454409147611c9ff4d11539d5ac619820c0f39ce1aa3faf",
+              "byte_length": 367,
+              "fields": {
+                "VERSION": "1.4.2+20261130150210",
+                "BUILD": "20261130150210",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261130150210/dev.raucb",
+                "SHA256": "b3fd71208b1ceee81d3fa3871906e9a363fe1ed0eed8148e321f70cc2cdc3ca4",
+                "SIZE": "144230423",
+                "COMPATIBLE": "microduck-beta",
+                "JOB": "6b0d8f4354072e8b7172c6d8",
+                "CHANNEL": "dev",
+                "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+              },
+              "fixed_build_manifest": {
+                "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261130150210.env",
+                "sha256": "af48bcadeb73ccffa454409147611c9ff4d11539d5ac619820c0f39ce1aa3faf",
+                "raw_bytes_equal_channel_manifest": true
+              }
+            },
+            {
+              "board": "microduck-beta",
+              "channel": "candidate",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+              "raw_sha256": "456fb715e21030ab8232aea54a843cfe236a31679e7795b76e416977d17d5588",
+              "byte_length": 379,
+              "fields": {
+                "VERSION": "1.4.2+20261130150211",
+                "BUILD": "20261130150211",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261130150211/candidate.raucb",
+                "SHA256": "5daf80b322abf6fc880561dc176073a89d1efffc01b749bb1a63740ad76e811d",
+                "SIZE": "137005075",
+                "COMPATIBLE": "microduck-beta",
+                "JOB": "6b0d8f4354072e8b7172c6d8",
+                "CHANNEL": "candidate",
+                "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+              },
+              "fixed_build_manifest": {
+                "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/builds/20261130150211.env",
+                "sha256": "456fb715e21030ab8232aea54a843cfe236a31679e7795b76e416977d17d5588",
+                "raw_bytes_equal_channel_manifest": true
+              }
+            },
+            {
+              "board": "microduck-beta",
+              "channel": "stable",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/stable.env",
+              "raw_sha256": "322cbcfea6d45d6c42130f2e3660abf1d8a206fc4498bd4547069497e44be70d",
+              "byte_length": 358,
+              "fields": {
+                "VERSION": "1.4.2",
+                "BUILD": "20261113110930",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/20261113110930/stable.raucb",
+                "SHA256": "7895341fda0f2f52de3a559103ea38ca097d08a15bb18e1dfef0973b76091500",
+                "SIZE": "151788233",
+                "COMPATIBLE": "microduck-beta",
+                "JOB": "6af6ef7f0f431c4f7b573ffd",
+                "CHANNEL": "stable",
+                "COMMIT": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+              }
+            },
+            {
+              "board": "microduck-face-board-v1",
+              "channel": "dev",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+              "raw_sha256": "b8438ec759817573d02ec55f73556fe5d3b04640a677b33acbbdf892ab2c7e6d",
+              "byte_length": 385,
+              "fields": {
+                "VERSION": "1.4.2+20261130150206",
+                "BUILD": "20261130150206",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261130150206/dev.raucb",
+                "SHA256": "3ab316a538301f3eb3a26cf9e3261d6e56395a38ff38d88eedfb2772879ab37c",
+                "SIZE": "144222249",
+                "COMPATIBLE": "microduck-face-board-v1",
+                "JOB": "6b0d8f3d54072e8b7172c6c7",
+                "CHANNEL": "dev",
+                "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+              },
+              "fixed_build_manifest": {
+                "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261130150206.env",
+                "sha256": "b8438ec759817573d02ec55f73556fe5d3b04640a677b33acbbdf892ab2c7e6d",
+                "raw_bytes_equal_channel_manifest": true
+              }
+            },
+            {
+              "board": "microduck-face-board-v1",
+              "channel": "candidate",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+              "raw_sha256": "101716195be93eaefa8943e31360db801e8ffeb81d9e1d7a4f919644a8e872d5",
+              "byte_length": 397,
+              "fields": {
+                "VERSION": "1.4.2+20261130150207",
+                "BUILD": "20261130150207",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261130150207/candidate.raucb",
+                "SHA256": "3d1845998851eaa44c2effe76e210e23102695b65dd5bca8ad0a679f58dca458",
+                "SIZE": "137009189",
+                "COMPATIBLE": "microduck-face-board-v1",
+                "JOB": "6b0d8f3d54072e8b7172c6c7",
+                "CHANNEL": "candidate",
+                "COMMIT": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+              },
+              "fixed_build_manifest": {
+                "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/builds/20261130150207.env",
+                "sha256": "101716195be93eaefa8943e31360db801e8ffeb81d9e1d7a4f919644a8e872d5",
+                "raw_bytes_equal_channel_manifest": true
+              }
+            },
+            {
+              "board": "microduck-face-board-v1",
+              "channel": "stable",
+              "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/stable.env",
+              "raw_sha256": "3604d29be1be4662edda3b8a083f8cc7183237e068a632c282306a6ec022e407",
+              "byte_length": 376,
+              "fields": {
+                "VERSION": "1.4.2",
+                "BUILD": "20261113111055",
+                "URL": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/20261113111055/stable.raucb",
+                "SHA256": "77d2dfbafe79940488fd9eb581aa856be14be9ed5434b0372991a272575ff0e2",
+                "SIZE": "151755483",
+                "COMPATIBLE": "microduck-face-board-v1",
+                "JOB": "6af6ef890f431c4f7b574010",
+                "CHANNEL": "stable",
+                "COMMIT": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+              }
+            }
+          ],
+          "signature_scope": "Currentmainworkflow/publishscriptpublishesdevandcandidateasdevelopment-signed;stableonlypromotedwithproductionresigning.Trackercheckedtextmetadata,notbundlesignatures.",
+          "bundle_bytes_downloaded": false,
+          "bundle_signatures_verified_by_tracker": false,
+          "image_installed_or_built_by_tracker": false,
+          "tracker_downloaded_image_bytes": false,
+          "tracker_installed_or_booted_image": false,
+          "stable_release_unchanged": true,
+          "formal_os_release_tag": "microduck-os-v1.4.2",
+          "formal_os_source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
+          "last_fully_observed_development_source_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "last_fully_observed_development_source_sha_by_board": {
+            "microduck-beta": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+            "microduck-face-board-v1": "7454ff25bd60fdef7746f650ee90076d7fc25020"
+          },
+          "qemu_candidate_gate_executed": false,
+          "note": "Bothboardsfourdev/candidatepointersandfixedbuildenvmatchnewmain7454,includingFaceBoardadvancefromprevious5fda. Bothstableenvrawhashesunchanged. Metadata/source/logproofisnotbinaryhash/signatureverification,boot,originalcardABIorreplicaacceptance. PendingPR147gateisnotinthismainworkflow."
         }
       ]
     },
@@ -91774,6 +92815,119 @@
         "formal_os_tag": "microduck-os-v1.4.2",
         "formal_os_daemon": "0.21.1",
         "classification": "Main-only merge; Beta dev/candidate channels published, Face Board v1 channel did not publish a new build; no new formal OS release."
+      },
+      {
+        "observed_at_utc": "2026-11-30T15:28:04.883Z",
+        "observed_at_jst": "2026-12-01T00:28:04.883000+09:00",
+        "merged_pull_requests": [
+          166
+        ],
+        "merge_commit_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+        "diff_since_previous_head": {
+          "from_sha": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
+          "to_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "merge_base_sha": "6edf276c3006aa8f8863e11af495a5e5c1b5f7f0",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/6edf276c3006aa8f8863e11af495a5e5c1b5f7f0...7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "status": "ahead",
+          "ahead_by": 1,
+          "behind_by": 0,
+          "commit_count": 1,
+          "file_count": 3
+        },
+        "diff_from_formal_os": {
+          "from_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
+          "to_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "merge_base_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/compare/635c41113cf129504c7e8ae1a7a896e0e4f94153...7454ff25bd60fdef7746f650ee90076d7fc25020",
+          "status": "ahead",
+          "ahead_by": 30,
+          "behind_by": 0,
+          "commit_count": 30,
+          "file_count": 91
+        },
+        "formal_os_tag": "microduck-os-v1.4.2",
+        "formal_os_daemon": "0.21.1",
+        "classification": "MergedOSmainkernel/WiFidriverchangeandpublisheddev/candidate channels;notnewformalOSrelease,whole-imagehardwareacceptanceorreplica integration.",
+        "vendor_pin": "7830aac0f0f94140d30f12094a7dc140b8c07dfd",
+        "vendor_version": "2.2.3.94-3",
+        "included_daemon_recipe": {
+          "version": "0.23.1",
+          "api_version": 68,
+          "source_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/7454ff25bd60fdef7746f650ee90076d7fc25020/meta-microduck/recipes-microduck/microduck-daemon/microduck-daemon_0.23.1.bb"
+        },
+        "build_workflow_url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616",
+        "build_jobs": [
+          {
+            "name": "build (microduck-face-board-v1)",
+            "job_id": 141939919061,
+            "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+            "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+            "checkout_verified_in_job_log": true,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at_utc": "2026-11-30T14:58:58Z",
+            "completed_at_utc": "2026-11-30T15:23:05Z",
+            "completed_at_jst": "2026-12-01T00:23:05+09:00",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919061",
+            "targets": [
+              "microduck-bundle",
+              "microduck-bundle-shipping"
+            ],
+            "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+            "os_update_publish_step": "success",
+            "release_attachment_step": "skipped",
+            "qemu_test_step_present": false,
+            "log_byte_length": 168702,
+            "log_sha256": "938cd4567b9c831cbfdbcd38513774243f962c1a453df0324c8f448ceb0a859d",
+            "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          },
+          {
+            "name": "build (microduck-beta)",
+            "job_id": 141939919786,
+            "head_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+            "actual_checkout_sha": "7454ff25bd60fdef7746f650ee90076d7fc25020",
+            "checkout_verified_in_job_log": true,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at_utc": "2026-11-30T14:58:58Z",
+            "completed_at_utc": "2026-11-30T15:23:26Z",
+            "completed_at_jst": "2026-12-01T00:23:26+09:00",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/46444992616/job/141939919786",
+            "targets": [
+              "microduck-bundle",
+              "microduck-bundle-shipping"
+            ],
+            "dev_and_shipping_rootfs_image_tasks_succeeded": true,
+            "os_update_publish_step": "success",
+            "release_attachment_step": "skipped",
+            "qemu_test_step_present": false,
+            "log_byte_length": 155078,
+            "log_sha256": "856d9591caf0a1c081ae9b15086ff574f6f6096e35de6ed8c9a37c0c2e920cc2",
+            "scope": "Official board-target CI image/bundle build and dev/candidate metadata publication; cachedtasks reused,no physicalboot,QEMUgate,independent rebuild or artifact-byte inspection."
+          }
+        ],
+        "impact": {
+          "HD1910": "No Feetech transport,servo ID,gain,torque or policy change. Newdriver targetsWQ9201SWL6201Sofficialboards;not proof oforiginal27card/Zero3WorHD1910kernel-modulecompatibility.",
+          "camera": "Installedcamera_engine_rkaiq/GC2093IQblobtreeunchanged. WiFilink recoverymayaffecttransportavailability,but no measuredpreview/frame-timestamp/latency/ISP improvement or local webpage acceptance.",
+          "ToF": "No ToFdriver,geometry,sampling,SLAMoravoidancechange.",
+          "model_management": "No model weight,detectorlayout or IPCcontract change. Includeddaemonrecipe remains0.23.1/source93b26/API68,not pendingdetector/followAPI70.",
+          "training": "No training recipe,dataset,policy or retraining change.",
+          "motion": "No gait/action/autonomylogic change;networkreconnectandkernel-lockfixarenot a newactuation-safety or resume-on-reconnect acceptance.",
+          "sound": "No sound assets,audio pipeline,microphone/speaker or firmware-byte update.",
+          "system": "High WiFi/kernelstabilityreference on actualWQ9201Sboards. Mainand4developmentchannelmanifests now7454;stableOS1.4.2unchanged. Existing147kernel-logcheckisstillcommentedanditsownheadlacksthismerge;candidatepublicationisnot147QEMUgateexecution."
+        },
+        "author_report": {
+          "source": "PRbodyandcommitmessage,notindependentlyrerun;scopekeptseparatefromCIimages.",
+          "new_module_on_old_image": "OfficialFaceBoardv1build20261126161140withthismodule:loads/associates~2s,no badmagic/oops/warnings over2boots. No modulebinarydigest/compositeimageSHA/fulllogs supplied;notnewmainimageboot.",
+          "previous_week_stress": "SeparateSeeedPR-branchbuildlastweek:~1GBreceive,120ADDBA/119DELBA,noBUG;forcedhostapdroamrejectionrecovered0.6s.Authorclaimssameeffective6.1code;notrelabelednew7830/7454rerun.",
+          "router_observation": "Authorbothstock/newdriverone5GHzassociationtimeoutstatus16before2.4GHzsuccess;router-sideinterpretationisauthorinference,notindependentAPdiagnosis.",
+          "pr_image_build": {
+            "hf_job_id_as_reported": "6b0d7e7e54072e8b7172aba2",
+            "machine": "microduck-face-board-v1",
+            "scope": "Authorimage/bundlebuildbeforemerge;separatefromverifiedmainCIrun46444992616."
+          }
+        }
       }
     ]
   },
