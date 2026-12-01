@@ -1,0 +1,16 @@
+[Unit]
+Description=Load A7Z I2S0 runtime overlay
+After=systemd-udev-trigger.service cubie-duck-firstboot.service
+Wants=cubie-duck-firstboot.service
+Before=a7z-audio-session.service robotd.service microduck-studio.service
+ConditionPathExists=/var/lib/cubie-duck/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/modprobe i2s0_runtime
+ExecStartPost=/usr/bin/python3 /usr/local/lib/cubie-duck/audio_setup.py card
+RemainAfterExit=yes
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

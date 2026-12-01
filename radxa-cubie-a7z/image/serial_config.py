@@ -2,8 +2,8 @@
 import re
 import tomllib
 
-DEFAULT_SERVO_PORT = "/dev/ttyACM0"
-SERVO_PORTS = (DEFAULT_SERVO_PORT, "/dev/ttyS2")
+DEFAULT_SERVO_PORT = "/dev/ttyS2"
+SERVO_PORTS = (DEFAULT_SERVO_PORT, "/dev/ttyACM0")
 
 
 def validate_port(port):

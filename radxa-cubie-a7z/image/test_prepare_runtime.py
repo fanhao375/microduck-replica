@@ -96,7 +96,7 @@ class ReviewedPayloadChecks(unittest.TestCase):
                                     for j in settings["joints"]))
             config = tomllib.loads((output / runtime.CONFIG / "robotd.toml").read_text())
             self.assertTrue(config["policy"]["enabled"])
-            self.assertEqual(config["audio"]["device"], "default")
+            self.assertEqual(config["audio"]["device"], "robot_i2s")
             self.assertEqual(config["audio"]["bank"], "/var/lib/robot/sounds")
             self.assertEqual((output / "etc/robot/robotd.toml").resolve(),
                              (output / runtime.CONFIG / "robotd.toml").resolve())

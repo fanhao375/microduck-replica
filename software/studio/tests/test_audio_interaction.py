@@ -123,12 +123,22 @@ class AudioApiTests(PadTestBase):
         self.ops.audio = Audio()
         conn = self.ops.new_conn()
         self.ops.handle({'op':'drive','open':True},conn=conn)
+        self.ops.handle({'op':'drive','open':False},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.ops.handle({'op':'audio','listening':True},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.assertTrue(self.ops.snapshot(conn=conn)['audio']['listening'])
         self.assertFalse(any(method in ('robot.enable','robot.init') for method,_ in self.robot.calls))
         for values in ({'listening':'yes'},{'path':'/tmp/arbitrary'},{'method':'robot.init'}):
             with self.subTest(values=values), self.assertRaises(Refused):
                 self.ops.handle({'op':'audio',**values},conn=conn)
+
+    def test_disconnected_media_page_cannot_switch_audio(self):
+        conn = self.ops.new_conn()
+        self.ops._gone[conn] = 0
+        for missing in (None, conn):
+            with self.assertRaises(Refused):
+                self.ops.handle({'op': 'audio', 'listening': True}, conn=missing)
 
     def test_missing_audio_service_is_actionable(self):
         conn = self.ops.new_conn()

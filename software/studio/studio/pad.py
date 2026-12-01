@@ -493,8 +493,10 @@ class PadOps(DriveMixin):
             values = {key:value for key,value in args.items() if key != "op"}
             if not values or set(values)-{"listening","music"} or any(type(value) is not bool for value in values.values()):
                 raise Refused("语音只支持监听和音乐两个开关")
-            if conn is None or conn in self._gone or conn in self._closed:
-                raise Refused("请先回到手柄遥控区操作语音")
+            # Audio switches are also available on the voice/media page.
+            # Leaving the driving area must not grant driving access or block audio.
+            if conn is None or conn in self._gone:
+                raise Refused("页面连接已断开，请刷新后操作语音")
             if self.audio is None:
                 raise Refused("语音服务尚未配置，请检查 duck-echo")
             if values.get("listening") is False or values.get("music") is False:

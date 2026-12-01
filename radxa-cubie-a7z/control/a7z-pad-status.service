@@ -1,0 +1,21 @@
+[Unit]
+Description=A7Z read-only physical gamepad status
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+User=radxa
+Group=radxa
+ExecStart=/usr/bin/python3 /usr/local/lib/a7z-pad-status/pad_status.py
+RuntimeDirectory=a7z-pad-status
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

@@ -86,6 +86,7 @@ class SerialConfiguration(unittest.TestCase):
                     data = tomllib.loads((root / prepare_runtime.CONFIG / name).read_text())
                     self.assertEqual(data['bus']['port'], port)
                     self.assertEqual(data['bus']['baudrate'], 1000000)
+                    self.assertEqual(data['audio']['device'], 'robot_i2s')
                 unit = (root / 'etc/systemd/system/robotd.service').read_text()
                 self.assertEqual('ExecStartPre=' in unit, port == '/dev/ttyS2')
                 commissioning = (root / 'etc/systemd/system/robotd.service.d/zzzz-zz-microduck-commissioning.conf').read_text()
@@ -95,7 +96,7 @@ class SerialConfiguration(unittest.TestCase):
                 self.assertFalse((root / 'var/lib/microduck-studio/servo-session.json').exists())
 
     def test_create_cli_default_and_hat_override(self):
-        for extra, port in (([], '/dev/ttyACM0'), (['--servo-port', '/dev/ttyS2'], '/dev/ttyS2')):
+        for extra, port in (([], '/dev/ttyS2'), (['--servo-port', '/dev/ttyACM0'], '/dev/ttyACM0')):
             with patch('sys.argv', ['create_image.py', '--base', 'base.img', '--output', 'out.img', *extra]), patch.object(create_image, 'create', return_value={}) as run, contextlib.redirect_stdout(io.StringIO()):
                 create_image.main()
                 self.assertEqual(run.call_args.args[0].servo_port, port)

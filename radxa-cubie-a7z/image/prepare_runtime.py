@@ -160,8 +160,8 @@ def configure_new_unit(root, servo_port=DEFAULT_SERVO_PORT):
             raise ValueError("model missing: " + ident)
     if "audio" in settings:
         raise ValueError("audio defaults changed; review the source profile")
-    profile += ("\n# The board's ALSA default is selected separately from Zero 3W HAT codecs.\n"
-                "[audio]\nenabled = true\ndevice = \"default\"\n"
+    profile += ("\n# A7Z shared I2S0 output; image first boot configures the PulseAudio route.\n"
+                "[audio]\nenabled = true\ndevice = \"robot_i2s\"\n"
                 "bank = \"/var/lib/robot/sounds\"\ngreet = false\npet_detect = false\n")
     write(root, CONFIG / "robotd.toml", profile)
     write(root, CONFIG / "robotd.saved.toml", profile)
@@ -227,7 +227,7 @@ def stage(archive, robotd, output, servo_port=DEFAULT_SERVO_PORT):
             "servo_port": servo_port,
             "calibration": "new-unit-uncommissioned",
             "capabilities": CAPABILITIES,
-            "audio": {"device": "default", "bank": "/var/lib/robot/sounds",
+            "audio": {"device": "robot_i2s", "bank": "/var/lib/robot/sounds",
                       "firstboot_command": ["/opt/robot/feetech-ft5-r5/sounds", "ensure-bank",
                                             "--dir", "/var/lib/robot/sounds"]},
             "pending_validation": ["new-unit servo and IMU calibration", "ALSA speaker and quack",

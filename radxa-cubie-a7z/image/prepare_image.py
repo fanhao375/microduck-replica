@@ -12,6 +12,7 @@ import subprocess
 import tarfile
 import tempfile
 import sys
+import prepare_audio
 
 from serial_config import DEFAULT_SERVO_PORT, SERVO_PORTS, validate_port, deploy_serial_source
 
@@ -22,7 +23,7 @@ STUDIO_SHA256 = 'db8bcde8d9823c3e10abce1a015cd2422b81c25b279ac4f6a516d51c1fd1059
 STUDIO = BOARD / 'studio/artifacts/cubie-studio.tar.gz'
 SOURCE = PROJECT.parent / '10fanhao_duck/studio-replica'
 BACKEND = {
-    'studio/pad.py': '27bbe0ae137b6e827f5b1d1b8a40a62ae57e670b19d9c36cc498ca884eaf2b5f',
+    'studio/pad.py': '3bfb9e353b06452f308e98e9c79da8e043c15d5803c738a508c44744e236b133',
     'studio/robotd.py': '8f3f4412901756fdd29fb6305b89421cbf1a9fa45e33df73e413faaef69c2750',
     'studio/state.py': 'fba77fae1068faed81267bd86687e81bf6851a62e93d1ce860d4ede61fc38c77',
 }
@@ -38,14 +39,15 @@ RequiresMountsFor=/config
 Type=oneshot
 ExecStart=/usr/bin/python3 /usr/local/lib/cubie-duck/firstboot.py
 RemainAfterExit=yes
-TimeoutStartSec=300
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target
 '''
 STUDIO_UNIT = '''[Unit]
 Description=Microduck Studio on Cubie A7Z
-After=network.target cubie-duck-firstboot.service
+After=network.target cubie-duck-firstboot.service a7z-pad-status.service
+Wants=a7z-pad-status.service
 Requires=cubie-duck-firstboot.service
 
 [Service]
@@ -54,7 +56,7 @@ User=radxa
 Group=radxa
 SupplementaryGroups=robot dialout audio
 WorkingDirectory=/opt/microduck-studio/app
-ExecStart=/opt/microduck-studio/python/bin/python3.13 -I run.py --listen 0.0.0.0:8000 --state-dir /var/lib/microduck-studio --log-dir /var/log/microduck-studio --configd none --tof none --camera-socket none
+ExecStart=/opt/microduck-studio/python/bin/python3.13 -I run.py --listen 0.0.0.0:8000 --state-dir /var/lib/microduck-studio --log-dir /var/log/microduck-studio --configd unix:/run/a7z-pad-status/control.sock --tof none --camera-socket none
 Restart=on-failure
 RestartSec=5
 Nice=10
@@ -146,6 +148,7 @@ def prepare(args):
     servo_port = validate_port(getattr(args, 'servo_port', DEFAULT_SERVO_PORT))
     if args.output.exists() or args.output.is_symlink():
         raise ValueError('output exists; choose a new directory')
+    audio_packages = prepare_audio.validate_base(args.debugfs, args.rootfs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='.image-overlay-', dir=args.output.parent))
     root = work / 'root'
@@ -210,6 +213,7 @@ def prepare(args):
               (app / 'deploy/zzzz-studio-bus.conf').read_text())
         write(root, 'etc/sudoers.d/microduck-studio',
               'radxa ALL=(root) NOPASSWD: /usr/local/sbin/microduck-helper\n', 0o440)
+        audio = prepare_audio.stage(root, audio_packages)
         release = {'release': args.release, 'board': 'radxa,cubie-a7z',
                    'studio_release': '20261109-console1', 'boot_mode': 'commissioning',
                    'servo_port': servo_port,
@@ -217,7 +221,7 @@ def prepare(args):
                    'studio_url': 'http://cubie-<unique suffix>.local:8000/',
                    'physical_validation': 'pending: board unreachable during image build',
                    'features': ['walk', 'sit_stand', 'ground_pick', 'roulade', 'kick_left', 'kick_right', 'quack'],
-                   'audio': 'ALSA default; physical output requires board verification'}
+                   'audio': audio}
         write(root, 'usr/share/cubie-duck/image-release.json', json.dumps(release, ensure_ascii=False, indent=2) + '\n')
         manifest = {}
         for file in sorted(root.rglob('*')):

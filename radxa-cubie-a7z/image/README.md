@@ -44,7 +44,7 @@ artifacts/cubie-a7z-duck-20261109-preview1.img.xz.manifest.json
 
 ## 维护者重建
 
-构建需要下方列出的固定外部输入；普通源码检出不包含完整依赖，不能直接一键重建。脚本保留原构建目录布局的默认值，维护者须准备匹配版本、摘要和目录位置的输入，或显式配置对应脚本的输入参数；`create_image.py` 提供 `--base`、`--output`、`--release`、`--servo-port`；当前新构建默认使用 `/dev/ttyACM0`，HAT 接法需显式传入 `--servo-port /dev/ttyS2`。
+构建需要下方列出的固定外部输入；普通源码检出不包含完整依赖，不能直接一键重建。脚本保留原构建目录布局的默认值，维护者须准备匹配版本、摘要和目录位置的输入，或显式配置对应脚本的输入参数；`create_image.py` 提供 `--base`、`--output`、`--release`、`--servo-port`；当前新构建默认使用 `/dev/ttyS2`，USB 接法需显式传入 `--servo-port /dev/ttyACM0`。
 
 在本目录执行；使用全新输出路径，构建程序拒绝覆盖已有产物：
 
@@ -83,3 +83,7 @@ cat /var/lib/cubie-duck/audio-devices.txt
 ```
 
 镜像内发布信息位于 `/usr/share/cubie-duck/image-release.json`；运行时摘要位于 `/usr/share/cubie-duck/runtime-manifest.json`。初始标定未完成或缺少舵机/IMU 时，应先处理页面报告的问题，再验证动作。
+
+## 2026-12-01：HAT 默认配置
+
+上面的 2026-11-20 USB 默认值为历史记录；当前默认 UART。音频及只读手柄状态部署、语音资产前置条件见 [HAT 修复说明](../audio/HAT-20261201.md)。尚未进行完整新镜像构建和开机验收。
