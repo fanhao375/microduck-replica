@@ -38647,9 +38647,9 @@
           "source_committed_at_jst": "2026-11-30T19:53:09+09:00",
           "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/2925f2a1e70532cd3c5704750e5bb41a44dc4125",
           "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...2925f2a1e70532cd3c5704750e5bb41a44dc4125",
-          "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability.",
+          "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability. Contributor review and static source followup identify an unresolved offline opt-out BUSY gate risk.",
           "replica_integration": "not_integrated",
-          "priority": "High update/privacy/dependency contract review before any adoption; no direct motor/sensor/model/audio feature.",
+          "priority": "High adoption blocker pending source-bound resolution/verification; no automatic integration.",
           "source_comparison": {
             "status": "ahead",
             "ahead_by": 1,
@@ -38716,25 +38716,25 @@
             "updater/src/os.rs": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/updater/src/os.rs"
           },
           "impact": {
-            "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
-            "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
-            "ToF": "No ranging, geometry, calibration or avoidance change.",
-            "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
-            "training": "No training recipe, simulator, model or new weight change.",
-            "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
-            "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
-            "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+            "HD1910": "No servo,bus,gain or torque change. High owner-control/update compatibility review before combining this daemon PR with OS165; not original-card or robot acceptance.",
+            "camera": "No ISP,timestamps,calibration or preview change; no local webpage availability claim.",
+            "ToF": "No ranging,SLAM,drop detection or avoidance change.",
+            "model_management": "No model weights or layout change. OS update owner opt-out may be refused while only network retries are pending; source-level release-control blocker before adoption.",
+            "training": "No training,checkpoint,dataset or new validation run.",
+            "motion": "No new actuation behavior or stop mechanism; an OS-auto opt-out is not a robot motion stop.",
+            "sound": "No audio or sound asset change.",
+            "system": "High opt-out correctness: ActiveState activating includes reference-systemd auto-restart delay,not only a real install. Actual combined OS/systemd/app behavior needs source-bound reproduction; not reproduced by tracker."
           },
-          "checked_at_utc": "2026-11-30T11:20:30.591Z",
-          "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+          "checked_at_utc": "2026-12-01T06:56:17.558Z",
+          "checked_at_jst": "2026-12-01T15:56:17.558000+09:00",
           "tests_executed_by_tracker": false,
           "package_bytes_downloaded": false,
           "image_built_or_published_by_tracker": false,
           "robot_connected": false,
           "created_at": "2026-11-30T10:58:09Z",
           "created_at_jst": "2026-11-30T19:58:09+09:00",
-          "updated_at": "2026-11-30T11:03:56Z",
-          "updated_at_jst": "2026-11-30T20:03:56+09:00",
+          "updated_at": "2026-12-01T06:58:39Z",
+          "updated_at_jst": "2026-12-01T15:58:39+09:00",
           "closed_at": null,
           "closed_at_jst": null,
           "merged_at": null,
@@ -38747,7 +38747,7 @@
             "protocol": "API69->70 adds os.set {auto_updates?:bool,ring?:alpha-tester|beta-tester|none}; omitted field keeps its value. OsStatus exposes optional auto_updates/ring; absent on old images means no switch, not off. serde rejects unknown OsSet fields/ring variants.",
             "compatibility": "Old daemon answers METHOD_NOT_FOUND; new daemon on OS script without switch answers NOT_SUPPORTED. API70 here is an OS-update extension and must not be equated to the separate phase-skills PR449 API70 contract.",
             "dispatch": "OsSet routed through btd/mediad to updaterd, added to guarded/mutating calls like update.pin; updater/src/ipc.rs dispatch deliberately takes no engine lock. This is a route/policy implementation, not a newly completed app UI.",
-            "busy_and_sequence": "Disabling auto updates is BUSY while microduck-osupdate-apply or microduck-osupdate-hawkbit is active, before writing. Script still owns flock. Provided auto and ring are applied sequentially; no combined-transaction atomicity claim.",
+            "busy_and_sequence": "Turning auto off rejects active/activating/deactivating apply orhawkbit unit before writing. Newly reviewed: pairedOS165 retry service can remain activating/auto-restart between network failures,so poll-only retry can triggerBUSY though script takes install lock only afterdeployment. Auto/ring sequential behavior unchanged; no fix/rerun.",
             "cli": "duckctl os set --auto on|off --ring alpha-tester|beta-tester|none; takes effect through same OS script/status path.",
             "paired_os": {
               "number": 165,
@@ -38883,7 +38883,150 @@
                 "raw_bytes_match_github_asset_digest": true
               }
             ]
-          }
+          },
+          "review_followups": [
+            {
+              "observed_at_utc": "2026-12-01T06:56:17.558Z",
+              "observed_at_jst": "2026-12-01T15:56:17.558000+09:00",
+              "reviewer": "Nixxx19",
+              "reviewer_association": "CONTRIBUTOR",
+              "comment_id": 7303500723,
+              "comment_url": "https://github.com/pollen-robotics/microduck/pull/630#issuecomment-7303500723",
+              "comment_created_at_utc": "2026-12-01T06:58:39Z",
+              "comment_created_at_jst": "2026-12-01T15:58:39+09:00",
+              "comment_updated_at_utc": "2026-12-01T06:58:39Z",
+              "comment_body_sha256": "60438ef935800415521655f973aaaa7bfb259e0b3529274d8cbcace6f59061ad",
+              "source_head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+              "source_committed_at_utc": "2026-11-30T10:53:09Z",
+              "head_unchanged_since_previous_record": true,
+              "state": "open",
+              "merged": false,
+              "runtime_fix_committed": false,
+              "tests_executed_by_tracker": false,
+              "physical_robot_tested_by_tracker": false,
+              "replica_integration": "not_integrated",
+              "priority": "High correctness review before any combined/local adoption; documentation only.",
+              "previous_record": {
+                "review": {
+                  "protocol": "API69->70 adds os.set {auto_updates?:bool,ring?:alpha-tester|beta-tester|none}; omitted field keeps its value. OsStatus exposes optional auto_updates/ring; absent on old images means no switch, not off. serde rejects unknown OsSet fields/ring variants.",
+                  "compatibility": "Old daemon answers METHOD_NOT_FOUND; new daemon on OS script without switch answers NOT_SUPPORTED. API70 here is an OS-update extension and must not be equated to the separate phase-skills PR449 API70 contract.",
+                  "dispatch": "OsSet routed through btd/mediad to updaterd, added to guarded/mutating calls like update.pin; updater/src/ipc.rs dispatch deliberately takes no engine lock. This is a route/policy implementation, not a newly completed app UI.",
+                  "busy_and_sequence": "Disabling auto updates is BUSY while microduck-osupdate-apply or microduck-osupdate-hawkbit is active, before writing. Script still owns flock. Provided auto and ring are applied sequentially; no combined-transaction atomicity claim.",
+                  "cli": "duckctl os set --auto on|off --ring alpha-tester|beta-tester|none; takes effect through same OS script/status path.",
+                  "paired_os": {
+                    "number": 165,
+                    "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+                    "state": "open",
+                    "merged": false
+                  },
+                  "source_scope": "Seven files only: protocol, BLE/media routes, duckctl, updater dispatch/OS bridge and design doc. No robot-control policy, weights or hardware implementation."
+                },
+                "impact": {
+                  "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
+                  "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
+                  "ToF": "No ranging, geometry, calibration or avoidance change.",
+                  "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
+                  "training": "No training recipe, simulator, model or new weight change.",
+                  "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
+                  "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
+                  "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+                },
+                "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability.",
+                "priority": "High update/privacy/dependency contract review before any adoption; no direct motor/sensor/model/audio feature.",
+                "checked_at_utc": "2026-11-30T11:20:30.591Z",
+                "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+                "updated_at": "2026-11-30T11:03:56Z",
+                "updated_at_jst": "2026-11-30T20:03:56+09:00"
+              },
+              "reviewer_concern": "Contributor says testing suggested app cannot turn automatic updates off when robot lacks network access,because hawkbit auto-restart is treated as busy.",
+              "reviewer_validation_scope": "Comment says testing but provides no command,app/OS/systemd version,exact runtime SHA,log or physical reproduction evidence; not treated as tracker reproduction or maintainer acceptance.",
+              "static_source_finding": "set(auto_updates=false) calls active(HAWKBIT_UNIT),which matches ActiveState activating. PairedOS165 oneshot has Restart=on-failure/RestartSec=10min; network enroll/poll errors retry beforetheactualinstallflock. Itsauto-off path separately takesflock andcreatesmanualmarker. This daemon precheck can therefore prevent reaching the lock-protected localopt-out whileonlypoll/retryisunderway.",
+              "conditions_and_limits": "Conditional on app/CLI still reachingdaemon overlocalLAN/BLE while Internet/fleetendpointunavailable,and relevant unitactuallyreportingactivating. The fixedsystemdv258reference mapsauto-restarttoactivating;thisisnotproof thatofficialOS165shipsv258orhasbeenbooted/testedhere. Genuineinstallstillneedslockprotection; no cancellation/RAUC changeimplemented.",
+              "source_evidence": {
+                "updater_switch_and_active": {
+                  "url": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/updater/src/os.rs",
+                  "git_blob_sha": "a43e243d2c00a39539a9298227f4899605b35291",
+                  "raw_sha256": "28e006fdaf5a0ef6d40e9640db4047ca6c694b884d52e894ef0bca722e1cf809",
+                  "byte_length": 26152,
+                  "reviewed_line_ranges": [
+                    [
+                      138,
+                      155
+                    ],
+                    [
+                      245,
+                      258
+                    ],
+                    [
+                      575,
+                      596
+                    ]
+                  ]
+                },
+                "paired_hawkbit_unit": {
+                  "url": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.service",
+                  "git_blob_sha": "34f60d372f1ab49242b7d5190ec73eb8d981113b",
+                  "raw_sha256": "84b9596cf95e3da615eecdeb3b38ca8f2316c7f46f870d27f211192165772e0d",
+                  "byte_length": 382,
+                  "reviewed_line_ranges": [
+                    [
+                      6,
+                      11
+                    ]
+                  ]
+                },
+                "paired_script_poll_and_opt_out": {
+                  "url": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate",
+                  "git_blob_sha": "1c663870ad4c55af75ccad7a99d1ef6f460297f4",
+                  "raw_sha256": "446d849cbb1cdb0a5406b43d8d08ceccef5a96ea3af5e632c820c590eb49ad09",
+                  "byte_length": 33947,
+                  "reviewed_line_ranges": [
+                    [
+                      576,
+                      616
+                    ],
+                    [
+                      637,
+                      652
+                    ]
+                  ]
+                },
+                "systemd_reference": {
+                  "url": "https://github.com/systemd/systemd/blob/781d9d0789379d1ea1f2ecefb804d41e9c8b6c38/src/core/service.c",
+                  "git_blob_sha": "c8cda0609942fcda179a8d62828976d9c3fdd71c",
+                  "raw_sha256": "db3d8ee96682f00a580dfce6a2e12d6294688fc1196e48f0969c7a4f21a76a41",
+                  "byte_length": 238073,
+                  "reviewed_line_ranges": [
+                    [
+                      57,
+                      88
+                    ]
+                  ]
+                }
+              },
+              "paired_os_pr": {
+                "number": 165,
+                "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+                "state": "open",
+                "merged": false
+              },
+              "systemd_reference": {
+                "tag": "v258",
+                "peeled_commit_sha": "781d9d0789379d1ea1f2ecefb804d41e9c8b6c38",
+                "actual_installed_version_verified": false
+              },
+              "impact": {
+                "HD1910": "No servo,bus,gain or torque change. High owner-control/update compatibility review before combining this daemon PR with OS165; not original-card or robot acceptance.",
+                "camera": "No ISP,timestamps,calibration or preview change; no local webpage availability claim.",
+                "ToF": "No ranging,SLAM,drop detection or avoidance change.",
+                "model_management": "No model weights or layout change. OS update owner opt-out may be refused while only network retries are pending; source-level release-control blocker before adoption.",
+                "training": "No training,checkpoint,dataset or new validation run.",
+                "motion": "No new actuation behavior or stop mechanism; an OS-auto opt-out is not a robot motion stop.",
+                "sound": "No audio or sound asset change.",
+                "system": "High opt-out correctness: ActiveState activating includes reference-systemd auto-restart delay,not only a real install. Actual combined OS/systemd/app behavior needs source-bound reproduction; not reproduced by tracker."
+              }
+            }
+          ]
         },
         {
           "number": 631,
@@ -39179,10 +39322,10 @@
           "production_commit_sha": "9c78c08f80f309cdc552e43cfe84ddb5134c4c4b",
           "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/cb23a30844b5d7f58088996901fda10937c85941",
           "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/88f74d5842887352438414a32459686c423ee02e...cb23a30844b5d7f58088996901fda10937c85941",
-          "classification": "Unmerged default-off detector/follower runtime proposal stacked onPR631,team.dev1888; personmodel published and separatetoolPR2merged,not daemonmain/stable/replica integration.",
+          "classification": "Unmerged default-off detector/follower runtime proposal stacked onPR631,team.dev1888; personmodel published and separatetoolPR2merged,not daemonmain/stable/replica integration. Contributor review and static source followup identify an unresolved zero-command ownership risk.",
           "included_in_formal_release": false,
           "replica_integration": "not_integrated",
-          "priority": "High geometry,actuation,model-layout and contract review before any adoption.",
+          "priority": "High adoption blocker pending source-bound resolution/verification; no automatic integration.",
           "review": {
             "stack": "Base is unmerged PR631/88f74,notmain.2owncommits/27files versus target;4commits/29files versus main4024 includes fractional decoder. Source0.23.1/API70 is distinct from OS-switchPR630/API70 and phase-skillsPR449/API70.",
             "api": "DetectorSelect/DetectorInstallParams optionaldetector; omitted duck preserves v69 calls,new named field is rejected by old strict updaterd. New CLI always names detector,including duck alias,so namespace alias is not reverse compatibility with old updaterd. Local-onlymedia.detect/media.detected,source/label overlay,RobotState.follow andPolicyInstallResult.first added.",
@@ -39190,30 +39333,29 @@
             "layout": "Seeder moves legacy releases/current underduck once if duck directoryabsent,keeping relative symlink and bytes,then seeds duckv3only. Partial move exits nonfatal and is not guessed/repaired. Person fetched on explicit firstupdate fromtablefallback;existing.source keepsfork. Firstorchangedinstall restartsmediad and ends video sessions; no production migration executed here.",
             "perception": "Eachsubscriptionloads own models and reportsmissing,usescenter/foot camera rays after mount inversion. Person/any also runs duck detector;veto usesfraction ofpersonbox covered byduck>=0.5. It can reduce duck-as-person errors but is not identity recognition or guaranteed rejection.",
             "follow": "Offbydefault,head/walktrue whenenabled;floor-projectedfoot plusodom,nearestsame-label lock within0.5m gate widening1.2m/s,unlockedforward-weightednearest. Stopduck0.20m/person0.30m,maxrange3m,vxmax0.2m/s,vyawmax0.8rad/s. Bottomclipped within2px means turn-only,noapproach. UsesalphaHeadFk/modelgeometry;not localcalibration proof.",
-            "staleness_and_arbitration": "LOOK_STALE1500ms rejects stale looks; target expires by memory_ms(default1500),so target can persist on silent/disconnectedmediad untilmemoryexpiry. Latest slotclear is not immediate targetclear. Follower requests runafterlaser/soccer, fresh nonzero stick/head commands keeppriority; existingwalkingmode governslegactuation. No new ToF obstacle logic.",
+            "staleness_and_arbitration": "LOOK_STALE1500ms anddefaulttargetmemory1500msunchanged. Newly reviewed: laser/soccerprecedefollow,butfreshANDnonzero arbitrationdoesnotreserveexplicitzeroorheadneutral commands. Withfollowenabledandvalidtarget,parkedlaser/soccer-readyzero canbereplacedbyfollow;noexplicitproducerownershipguard. Finalmode/skill/safetygatesstillapply;nophysicalreproductionorfix.",
             "cross_pr_dependency": "OS147/tests/cukinia/hw/npu.sh atadc467 still hardcodes/opt/robot/detector/current/duck_detect.rknn; PR632seeder movescurrentunderduck. Source-level path mismatch needs reconciliation before combined adoption; not a tested failure in local environment.",
             "last_commit_scope": "cb23parent9c78;finalcommit changesonlycomment/readout docs in deploy/robotd.toml andcheatsheet,robotctl state->monitor--json. Earlierdev1887boardreport is explicitlyproduction9c78source,not renamed finaldev1888rerun."
           },
           "impact": {
-            "HD1910": "High adoption review: new autonomous head/twist requests and floor projection rely on official kinematics,camera/IMU pose,odometry and actuator behavior. No Feetech driver/gain/torque implementation or HD1910 acceptance. Local autonomous/laser/soccer/follow restrictions unchanged.",
-            "camera": "High new named duck/person models,ray_upright mount inversion,center/foot rays and source-separated overlays. Physical camera calibration/FOV/floor assumptions and thermal load must be evaluated for local hardware; no local preview access or availability claim.",
-            "ToF": "No ToF sampling/geometry/SLAM change; follower distance comes from camera-foot ray projected to assumed floor, not ToF distance or new obstacle acceptance.",
-            "model_management": "High: detector directories become<root>/<name>/current; one-time duck layout move and optional person first install,first flag/restart. Old OS147 NPU test still uses legacy<root>/current,so these pending branches do not compose by API number alone. No local weights replaced.",
-            "training": "Official person model is COCO-pretrained person-channel export,not retraining or HD1910 policy training. Tool PR2 merged supports repo/stem/model card and ONNX initializer export.97%simulator retention is not measured person recall or local-camera accuracy.",
-            "motion": "High new default-off follower,head/live configuration and walking requests after laser/soccer; pad fresh nonzero commands win. Default1500msmemory can continue remembered target after observations cease; not immediate-stop-on-disconnect or new certified safety/avoidance behavior.",
-            "sound": "No audio assets,playback,microphone/speaker change.",
-            "system": "OS147 restacks on162 and changes QEMU harness/CI artifacts;164nowdiverges/conflicts after base rewrite. Both unmerged,not deployed publishing gate or release."
+            "HD1910": "High adoption blocker: simultaneous follow and laser/soccer can replace explicit zero drive/head commands at snapshot arbitration. No Feetech physical motion,braking or gain acceptance.",
+            "camera": "Detection can continue supplying follow targets; no new model/ISP/calibration/preview result. Camera target availability alone does not grant motion ownership.",
+            "ToF": "No new ToF stop,SLAM or obstacle behavior; pendingPR600 not merged and does not prove protection against this arbitration path.",
+            "model_management": "No model weights,detector layout or API contract change. Named detectors/follow remain unmergedAPI70 branch,not officialmainAPI70 contract parity.",
+            "training": "No retraining,policy export,checkpoint or new test run. Earlierdev1887/9c78 report remains historical,not this scenario on finalcb23.",
+            "motion": "High: nonzero/fresh filtering is not explicit ownership. Under enabled follow+valid target,laser parked zero andsoccer ready/lining-up zero may be overwritten; neutral soccer head can be overwritten too. Latermode/skill/safetygates still apply; no guaranteed physical displacement asserted.",
+            "sound": "No audio/chorale feature change; existing soccer cues are not new validation."
           },
-          "checked_at_utc": "2026-11-30T14:25:33.531Z",
-          "checked_at_jst": "2026-11-30T23:25:33.531000+09:00",
+          "checked_at_utc": "2026-12-01T06:56:17.558Z",
+          "checked_at_jst": "2026-12-01T15:56:17.558000+09:00",
           "tests_executed_by_tracker": false,
           "robot_connected": false,
           "package_bytes_downloaded": false,
           "image_built_or_published_by_tracker": false,
           "created_at": "2026-11-30T13:45:28Z",
           "created_at_jst": "2026-11-30T22:45:28+09:00",
-          "updated_at": "2026-11-30T13:53:41Z",
-          "updated_at_jst": "2026-11-30T22:53:41+09:00",
+          "updated_at": "2026-12-01T06:58:41Z",
+          "updated_at_jst": "2026-12-01T15:58:41+09:00",
           "closed_at": null,
           "closed_at_jst": null,
           "merged_at": null,
@@ -39560,7 +39702,143 @@
             "repository": "pollen-robotics/duck_detector",
             "number": 2,
             "merge_commit_sha": "f1e65299882a8603a9649026299e757d5c6065e9"
-          }
+          },
+          "review_followups": [
+            {
+              "observed_at_utc": "2026-12-01T06:56:17.558Z",
+              "observed_at_jst": "2026-12-01T15:56:17.558000+09:00",
+              "reviewer": "Nixxx19",
+              "reviewer_association": "CONTRIBUTOR",
+              "comment_id": 7303501263,
+              "comment_url": "https://github.com/pollen-robotics/microduck/pull/632#issuecomment-7303501263",
+              "comment_created_at_utc": "2026-12-01T06:58:41Z",
+              "comment_created_at_jst": "2026-12-01T15:58:41+09:00",
+              "comment_updated_at_utc": "2026-12-01T06:58:41Z",
+              "comment_body_sha256": "e2cc7889ad3e24c17d561bfcaf596a418c81b65f74ab92d0caa125af8a4b9b34",
+              "source_head_sha": "cb23a30844b5d7f58088996901fda10937c85941",
+              "source_committed_at_utc": "2026-11-30T13:30:04Z",
+              "head_unchanged_since_previous_record": true,
+              "state": "open",
+              "merged": false,
+              "runtime_fix_committed": false,
+              "tests_executed_by_tracker": false,
+              "physical_robot_tested_by_tracker": false,
+              "replica_integration": "not_integrated",
+              "priority": "High correctness review before any combined/local adoption; documentation only.",
+              "previous_record": {
+                "review": {
+                  "stack": "Base is unmerged PR631/88f74,notmain.2owncommits/27files versus target;4commits/29files versus main4024 includes fractional decoder. Source0.23.1/API70 is distinct from OS-switchPR630/API70 and phase-skillsPR449/API70.",
+                  "api": "DetectorSelect/DetectorInstallParams optionaldetector; omitted duck preserves v69 calls,new named field is rejected by old strict updaterd. New CLI always names detector,including duck alias,so namespace alias is not reverse compatibility with old updaterd. Local-onlymedia.detect/media.detected,source/label overlay,RobotState.follow andPolicyInstallResult.first added.",
+                  "models": "DETECTORS table names duck/person repos,files,thresholds. Per-detector.enabled onlycontrols always-on overlay; follow subscription runs models even whenoverlayoff. Model/threshold/hz edits restartmediad; follow edits applylive. Defaults duck0.35/person0.45,overlay2Hz,follow2/8Hz; CPUfallback remains and does not inherit officialNPU latency.",
+                  "layout": "Seeder moves legacy releases/current underduck once if duck directoryabsent,keeping relative symlink and bytes,then seeds duckv3only. Partial move exits nonfatal and is not guessed/repaired. Person fetched on explicit firstupdate fromtablefallback;existing.source keepsfork. Firstorchangedinstall restartsmediad and ends video sessions; no production migration executed here.",
+                  "perception": "Eachsubscriptionloads own models and reportsmissing,usescenter/foot camera rays after mount inversion. Person/any also runs duck detector;veto usesfraction ofpersonbox covered byduck>=0.5. It can reduce duck-as-person errors but is not identity recognition or guaranteed rejection.",
+                  "follow": "Offbydefault,head/walktrue whenenabled;floor-projectedfoot plusodom,nearestsame-label lock within0.5m gate widening1.2m/s,unlockedforward-weightednearest. Stopduck0.20m/person0.30m,maxrange3m,vxmax0.2m/s,vyawmax0.8rad/s. Bottomclipped within2px means turn-only,noapproach. UsesalphaHeadFk/modelgeometry;not localcalibration proof.",
+                  "staleness_and_arbitration": "LOOK_STALE1500ms rejects stale looks; target expires by memory_ms(default1500),so target can persist on silent/disconnectedmediad untilmemoryexpiry. Latest slotclear is not immediate targetclear. Follower requests runafterlaser/soccer, fresh nonzero stick/head commands keeppriority; existingwalkingmode governslegactuation. No new ToF obstacle logic.",
+                  "cross_pr_dependency": "OS147/tests/cukinia/hw/npu.sh atadc467 still hardcodes/opt/robot/detector/current/duck_detect.rknn; PR632seeder movescurrentunderduck. Source-level path mismatch needs reconciliation before combined adoption; not a tested failure in local environment.",
+                  "last_commit_scope": "cb23parent9c78;finalcommit changesonlycomment/readout docs in deploy/robotd.toml andcheatsheet,robotctl state->monitor--json. Earlierdev1887boardreport is explicitlyproduction9c78source,not renamed finaldev1888rerun."
+                },
+                "impact": {
+                  "HD1910": "High adoption review: new autonomous head/twist requests and floor projection rely on official kinematics,camera/IMU pose,odometry and actuator behavior. No Feetech driver/gain/torque implementation or HD1910 acceptance. Local autonomous/laser/soccer/follow restrictions unchanged.",
+                  "camera": "High new named duck/person models,ray_upright mount inversion,center/foot rays and source-separated overlays. Physical camera calibration/FOV/floor assumptions and thermal load must be evaluated for local hardware; no local preview access or availability claim.",
+                  "ToF": "No ToF sampling/geometry/SLAM change; follower distance comes from camera-foot ray projected to assumed floor, not ToF distance or new obstacle acceptance.",
+                  "model_management": "High: detector directories become<root>/<name>/current; one-time duck layout move and optional person first install,first flag/restart. Old OS147 NPU test still uses legacy<root>/current,so these pending branches do not compose by API number alone. No local weights replaced.",
+                  "training": "Official person model is COCO-pretrained person-channel export,not retraining or HD1910 policy training. Tool PR2 merged supports repo/stem/model card and ONNX initializer export.97%simulator retention is not measured person recall or local-camera accuracy.",
+                  "motion": "High new default-off follower,head/live configuration and walking requests after laser/soccer; pad fresh nonzero commands win. Default1500msmemory can continue remembered target after observations cease; not immediate-stop-on-disconnect or new certified safety/avoidance behavior.",
+                  "sound": "No audio assets,playback,microphone/speaker change.",
+                  "system": "OS147 restacks on162 and changes QEMU harness/CI artifacts;164nowdiverges/conflicts after base rewrite. Both unmerged,not deployed publishing gate or release."
+                },
+                "classification": "Unmerged default-off detector/follower runtime proposal stacked onPR631,team.dev1888; personmodel published and separatetoolPR2merged,not daemonmain/stable/replica integration.",
+                "priority": "High geometry,actuation,model-layout and contract review before any adoption.",
+                "checked_at_utc": "2026-11-30T14:25:33.531Z",
+                "checked_at_jst": "2026-11-30T23:25:33.531000+09:00",
+                "updated_at": "2026-11-30T13:53:41Z",
+                "updated_at_jst": "2026-11-30T22:53:41+09:00"
+              },
+              "reviewer_concern": "Contributor reading code suspects follow can take over when laser parks or soccer lines up,because those modes intentionally output zero.",
+              "reviewer_validation_scope": "Code-reading concern only; no new execution,hardware report or maintainer acknowledgment.",
+              "static_source_finding": "mainapplieslaserthenSoccerthenfollow. EveryproducerprioritycheckrequirestwistagefreshANDanynonzeroaxis;laserwalk_toreturnsSomezeroinside stop_m,soccerplanreturnsSomezeroatliningup/ready. Those earlierwritesresetagebutstillfailnonzero,so validfollowdrivecanoverwrite snapshot. Soccerreadyalso requestsSome[0;4]head,whichfailsabs>1e-3andcanbereplacedindependently.",
+              "conditions_and_limits": "Requiresfollowenabledwithvalid/rememberedtargetandcorrespondinghead/walk output,alongsideactiveotherproducer. Defaultskeepfollowoff. Thisisastaticsnapshot-arbitrationcounterexample,notguaranteedphysicalmotion:walkingmode,skilladmissionandlateremotion/safetycontrols remain. Nogait/ToFrepairorlocalfeatureenablement.",
+              "source_evidence": {
+                "main_arbitration": {
+                  "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/main.rs",
+                  "git_blob_sha": "f3ec04a5e38496ed003569039305fe15d86018ae",
+                  "raw_sha256": "4ba1fff5133f2c165dac18b41e25020b1811551b79be43066fb76300332c29bc",
+                  "byte_length": 524381,
+                  "reviewed_line_ranges": [
+                    [
+                      2882,
+                      2915
+                    ],
+                    [
+                      2957,
+                      3031
+                    ]
+                  ]
+                },
+                "laser_stop": {
+                  "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/laser.rs",
+                  "git_blob_sha": "6b3f50cb26fb77add42efd09332537adcde08095",
+                  "raw_sha256": "9c778913b26c80ebe87af75178aea12b72156ab8efb2aaa04f29b80a88a76416",
+                  "byte_length": 23497,
+                  "reviewed_line_ranges": [
+                    [
+                      210,
+                      219
+                    ],
+                    [
+                      297,
+                      307
+                    ]
+                  ]
+                },
+                "soccer_neutral_and_ready": {
+                  "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/soccer.rs",
+                  "git_blob_sha": "7df3918030b538c5645e7ad5e430c2950d12875d",
+                  "raw_sha256": "186023d6cb99d23f6a006486bcc3cc5cdeb1811d982637b0d6d013970c17f3c3",
+                  "byte_length": 38255,
+                  "reviewed_line_ranges": [
+                    [
+                      366,
+                      372
+                    ],
+                    [
+                      414,
+                      427
+                    ],
+                    [
+                      467,
+                      486
+                    ]
+                  ]
+                },
+                "follow_activation_target_and_output": {
+                  "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/follow.rs",
+                  "git_blob_sha": "5935cd5be96b19cb6479e9a3bc6b5e9df3610106",
+                  "raw_sha256": "07c19fa4c377376ae1912cb468a4ac364355c8eeb7fa685e2c9b0fae8c4540db",
+                  "byte_length": 29676,
+                  "reviewed_line_ranges": [
+                    [
+                      176,
+                      195
+                    ],
+                    [
+                      223,
+                      251
+                    ]
+                  ]
+                }
+              },
+              "impact": {
+                "HD1910": "High adoption blocker: simultaneous follow and laser/soccer can replace explicit zero drive/head commands at snapshot arbitration. No Feetech physical motion,braking or gain acceptance.",
+                "camera": "Detection can continue supplying follow targets; no new model/ISP/calibration/preview result. Camera target availability alone does not grant motion ownership.",
+                "ToF": "No new ToF stop,SLAM or obstacle behavior; pendingPR600 not merged and does not prove protection against this arbitration path.",
+                "model_management": "No model weights,detector layout or API contract change. Named detectors/follow remain unmergedAPI70 branch,not officialmainAPI70 contract parity.",
+                "training": "No retraining,policy export,checkpoint or new test run. Earlierdev1887/9c78 report remains historical,not this scenario on finalcb23.",
+                "motion": "High: nonzero/fresh filtering is not explicit ownership. Under enabled follow+valid target,laser parked zero andsoccer ready/lining-up zero may be overwritten; neutral soccer head can be overwritten too. Latermode/skill/safetygates still apply; no guaranteed physical displacement asserted.",
+                "sound": "No audio/chorale feature change; existing soccer cues are not new validation."
+              }
+            }
+          ]
         },
         {
           "number": 151,
@@ -63662,13 +63940,13 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-01T02:44:43.208Z",
+  "checked_at_utc": "2026-12-01T06:56:17.558Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-11-30T15:28:04.883Z",
-    "source_snapshot_utc": "2026-12-01T02:44:43.208Z",
-    "source_snapshot_jst": "2026-12-01T11:44:43.208000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-01T03:01:54.119235Z",
-    "default_branch_changes": true,
+    "previous_substantive_review_utc": "2026-12-01T02:44:43.208Z",
+    "source_snapshot_utc": "2026-12-01T06:56:17.558Z",
+    "source_snapshot_jst": "2026-12-01T15:56:17.558000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-01T07:06:21.697472Z",
+    "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
     "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
@@ -63676,49 +63954,20 @@
     "main_api_version": 70,
     "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
     "stable_release_assets_changed": false,
-    "new_pull_requests": {
-      "pollen-robotics/microduck_rl": [
-        93,
-        94
-      ]
-    },
+    "new_pull_requests": {},
     "updated_pull_requests": {
       "pollen-robotics/microduck": [
-        151,
-        432,
-        508,
-        595,
-        596,
-        600,
-        626
+        630,
+        632
       ]
     },
-    "previous_tracked_prs_merged": true,
-    "merged_previously_tracked_pull_requests": {
-      "pollen-robotics/microduck": [
-        626,
-        432
-      ]
-    },
-    "new_development_releases": [
-      {
-        "tag": "daemon-dev-main",
-        "release_id": 463733549,
-        "name": "daemon 0.23.1-dev.1891.1f24c19 (main)",
-        "head_sha": "1f24c194a72783e678b92df03f457db601e51544"
-      }
-    ],
-    "moved_development_tags": [
-      "daemon-dev-main"
-    ],
-    "retired_development_tags": [
-      "daemon-dev-chorale-reliable"
-    ],
-    "new_documentation_proposal": {
-      "repository": "pollen-robotics/microduck_rl",
-      "number": 93
-    },
-    "new_runtime_capabilities": true,
+    "previous_tracked_prs_merged": false,
+    "merged_previously_tracked_pull_requests": {},
+    "new_development_releases": [],
+    "moved_development_tags": [],
+    "retired_development_tags": [],
+    "new_documentation_proposal": null,
+    "new_runtime_capabilities": false,
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
@@ -63734,7 +63983,7 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "Main4024->1f24,7commits/17files:626mergedd282 and432merged1f24. API70retainsseatedentry_poseandC1chorale;old263/API69prototypeC1lackedentry_pose,so API-number equality isnotcontractparity.4choralecoreblobsunchangedfrom263;3camerahead30acblobsunchangedinmain. Earlier3000-room/75driftandFaceBoard437frame/FECreportskeptsource-bound,nofinalhardwareorsimulationrerunclaimed. #151closedunmerged/superseded626. Devmain1891actualtag/source/release/16assets/2rawsmallmanifestshashed,package20025616bytes/d552metadataonly;binary/signaturenotverified. Chorale1882tag/release404andlsremoteabsent,full last-knownrecordmovedtoretired50;notnewfailure. PR508/595/596/600rebaseonto1f24/API70,normalizedfeaturepatchesunchanged,nooldtestsrelabelled. NewRL93docs5files+4/-5and94duplicate31linesremovalunmerged,retainedeffectivefunctionsourceidentical. RL/HAT/emotionsheads,formaldaemon0.23.1/API68,allotherdevrefs/models/toolmain,OS1.4.2/main7454/channelsand3-articleofficialblogunchanged. Trackeronlydocumentation;localmigration/publication/runtime/preview/services/robotuntouched,noexecution/build/modeldownloads.",
+    "notes": "Two new contributor concerns at unchanged unmerged sources:630/2925 ownerauto-offBUSY onhawkbitactivating/retry withpairedOS165/bcca;632/cb23 followcanoverwrite earlierzero laser/soccerdrive andsoccerneutralhead becausenonzeroisusedasownership. Sourcebranchblobs/commitsread;reference systemdv258/781d9mapsauto-restart->activating,notinstalledOSversionproof. Latestcomments7303500723/06:58:39Z and7303501263/06:58:41Zrecordedwithbodyhashes. Firstcontributorsaystestingbutnorepro/log/versionprovided,secondcodereading;trackerstaticanalysisonly,noreproduction/fix/maintaineracceptance. Priorityhighbeforeadoption;followdefaultoff,laterskill/mode/safetygatesretained,localautonomyrestrictionsunchanged. All4defaultheads,stable0.23.1/API68,main1f24/API70,43activedevtags/50retired,models/toolmain,OSmain7454/formal1.4.2/channelsand3articleblogunchanged. Onlytrackingdocs;no tests/builds/packages/models/robot/preview/services/production/migrationchanges.",
     "new_os_development_proposal": null,
     "new_pending_runtime_proposal": null,
     "new_associated_community_model": null,
@@ -63743,7 +63992,25 @@
     "new_related_merged_pull_requests": [],
     "new_official_detector_model": null,
     "new_os_merged_pull_requests": [],
-    "new_os_main_change": null
+    "new_os_main_change": null,
+    "new_source_review_followups": [
+      {
+        "number": 630,
+        "head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+        "comment_id": 7303500723,
+        "comment_url": "https://github.com/pollen-robotics/microduck/pull/630#issuecomment-7303500723",
+        "static_finding": "set(auto_updates=false) calls active(HAWKBIT_UNIT),which matches ActiveState activating. PairedOS165 oneshot has Restart=on-failure/RestartSec=10min; network enroll/poll errors retry beforetheactualinstallflock. Itsauto-off path separately takesflock andcreatesmanualmarker. This daemon precheck can therefore prevent reaching the lock-protected localopt-out whileonlypoll/retryisunderway.",
+        "priority": "High correctness review before any combined/local adoption; documentation only."
+      },
+      {
+        "number": 632,
+        "head_sha": "cb23a30844b5d7f58088996901fda10937c85941",
+        "comment_id": 7303501263,
+        "comment_url": "https://github.com/pollen-robotics/microduck/pull/632#issuecomment-7303501263",
+        "static_finding": "mainapplieslaserthenSoccerthenfollow. EveryproducerprioritycheckrequirestwistagefreshANDanynonzeroaxis;laserwalk_toreturnsSomezeroinside stop_m,soccerplanreturnsSomezeroatliningup/ready. Those earlierwritesresetagebutstillfailnonzero,so validfollowdrivecanoverwrite snapshot. Soccerreadyalso requestsSome[0;4]head,whichfailsabs>1e-3andcanbereplacedindependently.",
+        "priority": "High correctness review before any combined/local adoption; documentation only."
+      }
+    ]
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -73771,6 +74038,381 @@
       },
       "replica_integration": "not_integrated",
       "tests_executed_by_tracker": false
+    },
+    {
+      "record": "Preserved preceding latest_review before630/632 source-review concerns",
+      "source_snapshot_utc": "2026-12-01T02:44:43.208Z",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-11-30T15:28:04.883Z",
+        "source_snapshot_utc": "2026-12-01T02:44:43.208Z",
+        "source_snapshot_jst": "2026-12-01T11:44:43.208000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-12-01T03:01:54.119235Z",
+        "default_branch_changes": true,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 70,
+        "main_sha": "1f24c194a72783e678b92df03f457db601e51544",
+        "stable_release_assets_changed": false,
+        "new_pull_requests": {
+          "pollen-robotics/microduck_rl": [
+            93,
+            94
+          ]
+        },
+        "updated_pull_requests": {
+          "pollen-robotics/microduck": [
+            151,
+            432,
+            508,
+            595,
+            596,
+            600,
+            626
+          ]
+        },
+        "previous_tracked_prs_merged": true,
+        "merged_previously_tracked_pull_requests": {
+          "pollen-robotics/microduck": [
+            626,
+            432
+          ]
+        },
+        "new_development_releases": [
+          {
+            "tag": "daemon-dev-main",
+            "release_id": 463733549,
+            "name": "daemon 0.23.1-dev.1891.1f24c19 (main)",
+            "head_sha": "1f24c194a72783e678b92df03f457db601e51544"
+          }
+        ],
+        "moved_development_tags": [
+          "daemon-dev-main"
+        ],
+        "retired_development_tags": [
+          "daemon-dev-chorale-reliable"
+        ],
+        "new_documentation_proposal": {
+          "repository": "pollen-robotics/microduck_rl",
+          "number": 93
+        },
+        "new_runtime_capabilities": true,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": false,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "Main4024->1f24,7commits/17files:626mergedd282 and432merged1f24. API70retainsseatedentry_poseandC1chorale;old263/API69prototypeC1lackedentry_pose,so API-number equality isnotcontractparity.4choralecoreblobsunchangedfrom263;3camerahead30acblobsunchangedinmain. Earlier3000-room/75driftandFaceBoard437frame/FECreportskeptsource-bound,nofinalhardwareorsimulationrerunclaimed. #151closedunmerged/superseded626. Devmain1891actualtag/source/release/16assets/2rawsmallmanifestshashed,package20025616bytes/d552metadataonly;binary/signaturenotverified. Chorale1882tag/release404andlsremoteabsent,full last-knownrecordmovedtoretired50;notnewfailure. PR508/595/596/600rebaseonto1f24/API70,normalizedfeaturepatchesunchanged,nooldtestsrelabelled. NewRL93docs5files+4/-5and94duplicate31linesremovalunmerged,retainedeffectivefunctionsourceidentical. RL/HAT/emotionsheads,formaldaemon0.23.1/API68,allotherdevrefs/models/toolmain,OS1.4.2/main7454/channelsand3-articleofficialblogunchanged. Trackeronlydocumentation;localmigration/publication/runtime/preview/services/robotuntouched,noexecution/build/modeldownloads.",
+        "new_os_development_proposal": null,
+        "new_pending_runtime_proposal": null,
+        "new_associated_community_model": null,
+        "new_media_diagnostic_followup": null,
+        "updated_os_development_proposal": null,
+        "new_related_merged_pull_requests": [],
+        "new_official_detector_model": null,
+        "new_os_merged_pull_requests": [],
+        "new_os_main_change": null
+      }
+    },
+    {
+      "record": "Unchangedpending630/632 sources,newcontributorconcernsandstaticreview",
+      "checked_at_utc": "2026-12-01T06:56:17.558Z",
+      "checked_at_jst": "2026-12-01T15:56:17.558000+09:00",
+      "review_followups": [
+        {
+          "repository": "pollen-robotics/microduck",
+          "number": 630,
+          "observed_at_utc": "2026-12-01T06:56:17.558Z",
+          "observed_at_jst": "2026-12-01T15:56:17.558000+09:00",
+          "reviewer": "Nixxx19",
+          "reviewer_association": "CONTRIBUTOR",
+          "comment_id": 7303500723,
+          "comment_url": "https://github.com/pollen-robotics/microduck/pull/630#issuecomment-7303500723",
+          "comment_created_at_utc": "2026-12-01T06:58:39Z",
+          "comment_created_at_jst": "2026-12-01T15:58:39+09:00",
+          "comment_updated_at_utc": "2026-12-01T06:58:39Z",
+          "comment_body_sha256": "60438ef935800415521655f973aaaa7bfb259e0b3529274d8cbcace6f59061ad",
+          "source_head_sha": "2925f2a1e70532cd3c5704750e5bb41a44dc4125",
+          "source_committed_at_utc": "2026-11-30T10:53:09Z",
+          "head_unchanged_since_previous_record": true,
+          "state": "open",
+          "merged": false,
+          "runtime_fix_committed": false,
+          "tests_executed_by_tracker": false,
+          "physical_robot_tested_by_tracker": false,
+          "replica_integration": "not_integrated",
+          "priority": "High correctness review before any combined/local adoption; documentation only.",
+          "previous_record": {
+            "review": {
+              "protocol": "API69->70 adds os.set {auto_updates?:bool,ring?:alpha-tester|beta-tester|none}; omitted field keeps its value. OsStatus exposes optional auto_updates/ring; absent on old images means no switch, not off. serde rejects unknown OsSet fields/ring variants.",
+              "compatibility": "Old daemon answers METHOD_NOT_FOUND; new daemon on OS script without switch answers NOT_SUPPORTED. API70 here is an OS-update extension and must not be equated to the separate phase-skills PR449 API70 contract.",
+              "dispatch": "OsSet routed through btd/mediad to updaterd, added to guarded/mutating calls like update.pin; updater/src/ipc.rs dispatch deliberately takes no engine lock. This is a route/policy implementation, not a newly completed app UI.",
+              "busy_and_sequence": "Disabling auto updates is BUSY while microduck-osupdate-apply or microduck-osupdate-hawkbit is active, before writing. Script still owns flock. Provided auto and ring are applied sequentially; no combined-transaction atomicity claim.",
+              "cli": "duckctl os set --auto on|off --ring alpha-tester|beta-tester|none; takes effect through same OS script/status path.",
+              "paired_os": {
+                "number": 165,
+                "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+                "state": "open",
+                "merged": false
+              },
+              "source_scope": "Seven files only: protocol, BLE/media routes, duckctl, updater dispatch/OS bridge and design doc. No robot-control policy, weights or hardware implementation."
+            },
+            "impact": {
+              "HD1910": "No Feetech bus, ID, torque, gain or gait change. High OS/daemon dependency, access-control and rollback review before any later replica adoption; official Face Board report is not HD-1910 acceptance.",
+              "camera": "Daemon media route gains OsSet forwarding only; no camera pipeline, calibration, timestamp or preview improvement. No local webpage/device availability claim.",
+              "ToF": "No ranging, geometry, calibration or avoidance change.",
+              "model_management": "No weights, model manifest/activation or ONNX contract change. OS and daemon lifecycle coordination is relevant to future dependency acceptance only.",
+              "training": "No training recipe, simulator, model or new weight change.",
+              "motion": "No action/policy change. Shared updater locks/battery checks and author-reported50Hz behavior are not a new Feetech movement-safety gate or proof that updates are safe during local actuation.",
+              "sound": "No audio assets, synthesis/playback or microphone/speaker change.",
+              "system": "High reference priority: default-on fleet enrollment/assigned-build installation, persistent identity, owner opt-out that still reports, boot/rollback feedback, signing and OS/daemon locks change the update/privacy contract. Both proposals are unmerged and replica integration remains absent."
+            },
+            "classification": "Open non-draft daemon API/client proposal paired with OS PR165; unmerged and distributed only as a team.dev prerelease, not formal daemon/main or replica capability.",
+            "priority": "High update/privacy/dependency contract review before any adoption; no direct motor/sensor/model/audio feature.",
+            "checked_at_utc": "2026-11-30T11:20:30.591Z",
+            "checked_at_jst": "2026-11-30T20:20:30.591000+09:00",
+            "updated_at": "2026-11-30T11:03:56Z",
+            "updated_at_jst": "2026-11-30T20:03:56+09:00"
+          },
+          "reviewer_concern": "Contributor says testing suggested app cannot turn automatic updates off when robot lacks network access,because hawkbit auto-restart is treated as busy.",
+          "reviewer_validation_scope": "Comment says testing but provides no command,app/OS/systemd version,exact runtime SHA,log or physical reproduction evidence; not treated as tracker reproduction or maintainer acceptance.",
+          "static_source_finding": "set(auto_updates=false) calls active(HAWKBIT_UNIT),which matches ActiveState activating. PairedOS165 oneshot has Restart=on-failure/RestartSec=10min; network enroll/poll errors retry beforetheactualinstallflock. Itsauto-off path separately takesflock andcreatesmanualmarker. This daemon precheck can therefore prevent reaching the lock-protected localopt-out whileonlypoll/retryisunderway.",
+          "conditions_and_limits": "Conditional on app/CLI still reachingdaemon overlocalLAN/BLE while Internet/fleetendpointunavailable,and relevant unitactuallyreportingactivating. The fixedsystemdv258reference mapsauto-restarttoactivating;thisisnotproof thatofficialOS165shipsv258orhasbeenbooted/testedhere. Genuineinstallstillneedslockprotection; no cancellation/RAUC changeimplemented.",
+          "source_evidence": {
+            "updater_switch_and_active": {
+              "url": "https://github.com/pollen-robotics/microduck/blob/2925f2a1e70532cd3c5704750e5bb41a44dc4125/updater/src/os.rs",
+              "git_blob_sha": "a43e243d2c00a39539a9298227f4899605b35291",
+              "raw_sha256": "28e006fdaf5a0ef6d40e9640db4047ca6c694b884d52e894ef0bca722e1cf809",
+              "byte_length": 26152,
+              "reviewed_line_ranges": [
+                [
+                  138,
+                  155
+                ],
+                [
+                  245,
+                  258
+                ],
+                [
+                  575,
+                  596
+                ]
+              ]
+            },
+            "paired_hawkbit_unit": {
+              "url": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate-hawkbit.service",
+              "git_blob_sha": "34f60d372f1ab49242b7d5190ec73eb8d981113b",
+              "raw_sha256": "84b9596cf95e3da615eecdeb3b38ca8f2316c7f46f870d27f211192165772e0d",
+              "byte_length": 382,
+              "reviewed_line_ranges": [
+                [
+                  6,
+                  11
+                ]
+              ]
+            },
+            "paired_script_poll_and_opt_out": {
+              "url": "https://github.com/pollen-robotics/microduck_yocto/blob/bcca3b6e9b4fa7fb6da14a64f054b586f3aae142/meta-microduck/recipes-microduck/microduck-osupdate/files/microduck-osupdate",
+              "git_blob_sha": "1c663870ad4c55af75ccad7a99d1ef6f460297f4",
+              "raw_sha256": "446d849cbb1cdb0a5406b43d8d08ceccef5a96ea3af5e632c820c590eb49ad09",
+              "byte_length": 33947,
+              "reviewed_line_ranges": [
+                [
+                  576,
+                  616
+                ],
+                [
+                  637,
+                  652
+                ]
+              ]
+            },
+            "systemd_reference": {
+              "url": "https://github.com/systemd/systemd/blob/781d9d0789379d1ea1f2ecefb804d41e9c8b6c38/src/core/service.c",
+              "git_blob_sha": "c8cda0609942fcda179a8d62828976d9c3fdd71c",
+              "raw_sha256": "db3d8ee96682f00a580dfce6a2e12d6294688fc1196e48f0969c7a4f21a76a41",
+              "byte_length": 238073,
+              "reviewed_line_ranges": [
+                [
+                  57,
+                  88
+                ]
+              ]
+            }
+          },
+          "paired_os_pr": {
+            "number": 165,
+            "head_sha": "bcca3b6e9b4fa7fb6da14a64f054b586f3aae142",
+            "state": "open",
+            "merged": false
+          },
+          "systemd_reference": {
+            "tag": "v258",
+            "peeled_commit_sha": "781d9d0789379d1ea1f2ecefb804d41e9c8b6c38",
+            "actual_installed_version_verified": false
+          },
+          "impact": {
+            "HD1910": "No servo,bus,gain or torque change. High owner-control/update compatibility review before combining this daemon PR with OS165; not original-card or robot acceptance.",
+            "camera": "No ISP,timestamps,calibration or preview change; no local webpage availability claim.",
+            "ToF": "No ranging,SLAM,drop detection or avoidance change.",
+            "model_management": "No model weights or layout change. OS update owner opt-out may be refused while only network retries are pending; source-level release-control blocker before adoption.",
+            "training": "No training,checkpoint,dataset or new validation run.",
+            "motion": "No new actuation behavior or stop mechanism; an OS-auto opt-out is not a robot motion stop.",
+            "sound": "No audio or sound asset change.",
+            "system": "High opt-out correctness: ActiveState activating includes reference-systemd auto-restart delay,not only a real install. Actual combined OS/systemd/app behavior needs source-bound reproduction; not reproduced by tracker."
+          }
+        },
+        {
+          "repository": "pollen-robotics/microduck",
+          "number": 632,
+          "observed_at_utc": "2026-12-01T06:56:17.558Z",
+          "observed_at_jst": "2026-12-01T15:56:17.558000+09:00",
+          "reviewer": "Nixxx19",
+          "reviewer_association": "CONTRIBUTOR",
+          "comment_id": 7303501263,
+          "comment_url": "https://github.com/pollen-robotics/microduck/pull/632#issuecomment-7303501263",
+          "comment_created_at_utc": "2026-12-01T06:58:41Z",
+          "comment_created_at_jst": "2026-12-01T15:58:41+09:00",
+          "comment_updated_at_utc": "2026-12-01T06:58:41Z",
+          "comment_body_sha256": "e2cc7889ad3e24c17d561bfcaf596a418c81b65f74ab92d0caa125af8a4b9b34",
+          "source_head_sha": "cb23a30844b5d7f58088996901fda10937c85941",
+          "source_committed_at_utc": "2026-11-30T13:30:04Z",
+          "head_unchanged_since_previous_record": true,
+          "state": "open",
+          "merged": false,
+          "runtime_fix_committed": false,
+          "tests_executed_by_tracker": false,
+          "physical_robot_tested_by_tracker": false,
+          "replica_integration": "not_integrated",
+          "priority": "High correctness review before any combined/local adoption; documentation only.",
+          "previous_record": {
+            "review": {
+              "stack": "Base is unmerged PR631/88f74,notmain.2owncommits/27files versus target;4commits/29files versus main4024 includes fractional decoder. Source0.23.1/API70 is distinct from OS-switchPR630/API70 and phase-skillsPR449/API70.",
+              "api": "DetectorSelect/DetectorInstallParams optionaldetector; omitted duck preserves v69 calls,new named field is rejected by old strict updaterd. New CLI always names detector,including duck alias,so namespace alias is not reverse compatibility with old updaterd. Local-onlymedia.detect/media.detected,source/label overlay,RobotState.follow andPolicyInstallResult.first added.",
+              "models": "DETECTORS table names duck/person repos,files,thresholds. Per-detector.enabled onlycontrols always-on overlay; follow subscription runs models even whenoverlayoff. Model/threshold/hz edits restartmediad; follow edits applylive. Defaults duck0.35/person0.45,overlay2Hz,follow2/8Hz; CPUfallback remains and does not inherit officialNPU latency.",
+              "layout": "Seeder moves legacy releases/current underduck once if duck directoryabsent,keeping relative symlink and bytes,then seeds duckv3only. Partial move exits nonfatal and is not guessed/repaired. Person fetched on explicit firstupdate fromtablefallback;existing.source keepsfork. Firstorchangedinstall restartsmediad and ends video sessions; no production migration executed here.",
+              "perception": "Eachsubscriptionloads own models and reportsmissing,usescenter/foot camera rays after mount inversion. Person/any also runs duck detector;veto usesfraction ofpersonbox covered byduck>=0.5. It can reduce duck-as-person errors but is not identity recognition or guaranteed rejection.",
+              "follow": "Offbydefault,head/walktrue whenenabled;floor-projectedfoot plusodom,nearestsame-label lock within0.5m gate widening1.2m/s,unlockedforward-weightednearest. Stopduck0.20m/person0.30m,maxrange3m,vxmax0.2m/s,vyawmax0.8rad/s. Bottomclipped within2px means turn-only,noapproach. UsesalphaHeadFk/modelgeometry;not localcalibration proof.",
+              "staleness_and_arbitration": "LOOK_STALE1500ms rejects stale looks; target expires by memory_ms(default1500),so target can persist on silent/disconnectedmediad untilmemoryexpiry. Latest slotclear is not immediate targetclear. Follower requests runafterlaser/soccer, fresh nonzero stick/head commands keeppriority; existingwalkingmode governslegactuation. No new ToF obstacle logic.",
+              "cross_pr_dependency": "OS147/tests/cukinia/hw/npu.sh atadc467 still hardcodes/opt/robot/detector/current/duck_detect.rknn; PR632seeder movescurrentunderduck. Source-level path mismatch needs reconciliation before combined adoption; not a tested failure in local environment.",
+              "last_commit_scope": "cb23parent9c78;finalcommit changesonlycomment/readout docs in deploy/robotd.toml andcheatsheet,robotctl state->monitor--json. Earlierdev1887boardreport is explicitlyproduction9c78source,not renamed finaldev1888rerun."
+            },
+            "impact": {
+              "HD1910": "High adoption review: new autonomous head/twist requests and floor projection rely on official kinematics,camera/IMU pose,odometry and actuator behavior. No Feetech driver/gain/torque implementation or HD1910 acceptance. Local autonomous/laser/soccer/follow restrictions unchanged.",
+              "camera": "High new named duck/person models,ray_upright mount inversion,center/foot rays and source-separated overlays. Physical camera calibration/FOV/floor assumptions and thermal load must be evaluated for local hardware; no local preview access or availability claim.",
+              "ToF": "No ToF sampling/geometry/SLAM change; follower distance comes from camera-foot ray projected to assumed floor, not ToF distance or new obstacle acceptance.",
+              "model_management": "High: detector directories become<root>/<name>/current; one-time duck layout move and optional person first install,first flag/restart. Old OS147 NPU test still uses legacy<root>/current,so these pending branches do not compose by API number alone. No local weights replaced.",
+              "training": "Official person model is COCO-pretrained person-channel export,not retraining or HD1910 policy training. Tool PR2 merged supports repo/stem/model card and ONNX initializer export.97%simulator retention is not measured person recall or local-camera accuracy.",
+              "motion": "High new default-off follower,head/live configuration and walking requests after laser/soccer; pad fresh nonzero commands win. Default1500msmemory can continue remembered target after observations cease; not immediate-stop-on-disconnect or new certified safety/avoidance behavior.",
+              "sound": "No audio assets,playback,microphone/speaker change.",
+              "system": "OS147 restacks on162 and changes QEMU harness/CI artifacts;164nowdiverges/conflicts after base rewrite. Both unmerged,not deployed publishing gate or release."
+            },
+            "classification": "Unmerged default-off detector/follower runtime proposal stacked onPR631,team.dev1888; personmodel published and separatetoolPR2merged,not daemonmain/stable/replica integration.",
+            "priority": "High geometry,actuation,model-layout and contract review before any adoption.",
+            "checked_at_utc": "2026-11-30T14:25:33.531Z",
+            "checked_at_jst": "2026-11-30T23:25:33.531000+09:00",
+            "updated_at": "2026-11-30T13:53:41Z",
+            "updated_at_jst": "2026-11-30T22:53:41+09:00"
+          },
+          "reviewer_concern": "Contributor reading code suspects follow can take over when laser parks or soccer lines up,because those modes intentionally output zero.",
+          "reviewer_validation_scope": "Code-reading concern only; no new execution,hardware report or maintainer acknowledgment.",
+          "static_source_finding": "mainapplieslaserthenSoccerthenfollow. EveryproducerprioritycheckrequirestwistagefreshANDanynonzeroaxis;laserwalk_toreturnsSomezeroinside stop_m,soccerplanreturnsSomezeroatliningup/ready. Those earlierwritesresetagebutstillfailnonzero,so validfollowdrivecanoverwrite snapshot. Soccerreadyalso requestsSome[0;4]head,whichfailsabs>1e-3andcanbereplacedindependently.",
+          "conditions_and_limits": "Requiresfollowenabledwithvalid/rememberedtargetandcorrespondinghead/walk output,alongsideactiveotherproducer. Defaultskeepfollowoff. Thisisastaticsnapshot-arbitrationcounterexample,notguaranteedphysicalmotion:walkingmode,skilladmissionandlateremotion/safetycontrols remain. Nogait/ToFrepairorlocalfeatureenablement.",
+          "source_evidence": {
+            "main_arbitration": {
+              "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/main.rs",
+              "git_blob_sha": "f3ec04a5e38496ed003569039305fe15d86018ae",
+              "raw_sha256": "4ba1fff5133f2c165dac18b41e25020b1811551b79be43066fb76300332c29bc",
+              "byte_length": 524381,
+              "reviewed_line_ranges": [
+                [
+                  2882,
+                  2915
+                ],
+                [
+                  2957,
+                  3031
+                ]
+              ]
+            },
+            "laser_stop": {
+              "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/laser.rs",
+              "git_blob_sha": "6b3f50cb26fb77add42efd09332537adcde08095",
+              "raw_sha256": "9c778913b26c80ebe87af75178aea12b72156ab8efb2aaa04f29b80a88a76416",
+              "byte_length": 23497,
+              "reviewed_line_ranges": [
+                [
+                  210,
+                  219
+                ],
+                [
+                  297,
+                  307
+                ]
+              ]
+            },
+            "soccer_neutral_and_ready": {
+              "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/soccer.rs",
+              "git_blob_sha": "7df3918030b538c5645e7ad5e430c2950d12875d",
+              "raw_sha256": "186023d6cb99d23f6a006486bcc3cc5cdeb1811d982637b0d6d013970c17f3c3",
+              "byte_length": 38255,
+              "reviewed_line_ranges": [
+                [
+                  366,
+                  372
+                ],
+                [
+                  414,
+                  427
+                ],
+                [
+                  467,
+                  486
+                ]
+              ]
+            },
+            "follow_activation_target_and_output": {
+              "url": "https://github.com/pollen-robotics/microduck/blob/cb23a30844b5d7f58088996901fda10937c85941/robotd/src/follow.rs",
+              "git_blob_sha": "5935cd5be96b19cb6479e9a3bc6b5e9df3610106",
+              "raw_sha256": "07c19fa4c377376ae1912cb468a4ac364355c8eeb7fa685e2c9b0fae8c4540db",
+              "byte_length": 29676,
+              "reviewed_line_ranges": [
+                [
+                  176,
+                  195
+                ],
+                [
+                  223,
+                  251
+                ]
+              ]
+            }
+          },
+          "impact": {
+            "HD1910": "High adoption blocker: simultaneous follow and laser/soccer can replace explicit zero drive/head commands at snapshot arbitration. No Feetech physical motion,braking or gain acceptance.",
+            "camera": "Detection can continue supplying follow targets; no new model/ISP/calibration/preview result. Camera target availability alone does not grant motion ownership.",
+            "ToF": "No new ToF stop,SLAM or obstacle behavior; pendingPR600 not merged and does not prove protection against this arbitration path.",
+            "model_management": "No model weights,detector layout or API contract change. Named detectors/follow remain unmergedAPI70 branch,not officialmainAPI70 contract parity.",
+            "training": "No retraining,policy export,checkpoint or new test run. Earlierdev1887/9c78 report remains historical,not this scenario on finalcb23.",
+            "motion": "High: nonzero/fresh filtering is not explicit ownership. Under enabled follow+valid target,laser parked zero andsoccer ready/lining-up zero may be overwritten; neutral soccer head can be overwritten too. Latermode/skill/safetygates still apply; no guaranteed physical displacement asserted.",
+            "sound": "No audio/chorale feature change; existing soccer cues are not new validation."
+          }
+        }
+      ],
+      "default_heads_releases_models_unchanged": true,
+      "tests_executed_by_tracker": false,
+      "replica_integration": "not_integrated"
     }
   ],
   "replica_public_image": {
