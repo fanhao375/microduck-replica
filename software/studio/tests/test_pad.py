@@ -588,6 +588,103 @@ class PairTest(PadTestBase):
         w = self.wait_wiz("failed")
         self.assertEqual(w["error"]["code"], "padd_down")
 
+    def padd_note(self):
+        return next(((s.get("note") or "") for s in self.wiz()["steps"] if s["key"] == "padd"), "")
+
+    def pair_with_padd(self, driver):
+        """配好、连上，configd 报 padd 是 driver（padd 出错退出后 systemd 隔 5 秒重启它的那几秒）。"""
+        self.watch()
+        self.cfg.pair_result = self.paired_result()
+
+        def on_pair(params):
+            self.cfg.connect_pad(PRO, "Pro Controller")
+            with self.cfg.lk:
+                self.cfg.status["driver"] = driver
+        self.cfg.on_pair = on_pair
+        self.ops.handle({"op": "pair", "mac": PRO})
+
+    def padlog_started(self):
+        """padd_down 会让现场记录另开线程抓日志：等它真的起来再收尾（PadDiagLog.close 碰到还没 start 的线程会抛）。"""
+        wait_until(lambda: all(t.ident is not None for t in list(self.ops.padlog._threads)), what="现场记录线程起来")
+
+    def padd_back_then_attach(self):
+        with self.cfg.lk:
+            self.cfg.status["driver"] = "active"
+        wait_until(lambda: self.padd_note() == "等 padd 打开它…", what="padd 回来后说明改回去")
+        self.tap.attach(PRO_DEV)
+        wait_until(lambda: self.wiz()["phase"] == "keys" or self.wiz()["state"] == "failed")
+        self.assertEqual(self.wiz()["phase"], "keys", self.wiz())
+        self.assertEqual(self.steps()["padd"], "ok")
+
+    def test_padd_restarting_is_waited_for_then_pairing_goes_on(self):
+        self.ops.w["padd"] = 3.0
+        self.pair_with_padd("restarting")
+        wait_until(lambda: self.padd_note() == "padd 正在重启，等它起来…", what="说明写在等 padd 重启")
+        time.sleep(0.1)                                     # 报了好几次 restarting：没判失败
+        self.assertEqual(self.wiz()["state"], "running", self.wiz())
+        self.assertEqual(self.steps()["padd"], "doing")
+        self.assertFalse(any(isinstance(x, tuple) and x[0] == "reconnect" for x in self.bt.calls))
+        self.padd_back_then_attach()
+
+    def test_padd_inactive_then_active_also_goes_on(self):
+        self.ops.w["padd"] = 3.0
+        self.pair_with_padd("inactive")
+        wait_until(lambda: self.padd_note() == "padd 没在跑，等它起来…", what="说明写在等 padd 起来")
+        time.sleep(0.1)
+        self.assertEqual(self.wiz()["state"], "running", self.wiz())
+        self.padd_back_then_attach()
+
+    def test_padd_restarting_until_the_deadline_fails_with_state_and_time(self):
+        t0 = time.monotonic()
+        self.pair_with_padd("restarting")
+        w = self.wait_wiz("failed")
+        self.assertGreaterEqual(time.monotonic() - t0, FAST["padd"])   # 到了这一步的时限才判
+        self.assertEqual(w["error"]["code"], "padd_down")
+        self.assertRegex(w["error"]["raw"], r"^padd 是 restarting（等了 \d+ 秒）$")
+        self.padlog_started()
+        self.assertEqual(self.steps()["padd"], "fail")
+        self.assertEqual(self.steps()["connect"], "ok")
+
+    def test_padd_restarting_while_reconnecting_waits_without_reconnect(self):
+        """等连接时 padd 在重启：不补连、不判失败；它回来以后照原来补连，连上就往下走。"""
+        self.recovery_pair(connected=False)
+        self.ops.w["connect"] = 3.0
+
+        def restarting(mac):
+            self.cfg.connect_pad(mac, "Pro Controller", connected=False)
+            with self.cfg.lk:
+                self.cfg.status["driver"] = "restarting"
+        self.helper.on_pair = restarting
+        self.bt.on_reconnect = self.reconnect_ready
+        self.ops.handle({"op": "pair", "mac": PRO})
+        note = lambda: next(((s.get("note") or "") for s in self.wiz()["steps"] if s["key"] == "connect"), "")  # noqa: E731
+        wait_until(lambda: note() == "padd 正在重启，等它起来…", what="连接这一步在等 padd")
+        time.sleep(0.15)                                    # 比补连的间隔长好几倍：padd 不在时一次都没补
+        self.assertEqual(self.wiz()["state"], "running", self.wiz())
+        self.assertFalse(any(isinstance(x, tuple) and x[0] == "reconnect" for x in self.bt.calls))
+        with self.cfg.lk:
+            self.cfg.status["driver"] = "active"
+        wait_until(lambda: self.wiz()["phase"] == "keys" or self.wiz()["state"] == "failed")
+        self.assertEqual(self.wiz()["phase"], "keys", self.wiz())
+        self.assertEqual([x[1] for x in self.bt.calls if isinstance(x, tuple) and x[0] == "reconnect"], [PRO])
+
+    def test_padd_never_back_while_not_connected_is_padd_down_at_the_connect_deadline(self):
+        self.recovery_pair(connected=False)
+
+        def restarting(mac):
+            self.cfg.connect_pad(mac, "Pro Controller", connected=False)
+            with self.cfg.lk:
+                self.cfg.status["driver"] = "restarting"
+        self.helper.on_pair = restarting
+        t0 = time.monotonic()
+        self.ops.handle({"op": "pair", "mac": PRO})
+        w = self.wait_wiz("failed")
+        self.assertGreaterEqual(time.monotonic() - t0, FAST["connect"])
+        self.assertEqual(w["error"]["code"], "padd_down")
+        self.assertRegex(w["error"]["raw"], r"^padd 是 restarting（等了 \d+ 秒）；")
+        self.padlog_started()
+        self.assertFalse(any(isinstance(x, tuple) and x[0] == "reconnect" for x in self.bt.calls))
+
     def test_paired_but_never_connects_and_untrusted(self):
         self.cfg.pair_result = self.paired_result(trusted=False, connected=False)
         self.cfg.on_pair = lambda params: self.cfg.connect_pad(PRO, "Pro Controller", connected=False, trusted=False)

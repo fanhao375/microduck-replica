@@ -13,9 +13,10 @@ import threading
 import time
 import tomllib
 import uuid
+import zipfile
 from pathlib import Path
 
-from .model_package import PackageError, extract_package, validate_policy
+from .model_package import ACTION_NAME, PackageError, extract_action_package, extract_package, validate_policy
 from .rpc import call_once
 
 SCHEMA = 'microduck-studio-model-library/v1'
@@ -30,6 +31,27 @@ DEFAULT_KEYS = {'a': 'ground_pick', 'x': 'roulade', 'lb': 'kick_left', 'rb': 'ki
 BUTTONS = {'a': 'A', 'x': 'X', 'lb': 'LB', 'rb': 'RB', 'dpad_down': '十字下'}
 JOINTS = ('left_hip_yaw,left_hip_roll,left_hip_pitch,left_knee,left_ankle,neck_pitch,'
           'head_pitch,head_yaw,head_roll,right_hip_yaw,right_hip_roll,right_hip_pitch,right_knee,right_ankle').split(',')
+# 「更多动作」：主程序最多 30 个动作，超出的会被悄悄丢掉；留两个余量给出厂和手动加的。
+MAX_ACTIONS = 28
+# 不能拿来当自定义动作名的：出厂动作、主程序自己驱动的、按键默认值和运行槽名。
+RESERVED = frozenset(SLOTS) | frozenset(SKILLS.values()) | frozenset(DEFAULT_KEYS.values()) | {
+    'stand_test', 'roller_stand', 'swizzle', 'crouch_roller', 'spin'}
+# 随 Studio 一起发的动作包（software/studio/studio/bundled-actions/；必须在 studio/ 里，升级包只收这几个目录）。升级后 Studio 启动时（或第一次打开「动作」页时）放进「我的动作」，
+# 跟自己导入的一样先进库；之后鸭子卸力停在运动模式时，后台替用户「装上」一次（见下面 AUTO_*）。放过的记在动作目录的 .bundled.json 里：
+# 只放一次，用户删了不会再冒出来；已经自己导入过同一个模型的也不重复放。
+BUNDLED_DIR = Path(__file__).resolve().parent / 'bundled-actions'
+BUNDLED_ACTIONS = (('crouch', '深蹲'), ('idle_chest', '抖一抖'))
+BUNDLED_MARK = '.bundled.json'
+# Studio 自己放进库的出厂动作，后台再替用户「装上」一次（跟页面上点「装上」走同一个 handle）。
+# .bundled.json 的 auto 里一个动作一条 {id, state}：pending = 还没装；done = 装成了 / 本来就装着 / 用户自己装、卸、删过，
+# 之后永远不再自动装。
+# 旧文件没有 auto（2026.11.27 / 11.28 写的：那时只放进库、要手动「装上」）：里面放过的出厂动作，只要库里还有
+# 同一个模型（按 policy.onnx 的 sha256 认，正好一条）就补记成 pending，跟新记录一样自动装一次；已经登记在主程序
+# 里的在装之前就记成 done，库里已经没有的（用户删了）不放回来、不装。补记只做一次：写回时带上 auto。
+AUTO_FIRST_S = 20.0
+AUTO_MAX_S = 60.0          # 封顶一分钟：新卡走完上手清单、切到运动模式卸力后，一分钟内就该装上
+AUTO_BY = 'Studio 自动装上（随软件带的动作）'
+AUTO_ARGS = ('name', 'duration', 'command', 'unwind', 'unwind_s', 'chain', 'action_scale', 'gain_ratio')
 READBACK_TIMEOUT = 25.0
 READBACK_POLL = 0.2
 
@@ -104,8 +126,17 @@ def _signature(contract):
 
 
 class Models:
-    def __init__(self, rd, log, state_dir, tune=None, root='/', validator=None, rpc=None):
+    def __init__(self, rd, log, state_dir, tune=None, root='/', validator=None, rpc=None, skill_table=None, bundled=None):
         self.rd, self.log, self.tune = rd, log, tune
+        # 出厂动作包目录；None = 不放（测试和电脑端默认）
+        self.bundled = Path(bundled) if bundled is not None else None
+        self._bundled_checked = False
+        # 后台自动装出厂动作用：软件更新中（app 换成 updates.installing）、小助手在不在（None = helper.available）
+        self.auto_busy = lambda: False
+        self.auto_helper = None
+        self._auto_said = None
+        # 改动作表格式要 root（配置归 root），走小助手；测试里换成假的
+        self.skill_table = skill_table
         self.root = Path(root)
         self.directory = Path(state_dir) / 'models'
         self.catalog = self.directory / 'library.json'
@@ -139,6 +170,17 @@ class Models:
         if self.directory.is_symlink():
             raise ModelError('模型库目录不能是符号链接')
         self.directory.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def actions_dir(self):
+        # 「更多动作」单放一个子目录：旧版 Studio 只扫模型库第一层，回退到旧版时不会把动作记录当成库损坏。
+        return self.directory / 'actions'
+
+    def _init_actions_dir(self):
+        self._init_dir()
+        if self.actions_dir.is_symlink():
+            raise ModelError('动作目录不能是符号链接')
+        self.actions_dir.mkdir(exist_ok=True)
 
     @staticmethod
     def _name(value):
@@ -261,12 +303,26 @@ class Models:
                     catalog['defaults'] = defaults
                     _atomic_json(self.catalog, catalog)
             entries = []
-            for child in sorted(self.directory.iterdir()):
+            folders = [(child, False) for child in sorted(self.directory.iterdir())]
+            if self.actions_dir.is_symlink():
+                error = error or '动作目录不能是符号链接'
+            elif self.actions_dir.is_dir():
+                folders += [(child, True) for child in sorted(self.actions_dir.iterdir())]
+            for child, action in folders:
                 if not re.fullmatch(r'[a-f0-9]{32}', child.name) or child.is_symlink() or not child.is_dir():
                     continue
                 try:
                     entry = _json(child / META, 64 << 10)
-                    if entry.get('id') != child.name or entry.get('slot') not in SLOTS or not isinstance(entry.get('sha256'), str) or not re.fullmatch(r'[a-f0-9]{64}', entry['sha256']):
+                    if action:
+                        # 动作没有运行槽；建议值只给页面预填，读坏了就当没有。
+                        if entry.get('kind') != 'action' or entry.get('slot') is not None:
+                            raise ValueError('动作记录无效')
+                        entry['slot'] = None
+                        if not isinstance(entry.get('suggest'), dict):
+                            entry['suggest'] = {}
+                    elif entry.get('kind') is not None or entry.get('slot') not in SLOTS:
+                        raise ValueError('模型身份记录无效')
+                    if entry.get('id') != child.name or not isinstance(entry.get('sha256'), str) or not re.fullmatch(r'[a-f0-9]{64}', entry['sha256']):
                         raise ValueError('模型身份记录无效')
                     entry['name'] = self._name(entry.get('name'))
                     entry['path'] = self._remote(child / 'policy.onnx')
@@ -374,9 +430,247 @@ class Models:
             if stage.exists():
                 shutil.rmtree(stage)
 
-    async def import_package(self, path, name=''):
+    def _install_action(self, path, name):
+        """动作只进库不登记。模型单独占一个目录，旁边只有它自己和 extras/（原因见 model_package）。"""
+        ident = uuid.uuid4().hex
+        stage, final = self.actions_dir / ('.stage-' + ident), self.actions_dir / ident
+        try:
+            self._init_actions_dir()
+            data = extract_action_package(Path(path), stage)
+            self._preflight(stage / data['onnx'])
+            suggest = data.get('suggest') or {}
+            record = {'id': ident, 'kind': 'action',
+                      'name': self._name(name or suggest.get('title') or suggest.get('name') or '新动作'),
+                      'task': None, 'sha256': data['sha256'], 'files': data['files'], 'suggest': suggest}
+            _atomic_json(stage / META, record)
+            os.replace(stage, final)
+        except (PackageError, OSError, KeyError, TypeError) as exc:
+            raise ModelError(f'动作导入失败：{exc}') from exc
+        finally:
+            if stage.exists():
+                shutil.rmtree(stage)
+        return ident
+
+    @staticmethod
+    def _auto_rows(value):
+        """.bundled.json 里的 auto：{出厂动作: {id, state, ...}}；不认识的条目丢掉（宁可少装）。"""
+        if not isinstance(value, dict):
+            return {}
+        return {k: v for k, v in value.items() if isinstance(k, str) and isinstance(v, dict)
+                and isinstance(v.get('id'), str) and re.fullmatch(r'[a-f0-9]{32}', v['id'])
+                and v.get('state') in ('pending', 'done')}
+
+    def _seed_bundled(self):
+        """把随 Studio 发的动作包放进「我的动作」（只进库，不登记到主程序）。出错只记日志，下次启动再试。"""
+        if self.bundled is None or not self.bundled.is_dir():
+            return
+        with self._disk_lock:
+            marker = self.actions_dir / BUNDLED_MARK
+            try:
+                self._init_actions_dir()
+                done, auto, legacy = set(), {}, False
+                if marker.exists():
+                    record = _json(marker, 64 << 10)
+                    rows = record.get('seeded')
+                    if not isinstance(rows, list) or not all(isinstance(r, str) for r in rows):
+                        raise ValueError('记录格式不对')
+                    done = set(rows)
+                    auto = self._auto_rows(record.get('auto'))
+                    legacy = 'auto' not in record          # 旧格式：见上面 AUTO_* 的说明
+            except (OSError, ValueError, ModelError) as exc:
+                # 记录读不出来就不放：宁可少放，也别把用户删掉的又放回来
+                self._note(f'出厂动作的记录读不出来，这次不放：{exc}')
+                return
+            have, owners = set(), {}
+            for child in self.actions_dir.iterdir():
+                try:
+                    if re.fullmatch(r'[a-f0-9]{32}', child.name) and child.is_dir() and not child.is_symlink():
+                        meta = _json(child / META, 64 << 10)
+                        have.add(meta.get('sha256'))
+                        if meta.get('kind') == 'action':
+                            owners.setdefault(meta.get('sha256'), []).append(child.name)
+                except (OSError, ValueError, RecursionError):
+                    continue
+            if legacy:
+                self._adopt_legacy(marker, done, auto, owners)
+            for key, title in BUNDLED_ACTIONS:
+                package = self.bundled / (key + '.zip')
+                if key in done or not package.is_file():
+                    continue
+                try:
+                    with zipfile.ZipFile(package) as z:
+                        digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
+                    if digest not in have:
+                        ident = self._install_action(package, title)
+                        have.add(digest)
+                        # 只有这里亲手放进库的才自动装；用户自己导入过同一个模型的不碰
+                        auto[key] = {'id': ident, 'state': 'pending'}
+                        self._note(f'出厂动作「{title}」已放进动作库（还没装到鸭子上）')
+                    done.add(key)
+                    _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
+                except (ModelError, OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+                    self._note(f'出厂动作「{title}」没放进动作库：{exc}')
+
+    def _adopt_legacy(self, marker, done, auto, owners):
+        """旧记录里放过的出厂动作补记成 pending（库里还有、正好一条同模型的）；写回带 auto，只补这一次。"""
+        for key, title in BUNDLED_ACTIONS:
+            package = self.bundled / (key + '.zip')
+            if key not in done or key in auto or not package.is_file():
+                continue
+            try:
+                with zipfile.ZipFile(package) as z:
+                    digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
+            except (OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+                self._note(f'出厂动作「{title}」读不出来，旧记录这次不补：{exc}')
+                return
+            ids = owners.get(digest, [])
+            if len(ids) == 1:
+                auto[key] = {'id': ids[0], 'state': 'pending', 'from': 'old-record'}
+                self._note(f'出厂动作「{title}」还在动作库里：没登记的话，鸭子卸力停在运动模式时自动装上一次')
+            elif ids:
+                # 库里有好几条同一个模型：分不清哪条是 Studio 放的，不自动装
+                self._note(f'动作库里有 {len(ids)} 条「{title}」的同一个模型，不自动装，需要的话在动作页手动「装上」')
+        try:
+            _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
+        except OSError as exc:
+            # 没写进去：下次启动再补一次，结果一样
+            self._note(f'出厂动作的自动装上记录没写进去：{exc}')
+
+    def _note(self, text):
+        if self.log:
+            self.log.write(text, cat='models')
+
+    # ── 出厂动作进库以后，后台自动「装上」一次 ──────────────────────────────────
+    #
+    # 装的时候调的就是页面「装上」那个 handle(op=action_install)：同一把锁、同一个卸力 / 运动模式判断（_idle_reason）、
+    # 同样的预检、_ensure_skill_table、读回确认和失败撤回；参数照包里 skill.toml 的建议值，跟页面预填一样。
+    # 卸力 + 策略停 + 运动模式 = 鸭子不在站、走、做动作（这几样都要上力和策略），所以不另加判断。
+
+    def _auto_pending(self):
+        """{出厂动作: 库里的 id}，只列还没装的；记录读不出来当没有。"""
+        with self._disk_lock:
+            marker = self.actions_dir / BUNDLED_MARK
+            try:
+                if not marker.is_file():
+                    return {}
+                auto = self._auto_rows(_json(marker, 64 << 10).get('auto'))
+            except (OSError, ValueError, RecursionError):
+                return {}
+            return {k: v['id'] for k, v in auto.items() if v['state'] == 'pending'}
+
+    def _auto_settle(self, ident, why, by=None):
+        """这个库条目要是还等着自动装，记成不再装（装成了、本来就装着、用户自己装 / 卸 / 删过）。不抛异常。"""
+        if not isinstance(ident, str):
+            return
+        with self._disk_lock:
+            marker = self.actions_dir / BUNDLED_MARK
+            try:
+                if not marker.is_file():
+                    return
+                record = _json(marker, 64 << 10)
+                auto = self._auto_rows(record.get('auto'))
+                key = next((k for k, v in auto.items() if v['id'] == ident and v['state'] == 'pending'), None)
+                if key is None:
+                    return
+                auto[key] = {'id': ident, 'state': 'done', 'why': why, 'by': by, 'at': int(time.time())}
+                record['auto'] = auto
+                _atomic_json(marker, record)
+            except (OSError, ValueError, RecursionError) as exc:
+                self._note(f'出厂动作的自动装上记录没写进去：{exc}')
+
+    def _auto_wait(self, reason, level='info'):
+        """没装成就等下一轮；同一个原因只记一次，不刷屏。"""
+        if reason == self._auto_said:
+            return
+        self._auto_said = reason
+        if self.log:
+            self.log.write('随软件带的动作还没自动装上，过一会儿再试：' + reason, cat='models', level=level, dedup=False)
+
+    async def auto_install_once(self):
+        """走一轮；回 True = 还有没装上的，过一会儿再来。"""
+        if self.bundled is None:
+            return False
+        if not self._bundled_checked:
+            self._bundled_checked = True
+            await asyncio.to_thread(self._seed_bundled)
+        pending = await asyncio.to_thread(self._auto_pending)
+        if not pending:
+            return False
+        if self.auto_busy():
+            self._auto_wait('软件正在更新')
+            return True
+        available = self.auto_helper
+        if available is None:
+            from . import helper
+            available = helper.available
+        if not await asyncio.to_thread(available):
+            self._auto_wait('鸭子上的小助手不可用')
+            return True
+        snap = await self._snapshot()
+        if snap['error']:
+            self._auto_wait(snap['error'])
+            return True
+        try:
+            _, entries, error = await self._disk(self._read_library, snap)
+        except ModelError as exc:
+            error = str(exc)
+        if error:
+            self._auto_wait(error)
+            return True
+        items = {e['id']: e for e in entries if e.get('kind') == 'action'}
+        for key, ident in list(pending.items()):
+            item = items.get(ident)
+            if item is None:
+                await asyncio.to_thread(self._auto_settle, ident, 'removed')
+            elif self._action_rows(snap, item['path']):
+                await asyncio.to_thread(self._auto_settle, ident, 'already')
+            else:
+                continue
+            del pending[key]
+        if not pending:
+            return False
+        reason = self._idle_reason(snap)
+        if reason:
+            self._auto_wait(reason)
+            return True
+        for key, ident in pending.items():
+            item = items[ident]
+            suggest = item.get('suggest') or {}
+            args = {k: suggest[k] for k in AUTO_ARGS if k in suggest}
+            try:
+                await self.handle(dict(args, op='action_install', id=ident), by=AUTO_BY)
+            except ModelError as exc:
+                self._auto_wait(f'「{item["name"]}」没装上：{exc}', level='warn')
+                continue
+            # handle 成功时已经记成 done；这里只补一条日志
+            if self.log:
+                self.log.write(f'随软件带的动作「{item["name"]}」已自动装上（动作名 {args.get("name")}）',
+                               cat='models', dedup=False)
+        return bool(await asyncio.to_thread(self._auto_pending))
+
+    async def auto_install_loop(self):
+        """Studio 启动后在后台跑：先等一会儿（主程序可能还没起来），没装上就隔得越来越久再试，全装好或不用装就退出。"""
+        delay = AUTO_FIRST_S
+        while True:
+            await asyncio.sleep(delay)
+            try:
+                more = await self.auto_install_once()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                more = True
+                if self.log:
+                    self.log.write('自动装出厂动作的时候出错', cat='models', level='error', exc=True,
+                                   raw=f'{type(exc).__name__}: {exc}', hint='不影响站和走；可以在动作页手动「装上」')
+            if not more:
+                return
+            delay = min(AUTO_MAX_S, delay * 2)
+
+    async def import_package(self, path, name='', kind=None):
         if not isinstance(name, str):
             raise ModelError('模型名称必须是文字')
+        if kind not in (None, 'action'):
+            raise ModelError('不认识的导入类型')
         if name:
             self._name(name)
         async with self._lock:
@@ -384,7 +678,7 @@ class Models:
             _, _, error = await self._disk(self._read_library, snap)
             if error:
                 raise ModelError(error, status=409)
-            await asyncio.to_thread(self._install, path, name)
+            await asyncio.to_thread(self._install_action if kind == 'action' else self._install, path, name)
         return await self.view()
 
     @staticmethod
@@ -398,6 +692,33 @@ class Models:
         if isinstance(lm, dict):
             paths.update(v['path'] for v in lm.values() if isinstance(v, dict) and isinstance(v.get('path'), str))
         return paths
+
+    def _needs_skill_table(self):
+        """镜像带的主程序配置把动作表写成 `"skill" = [{...}]` 一整行；主程序自己改动作表只认 [[policy.skill]]，
+        碰到一整行就拒（「[[policy.skill]] is not a table array」）。读不了配置就不管，让主程序自己报。"""
+        path = self._local('/etc/robot/feetech-ft5/robotd.toml')
+        try:
+            text = path.read_text(encoding='utf-8')
+            policy = tomllib.loads(text).get('policy')
+        except (OSError, ValueError, UnicodeError):
+            return False
+        skills = policy.get('skill') if isinstance(policy, dict) else None
+        return isinstance(skills, list) and bool(skills) and not re.search(
+            r'^\s*\[\[\s*"?policy"?\s*\.\s*"?skill"?\s*\]\]', text, re.M)
+
+    async def _ensure_skill_table(self):
+        if not await asyncio.to_thread(self._needs_skill_table):
+            return
+        fixer = self.skill_table
+        if fixer is None:
+            from . import helper
+            fixer = lambda: helper.skill_table('Studio 动作页')
+        ok, result, _ = await asyncio.to_thread(fixer)
+        if not ok or await asyncio.to_thread(self._needs_skill_table):
+            raise ModelError(f'主程序配置里的动作表要先改成主程序认的格式，没改成（{result}）；鸭子上的动作没动',
+                             status=503, code='skill_table')
+        if self.log:
+            self.log.write('主程序配置的动作表格式已改成 [[policy.skill]]（内容不变）', cat='models')
 
     def _configured_refs(self):
         """配置先落盘、加载后失败时，运行快照可能还是旧文件；不能遗漏重启引用。"""
@@ -440,6 +761,9 @@ class Models:
         return None
 
     async def view(self):
+        if not self._bundled_checked:
+            self._bundled_checked = True
+            await asyncio.to_thread(self._seed_bundled)
         snap = await self._snapshot()
         try:
             catalog, entries, library_error = await asyncio.to_thread(self._read_library, snap)
@@ -473,9 +797,16 @@ class Models:
             bindings.append({'button': b, 'label': BUTTONS[b], 'slot': slot, 'skill': skill,
                              'model_id': slots_by_name.get(slot, {}).get('model_id'), 'default_skill': DEFAULT_KEYS[b],
                              'overridden': row.get('overridden'), 'error': row.get('error')})
+        actions, manual = self._actions_view(entries, snap, refs, config_error)
+        names = {a['skill']: a['name'] for a in actions + manual if a.get('skill')}
+        for b in bindings:
+            if b['slot'] is None and b.get('skill') in names:
+                b['action_name'] = names[b['skill']]
         items = []
         active = (snap.get('bus') or {}).get('active_model')
         for entry in entries:
+            if entry.get('kind') == 'action':
+                continue
             path, slot = entry['path'], entry['slot']
             chosen = [s['slot'] for s in slots if s.get('path') == path]
             delete_reason = self._delete_reason(entry, snap, refs, config_error)
@@ -488,7 +819,13 @@ class Models:
                           'sha12': (entry.get('sha256') or '')[:12] or None, 'path': path, 'installed': entry['installed']})
         available = await asyncio.to_thread(self._validator_available)
         reason = reason or (None if available else '本机没有可信模型运行器，无法预检模型')
-        return {'items': items, 'slots': slots, 'bindings': bindings,
+        # 动作页列表里写「约 1 秒」用；主程序自己驱动的（捡东西、坐站）没有固定时长。
+        durations = {r['name']: r['duration'] for r in self._rows(snap.get('skills'), 'skills')
+                     if isinstance(r, dict) and isinstance(r.get('name'), str) and isinstance(r.get('duration'), (int, float))
+                     and not isinstance(r.get('duration'), bool)}
+        return {'items': items, 'slots': slots, 'bindings': bindings, 'actions': actions, 'manual_actions': manual,
+                'action_limit': MAX_ACTIONS, 'skill_durations': durations,
+                'loaded_skills': list((snap.get('policies') or {}).get('skills') or []),
                 'buttons': [{'button': b, 'label': l} for b, l in BUTTONS.items()],
                 'capabilities': {'import': available and not library_error, 'select': reason is None,
                                  'rename': not library_error, 'delete': not snap['error'] and not config_error and not library_error,
@@ -523,7 +860,7 @@ class Models:
                 catalog['defaults'][item['slot']]['name'] = name
                 _atomic_json(self.catalog, catalog)
             else:
-                path = self.directory / item['id'] / META
+                path = (self.actions_dir if item.get('kind') == 'action' else self.directory) / item['id'] / META
                 record = _json(path, 64 << 10)
                 record['name'] = name
                 _atomic_json(path, record)
@@ -531,8 +868,9 @@ class Models:
     def _delete(self, item):
         if not re.fullmatch(r'[a-f0-9]{32}', item['id']):
             raise ModelError('模型目录身份无效')
-        target = self.directory / item['id']
-        if target.is_symlink() or target.resolve().parent != self.directory.resolve():
+        parent = self.actions_dir if item.get('kind') == 'action' else self.directory
+        target = parent / item['id']
+        if target.is_symlink() or target.resolve().parent != parent.resolve():
             raise ModelError('模型目录路径不安全')
         shutil.rmtree(target)
 
@@ -618,6 +956,8 @@ class Models:
                       if isinstance(r, dict) and r.get('name') == canonical and isinstance(r.get('path'), str)), None)
         changed_skill = skill is not None and slot not in ('sitstand', 'ground_pick') and skill['path'] != item['path']
         expected_skill = (canonical, item['path']) if changed_skill else None
+        if changed_skill:
+            await self._ensure_skill_table()
         try:
             await self._write_rpc('robot.loadPolicy', {'slot': slot, 'path': item['path']})
             if changed_skill:
@@ -677,7 +1017,18 @@ class Models:
             if not isinstance(button, str) or button not in BUTTONS:
                 raise ModelError('只支持 A、X、LB、RB 和十字下按键')
             skill = ''
-            if op == 'bind':
+            if op == 'bind' and args.get('skill') is not None:
+                # 自定义动作：只认主程序已经加载好的名字，绑一个没加载的名字等于这个键按了没反应。
+                skill = args.get('skill')
+                if not isinstance(skill, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', skill) or skill in RESERVED:
+                    raise ModelError('这不是可以绑定的自定义动作')
+                if skill not in ((snap.get('policies') or {}).get('skills') or []):
+                    raise ModelError('主程序还没加载这个动作，先在「更多动作」里装上并确认加载成功')
+                current = rows.get(button, {}).get('skill')
+                if current and current != skill and args.get('replace') is not True:
+                    label = next((LABELS[s] for s, sk in SKILLS.items() if sk == current), current)
+                    raise ModelError(f'{BUTTONS[button]} 当前用于「{label}」，请确认替换后再修改', status=409, code='binding_conflict')
+            elif op == 'bind':
                 slot = args.get('slot')
                 if not isinstance(slot, str) or slot not in SKILLS:
                     raise ModelError('行走和独立站立不是可绑定的单次技能')
@@ -719,8 +1070,232 @@ class Models:
                 raise ModelError(f'按键修改失败：{exc}；原按键配置回退也未确认：{rollback}', status=503, code='rollback_failed') from exc
             raise ModelError(f'按键修改失败：{exc}；已恢复原按键配置', status=503, code='binding_failed') from exc
 
+    # ── 更多动作：库里的 kind=action 条目 ↔ 主程序动作表 ────────────────────────────
+    #
+    # 登记状态只信主程序：配置里有没有（robot.skills）、加载了没有（robot.policies.skills）。
+    # 两个会把鸭子开不了机的情况在这里堵：登记着的模型文件不许删（删除走原有的引用检查），
+    # 模型旁边不放合同文件（导入时已经收进 extras/）。
+
+    def _same_path(self, a, b):
+        if not isinstance(a, str) or not isinstance(b, str):
+            return False
+        if a == b:
+            return True
+        try:
+            return self._remote(self._local(a).resolve()) == self._remote(self._local(b).resolve())
+        except (OSError, RuntimeError, ModelError):
+            return False
+
+    def _action_rows(self, snap, path):
+        return [r for r in self._rows(snap.get('skills'), 'skills')
+                if isinstance(r, dict) and self._same_path(r.get('path'), path)]
+
+    @staticmethod
+    def _skill_params(row):
+        keys = ('duration', 'command', 'unwind', 'unwind_s', 'chain', 'action_scale', 'gain_ratio')
+        return {k: row[k] for k in keys if row.get(k) is not None}
+
+    def _actions_view(self, entries, snap, refs, config_error):
+        loaded = set((snap.get('policies') or {}).get('skills') or [])
+        change_error = (snap.get('policies') or {}).get('change_error')
+        bound = {}
+        for row in self._rows(snap.get('bindings'), 'bindings'):
+            if isinstance(row, dict) and row.get('button') in BUTTONS:
+                bound.setdefault(row.get('skill'), []).append(row['button'])
+        actions, mine = [], set()
+        for entry in entries:
+            if entry.get('kind') != 'action':
+                continue
+            rows = self._action_rows(snap, entry['path'])
+            row = rows[0] if rows else None
+            name = row.get('name') if row else None
+            if name:
+                mine.add(name)
+            state = 'none' if not row else 'loaded' if name in loaded else 'failed'
+            delete_reason = None
+            if row:
+                delete_reason = '已经装在鸭子上，先「卸下」再删除'
+            else:
+                delete_reason = self._delete_reason(entry, snap, refs, config_error)
+            actions.append({
+                'id': entry['id'], 'name': entry['name'], 'kind': 'action', 'skill': name, 'state': state,
+                'params': self._skill_params(row) if row else None, 'suggest': entry.get('suggest') or {},
+                'error': (str(change_error or '主程序还没加载这个动作') if state == 'failed' else None),
+                'buttons': bound.get(name, []) if name else [], 'extra_names': [r.get('name') for r in rows[1:]],
+                'installed': entry['installed'], 'can_delete': delete_reason is None, 'reason': delete_reason,
+                'sha12': entry['sha256'][:12], 'path': entry['path'], 'files': entry.get('files') or []})
+        manual = []
+        for row in self._rows(snap.get('skills'), 'skills'):
+            name = row.get('name') if isinstance(row, dict) else None
+            # 不是从这里装的、也不是出厂的：别人手改配置加的。只读列出，可以绑键，不在这里删。
+            if (not isinstance(name, str) or name in RESERVED or name in mine or row.get('overridden') is not True
+                    or (isinstance(row.get('path'), str) and self._managed(row['path']))):
+                continue
+            manual.append({'name': name, 'skill': name, 'state': 'loaded' if name in loaded else 'failed',
+                           'params': self._skill_params(row), 'path': row.get('path'), 'buttons': bound.get(name, [])})
+        return actions, manual
+
+    @staticmethod
+    def _action_spec(args):
+        """把页面填的参数收成一份完整的登记。每项都显式发送：改参数时主程序会沿用没给的旧值。"""
+        def number(key, low, high, default=None, low_open=False):
+            value = args.get(key, default)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ModelError(f'{key} 需要是数字')
+            value = float(value)
+            if not math.isfinite(value) or value > high or (value <= low if low_open else value < low):
+                raise ModelError(f'{key} 超出允许范围')
+            return value
+
+        def triple(key):
+            value = args.get(key, [0.0, 0.0, 0.0])
+            if not isinstance(value, list) or len(value) != 3:
+                raise ModelError(f'{key} 需要 3 个数')
+            out = []
+            for v in value:
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or abs(float(v)) > 2:
+                    raise ModelError(f'{key} 的每个数要在 −2 到 2 之间')
+                out.append(float(v))
+            return out
+
+        name = args.get('name')
+        if not isinstance(name, str) or not re.fullmatch(ACTION_NAME, name):
+            raise ModelError('动作名只能用小写英文字母、数字和下划线，最多 32 个字符')
+        if name in RESERVED:
+            raise ModelError(f'「{name}」是出厂动作或主程序保留的名字，换一个')
+        chain = args.get('chain', False)
+        if not isinstance(chain, bool):
+            raise ModelError('「能否连着做」需要是开或关')
+        return {'name': name, 'duration': number('duration', 0.2, 60.0),
+                'command': triple('command'), 'unwind': triple('unwind'),
+                'unwind_s': number('unwind_s', 0.0, 10.0, 0.0), 'chain': chain,
+                'action_scale': number('action_scale', 0.0, 2.0, 1.0, low_open=True),
+                'gain_ratio': number('gain_ratio', 0.2, 2.0, 1.0)}
+
+    async def _wait_actions(self, present, absent):
+        """present：{名字: 模型路径} 必须在配置里且已加载；absent：这些名字两边都必须没有。"""
+        deadline = time.monotonic() + READBACK_TIMEOUT
+        last = '尚未回读到动作已加载'
+        while True:
+            snap = await self._snapshot()
+            policies = snap.get('policies') or {}
+            loaded = set(policies.get('skills') or [])
+            config = {r.get('name'): r for r in self._rows(snap.get('skills'), 'skills') if isinstance(r, dict)}
+            error = snap['error'] or policies.get('change_error')
+            ok = (not error and all(n in loaded and self._same_path(config.get(n, {}).get('path'), p) for n, p in present.items())
+                  and all(n not in loaded and n not in config for n in absent))
+            if ok:
+                return
+            last = str(error or '主程序配置或加载的动作列表还没对上')
+            if time.monotonic() >= deadline:
+                raise ModelError('动作加载未确认：' + last, status=503, code='load_unconfirmed')
+            await asyncio.sleep(READBACK_POLL)
+
+    def _check_action_file(self, item):
+        if not item.get('installed'):
+            raise ModelError('动作的模型文件缺失或不安全，请重新导入')
+        digest = hashlib.sha256(self._local(item['path']).read_bytes()).hexdigest()
+        if digest != item['sha256']:
+            raise ModelError('动作的模型文件已改变，SHA256 校验不通过，请重新导入')
+        if any(p.name == 'deployment-contract.json' for p in self._local(item['path']).parent.iterdir()):
+            raise ModelError('动作模型旁边出现了部署合同文件；为免主程序下次开机失败，请删除后重新导入')
+        self._preflight(self._local(item['path']))
+
+    async def _action_install(self, item, args, snap):
+        if item.get('kind') != 'action':
+            raise ModelError('这个模型不是「更多动作」，请用上面的「使用此模型」')
+        spec = self._action_spec(args)
+        policies = snap.get('policies') or {}
+        if policies.get('change_error'):
+            raise ModelError('主程序上一次加载动作有错误，先处理它再装新动作：' + str(policies['change_error']), status=409)
+        try:
+            await asyncio.to_thread(self._check_action_file, item)
+        except (OSError, ValueError) as exc:
+            raise ModelError(f'无法读取或预检动作模型：{exc}') from exc
+        snap = await self._require_idle()
+        old_rows = self._action_rows(snap, item['path'])
+        old_names = {r.get('name') for r in old_rows}
+        config = {r.get('name'): r for r in self._rows(snap.get('skills'), 'skills') if isinstance(r, dict)}
+        taken = config.get(spec['name'])
+        if taken is not None and spec['name'] not in old_names:
+            raise ModelError(f'鸭子上已经有一个叫「{spec["name"]}」的动作，换一个名字', status=409, code='name_taken')
+        if spec['name'] in set((snap['skills'] or {}).get('built_in') or []):
+            raise ModelError(f'「{spec["name"]}」是主程序自己驱动的动作，换一个名字', status=409, code='name_taken')
+        renamed = sorted(n for n in old_names if n != spec['name'])
+        bound = [r.get('button') for r in self._rows(snap.get('bindings'), 'bindings')
+                 if isinstance(r, dict) and r.get('skill') in renamed]
+        if bound:
+            raise ModelError('改名前先把这个动作从手柄键上取下来：' + '、'.join(BUTTONS.get(b, b) for b in bound), status=409)
+        if spec['name'] not in old_names and len(config) >= MAX_ACTIONS:
+            raise ModelError(f'鸭子上已经登记了 {len(config)} 个动作，到上限了；先卸下几个再装', status=409, code='too_many')
+        params = dict(spec, path=item['path'])
+        await self._ensure_skill_table()
+        try:
+            await self._write_rpc('robot.setSkill', params)
+            for name in renamed:
+                await self._require_idle()
+                await self._write_rpc('robot.removeSkill', {'name': name})
+            await self._wait_actions({spec['name']: item['path']}, renamed)
+        except Exception as exc:
+            try:
+                await self._require_idle()
+                if spec['name'] in old_names:
+                    previous = next(r for r in old_rows if r.get('name') == spec['name'])
+                    await self._write_rpc('robot.setSkill', dict(self._skill_params(previous), name=spec['name'], path=previous['path']))
+                else:
+                    await self._write_rpc('robot.removeSkill', {'name': spec['name']})
+                for row in old_rows:
+                    if row.get('name') in renamed:
+                        await self._write_rpc('robot.setSkill', dict(self._skill_params(row), name=row['name'], path=row['path']))
+                await self._wait_actions({r['name']: r['path'] for r in old_rows},
+                                         [] if spec['name'] in old_names else [spec['name']])
+            except Exception as rollback:
+                raise ModelError(f'动作装上失败：{exc}；撤回也没确认：{rollback}', status=503, code='rollback_failed') from exc
+            raise ModelError(f'动作装上失败：{exc}；已经撤回，鸭子上的动作跟原来一样', status=503, code='load_failed') from exc
+
+    async def _action_uninstall(self, item, snap):
+        if item.get('kind') != 'action':
+            raise ModelError('这个模型不是「更多动作」')
+        old_rows = self._action_rows(snap, item['path'])
+        if not old_rows:
+            raise ModelError('这个动作没有装在鸭子上', status=409)
+        names = {r['name'] for r in old_rows}
+        rows = {r.get('button'): r for r in self._rows(snap['bindings'], 'bindings') if isinstance(r, dict)}
+        buttons = [b for b, r in rows.items() if r.get('skill') in names]
+        if any(not isinstance(rows[b].get('overridden'), bool) for b in buttons):
+            raise ModelError('按键原配置回读不完整，无法保存回退来源', status=503)
+        await self._ensure_skill_table()
+        try:
+            # 先把键还给出厂动作，再撤登记：撤了以后这个名字就没了，键会变成按了没反应。
+            for button in buttons:
+                await self._require_idle()
+                await self._write_rpc('pad.bind', {'button': button})
+            if buttons:
+                await self._wait_bindings({b: {'skill': DEFAULT_KEYS[b], 'overridden': False} for b in buttons})
+            for name in sorted(names):
+                await self._require_idle()
+                await self._write_rpc('robot.removeSkill', {'name': name})
+            await self._wait_actions({}, sorted(names))
+        except Exception as exc:
+            try:
+                await self._require_idle()
+                snap = await self._snapshot()
+                config = {r.get('name') for r in self._rows(snap.get('skills'), 'skills') if isinstance(r, dict)}
+                for row in old_rows:
+                    if row['name'] not in config:
+                        await self._write_rpc('robot.setSkill', dict(self._skill_params(row), name=row['name'], path=row['path']))
+                await self._wait_actions({r['name']: r['path'] for r in old_rows}, [])
+                for button in buttons:
+                    await self._write_rpc('pad.bind', {'button': button, 'skill': rows[button]['skill']})
+                if buttons:
+                    await self._wait_bindings({b: rows[b] for b in buttons})
+            except Exception as rollback:
+                raise ModelError(f'卸下动作失败：{exc}；恢复原样也没确认：{rollback}', status=503, code='rollback_failed') from exc
+            raise ModelError(f'卸下动作失败：{exc}；已恢复原样', status=503, code='unload_failed') from exc
+
     async def handle(self, args, by=None):
-        if not isinstance(args, dict) or args.get('op') not in ('rename', 'select', 'restore', 'delete', 'bind', 'unbind', 'reset_bindings'):
+        if not isinstance(args, dict) or args.get('op') not in ('rename', 'select', 'restore', 'delete', 'bind', 'unbind', 'reset_bindings',
+                                                                'action_install', 'action_uninstall'):
             raise ModelError('不支持的模型管理操作')
         op = args['op']
         async with self._lock:
@@ -742,7 +1317,11 @@ class Models:
                 reason = self._idle_reason(snap)
                 if reason:
                     raise ModelError(reason, status=409, code='not_idle')
-                if op in ('select', 'restore'):
+                if op == 'action_install':
+                    await self._action_install(self._item(entries, args.get('id')), args, snap)
+                elif op == 'action_uninstall':
+                    await self._action_uninstall(self._item(entries, args.get('id')), snap)
+                elif op in ('select', 'restore'):
                     slot = args.get('slot')
                     if slot not in SLOTS:
                         raise ModelError('无法识别这个模型运行槽')
@@ -756,6 +1335,11 @@ class Models:
                         await self._select(item, slot, catalog, snap)
                 else:
                     await self._bind(args, snap)
+            if op in ('action_install', 'action_uninstall', 'delete'):
+                # 出厂动作装上 / 卸下 / 删过一次，后台就不再自动装它
+                await asyncio.to_thread(self._auto_settle, args.get('id'),
+                                        {'action_install': 'installed', 'action_uninstall': 'uninstalled'}.get(op, 'deleted'),
+                                        by or 'web')
         if self.log:
             self.log.write('模型管理配置已确认', cat='models', raw=f'op={op}; by={by or "web"}')
         return await self.view()

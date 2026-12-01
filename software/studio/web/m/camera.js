@@ -31,6 +31,12 @@ export function CameraPage({ live, say }) {
     // 后端的只读接口都包了一层 {ok, data}，别把 data 里的字段当顶层字段用
     const d = cfg.data || cfg;
     setInfo(d);
+    // 关着（你关的 / 开机没扫到）时后端不给信令端口：照实说，别报成「没给信令端口」
+    if (d.power === 'off' || d.power === 'absent') {
+      setState({ state: 'error', error: d.power === 'off' ? '摄像头已关闭，视频服务没开。到电脑版的摄像头页打开。'
+        : '没扫到摄像头，视频服务没开。接好后重启。' });
+      setStarting(false); return;
+    }
     const port = d.signaling_port;
     if (!Number.isInteger(port)) { setState({ state: 'error', error: '后端没给信令端口。' }); setStarting(false); return; }
 

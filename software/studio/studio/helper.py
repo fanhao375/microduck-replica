@@ -58,10 +58,14 @@ def flag_present():
     return os.path.exists(FLAG)
 
 
+PROBE_TIMEOUT = 15
+
+
 def available(refresh=False):
     """小助手在不在、sudoers 放行没（结果缓存：装不装在运行中不会变）。
     用 `sudo -n microduck-helper bus-nope` 探：能调就返回 2（动词不认识，说明文件在、sudoers 放行）；
-    返回别的 = 没装 / 没放行 / 不在 Linux。refresh=True 时重新探一次（配网每次连接都要看）。"""
+    返回别的 = 没装 / 没放行 / 不在 Linux。refresh=True 时重新探一次（配网每次连接都要看）。
+    超时不缓存：慢板子冷启动时 sudo + python 可能偶尔慢，下次再探。"""
     global _avail
     if refresh:
         _avail = None
@@ -71,9 +75,12 @@ def available(refresh=False):
         _avail = False
         return False
     try:
-        r = subprocess.run(["sudo", "-n", HELPER, "bus-nope"], capture_output=True, text=True, timeout=5)
+        r = subprocess.run(["sudo", "-n", HELPER, "bus-nope"], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=PROBE_TIMEOUT)
         _avail = r.returncode == 2
-    except (OSError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
+        return False
+    except OSError:
         _avail = False
     return _avail
 
@@ -205,6 +212,15 @@ def pad_forget(by, mac, timeout=60):
     return _call("pad-forget", {"by": by, "mac": mac}, timeout)
 
 
+def pad_diag(by="Studio", mac=None, timeout=90):
+    """只读：抓蓝牙和手柄的现场（pad-diag：journalctl、bluetoothctl、rfkill、hciconfig、iw、systemctl show）。
+    小助手那边总时限 60 秒、输出 ≤ 300 KB。回 (ok, result, detail)；旧版小助手回 bad_verb。"""
+    payload = {"by": by}
+    if mac:
+        payload["mac"] = mac
+    return _call("pad-diag", payload, timeout)
+
+
 def wifi_hotspot_down(by, ssid=None, timeout=30):
     """关鸭子自己的热点（小助手最多等 10 秒）。热点本来就没开算成功。ssid 写进连接窗口文件，给 netcheck 看。"""
     payload = {"by": by}
@@ -331,6 +347,33 @@ def ssh_password(by, on, password=None, timeout=40):
     if on:
         payload["password"] = password
     return _call("ssh-password", payload, timeout)
+
+
+def sensors_apply(by, camera=None, tof=None, timeout=90):
+    """摄像头视频来源切成真实画面 / 测试画面、ToF 设成开机启动（sensors-apply）。回 (ok, result, detail)。
+    切到真实画面以后视频服务起不来，小助手会自己退回测试画面，result 是 camera_unstable。"""
+    payload = {"by": by}
+    if camera is not None:
+        payload["camera"] = camera
+    if tof:
+        payload["tof"] = True
+    return _call("sensors-apply", payload, timeout)
+
+
+def sensors_power(by, camera=None, tof=None, timeout=90):
+    """摄像头 / ToF 服务开关（sensors-power）：True = 打开并设成开机启动，False = 停掉、开机也不启动。回 (ok, result, detail)。"""
+    payload = {"by": by}
+    if camera is not None:
+        payload["camera"] = bool(camera)
+    if tof is not None:
+        payload["tof"] = bool(tof)
+    return _call("sensors-power", payload, timeout)
+
+
+def skill_table(by, timeout=30):
+    """把主程序配置里写成一整行的动作表改成 [[policy.skill]] 格式（skill-table）。回 (ok, result, detail)。
+    镜像带的配置是一整行的写法，主程序自己改动作表（robot.setSkill / removeSkill）不认。"""
+    return _call("skill-table", {"by": by}, timeout)
 
 
 def last_result():

@@ -70,8 +70,8 @@ function chipLabel(imu, live = true, diagnosticElapsed = 0) {
   return info ? `${BUS_BOARD_CN[info.board] || info.board || '总线小板'} · ${BUS_PROTOCOL_CN[info.protocol] || info.protocol}（ID 200）`
     : CHIP_CN.bus;
 }
-function imuContext(st, imu) {
-  return JSON.stringify([st?.mode || imu?.mode, st?.imu?.generation, imu?.source, imu?.source === 'bus' ? imu.imu_bus || null : null,
+function imuContext(mode, imu) {
+  return JSON.stringify([mode, imu?.source, imu?.source === 'bus' ? imu.imu_bus || null : null,
     imu?.configured_imu_profile ?? null, imu?.metadata_error ?? null, imu?.profile_error ?? null,
     imu?.redo?.session_id || null, !!imu?.redo?.active]);
 }
@@ -856,7 +856,7 @@ function CoarseCard({ st, imu, link, live }) {
   const [busy, setBusy] = useState(false);
   const mode = st?.mode || imu?.mode;
   const redo = imu?.redo || {};
-  const context = imuContext(st, imu);
+  const context = imuContext(mode, imu);
   useLayoutEffect(() => { setOpened(false); setMsg(null); }, [context]);
   const open = link.status === 'open' && live !== false;
   const commissioning = mode === 'commissioning';
@@ -1116,7 +1116,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
   const [muted, setMutedState] = useState(loadMute);
   const mutedRef = useRef(muted);
   const setMuted = (v) => { mutedRef.current = v; setMutedState(v); saveMute(v); };
-  const context = imuContext(st, imu);
+  const context = imuContext(st?.mode || imu?.mode, imu);
 
   useEffect(() => {
     W.current = freshWizard(); setRes(null); setMsg(null); redraw();

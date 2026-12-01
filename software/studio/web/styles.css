@@ -68,24 +68,13 @@ button:disabled { cursor: default; }
   .nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
 }
 
-/* 桌面设置与手机共用相同的设备维护操作。 */
-.studio-settings { display: flex; flex-direction: column; gap: 16px; max-width: 640px; min-width: 0; overflow-wrap: anywhere; }
-.studio-settings > [data-maintenance], .device-certificate { background: var(--board); border-radius: var(--radius-board); box-shadow: inset 0 0 0 1px var(--board-edge); }
-.studio-settings > [data-maintenance] h3 { margin: 0; font-size: 18px; }
-.studio-settings > [data-maintenance] p, .device-certificate p { color: var(--text-2); font-size: 14px; line-height: 1.6; }
-.studio-settings > [data-maintenance] .btn, .device-certificate .btn { padding: 9px 14px; min-height: 40px; border-radius: 10px; background: var(--page); border: 1px solid var(--board-edge); font: inherit; cursor: pointer; }
-.studio-settings > [data-maintenance] [role="alert"] { color: var(--danger); }
-.device-certificate { padding: 16px 20px; }
-.device-certificate summary { cursor: pointer; font-weight: 600; }
-.device-certificate a { color: var(--link); }
-
 /* ---- 顶部安全条 ---- */
 /* 吸顶（总览重排审查 O3）：总览成了往下刷的长页（下面就是遥控），卸力不能滑出屏幕。左右各伸出 .main 的内边距，底色盖住下面滚上来的内容 */
 .topbar { position: sticky; top: 0; z-index: 30; height: 56px; margin: 0 -24px; padding: 0 24px; background: var(--page);
   display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.duckid { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.duckid { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .duckid .dot { width: 10px; height: 10px; border-radius: 50%; }
-.duckid .name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 15px; font-weight: 600; }
+.duckid .name { font-size: 15px; font-weight: 600; }
 .duckid .meta { font-size: 13px; color: var(--text-2); }
 .estop { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 8px 0 18px; border: 0; border-radius: 999px; background: var(--danger); color: #FFF; font-size: 15px; font-weight: 600; }
 .estop .kbd { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.22); }
@@ -93,6 +82,14 @@ button:disabled { cursor: default; }
 .estop.done { background: var(--text); }
 .estop-wrap { display: inline-flex; align-items: center; gap: 12px; }
 .estop-wrap .why { font-size: 13px; color: var(--text-2); }
+.top-acts { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; min-width: 0; }
+.auto-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.auto-dot { width: 10px; height: 10px; border-radius: 50%; background: #C7C7CC; flex: none; }
+.auto-dot.on { background: var(--ok); }
+.auto-dot.unk { background: var(--danger); animation: onb-pulse 1s ease-in-out infinite; }
+.auto-btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--board-edge); background: var(--board); color: var(--text); font-size: 15px; font-weight: 600; }
+.auto-btn:disabled { opacity: .45; }
+.auto-wrap .why { font-size: 13px; color: var(--text-2); max-width: 12em; }
 
 /* ---- 横幅 ---- */
 .banner { min-height: 40px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 16px; border-radius: 12px; font-size: 14px; }
@@ -133,6 +130,16 @@ button:disabled { cursor: default; }
 /* ---- 白板 ---- */
 .board { background: var(--board); border-radius: var(--radius-board); box-shadow: inset 0 0 0 1px var(--board-edge); }
 
+.microphone-settings { padding: 16px 20px; }
+.microphone-settings h2 { margin: 0 0 10px; font-size: 16px; }
+.microphone-sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.microphone-sources button { min-height: 36px; padding: 5px 12px; border: 1px solid var(--board-edge); border-radius: 9px; background: var(--page); color: var(--text); font-size: 14px; }
+.microphone-sources button[aria-pressed=true] { background: var(--blue); color: white; }
+.microphone-sources button:disabled { opacity: .6; }
+.microphone-settings p, .microphone-settings details { margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+.microphone-settings [role=alert] { color: var(--danger); overflow-wrap: anywhere; }
+.microphone-settings summary { color: var(--link); cursor: pointer; }
+
 /* ---- 舞台 ---- */
 .stage { position: relative; border-radius: var(--radius-stage); overflow: hidden; background: var(--stage-bg); box-shadow: var(--stage-edge); color: var(--stage-fg); }
 .stage-ov { height: 416px; }
@@ -151,6 +158,7 @@ button:disabled { cursor: default; }
 .stage .btn2 { height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--stage-btn2-bg); color: var(--stage-btn2-fg); font-size: 17px; font-weight: 500; }
 .stage button:disabled { opacity: 0.45; }
 .stage .tip { margin-top: 12px; font-size: 13px; color: var(--stage-fg-2); }
+.stage .auto-drive { margin: 8px 0 0; font-size: 14px; color: var(--stage-fg-2); }
 .stage .reset-view { position: absolute; z-index: 2; right: 20px; top: 16px; height: 30px; padding: 0 14px; border: 0; border-radius: 999px;
   background: var(--stage-btn2-bg); color: var(--stage-btn2-fg); font-size: 13px; }
 .stage .age { position: absolute; right: 24px; bottom: 20px; padding: 4px 12px; border-radius: 999px; background: var(--stage-btn2-bg); color: var(--stage-btn2-fg); font-size: 13px; }
@@ -273,7 +281,15 @@ button:disabled { cursor: default; }
 @media (max-width: 700px) {
   .nav { display: none; }
   .main { padding: 0 12px 96px; }
-  .topbar { gap: 8px; }
+  .topbar { gap: 8px; margin: 0 -12px; padding: 0 12px; }
+  .top-acts { gap: 8px; }
+  .auto-wrap { gap: 4px; position: relative; }
+  .auto-state { display: none; }
+  .auto-btn { padding: 0 10px; }
+  .auto-wrap .why { position: fixed; top: 56px; left: 12px; right: 12px;
+    padding: 8px; white-space: normal; background: var(--board); border: 1px solid var(--board-edge); }
+  .duckid { overflow: hidden; }
+  .duckid .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .duckid .meta, .estop-wrap .why, .estop .kbd { display: none; }   /* 手机上让出地方给卸力按钮；手机没有空格键 */
   .estop { padding: 0 18px; flex-shrink: 0; }
   .stage-ov { height: 300px; }      /* 手机上舞台矮一点：第一屏露得出仪表带和清单（审查 O11） */
@@ -281,8 +297,8 @@ button:disabled { cursor: default; }
   .stage h1 { font-size: 24px; line-height: 30px; }
   .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none;
     background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.42)); }   /* 字在鸭子脚边，垫一层暗底保证看得清 */
-  .band { grid-template-columns: 1fr 1fr; }
-  .band > * { padding: 14px 18px; }
+  .band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .band > * { padding: 14px 18px; min-width: 0; overflow: hidden; }
   .band > * + * { box-shadow: none; }
   .band > :nth-child(even) { box-shadow: inset 1px 0 0 #E5E5EA; }
   .band > :nth-child(n+3) { box-shadow: inset 0 1px 0 #E5E5EA; }
@@ -454,12 +470,28 @@ button:disabled { cursor: default; }
 
 /* 15 颗：表头 + 三组，列宽固定 */
 .sv-list { padding: 4px 0 8px; }
-.sv-list .sv-row { display: grid; grid-template-columns: 28px 78px minmax(120px, 1fr) 46px 60px 48px 54px 46px 12px;
+.sv-list .sv-row { display: grid; grid-template-columns: 28px 78px minmax(120px, 1fr) 104px 60px 48px 54px 46px 12px;
   align-items: center; column-gap: 10px; padding: 7px 16px; border-top: 1px solid #F2F2F5; box-shadow: none; }
 .sv-list .sv-row .r { text-align: right; }
 .sv-list .sv-name { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 18px; }
 .sv-list .sv-id { margin: 0; min-width: 28px; }
 .sv-list .sv-slider { width: 100%; min-width: 0; }
+/* 新舵机编号：还没编号的那颗标出来 */
+.sv-numbering { grid-column: 1 / -1; order: -1; }
+.sv-found .sv-chip { padding: 4px 10px; font-size: 14px; border: 1px solid transparent; }
+.sv-found .sv-chip.new { background: #FFF4E5; border-color: #F5B400; color: #8A5A00; font-weight: 600; }
+/* 读数两边的「−」「+」 */
+.sv-numbox { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.sv-nudge { flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid #D1D1D6; border-radius: 6px;
+  background: #FFF; color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; }
+.sv-nudge:hover:not(:disabled) { border-color: #2F7CF6; color: #2F7CF6; }
+.sv-nudge:disabled { opacity: .4; cursor: default; }
+/* 读数那一格能输数字：平时看着跟原来的数字一样，点进去才像输入框 */
+.sv-list .sv-num { width: 100%; min-width: 0; height: 24px; padding: 0 2px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; -moz-appearance: textfield; appearance: textfield; }
+.sv-list .sv-num::-webkit-outer-spin-button, .sv-list .sv-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sv-list .sv-num:hover:not(:disabled) { border-color: #D1D1D6; background: #FFF; }
+.sv-list .sv-num:focus { border-color: #2F7CF6; background: #FFF; outline: none; }
 .sv-list .sv-deg { font-size: 14px; font-weight: 600; }
 .sv-list .warn { color: var(--warn); font-weight: 600; } .sv-list .bad { color: var(--danger); font-weight: 700; }
 .sv-list .sv-switch span { min-width: 44px; }
@@ -510,9 +542,9 @@ button:disabled { cursor: default; }
   .sv-list .sv-row > :nth-child(7) { grid-area: 1 / 4; }
   .sv-list .sv-row > :nth-child(8) { grid-area: 1 / 5; }
   .sv-list .sv-row > :nth-child(9) { grid-area: 1 / 6; }
-  .sv-list .sv-row > :nth-child(3) { grid-area: 2 / 1 / 3 / 4; }
-  .sv-list .sv-row > :nth-child(6) { grid-area: 2 / 4; }
-  .sv-list .sv-row > :nth-child(4) { grid-area: 2 / 5 / 3 / 7; }
+  .sv-list .sv-row > :nth-child(3) { grid-area: 2 / 1 / 3 / 3; }
+  .sv-list .sv-row > :nth-child(6) { grid-area: 2 / 3; }
+  .sv-list .sv-row > :nth-child(4) { grid-area: 2 / 4 / 3 / 7; }
   .sv-list .sv-row > .sv-more { grid-column: 1 / -1; }
 }
 .sv-left .sv-stage { height: calc(100vh - 230px); min-height: 480px; }
@@ -531,3 +563,23 @@ button:disabled { cursor: default; }
 .sv-port select { height: 26px; border: 1px solid #D1D1D6; border-radius: 7px; background: #FFF; font-size: 12px; max-width: 260px; }
 .sv-port .btn-light { height: 26px; padding: 0 10px; font-size: 12px; }
 .sv-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.35); color: #FFF; font-size: 13px; pointer-events: none; }
+
+/* Dedicated microphone tools, separate from the six-step onboarding flow. */
+.microphone-page { display:flex; flex-direction:column; gap:16px; max-width:860px; }
+.microphone-page header h1 { margin:0; font-size:28px; font-weight:600; }
+.microphone-page p { line-height:1.6; }
+.microphone-panel { padding:20px; }
+.microphone-panel h2 { margin:0 0 10px; font-size:19px; }
+.microphone-toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 0; }
+.microphone-toolbar button, .voice-device-row button { min-height:40px; height:auto; padding:9px 18px; }
+.voice-device-list { list-style:none; padding:0; margin:16px 0 0; }
+.voice-device-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:14px 0; border-top:1px solid var(--board-edge); }
+.voice-device-row strong { overflow-wrap:anywhere; }
+.voice-device-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.voice-device-row p { margin:4px 0 0; font-size:13px; }
+.microphone-panel meter { width:100%; height:14px; }
+.microphone-settings-link { padding:18px 20px; text-decoration:none; line-height:1.5; }
+.microphone-notice { padding:12px 16px; background:var(--board); border-radius:12px; }
+@media (max-width:700px) { .microphone-toolbar button, .voice-device-row button { min-height:44px; }
+  .microphone-panel { padding:16px; } }

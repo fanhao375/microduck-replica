@@ -50,3 +50,5 @@ software/studio/run.py           text eol=lf
 
 # A7Z Python, shell, systemd and patch sources are installed on Linux.
 radxa-cubie-a7z/** text eol=lf
+# 随升级包带的蓝牙录音组件安装包：二进制，一个字节都不能变（上面那条 deploy/** 会把它当文本改换行）
+software/studio/deploy/bluetooth-audio/*.deb binary
