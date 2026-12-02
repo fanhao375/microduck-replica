@@ -26859,6 +26859,491 @@
             "sound": "Chorale/theremin mouth intent is routed through learned mouth under65/15, with next-tick command delay; no new voice assets, synthesis/volume change or RK809638 integration."
           },
           "priority": "High model-shape/actuator/order/firmware compatibility review; hardware/ORT acceptance incomplete."
+        },
+        {
+          "tag": "daemon-dev-record-locale-independent",
+          "url": "https://github.com/pollen-robotics/microduck/releases/tag/daemon-dev-record-locale-independent",
+          "release_id": 466183877,
+          "release_name": "daemon 0.23.1-dev.1912.ce58977 (record-locale-independent)",
+          "version": "daemon 0.23.1-dev.1912.ce58977 (record-locale-independent)",
+          "published_at": "2026-12-02T11:09:01Z",
+          "published_at_jst": "2026-12-02T20:09:01+09:00",
+          "release_updated_at_utc": "2026-12-02T11:09:01Z",
+          "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "tag_object_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "artifact_source_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "source_version": "0.23.1",
+          "api_version": 72,
+          "prerelease": true,
+          "asset_inventory": [
+            {
+              "id": 821874650,
+              "name": "0.23.1-dev.1912.ce58977.manifest.json",
+              "size": 386,
+              "digest": "sha256:c83fff7242118531d4ba6c9cfb13c6e5bfd9062e17ad53448efdde81cea74ece",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/0.23.1-dev.1912.ce58977.manifest.json",
+              "created_at": "2026-12-02T11:08:58Z",
+              "updated_at": "2026-12-02T11:08:59Z"
+            },
+            {
+              "id": 821874655,
+              "name": "0.23.1-dev.1912.ce58977.manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:177be99dba2cae662756f078ab07eb2db64d247d3dbd561de20a9ac81bdafe5e",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/0.23.1-dev.1912.ce58977.manifest.json.minisig",
+              "created_at": "2026-12-02T11:08:58Z",
+              "updated_at": "2026-12-02T11:08:59Z"
+            },
+            {
+              "id": 821874651,
+              "name": "daemon-0.23.1-dev.1912.ce58977.tar.zst",
+              "size": 20221834,
+              "digest": "sha256:56e97d9072b5c189126022c80a43455c8d03da11a414a0d9fde747ef34340551",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/daemon-0.23.1-dev.1912.ce58977.tar.zst",
+              "created_at": "2026-12-02T11:08:58Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874649,
+              "name": "daemon-0.23.1-dev.1912.ce58977.tar.zst.minisig",
+              "size": 279,
+              "digest": "sha256:a9f5e40e52ac1b2301e3269b86df68b4a42b6fccea284213d1c3e0bc223cd45e",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/daemon-0.23.1-dev.1912.ce58977.tar.zst.minisig",
+              "created_at": "2026-12-02T11:08:58Z",
+              "updated_at": "2026-12-02T11:08:59Z"
+            },
+            {
+              "id": 821874659,
+              "name": "duckctl-0.23.1-py3-none-macosx_10_12_x86_64.whl",
+              "size": 2407230,
+              "digest": "sha256:5ef9484a3a24cca1e7191f00d2147b3bae2cde3905547867c3cbe183add4d6d4",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-0.23.1-py3-none-macosx_10_12_x86_64.whl",
+              "created_at": "2026-12-02T11:08:59Z",
+              "updated_at": "2026-12-02T11:08:59Z"
+            },
+            {
+              "id": 821874683,
+              "name": "duckctl-0.23.1-py3-none-macosx_11_0_arm64.whl",
+              "size": 2301046,
+              "digest": "sha256:21a4334d53c1eda28350c48473bec752c32ce931a94235bc710fa6077476d530",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-0.23.1-py3-none-macosx_11_0_arm64.whl",
+              "created_at": "2026-12-02T11:08:59Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874685,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_aarch64.whl",
+              "size": 3611807,
+              "digest": "sha256:d9332455006136501fe3b72791d9e1198e1ad1b83316cabc9bf4c1bf59d9e9ac",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-0.23.1-py3-none-manylinux_2_28_aarch64.whl",
+              "created_at": "2026-12-02T11:08:59Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874686,
+              "name": "duckctl-0.23.1-py3-none-manylinux_2_28_x86_64.whl",
+              "size": 3842610,
+              "digest": "sha256:86b7a3ba51b97f557e1dfa734006c196aaf8ca825ca06791cc563d2010ba3446",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-0.23.1-py3-none-manylinux_2_28_x86_64.whl",
+              "created_at": "2026-12-02T11:08:59Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874690,
+              "name": "duckctl-0.23.1-py3-none-win_amd64.whl",
+              "size": 2244320,
+              "digest": "sha256:7f15d93c4039ffe376477e04adaefc7ae81becb11437d07bdd2fa967c401e7bf",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-0.23.1-py3-none-win_amd64.whl",
+              "created_at": "2026-12-02T11:08:59Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874711,
+              "name": "duckctl-linux-aarch64.tar.gz",
+              "size": 361,
+              "digest": "sha256:69892be01207bb1709a7ef642ea5d982469ac297d7bf981a21efb4fdf8034d8e",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-linux-aarch64.tar.gz",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874712,
+              "name": "duckctl-linux-x86_64.tar.gz",
+              "size": 360,
+              "digest": "sha256:70df367b58cc4af665c4112238e066bbe677d7fdb4af975a188e72318167bfc8",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-linux-x86_64.tar.gz",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874719,
+              "name": "duckctl-macos-arm64.tar.gz",
+              "size": 2171193,
+              "digest": "sha256:38464445efb3971e0476a8eeaa7bef656b799eec7b1b3bc0d74fac715420a321",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-macos-arm64.tar.gz",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874717,
+              "name": "duckctl-macos-x86_64.tar.gz",
+              "size": 2306302,
+              "digest": "sha256:bd58edc879508bfac1b4d497c777841921b818e550607322c45afd7363084248",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-macos-x86_64.tar.gz",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:00Z"
+            },
+            {
+              "id": 821874722,
+              "name": "duckctl-windows-x86_64.zip",
+              "size": 2057726,
+              "digest": "sha256:f39d2c5adcdfcf934da0ac6803332ed7283a493e26f6bb0f82936b3f2b591455",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/duckctl-windows-x86_64.zip",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:01Z"
+            },
+            {
+              "id": 821874732,
+              "name": "manifest.json",
+              "size": 586,
+              "digest": "sha256:15d7b82f0ba1ff19cb0824959683acd6e029bdc093484d195e01b7647f123de4",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/manifest.json",
+              "created_at": "2026-12-02T11:09:00Z",
+              "updated_at": "2026-12-02T11:09:01Z"
+            },
+            {
+              "id": 821874733,
+              "name": "manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:a8f6e58ee07ad9afe1cfe77d4bcb835794e898248a566d27148c133cd9a1acc9",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/manifest.json.minisig",
+              "created_at": "2026-12-02T11:09:01Z",
+              "updated_at": "2026-12-02T11:09:01Z"
+            }
+          ],
+          "asset_count": 16,
+          "assets_checked_at_utc": "2026-12-02T12:06:26.253330Z",
+          "daemon_asset": "daemon-0.23.1-dev.1912.ce58977.tar.zst",
+          "daemon_asset_size": 20221834,
+          "daemon_asset_digest": "sha256:56e97d9072b5c189126022c80a43455c8d03da11a414a0d9fde747ef34340551",
+          "manifest_verification": [
+            {
+              "asset_id": 821874650,
+              "name": "0.23.1-dev.1912.ce58977.manifest.json",
+              "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/0.23.1-dev.1912.ce58977.manifest.json",
+              "byte_length": 386,
+              "raw_sha256": "c83fff7242118531d4ba6c9cfb13c6e5bfd9062e17ad53448efdde81cea74ece",
+              "fields": {
+                "channel": "daemon",
+                "min_hw_rev": 1,
+                "schema_version": 1,
+                "sha256": "56e97d9072b5c189126022c80a43455c8d03da11a414a0d9fde747ef34340551",
+                "sig_url": "daemon-0.23.1-dev.1912.ce58977.tar.zst.minisig",
+                "size": 20221834,
+                "source_revision": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "url": "daemon-0.23.1-dev.1912.ce58977.tar.zst",
+                "version": "0.23.1-dev.1912.ce58977"
+              }
+            },
+            {
+              "asset_id": 821874732,
+              "name": "manifest.json",
+              "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/manifest.json",
+              "byte_length": 586,
+              "raw_sha256": "15d7b82f0ba1ff19cb0824959683acd6e029bdc093484d195e01b7647f123de4",
+              "fields": {
+                "channel": "daemon",
+                "min_hw_rev": 1,
+                "schema_version": 1,
+                "sha256": "56e97d9072b5c189126022c80a43455c8d03da11a414a0d9fde747ef34340551",
+                "sig_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/daemon-0.23.1-dev.1912.ce58977.tar.zst.minisig",
+                "size": 20221834,
+                "source_revision": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-record-locale-independent/daemon-0.23.1-dev.1912.ce58977.tar.zst",
+                "version": "0.23.1-dev.1912.ce58977"
+              }
+            }
+          ],
+          "raw_manifest_bytes_checked": true,
+          "matching_package_confirmed": true,
+          "matching_scope": "Raw manifests source/version/size/hash agree with ref/release metadata. Daemon tar and host duckctl wheels are distinct assets; neither binaries nor signatures downloaded/verified.",
+          "package_bytes_downloaded": false,
+          "package_signature_verified_by_tracker": false,
+          "signing_scope": "Development release only; signatures not verified.",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "classification": "Pending host recorder startup/locale fix, not merged/formal/replica or target-locale hardware acceptance.",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "replica_integration": "not_integrated_by_tracker",
+          "protocol_contract": {
+            "IPC_API_VERSION": 72,
+            "protocol_git_blob_sha": "8171b2c0ccb306e127a1fa53ff7493b0d4d19d84",
+            "protocol_unchanged_from_main": true,
+            "record_file_git_blob_sha": "268a31a37fa56172f30324b1334fb64e89736143",
+            "host_cli_change_only": true,
+            "does_not_include_draft643_mouth_policy_contract": true
+          },
+          "review": {
+            "reported_trigger": "On French-language macOS without LANG, gettext translates the PLAYING narration; oldmain recorder waited for English marker before polling tunnel. Author reports WebSocket timeout after20seconds then gst exit. Not independently reproduced by tracker.",
+            "actual_change": "Pin the same tunnel future before startup read; tokio::select! concurrently polls lines and tunnel, then reuses the pinned future after PLAYING. Early tunnel completion errors before video starts. Capture gst child gets LC_ALL=C so existing English marker remains audio time zero.",
+            "locale_scope": "Environment override is for capture gst-launch child; no global host or robot locale update, no blanket rewrite of all remux processes.",
+            "unchanged_behavior": "Still local MP4/AAC or MKV/Opus; default SSH microphone/--no-audio, H264 passthrough, partial/remux/manual A-V offset and authentication remain. No robot IPC/model/actuator modification.",
+            "validation_limits": "Only record.rs production startup lines changed; existing test module unchanged. No new translated-locale/live-tunnel regression test added.",
+            "author_report": {
+              "source_url": "https://github.com/pollen-robotics/microduck/pull/644",
+              "body_sha256": "24c8f75d4d8d50d1cf2cff9f335445ef712c403826655cfc965a836ee3b59e5c",
+              "tests_as_reported": "cargo clippy -p duckctl --all-targets and cargo test -p duckctl pass.",
+              "exact_test_run_sha_supplied": false,
+              "target_French_Mac_reproduced_on_build_machine": false,
+              "reason_as_reported": "Build-machine gst-launch prints English even with empty environment; target French-locale Mac run still needed.",
+              "hardware_or_locale_specific_fix_acceptance_proven": false,
+              "tracker_reproduced": false
+            },
+            "ci_observation": {
+              "source_head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+              "checkout_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+              "artifact_source_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+              "whole_tree_equals_artifact": true,
+              "jobs_verified": [
+                {
+                  "job_id": 143412999675,
+                  "name": "board",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "a284f1e8c38ab0516de36c48e37e830783e970f0ba763a024f0d745bab440195",
+                  "log_byte_length": 69523,
+                  "existing_recorder_helper_tests_pass_in_log": [],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                },
+                {
+                  "job_id": 143412999608,
+                  "name": "coverage",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "b64c6997f854c4c77ab1bbc1d80d0049eb8554eb471a0f1470f7612a6f117ce2",
+                  "log_byte_length": 498292,
+                  "existing_recorder_helper_tests_pass_in_log": [
+                    "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                    "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                    "record::tests::the_extension_picks_the_container",
+                    "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                    "record::tests::the_output_path_is_one_argument",
+                    "record::tests::the_partial_recording_sits_beside_the_output",
+                    "tests::record_parses_its_file_and_audio_flags"
+                  ],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                },
+                {
+                  "job_id": 143412998759,
+                  "name": "check",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "4524b0891f81ed6eb344ca9a6019e46031db803084a924c4b9d79d449422d94b",
+                  "log_byte_length": 458543,
+                  "existing_recorder_helper_tests_pass_in_log": [
+                    "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                    "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                    "record::tests::the_extension_picks_the_container",
+                    "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                    "record::tests::the_output_path_is_one_argument",
+                    "record::tests::the_partial_recording_sits_beside_the_output",
+                    "tests::record_parses_its_file_and_audio_flags"
+                  ],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                }
+              ],
+              "new_locale_regression_test_added": false,
+              "tracker_executed_tests": false
+            },
+            "affected_recording_source": {
+              "merged_PR": 640,
+              "main_sha": "dca975178652cc39360307c3887f864b52636187",
+              "latest_recorded_main_dev": "1908",
+              "status": "Proposed fix, not present in recorded main."
+            }
+          },
+          "impact": {
+            "HD1910": "No servo/bus/geometry change or HD1910 acceptance; host tool/transport pairing still required.",
+            "camera": "Addresses host recording signalling startup timing; not camera capture/ISP/calibration/preview availability acceptance.",
+            "ToF": "No new depth/range/protection/synchronised dataset behavior.",
+            "model_management": "No model load/install/shape change; sameIPC72/proto8171 asmain, not draft64365/15 extension despite larger dev build number.",
+            "training": "More reliable prospective recording startup only; no new training run/weights/aligned dataset acceptance.",
+            "motion": "No movement/recovery/stop-arbitration change.",
+            "sound": "PLAYING marker anchors existing PCM lead-in; default remote SSH audio still applies. No real A/V sync, ALSA device, volume or French-Mac end-to-end acceptance."
+          },
+          "current_head_checks": [
+            {
+              "id": 143415367464,
+              "name": "publish",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143415367464",
+              "started_at": "2026-12-02T11:08:52Z",
+              "completed_at": "2026-12-02T11:09:03Z"
+            },
+            {
+              "id": 143412999675,
+              "name": "board",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+              "started_at": "2026-12-02T11:04:53Z",
+              "completed_at": "2026-12-02T11:08:12Z"
+            },
+            {
+              "id": 143412999608,
+              "name": "coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+              "started_at": "2026-12-02T11:04:51Z",
+              "completed_at": "2026-12-02T11:14:54Z"
+            },
+            {
+              "id": 143412998759,
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+              "started_at": "2026-12-02T11:04:51Z",
+              "completed_at": "2026-12-02T11:09:46Z"
+            },
+            {
+              "id": 143412889982,
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889982",
+              "started_at": "2026-12-02T11:04:41Z",
+              "completed_at": "2026-12-02T11:07:16Z"
+            },
+            {
+              "id": 143412889933,
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889933",
+              "started_at": "2026-12-02T11:04:42Z",
+              "completed_at": "2026-12-02T11:07:54Z"
+            },
+            {
+              "id": 143412889838,
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889838",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:00Z"
+            },
+            {
+              "id": 143412889826,
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889826",
+              "started_at": "2026-12-02T11:04:41Z",
+              "completed_at": "2026-12-02T11:07:00Z"
+            },
+            {
+              "id": 143412889822,
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889822",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:14Z"
+            },
+            {
+              "id": 143412889243,
+              "name": "daemon",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889243",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:50Z"
+            }
+          ],
+          "ci_observation": {
+            "source_head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+            "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+            "checkout_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+            "artifact_source_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+            "whole_tree_equals_artifact": true,
+            "jobs_verified": [
+              {
+                "job_id": 143412999675,
+                "name": "board",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "a284f1e8c38ab0516de36c48e37e830783e970f0ba763a024f0d745bab440195",
+                "log_byte_length": 69523,
+                "existing_recorder_helper_tests_pass_in_log": [],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              },
+              {
+                "job_id": 143412999608,
+                "name": "coverage",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "b64c6997f854c4c77ab1bbc1d80d0049eb8554eb471a0f1470f7612a6f117ce2",
+                "log_byte_length": 498292,
+                "existing_recorder_helper_tests_pass_in_log": [
+                  "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                  "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                  "record::tests::the_extension_picks_the_container",
+                  "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                  "record::tests::the_output_path_is_one_argument",
+                  "record::tests::the_partial_recording_sits_beside_the_output",
+                  "tests::record_parses_its_file_and_audio_flags"
+                ],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              },
+              {
+                "job_id": 143412998759,
+                "name": "check",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "4524b0891f81ed6eb344ca9a6019e46031db803084a924c4b9d79d449422d94b",
+                "log_byte_length": 458543,
+                "existing_recorder_helper_tests_pass_in_log": [
+                  "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                  "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                  "record::tests::the_extension_picks_the_container",
+                  "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                  "record::tests::the_output_path_is_one_argument",
+                  "record::tests::the_partial_recording_sits_beside_the_output",
+                  "tests::record_parses_its_file_and_audio_flags"
+                ],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              }
+            ],
+            "new_locale_regression_test_added": false,
+            "tracker_executed_tests": false
+          },
+          "priority": "Medium host recorder startup fix; high actual transport/audio/locale end-to-end verification before adoption."
         }
       ],
       "pending_pull_requests": [
@@ -52217,6 +52702,335 @@
             "head_sha": "63635418b5087d46178189c9984e30a5bbee5298",
             "version": "daemon 0.23.1-dev.1911.6363541 (policy-mouth-dof)",
             "published_at_utc": "2026-12-02T10:28:10Z"
+          }
+        },
+        {
+          "number": 644,
+          "repository": "pollen-robotics/microduck",
+          "title": "duckctl: record serves its tunnel while waiting for PLAYING",
+          "url": "https://github.com/pollen-robotics/microduck/pull/644",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "pierre-rouanet",
+          "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "head_branch": "record-locale-independent",
+          "base_sha": "dca975178652cc39360307c3887f864b52636187",
+          "base_branch": "main",
+          "actual_merge_base": "dca975178652cc39360307c3887f864b52636187",
+          "merge_commit_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+          "source_version": "0.23.1",
+          "api_version": 72,
+          "commit_count": 1,
+          "changed_file_count": 1,
+          "additions": 14,
+          "deletions": 2,
+          "source_committed_at_utc": "2026-12-02T11:04:33Z",
+          "source_committed_at_jst": "2026-12-02T20:04:33+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/dca975178652cc39360307c3887f864b52636187...ce58977b783807e33556a7302e08f89d2cf39fcb",
+          "classification": "Pending host recorder startup/locale fix, not merged/formal/replica or target-locale hardware acceptance.",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "replica_integration": "not_integrated_by_tracker",
+          "protocol_contract": {
+            "IPC_API_VERSION": 72,
+            "protocol_git_blob_sha": "8171b2c0ccb306e127a1fa53ff7493b0d4d19d84",
+            "protocol_unchanged_from_main": true,
+            "record_file_git_blob_sha": "268a31a37fa56172f30324b1334fb64e89736143",
+            "host_cli_change_only": true,
+            "does_not_include_draft643_mouth_policy_contract": true
+          },
+          "review": {
+            "reported_trigger": "On French-language macOS without LANG, gettext translates the PLAYING narration; oldmain recorder waited for English marker before polling tunnel. Author reports WebSocket timeout after20seconds then gst exit. Not independently reproduced by tracker.",
+            "actual_change": "Pin the same tunnel future before startup read; tokio::select! concurrently polls lines and tunnel, then reuses the pinned future after PLAYING. Early tunnel completion errors before video starts. Capture gst child gets LC_ALL=C so existing English marker remains audio time zero.",
+            "locale_scope": "Environment override is for capture gst-launch child; no global host or robot locale update, no blanket rewrite of all remux processes.",
+            "unchanged_behavior": "Still local MP4/AAC or MKV/Opus; default SSH microphone/--no-audio, H264 passthrough, partial/remux/manual A-V offset and authentication remain. No robot IPC/model/actuator modification.",
+            "validation_limits": "Only record.rs production startup lines changed; existing test module unchanged. No new translated-locale/live-tunnel regression test added.",
+            "author_report": {
+              "source_url": "https://github.com/pollen-robotics/microduck/pull/644",
+              "body_sha256": "24c8f75d4d8d50d1cf2cff9f335445ef712c403826655cfc965a836ee3b59e5c",
+              "tests_as_reported": "cargo clippy -p duckctl --all-targets and cargo test -p duckctl pass.",
+              "exact_test_run_sha_supplied": false,
+              "target_French_Mac_reproduced_on_build_machine": false,
+              "reason_as_reported": "Build-machine gst-launch prints English even with empty environment; target French-locale Mac run still needed.",
+              "hardware_or_locale_specific_fix_acceptance_proven": false,
+              "tracker_reproduced": false
+            },
+            "ci_observation": {
+              "source_head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+              "checkout_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+              "artifact_source_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+              "whole_tree_equals_artifact": true,
+              "jobs_verified": [
+                {
+                  "job_id": 143412999675,
+                  "name": "board",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "a284f1e8c38ab0516de36c48e37e830783e970f0ba763a024f0d745bab440195",
+                  "log_byte_length": 69523,
+                  "existing_recorder_helper_tests_pass_in_log": [],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                },
+                {
+                  "job_id": 143412999608,
+                  "name": "coverage",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "b64c6997f854c4c77ab1bbc1d80d0049eb8554eb471a0f1470f7612a6f117ce2",
+                  "log_byte_length": 498292,
+                  "existing_recorder_helper_tests_pass_in_log": [
+                    "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                    "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                    "record::tests::the_extension_picks_the_container",
+                    "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                    "record::tests::the_output_path_is_one_argument",
+                    "record::tests::the_partial_recording_sits_beside_the_output",
+                    "tests::record_parses_its_file_and_audio_flags"
+                  ],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                },
+                {
+                  "job_id": 143412998759,
+                  "name": "check",
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+                  "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                  "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                  "conclusion": "success",
+                  "log_sha256": "4524b0891f81ed6eb344ca9a6019e46031db803084a924c4b9d79d449422d94b",
+                  "log_byte_length": 458543,
+                  "existing_recorder_helper_tests_pass_in_log": [
+                    "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                    "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                    "record::tests::the_extension_picks_the_container",
+                    "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                    "record::tests::the_output_path_is_one_argument",
+                    "record::tests::the_partial_recording_sits_beside_the_output",
+                    "tests::record_parses_its_file_and_audio_flags"
+                  ],
+                  "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+                }
+              ],
+              "new_locale_regression_test_added": false,
+              "tracker_executed_tests": false
+            },
+            "affected_recording_source": {
+              "merged_PR": 640,
+              "main_sha": "dca975178652cc39360307c3887f864b52636187",
+              "latest_recorded_main_dev": "1908",
+              "status": "Proposed fix, not present in recorded main."
+            }
+          },
+          "author_report": {
+            "source_url": "https://github.com/pollen-robotics/microduck/pull/644",
+            "body_sha256": "24c8f75d4d8d50d1cf2cff9f335445ef712c403826655cfc965a836ee3b59e5c",
+            "tests_as_reported": "cargo clippy -p duckctl --all-targets and cargo test -p duckctl pass.",
+            "exact_test_run_sha_supplied": false,
+            "target_French_Mac_reproduced_on_build_machine": false,
+            "reason_as_reported": "Build-machine gst-launch prints English even with empty environment; target French-locale Mac run still needed.",
+            "hardware_or_locale_specific_fix_acceptance_proven": false,
+            "tracker_reproduced": false
+          },
+          "impact": {
+            "HD1910": "No servo/bus/geometry change or HD1910 acceptance; host tool/transport pairing still required.",
+            "camera": "Addresses host recording signalling startup timing; not camera capture/ISP/calibration/preview availability acceptance.",
+            "ToF": "No new depth/range/protection/synchronised dataset behavior.",
+            "model_management": "No model load/install/shape change; sameIPC72/proto8171 asmain, not draft64365/15 extension despite larger dev build number.",
+            "training": "More reliable prospective recording startup only; no new training run/weights/aligned dataset acceptance.",
+            "motion": "No movement/recovery/stop-arbitration change.",
+            "sound": "PLAYING marker anchors existing PCM lead-in; default remote SSH audio still applies. No real A/V sync, ALSA device, volume or French-Mac end-to-end acceptance."
+          },
+          "current_head_checks": [
+            {
+              "id": 143415367464,
+              "name": "publish",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143415367464",
+              "started_at": "2026-12-02T11:08:52Z",
+              "completed_at": "2026-12-02T11:09:03Z"
+            },
+            {
+              "id": 143412999675,
+              "name": "board",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+              "started_at": "2026-12-02T11:04:53Z",
+              "completed_at": "2026-12-02T11:08:12Z"
+            },
+            {
+              "id": 143412999608,
+              "name": "coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+              "started_at": "2026-12-02T11:04:51Z",
+              "completed_at": "2026-12-02T11:14:54Z"
+            },
+            {
+              "id": 143412998759,
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+              "started_at": "2026-12-02T11:04:51Z",
+              "completed_at": "2026-12-02T11:09:46Z"
+            },
+            {
+              "id": 143412889982,
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889982",
+              "started_at": "2026-12-02T11:04:41Z",
+              "completed_at": "2026-12-02T11:07:16Z"
+            },
+            {
+              "id": 143412889933,
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889933",
+              "started_at": "2026-12-02T11:04:42Z",
+              "completed_at": "2026-12-02T11:07:54Z"
+            },
+            {
+              "id": 143412889838,
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889838",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:00Z"
+            },
+            {
+              "id": 143412889826,
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889826",
+              "started_at": "2026-12-02T11:04:41Z",
+              "completed_at": "2026-12-02T11:07:00Z"
+            },
+            {
+              "id": 143412889822,
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889822",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:14Z"
+            },
+            {
+              "id": 143412889243,
+              "name": "daemon",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/46867573039/job/143412889243",
+              "started_at": "2026-12-02T11:04:40Z",
+              "completed_at": "2026-12-02T11:08:50Z"
+            }
+          ],
+          "ci_observation": {
+            "source_head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+            "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+            "checkout_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+            "artifact_source_tree_sha": "b776b7841feea5f19bb708c5ec2781fb6b2c5601",
+            "whole_tree_equals_artifact": true,
+            "jobs_verified": [
+              {
+                "job_id": 143412999675,
+                "name": "board",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999675",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "a284f1e8c38ab0516de36c48e37e830783e970f0ba763a024f0d745bab440195",
+                "log_byte_length": 69523,
+                "existing_recorder_helper_tests_pass_in_log": [],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              },
+              {
+                "job_id": 143412999608,
+                "name": "coverage",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412999608",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "b64c6997f854c4c77ab1bbc1d80d0049eb8554eb471a0f1470f7612a6f117ce2",
+                "log_byte_length": 498292,
+                "existing_recorder_helper_tests_pass_in_log": [
+                  "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                  "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                  "record::tests::the_extension_picks_the_container",
+                  "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                  "record::tests::the_output_path_is_one_argument",
+                  "record::tests::the_partial_recording_sits_beside_the_output",
+                  "tests::record_parses_its_file_and_audio_flags"
+                ],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              },
+              {
+                "job_id": 143412998759,
+                "name": "check",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/46867605224/job/143412998759",
+                "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+                "actual_checkout_sha": "0730c818cf2c72a9fba09274a7a06e1bae58496a",
+                "conclusion": "success",
+                "log_sha256": "4524b0891f81ed6eb344ca9a6019e46031db803084a924c4b9d79d449422d94b",
+                "log_byte_length": 458543,
+                "existing_recorder_helper_tests_pass_in_log": [
+                  "console::tests::a_program_is_admitted_without_an_origin_and_a_browser_is_not",
+                  "record::tests::audio_is_encoded_for_the_container_it_ends_up_in",
+                  "record::tests::the_extension_picks_the_container",
+                  "record::tests::the_lead_in_is_whole_samples_and_the_offset_moves_it",
+                  "record::tests::the_output_path_is_one_argument",
+                  "record::tests::the_partial_recording_sits_beside_the_output",
+                  "tests::record_parses_its_file_and_audio_flags"
+                ],
+                "scope": "Actual upstream CI log only. Existing helper tests do not exercise translated PLAYING/tunnel live startup; board is ARM64 Debian Trixie container, not a locale-specific Mac or robot test."
+              }
+            ],
+            "new_locale_regression_test_added": false,
+            "tracker_executed_tests": false
+          },
+          "priority": "Medium host recorder startup fix; high actual transport/audio/locale end-to-end verification before adoption.",
+          "checked_at_utc": "2026-12-02T12:06:26.253330Z",
+          "checked_at_jst": "2026-12-02T21:06:26.253330+09:00",
+          "tests_executed_by_tracker": false,
+          "robot_connected": false,
+          "package_bytes_downloaded": false,
+          "created_at": "2026-12-02T11:04:43Z",
+          "created_at_jst": "2026-12-02T20:04:43+09:00",
+          "updated_at": "2026-12-02T11:14:49Z",
+          "updated_at_jst": "2026-12-02T20:14:49+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null,
+          "development_release": {
+            "tag": "daemon-dev-record-locale-independent",
+            "release_id": 466183877,
+            "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+            "version": "daemon 0.23.1-dev.1912.ce58977 (record-locale-independent)",
+            "published_at_utc": "2026-12-02T11:09:01Z"
           }
         }
       ],
@@ -81739,12 +82553,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-02T11:03:13.712Z",
+  "checked_at_utc": "2026-12-02T12:01:44.944Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-02T08:55:12.531Z",
-    "source_snapshot_utc": "2026-12-02T11:03:13.712Z",
-    "source_snapshot_jst": "2026-12-02T20:03:13.712000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-02T11:13:16.236300Z",
+    "previous_substantive_review_utc": "2026-12-02T11:03:13.712Z",
+    "source_snapshot_utc": "2026-12-02T12:01:44.944Z",
+    "source_snapshot_jst": "2026-12-02T21:01:44.944000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-02T12:06:26.253330Z",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
@@ -81754,10 +82568,7 @@
     "main_sha": "dca975178652cc39360307c3887f864b52636187",
     "new_pull_requests": {
       "pollen-robotics/microduck": [
-        643
-      ],
-      "pollen-robotics/microduck_rl": [
-        96
+        644
       ]
     },
     "updated_pull_requests": {},
@@ -81765,27 +82576,19 @@
     "merged_previously_tracked_pull_requests": {},
     "new_development_releases": [
       {
-        "tag": "daemon-dev-policy-mouth-dof",
-        "release_id": 466138092,
-        "head_sha": "63635418b5087d46178189c9984e30a5bbee5298"
+        "tag": "daemon-dev-record-locale-independent",
+        "release_id": 466183877,
+        "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb"
       }
     ],
     "moved_development_tags": [],
     "retired_development_tags": [],
     "new_runtime_capabilities": false,
-    "new_pending_runtime_proposal": {
-      "number": 643,
-      "head_sha": "63635418b5087d46178189c9984e30a5bbee5298",
-      "draft": true,
-      "api_version": 72,
-      "MODEL_API": 2,
-      "kind": "Per-network61/14and65/15shape families, learned mouth ownership; equal version numbers do not imply equal contract."
-    },
-    "new_associated_community_training_proposal": {
-      "number": 96,
-      "head_sha": "3fffcf776d5003356b5fff7911248cb74916dc7c",
-      "closed_without_merge": true,
-      "distinct_from_official_mouth_training_reference": true
+    "new_pending_host_tool_fix": {
+      "number": 644,
+      "head_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+      "kind": "Record serves pinned tunnel while awaiting PLAYING and sets capture gst LC_ALL=C.",
+      "target_French_Mac_verified": false
     },
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
@@ -81803,7 +82606,7 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "notes": "Newdraft643/final636/dev1911source,2productioncommits25files. IPC72/MODEL_API2 unchanged but proto2de5/acceptednetworkfamilies expand61/14to65/15; rejectmixedpairs. Joint/action9mouth; obs15/30/45 andcmd64; inputrad-5..30/defaultNaNclosed-5; policy appliesall15, legacydirectmouth andfeedbackpreserved bydesign/softwaretests. Live chorale>theremin>client/yawn target one tick old, skills/groundpick live mouth. Manifest pairgate whenboth widths present; missingoneallowed, actualONNXload stillpairchecks; no familytelemetry. NewCI6966treecd848equals636;10metadata success,7selectedunits pass and5newORTcases ignored indefaultlogs. AuthorseparateORTclaims noexactrunSHA andexplicitno robot; baselineORTabsence failures notreproduced. Actual official trainingbranchmjcf-final-export fixedfd0 layout65/15verified, not defaultdevelop96a6. SeparatenewcommunityPR96/sil-ryu3ff,2ahead6behind/76files,closedunmerged/nullheadrepo/emptybody/noCI. Readselectedtraining/export/dependency/reportcode only, skip hugeMJMODELdump/binaryreports/images; reportmetrics notofficialresults/weights/training-time evidence. Raw386/568byte devmanifests matchsource/metadata, package20,230,006byte metadata only, no binaries/fixtures/models/signatures installed/downloaded/executed. Fourdefaultheads,formal0.23.1/API68,OS1.4.2/channels,12HFmetadata/blog unchanged.46active/53retired; own12.3/0182/0211production/tests/archive/migration and previewservices untouched."
+    "notes": "Newopen644/ce589/1912,1file14+2-,hostrecordstartup only. Old640/main1908 waits for English PLAYING before polling tunnel; reported FrenchMac withoutLANG translates marker causing20sWS timeout. New code polls tunnel concurrently beforePLAYING and sets capturegstchildLC_ALL=C, not global locale or remux behavior. Author clippy/tests pass claim without exactrunSHA, buildmachineEnglish evenemptyenv so FrenchMac stillunreproduced. No newlocale regressiontest; actualCI0730treeb776matchesce,10metadata success,7existinghelper tests pass; boardARM64Trixiecontainer notlocale/robot acceptance. IPC72/proto8171unchanged, no64365/15shapeextension inthisbranch despite higher1912buildnumber. Two386/586byte rawmanifests matchactualsha/version and20,221,834byte package metadata; binaries/wheels/signatures notdownloaded or executed. Fourdefaultheads,formal0.23.1/API68,OS1.4.2/channels,12HFmetadata/blog unchanged;47active/53retired. Allold source/test/publication/migration evidence and preview/services retained. No tests/GStreamer/SSH/robot/page/locale/environment actions bytracker."
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -95991,6 +96794,84 @@
       "source_sha": "63635418b5087d46178189c9984e30a5bbee5298",
       "training_PR": 96,
       "training_PR_merged": false,
+      "formal_release_changed": false
+    },
+    {
+      "archived_at_utc": "2026-12-02T12:06:26.253330Z",
+      "kind": "previous-substantive-review",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-12-02T08:55:12.531Z",
+        "source_snapshot_utc": "2026-12-02T11:03:13.712Z",
+        "source_snapshot_jst": "2026-12-02T20:03:13.712000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-12-02T11:13:16.236300Z",
+        "default_branch_changes": false,
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 72,
+        "main_sha": "dca975178652cc39360307c3887f864b52636187",
+        "new_pull_requests": {
+          "pollen-robotics/microduck": [
+            643
+          ],
+          "pollen-robotics/microduck_rl": [
+            96
+          ]
+        },
+        "updated_pull_requests": {},
+        "previous_tracked_prs_merged": false,
+        "merged_previously_tracked_pull_requests": {},
+        "new_development_releases": [
+          {
+            "tag": "daemon-dev-policy-mouth-dof",
+            "release_id": 466138092,
+            "head_sha": "63635418b5087d46178189c9984e30a5bbee5298"
+          }
+        ],
+        "moved_development_tags": [],
+        "retired_development_tags": [],
+        "new_runtime_capabilities": false,
+        "new_pending_runtime_proposal": {
+          "number": 643,
+          "head_sha": "63635418b5087d46178189c9984e30a5bbee5298",
+          "draft": true,
+          "api_version": 72,
+          "MODEL_API": 2,
+          "kind": "Per-network61/14and65/15shape families, learned mouth ownership; equal version numbers do not imply equal contract."
+        },
+        "new_associated_community_training_proposal": {
+          "number": 96,
+          "head_sha": "3fffcf776d5003356b5fff7911248cb74916dc7c",
+          "closed_without_merge": true,
+          "distinct_from_official_mouth_training_reference": true
+        },
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": false,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "replica_public_software_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "notes": "Newdraft643/final636/dev1911source,2productioncommits25files. IPC72/MODEL_API2 unchanged but proto2de5/acceptednetworkfamilies expand61/14to65/15; rejectmixedpairs. Joint/action9mouth; obs15/30/45 andcmd64; inputrad-5..30/defaultNaNclosed-5; policy appliesall15, legacydirectmouth andfeedbackpreserved bydesign/softwaretests. Live chorale>theremin>client/yawn target one tick old, skills/groundpick live mouth. Manifest pairgate whenboth widths present; missingoneallowed, actualONNXload stillpairchecks; no familytelemetry. NewCI6966treecd848equals636;10metadata success,7selectedunits pass and5newORTcases ignored indefaultlogs. AuthorseparateORTclaims noexactrunSHA andexplicitno robot; baselineORTabsence failures notreproduced. Actual official trainingbranchmjcf-final-export fixedfd0 layout65/15verified, not defaultdevelop96a6. SeparatenewcommunityPR96/sil-ryu3ff,2ahead6behind/76files,closedunmerged/nullheadrepo/emptybody/noCI. Readselectedtraining/export/dependency/reportcode only, skip hugeMJMODELdump/binaryreports/images; reportmetrics notofficialresults/weights/training-time evidence. Raw386/568byte devmanifests matchsource/metadata, package20,230,006byte metadata only, no binaries/fixtures/models/signatures installed/downloaded/executed. Fourdefaultheads,formal0.23.1/API68,OS1.4.2/channels,12HFmetadata/blog unchanged.46active/53retired; own12.3/0182/0211production/tests/archive/migration and previewservices untouched."
+      }
+    },
+    {
+      "checked_at_utc": "2026-12-02T12:01:44.944Z",
+      "kind": "pending-host-recording-startup-fix",
+      "number": 644,
+      "source_sha": "ce58977b783807e33556a7302e08f89d2cf39fcb",
+      "release_id": 466183877,
+      "merged": false,
       "formal_release_changed": false
     }
   ],
