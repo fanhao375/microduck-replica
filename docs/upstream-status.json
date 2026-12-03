@@ -29493,6 +29493,406 @@
           "included_in_formal_release": false,
           "tests_executed_by_tracker": false,
           "robot_connected": false
+        },
+        {
+          "tag": "daemon-dev-release-0.23.2",
+          "url": "https://github.com/pollen-robotics/microduck/releases/tag/daemon-dev-release-0.23.2",
+          "release_id": 467835046,
+          "release_name": "daemon 0.23.2-dev.1918.d1e83c9 (release-0.23.2)",
+          "version": "daemon 0.23.2-dev.1918.d1e83c9 (release-0.23.2)",
+          "published_at": "2026-12-03T14:06:37Z",
+          "published_at_jst": "2026-12-03T23:06:37+09:00",
+          "release_updated_at_utc": "2026-12-03T14:06:37Z",
+          "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "tag_object_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "artifact_source_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "source_version": "0.23.2",
+          "api_version": 72,
+          "MODEL_API": 3,
+          "prerelease": true,
+          "source_committed_at_utc": "2026-12-03T14:00:44Z",
+          "source_committed_at_jst": "2026-12-03T23:00:44+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "asset_inventory": [
+            {
+              "id": 827464908,
+              "name": "0.23.2-dev.1918.d1e83c9.manifest.json",
+              "size": 386,
+              "digest": "sha256:d3d7bc7b29936de5a416eb7f6b73c03dc26da641940200c7c79374dcf4235f5c",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/0.23.2-dev.1918.d1e83c9.manifest.json",
+              "created_at": "2026-12-03T14:06:33Z",
+              "updated_at": "2026-12-03T14:06:34Z"
+            },
+            {
+              "id": 827464897,
+              "name": "0.23.2-dev.1918.d1e83c9.manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:61880b453ddd05244eb81634846d6b4cc7d270bfb565a9f537bfff8d689812c7",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/0.23.2-dev.1918.d1e83c9.manifest.json.minisig",
+              "created_at": "2026-12-03T14:06:33Z",
+              "updated_at": "2026-12-03T14:06:34Z"
+            },
+            {
+              "id": 827464905,
+              "name": "daemon-0.23.2-dev.1918.d1e83c9.tar.zst",
+              "size": 20232992,
+              "digest": "sha256:5b65db99e6442f36f466ab34b95c535fe19dddd75f428cd959beb5a8379406e9",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/daemon-0.23.2-dev.1918.d1e83c9.tar.zst",
+              "created_at": "2026-12-03T14:06:33Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827464906,
+              "name": "daemon-0.23.2-dev.1918.d1e83c9.tar.zst.minisig",
+              "size": 279,
+              "digest": "sha256:a1e4924b312d937e29f8230072598f704e7d2fcd98890bf65d6d94b866de9d73",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/daemon-0.23.2-dev.1918.d1e83c9.tar.zst.minisig",
+              "created_at": "2026-12-03T14:06:33Z",
+              "updated_at": "2026-12-03T14:06:34Z"
+            },
+            {
+              "id": 827464901,
+              "name": "duckctl-0.23.2-py3-none-macosx_10_12_x86_64.whl",
+              "size": 2406802,
+              "digest": "sha256:0d7c7969b53825af63ef657174a5b3f21f2a578ed5a04bb530226a3743c74d8a",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-0.23.2-py3-none-macosx_10_12_x86_64.whl",
+              "created_at": "2026-12-03T14:06:33Z",
+              "updated_at": "2026-12-03T14:06:34Z"
+            },
+            {
+              "id": 827464951,
+              "name": "duckctl-0.23.2-py3-none-macosx_11_0_arm64.whl",
+              "size": 2299635,
+              "digest": "sha256:c6aec2e04bf055e22f18bf5316c58fe9c49da8d6b7bc188bfb688f73a1c84b28",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-0.23.2-py3-none-macosx_11_0_arm64.whl",
+              "created_at": "2026-12-03T14:06:34Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827464950,
+              "name": "duckctl-0.23.2-py3-none-manylinux_2_28_aarch64.whl",
+              "size": 3611816,
+              "digest": "sha256:1ef0b87a4477c1a539956f899e78e65e7f5b1cc3743e7df7322a5ec4e87df313",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-0.23.2-py3-none-manylinux_2_28_aarch64.whl",
+              "created_at": "2026-12-03T14:06:34Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827464956,
+              "name": "duckctl-0.23.2-py3-none-manylinux_2_28_x86_64.whl",
+              "size": 3842496,
+              "digest": "sha256:ee007efd549a90da8da90fd9a80dea535b351f2a795727f7420b58434d35d0b1",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-0.23.2-py3-none-manylinux_2_28_x86_64.whl",
+              "created_at": "2026-12-03T14:06:34Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            },
+            {
+              "id": 827464958,
+              "name": "duckctl-0.23.2-py3-none-win_amd64.whl",
+              "size": 2244452,
+              "digest": "sha256:9424761d2ddbfea18d624e78de31626ed557f8aaf2b420215e396abb21310f8f",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-0.23.2-py3-none-win_amd64.whl",
+              "created_at": "2026-12-03T14:06:34Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827465012,
+              "name": "duckctl-linux-aarch64.tar.gz",
+              "size": 361,
+              "digest": "sha256:2626a35e649eb541986091c7ddaad6e12b59458ac0b89af3fc6de362e082e9e3",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-linux-aarch64.tar.gz",
+              "created_at": "2026-12-03T14:06:35Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827465011,
+              "name": "duckctl-linux-x86_64.tar.gz",
+              "size": 360,
+              "digest": "sha256:c13048592889257dcda92c62d32739189f54fdf54fdd1a86a35b19006e9f3703",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-linux-x86_64.tar.gz",
+              "created_at": "2026-12-03T14:06:35Z",
+              "updated_at": "2026-12-03T14:06:35Z"
+            },
+            {
+              "id": 827465026,
+              "name": "duckctl-macos-arm64.tar.gz",
+              "size": 2170789,
+              "digest": "sha256:6831595fbca0e71b74aa4f730878a370b3adb5c126209f336f5b4bbe3b0185e8",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-macos-arm64.tar.gz",
+              "created_at": "2026-12-03T14:06:35Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            },
+            {
+              "id": 827465033,
+              "name": "duckctl-macos-x86_64.tar.gz",
+              "size": 2306136,
+              "digest": "sha256:43a489b46db04c659ffd3fadce6fe34dc6b799282e0297694e25f4edc9f0b6ef",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-macos-x86_64.tar.gz",
+              "created_at": "2026-12-03T14:06:35Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            },
+            {
+              "id": 827465055,
+              "name": "duckctl-windows-x86_64.zip",
+              "size": 2057863,
+              "digest": "sha256:b4e0e555b8a4525081a30efb3304623882bd5d18c695261354f3bff251a0230b",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/duckctl-windows-x86_64.zip",
+              "created_at": "2026-12-03T14:06:36Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            },
+            {
+              "id": 827465060,
+              "name": "manifest.json",
+              "size": 564,
+              "digest": "sha256:b2cdef61621a86c0da006da045f73b7a25000dc81d72a60daa49d29f69d1fce9",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/manifest.json",
+              "created_at": "2026-12-03T14:06:36Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            },
+            {
+              "id": 827465072,
+              "name": "manifest.json.minisig",
+              "size": 279,
+              "digest": "sha256:8b8f0ed5373eac383a1d05ca0b7f9934071a6225353d2cf0f35fce43d69d9a1a",
+              "browser_download_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/manifest.json.minisig",
+              "created_at": "2026-12-03T14:06:36Z",
+              "updated_at": "2026-12-03T14:06:36Z"
+            }
+          ],
+          "asset_count": 16,
+          "assets_checked_at_utc": "2026-12-03T14:11:20.527008Z",
+          "daemon_asset": "daemon-0.23.2-dev.1918.d1e83c9.tar.zst",
+          "daemon_asset_size": 20232992,
+          "daemon_asset_digest": "sha256:5b65db99e6442f36f466ab34b95c535fe19dddd75f428cd959beb5a8379406e9",
+          "manifest_verification": [
+            {
+              "asset_id": 827464908,
+              "name": "0.23.2-dev.1918.d1e83c9.manifest.json",
+              "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/0.23.2-dev.1918.d1e83c9.manifest.json",
+              "byte_length": 386,
+              "raw_sha256": "d3d7bc7b29936de5a416eb7f6b73c03dc26da641940200c7c79374dcf4235f5c",
+              "fields": {
+                "channel": "daemon",
+                "min_hw_rev": 1,
+                "schema_version": 1,
+                "sha256": "5b65db99e6442f36f466ab34b95c535fe19dddd75f428cd959beb5a8379406e9",
+                "sig_url": "daemon-0.23.2-dev.1918.d1e83c9.tar.zst.minisig",
+                "size": 20232992,
+                "source_revision": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "url": "daemon-0.23.2-dev.1918.d1e83c9.tar.zst",
+                "version": "0.23.2-dev.1918.d1e83c9"
+              }
+            },
+            {
+              "asset_id": 827465060,
+              "name": "manifest.json",
+              "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/manifest.json",
+              "byte_length": 564,
+              "raw_sha256": "b2cdef61621a86c0da006da045f73b7a25000dc81d72a60daa49d29f69d1fce9",
+              "fields": {
+                "channel": "daemon",
+                "min_hw_rev": 1,
+                "schema_version": 1,
+                "sha256": "5b65db99e6442f36f466ab34b95c535fe19dddd75f428cd959beb5a8379406e9",
+                "sig_url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/daemon-0.23.2-dev.1918.d1e83c9.tar.zst.minisig",
+                "size": 20232992,
+                "source_revision": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "url": "https://github.com/pollen-robotics/microduck/releases/download/daemon-dev-release-0.23.2/daemon-0.23.2-dev.1918.d1e83c9.tar.zst",
+                "version": "0.23.2-dev.1918.d1e83c9"
+              }
+            }
+          ],
+          "raw_manifest_bytes_checked": true,
+          "matching_package_confirmed": true,
+          "matching_scope": "Actualdevelopment ref/source/version and2rawmanifest package size/hash metadata agree. No program/wheel/model/fixture/signature download or independent signature verification.",
+          "package_bytes_downloaded": false,
+          "package_signature_verified_by_tracker": false,
+          "classification": "Pending release-preparation PR and development1918 artifact, not mergedmain/staging/formal0.23.2,OS/image or replica integration.",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "replica_integration": "not_integrated_by_tracker",
+          "protocol_contract": {
+            "IPC_API_VERSION": 72,
+            "MODEL_API": 3,
+            "protocol_git_blob_sha": "2de5d04e4b56b4f6f42215cec8aa591d80f00faf",
+            "runtime_source_unchanged_from_main8b": true,
+            "scope": "Version-only descendant of main8b; no new protocol/model/layout/decoder/safety implementation. Existing modelAPI3 and publisher/metadata/ORT limits remain."
+          },
+          "review": {
+            "version_only": true,
+            "workspace_version": "0.23.1 ->0.23.2",
+            "lockfile_workspace_package_versions_changed": 31,
+            "dependency_or_runtime_code_change": false,
+            "raw_byte_comparison_scope": "Git-blob-verified Cargo.toml differs only in workspaceversion; lockfile31single version-line replacements, all other bytes equal including existing third-party0.23.2. No Windows text export or tests executed.",
+            "source_files": [
+              {
+                "path": "Cargo.toml",
+                "git_blob_sha": "396dd741bdda33330fc85a7c9375add3736b7d22",
+                "fixed_url": "https://github.com/pollen-robotics/microduck/blob/d1e83c99770b5d4a554feb7979173c0e8e31bac5/Cargo.toml"
+              },
+              {
+                "path": "Cargo.lock",
+                "git_blob_sha": "f6520a0b50974b6785f318a66cda1fcf27fe6cb6",
+                "fixed_url": "https://github.com/pollen-robotics/microduck/blob/d1e83c99770b5d4a554feb7979173c0e8e31bac5/Cargo.lock"
+              }
+            ],
+            "publication_phase": "Open PR646; branch development artifact1918 is not a staging/formal tag or robot install. Planned staging-v0.23.2 ->robot install ->formal-v0.23.2 are author sequence, not completed steps or tracker authorization.",
+            "chorale_rollout": "Author warns stable0.23.1orolder vs planned0.23.2 beacon incompatibility; groups singing together need a matched protocol release. ActualbeaconC0/C1/layout and entry_pose fields matter for historicaldevelopmentprototypes, not API number alone.",
+            "existing_release_delta_scope": "Author lists mouthMODEL3/seatedskills/namedfollow/corehalo/choralebroadcast/frameclock/RK809/record; these are already archived main features, not32newfixes in646."
+          },
+          "impact": {
+            "HD1910": "No new control/motor/gain/calibration code. Existing MODEL_API3 mouth/actuator identity and recovery gates stillhigh before adoption.",
+            "camera": "No new camera/decoder/ISP/record code; inherits main8b, not an OS image upgrade.",
+            "ToF": "No ranging/protection change.",
+            "model_management": "Version label only; inherits MODEL_API3/layout contract and producer/consumer limits. OS170still waits actual formal decoder release, not preparation PR.",
+            "training": "No new run/checkpoint/weights.",
+            "motion": "No new action/stop/arbitration or physical acceptance.",
+            "sound": "No new synthesis/volume code. Medium-high future coordinated chorale rollout; author plans group upgrade duebeacon incompatibility, no robots contacted."
+          },
+          "priority": "Medium release readiness/reference; high existing HD/model/calibration gates, medium-high coordinated chorale rollout before adoption.",
+          "current_head_checks": [
+            {
+              "id": 144311360558,
+              "name": "publish",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144311360558",
+              "started_at": "2026-12-03T14:06:27Z",
+              "completed_at": "2026-12-03T14:06:39Z"
+            },
+            {
+              "id": 144308092598,
+              "name": "board",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092598",
+              "started_at": "2026-12-03T14:01:30Z",
+              "completed_at": "2026-12-03T14:04:58Z"
+            },
+            {
+              "id": 144308092567,
+              "name": "coverage",
+              "status": "in_progress",
+              "conclusion": null,
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092567",
+              "started_at": "2026-12-03T14:01:28Z",
+              "completed_at": null
+            },
+            {
+              "id": 144308091977,
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308091977",
+              "started_at": "2026-12-03T14:01:29Z",
+              "completed_at": "2026-12-03T14:07:06Z"
+            },
+            {
+              "id": 144308036460,
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036460",
+              "started_at": "2026-12-03T14:01:25Z",
+              "completed_at": "2026-12-03T14:04:42Z"
+            },
+            {
+              "id": 144308036427,
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036427",
+              "started_at": "2026-12-03T14:01:24Z",
+              "completed_at": "2026-12-03T14:04:56Z"
+            },
+            {
+              "id": 144308036408,
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036408",
+              "started_at": "2026-12-03T14:01:24Z",
+              "completed_at": "2026-12-03T14:04:21Z"
+            },
+            {
+              "id": 144308036333,
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036333",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:04:50Z"
+            },
+            {
+              "id": 144308036071,
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036071",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:05:30Z"
+            },
+            {
+              "id": 144308035822,
+              "name": "daemon",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308035822",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:06:24Z"
+            }
+          ],
+          "ci_observation": {
+            "source_head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+            "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+            "checkout_tree_sha": "e31b86d33843333638a6094a00316bb943310e08",
+            "artifact_source_tree_sha": "e31b86d33843333638a6094a00316bb943310e08",
+            "whole_tree_equals_artifact": true,
+            "jobs_verified": [
+              {
+                "job_id": 144308092598,
+                "name": "board",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092598",
+                "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+                "conclusion": "success",
+                "log_sha256": "1bf49f967ceaae433a7b9a676212f9aacc82d5de4c7706425cf5e428fe2d6371",
+                "log_byte_length": 68766,
+                "selected_results_in_log": [],
+                "scope": "New PRsyntheticb90 same source tree asd1; existing gate/helper tests and ARM64Trixiecontainer only, layoutORTignored, no package/staging/robot acceptance."
+              },
+              {
+                "job_id": 144308091977,
+                "name": "check",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308091977",
+                "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+                "conclusion": "success",
+                "log_sha256": "8591770d3feb8c992bff59107e728b0cdee1478764dad4a4fe9b94d6482d9bdd",
+                "log_byte_length": 483098,
+                "selected_results_in_log": [
+                  "a_layout_name_in_the_metadata_must_match_the_family ... ignored, requires ONNX Runtime >= 1.23",
+                  "real_robotd_answers_every_method_the_engine_calls ... ok",
+                  "policy::tests::the_model_api_is_judged_before_the_shapes ... ok"
+                ],
+                "scope": "New PRsyntheticb90 same source tree asd1; existing gate/helper tests and ARM64Trixiecontainer only, layoutORTignored, no package/staging/robot acceptance."
+              }
+            ],
+            "metadata_observed_at_utc": "2026-12-03T14:07:42.909122Z",
+            "metadata_scope": "10check records at followup: coverage in progress,9success. This is a timestamped observation, not all-CI-green or hardware acceptance.",
+            "tracker_executed_tests": false
+          },
+          "observed_after_heartbeat_cutoff": true
         }
       ],
       "pending_pull_requests": [
@@ -57603,6 +58003,245 @@
           "merged_at": null,
           "merged_at_jst": null,
           "merge_commit_note": "Closed without merge; any generated test-merge SHA is not an accepted merge."
+        },
+        {
+          "number": 646,
+          "repository": "pollen-robotics/microduck",
+          "title": "Prepare release 0.23.2",
+          "url": "https://github.com/pollen-robotics/microduck/pull/646",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "apirrone",
+          "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "head_branch": "release-0.23.2",
+          "base_sha": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
+          "base_branch": "main",
+          "actual_merge_base": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
+          "merge_commit_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+          "merge_commit_note": "Syntheticb90 PR CI merge, not an acceptedmainmerge.",
+          "source_version": "0.23.2",
+          "api_version": 72,
+          "MODEL_API": 3,
+          "commit_count": 1,
+          "changed_file_count": 2,
+          "additions": 32,
+          "deletions": 32,
+          "source_committed_at_utc": "2026-12-03T14:00:44Z",
+          "source_committed_at_jst": "2026-12-03T23:00:44+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/8b1da22096c6b64b2aacded79f084deef0ece5e8...d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+          "classification": "Pending release-preparation PR and development1918 artifact, not mergedmain/staging/formal0.23.2,OS/image or replica integration.",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "replica_integration": "not_integrated_by_tracker",
+          "review": {
+            "version_only": true,
+            "workspace_version": "0.23.1 ->0.23.2",
+            "lockfile_workspace_package_versions_changed": 31,
+            "dependency_or_runtime_code_change": false,
+            "raw_byte_comparison_scope": "Git-blob-verified Cargo.toml differs only in workspaceversion; lockfile31single version-line replacements, all other bytes equal including existing third-party0.23.2. No Windows text export or tests executed.",
+            "source_files": [
+              {
+                "path": "Cargo.toml",
+                "git_blob_sha": "396dd741bdda33330fc85a7c9375add3736b7d22",
+                "fixed_url": "https://github.com/pollen-robotics/microduck/blob/d1e83c99770b5d4a554feb7979173c0e8e31bac5/Cargo.toml"
+              },
+              {
+                "path": "Cargo.lock",
+                "git_blob_sha": "f6520a0b50974b6785f318a66cda1fcf27fe6cb6",
+                "fixed_url": "https://github.com/pollen-robotics/microduck/blob/d1e83c99770b5d4a554feb7979173c0e8e31bac5/Cargo.lock"
+              }
+            ],
+            "publication_phase": "Open PR646; branch development artifact1918 is not a staging/formal tag or robot install. Planned staging-v0.23.2 ->robot install ->formal-v0.23.2 are author sequence, not completed steps or tracker authorization.",
+            "chorale_rollout": "Author warns stable0.23.1orolder vs planned0.23.2 beacon incompatibility; groups singing together need a matched protocol release. ActualbeaconC0/C1/layout and entry_pose fields matter for historicaldevelopmentprototypes, not API number alone.",
+            "existing_release_delta_scope": "Author lists mouthMODEL3/seatedskills/namedfollow/corehalo/choralebroadcast/frameclock/RK809/record; these are already archived main features, not32newfixes in646."
+          },
+          "protocol_contract": {
+            "IPC_API_VERSION": 72,
+            "MODEL_API": 3,
+            "protocol_git_blob_sha": "2de5d04e4b56b4f6f42215cec8aa591d80f00faf",
+            "runtime_source_unchanged_from_main8b": true,
+            "scope": "Version-only descendant of main8b; no new protocol/model/layout/decoder/safety implementation. Existing modelAPI3 and publisher/metadata/ORT limits remain."
+          },
+          "impact": {
+            "HD1910": "No new control/motor/gain/calibration code. Existing MODEL_API3 mouth/actuator identity and recovery gates stillhigh before adoption.",
+            "camera": "No new camera/decoder/ISP/record code; inherits main8b, not an OS image upgrade.",
+            "ToF": "No ranging/protection change.",
+            "model_management": "Version label only; inherits MODEL_API3/layout contract and producer/consumer limits. OS170still waits actual formal decoder release, not preparation PR.",
+            "training": "No new run/checkpoint/weights.",
+            "motion": "No new action/stop/arbitration or physical acceptance.",
+            "sound": "No new synthesis/volume code. Medium-high future coordinated chorale rollout; author plans group upgrade duebeacon incompatibility, no robots contacted."
+          },
+          "author_report": {
+            "source_url": "https://github.com/pollen-robotics/microduck/pull/646",
+            "body_sha256": "28ac8f67fbd27dce4b4e7c366a6abb50ce60d3dc1f71dd169d8910cd6637fbd1",
+            "phase_and_chorale_warning": "Author plannedstaging/robot/formal steps and groupbeacon warning, no exact-SHA new physical validation report.",
+            "tracker_reproduced": false
+          },
+          "current_head_checks": [
+            {
+              "id": 144311360558,
+              "name": "publish",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144311360558",
+              "started_at": "2026-12-03T14:06:27Z",
+              "completed_at": "2026-12-03T14:06:39Z"
+            },
+            {
+              "id": 144308092598,
+              "name": "board",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092598",
+              "started_at": "2026-12-03T14:01:30Z",
+              "completed_at": "2026-12-03T14:04:58Z"
+            },
+            {
+              "id": 144308092567,
+              "name": "coverage",
+              "status": "in_progress",
+              "conclusion": null,
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092567",
+              "started_at": "2026-12-03T14:01:28Z",
+              "completed_at": null
+            },
+            {
+              "id": 144308091977,
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308091977",
+              "started_at": "2026-12-03T14:01:29Z",
+              "completed_at": "2026-12-03T14:07:06Z"
+            },
+            {
+              "id": 144308036460,
+              "name": "duckctl / build (linux-aarch64, ubuntu-24.04-arm, aarch64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036460",
+              "started_at": "2026-12-03T14:01:25Z",
+              "completed_at": "2026-12-03T14:04:42Z"
+            },
+            {
+              "id": 144308036427,
+              "name": "duckctl / build (macos-x86_64, macos-latest, x86_64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036427",
+              "started_at": "2026-12-03T14:01:24Z",
+              "completed_at": "2026-12-03T14:04:56Z"
+            },
+            {
+              "id": 144308036408,
+              "name": "duckctl / build (macos-arm64, macos-latest, aarch64-apple-darwin)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036408",
+              "started_at": "2026-12-03T14:01:24Z",
+              "completed_at": "2026-12-03T14:04:21Z"
+            },
+            {
+              "id": 144308036333,
+              "name": "duckctl / build (linux-x86_64, ubuntu-latest, x86_64-unknown-linux-gnu, 2_28)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036333",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:04:50Z"
+            },
+            {
+              "id": 144308036071,
+              "name": "duckctl / build (windows-x86_64, windows-latest, x86_64-pc-windows-msvc)",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308036071",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:05:30Z"
+            },
+            {
+              "id": 144308035822,
+              "name": "daemon",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+              "details_url": "https://github.com/pollen-robotics/microduck/actions/runs/47121959223/job/144308035822",
+              "started_at": "2026-12-03T14:01:23Z",
+              "completed_at": "2026-12-03T14:06:24Z"
+            }
+          ],
+          "ci_observation": {
+            "source_head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+            "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+            "checkout_tree_sha": "e31b86d33843333638a6094a00316bb943310e08",
+            "artifact_source_tree_sha": "e31b86d33843333638a6094a00316bb943310e08",
+            "whole_tree_equals_artifact": true,
+            "jobs_verified": [
+              {
+                "job_id": 144308092598,
+                "name": "board",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308092598",
+                "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+                "conclusion": "success",
+                "log_sha256": "1bf49f967ceaae433a7b9a676212f9aacc82d5de4c7706425cf5e428fe2d6371",
+                "log_byte_length": 68766,
+                "selected_results_in_log": [],
+                "scope": "New PRsyntheticb90 same source tree asd1; existing gate/helper tests and ARM64Trixiecontainer only, layoutORTignored, no package/staging/robot acceptance."
+              },
+              {
+                "job_id": 144308091977,
+                "name": "check",
+                "url": "https://github.com/pollen-robotics/microduck/actions/runs/47121974708/job/144308091977",
+                "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+                "actual_checkout_sha": "b90d5bc48615bd6fa761ebf1b758997ac7633509",
+                "conclusion": "success",
+                "log_sha256": "8591770d3feb8c992bff59107e728b0cdee1478764dad4a4fe9b94d6482d9bdd",
+                "log_byte_length": 483098,
+                "selected_results_in_log": [
+                  "a_layout_name_in_the_metadata_must_match_the_family ... ignored, requires ONNX Runtime >= 1.23",
+                  "real_robotd_answers_every_method_the_engine_calls ... ok",
+                  "policy::tests::the_model_api_is_judged_before_the_shapes ... ok"
+                ],
+                "scope": "New PRsyntheticb90 same source tree asd1; existing gate/helper tests and ARM64Trixiecontainer only, layoutORTignored, no package/staging/robot acceptance."
+              }
+            ],
+            "metadata_observed_at_utc": "2026-12-03T14:07:42.909122Z",
+            "metadata_scope": "10check records at followup: coverage in progress,9success. This is a timestamped observation, not all-CI-green or hardware acceptance.",
+            "tracker_executed_tests": false
+          },
+          "priority": "Medium release readiness/reference; high existing HD/model/calibration gates, medium-high coordinated chorale rollout before adoption.",
+          "checked_at_utc": "2026-12-03T14:11:20.527008Z",
+          "checked_at_jst": "2026-12-03T23:11:20.527008+09:00",
+          "tests_executed_by_tracker": false,
+          "robot_connected": false,
+          "package_bytes_downloaded": false,
+          "development_release": {
+            "tag": "daemon-dev-release-0.23.2",
+            "release_id": 467835046,
+            "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+            "version": "daemon 0.23.2-dev.1918.d1e83c9 (release-0.23.2)",
+            "published_at_utc": "2026-12-03T14:06:37Z"
+          },
+          "created_at": "2026-12-03T14:01:21Z",
+          "created_at_jst": "2026-12-03T23:01:21+09:00",
+          "updated_at": "2026-12-03T14:01:21Z",
+          "updated_at_jst": "2026-12-03T23:01:21+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null
         }
       ],
       "previous_stable_releases": [
@@ -80065,36 +80704,26 @@
         }
       },
       "release_preparation": {
-        "version": "0.23.1",
-        "pull_request": 623,
-        "head_sha": "b9b83c8096cfb76a78ec19719e5107c1f2ed4359",
-        "merge_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
-        "formal_tag": "daemon-v0.23.1",
-        "formal_tag_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
-        "formal_ref_found": true,
-        "formal_release_found": true,
-        "staging_tag": null,
+        "version": "0.23.2",
+        "pull_request": 646,
+        "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+        "merge_sha": null,
+        "formal_tag": "daemon-v0.23.2",
+        "formal_tag_sha": null,
+        "formal_ref_found": false,
+        "formal_release_found": false,
+        "staging_tag": "daemon-staging-v0.23.2",
+        "staging_ref_found": false,
         "staging_release_found": false,
-        "checked_at_utc": "2026-11-24T01:41:53Z",
-        "source_head_api_version": 68,
-        "merged_main_api_version": 68,
-        "merged_preparation_comparison": {
-          "from_sha": "5c2d1476d9a7732d474b2eed2ac2969348d2c1ac",
-          "to_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
-          "status": "ahead",
-          "ahead_by": 2,
-          "behind_by": 0,
-          "file_count": 2,
-          "commit_count": 2,
-          "fixed_url": "https://github.com/pollen-robotics/microduck/compare/5c2d1476d9a7732d474b2eed2ac2969348d2c1ac...93b26bbf2acf73babb53cd6b47e800d2661f54f4"
-        },
-        "observed_development_release": "daemon 0.23.1-dev.1878.93b26bb (main)",
-        "observed_development_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
-        "note": "PR #623 merged; official daemon-v0.23.1 tag/release published with 8 assets. Release and duckctl-to-PyPI workflows completed successfully. API v68 unchanged. No matching new official OS release observed; Yocto #140 remains open draft. Package bytes/raw manifests/signatures not downloaded or verified by tracker.",
-        "formal_publication_workflow": "https://github.com/pollen-robotics/microduck/actions/runs/45207727294",
-        "formal_artifacts_available": true,
-        "formal_publish_workflow_status": "completed",
-        "formal_publish_workflow_conclusion": "success"
+        "development_tag": "daemon-dev-release-0.23.2",
+        "development_release_id": 467835046,
+        "development_actual_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+        "development_version": "0.23.2-dev.1918.d1e83c9",
+        "checked_at_utc": "2026-12-03T14:11:20.527008Z",
+        "source_head_api_version": 72,
+        "MODEL_API": 3,
+        "merged_main_api_version": 72,
+        "note": "646open/unmerged; version-only source.1918developmentpackage observed14:06:37Z after14:04heartbeat, notstagingorformal.0.23.1 remains latestformal,main8b/1917unchanged. Existing tests/ORT and author plans not physicalvalidation. No tracker robot action."
       },
       "main_change_history": [
         {
@@ -86038,6 +86667,38 @@
             "Cargo.lock"
           ],
           "note": "One-commit version-only bump; no formal publication or newly demonstrated API/runtime contract."
+        },
+        {
+          "version": "0.23.1",
+          "pull_request": 623,
+          "head_sha": "b9b83c8096cfb76a78ec19719e5107c1f2ed4359",
+          "merge_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+          "formal_tag": "daemon-v0.23.1",
+          "formal_tag_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+          "formal_ref_found": true,
+          "formal_release_found": true,
+          "staging_tag": null,
+          "staging_release_found": false,
+          "checked_at_utc": "2026-11-24T01:41:53Z",
+          "source_head_api_version": 68,
+          "merged_main_api_version": 68,
+          "merged_preparation_comparison": {
+            "from_sha": "5c2d1476d9a7732d474b2eed2ac2969348d2c1ac",
+            "to_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "file_count": 2,
+            "commit_count": 2,
+            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/5c2d1476d9a7732d474b2eed2ac2969348d2c1ac...93b26bbf2acf73babb53cd6b47e800d2661f54f4"
+          },
+          "observed_development_release": "daemon 0.23.1-dev.1878.93b26bb (main)",
+          "observed_development_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+          "note": "PR #623 merged; official daemon-v0.23.1 tag/release published with 8 assets. Release and duckctl-to-PyPI workflows completed successfully. API v68 unchanged. No matching new official OS release observed; Yocto #140 remains open draft. Package bytes/raw manifests/signatures not downloaded or verified by tracker.",
+          "formal_publication_workflow": "https://github.com/pollen-robotics/microduck/actions/runs/45207727294",
+          "formal_artifacts_available": true,
+          "formal_publish_workflow_status": "completed",
+          "formal_publish_workflow_conclusion": "success"
         }
       ],
       "related_pull_requests": [
@@ -90619,16 +91280,13 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-03T12:03:25.127Z",
+  "checked_at_utc": "2026-12-03T14:04:26.975Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-03T10:00:53.775Z",
-    "source_snapshot_utc": "2026-12-03T12:03:25.127Z",
-    "source_snapshot_jst": "2026-12-03T21:03:25.127000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-03T12:13:56.346155Z",
-    "default_branch_changes": true,
-    "changed_default_heads": {
-      "pollen-robotics/microduck": "8b1da22096c6b64b2aacded79f084deef0ece5e8"
-    },
+    "previous_substantive_review_utc": "2026-12-03T12:03:25.127Z",
+    "source_snapshot_utc": "2026-12-03T14:04:26.975Z",
+    "source_snapshot_jst": "2026-12-03T23:04:26.975000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-03T14:13:27.433079Z",
+    "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.23.1",
     "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
@@ -90637,43 +91295,32 @@
     "main_model_api": 3,
     "main_sha": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
     "new_pull_requests": {
-      "pollen-robotics/microduck_yocto": [
-        170
-      ]
-    },
-    "updated_pull_requests": {
       "pollen-robotics/microduck": [
-        643
+        646
       ]
     },
-    "previous_tracked_prs_merged": true,
-    "merged_previously_tracked_pull_requests": {
-      "pollen-robotics/microduck": [
-        643
-      ]
-    },
+    "updated_pull_requests": {},
+    "previous_tracked_prs_merged": false,
+    "merged_previously_tracked_pull_requests": {},
     "new_development_releases": [
       {
-        "tag": "daemon-dev-main",
-        "release_id": 467635851,
-        "head_sha": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
-        "version": "0.23.1-dev.1917.8b1da22"
+        "tag": "daemon-dev-release-0.23.2",
+        "release_id": 467835046,
+        "head_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+        "version": "0.23.2-dev.1918.d1e83c9",
+        "published_after_heartbeat_cutoff": true
       }
     ],
-    "moved_development_tags": [
-      "daemon-dev-main"
-    ],
-    "retired_development_tags": [
-      "daemon-dev-policy-mouth-dof"
-    ],
-    "new_runtime_capabilities": true,
+    "moved_development_tags": [],
+    "retired_development_tags": [],
+    "new_runtime_capabilities": false,
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_pull_requests_changed": true,
+    "official_os_pull_requests_changed": false,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
     "replica_public_software_changed": false,
@@ -90683,9 +91330,9 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "active_development_tag_count": 44,
+    "active_development_tag_count": 45,
     "retired_development_tag_count": 56,
-    "notes": "Merged643main8b/1917 IPC72/MODEL3/proto2de5,4commits29files vs7b;37commits70files sinceformal93/API68. All29PRblobsequalmerge;wholec1a tree equals priorPRsynthetic4db but not1916artifact075. NewmainCIactual8b11successmetadata/APIgate+modelApi3pass/layoutORTignored/ARM64Trixieboard, notrelabeloldCIorhardware. Main retains638/644 unlike075. Two386/544rawmanifests verified1917/source/package20587326byte hashmetadata;1916tag+release404 retired with lastknownsource/proof. NewOSdraft170/5b2commits2files11+6- detectorrecipev1->v3baretag/fixed9b24hashes plusbumpversioncomparison. ExistingHF LFSmetadata matches, no modelbytes. Draftdaemonrecipe still93/formal23.1pixeldecoder, waits newformal631decoder. Recipeoldroot vs mainseederd835one-time namedduck migration/noexistingmodelreplacement;defaultdetectoroff. OSstaticCI3actualsynthetic62e/treematches5b,lint+shell/pagechecks notBitBake/images/inference. OSmain/channels/formal1.4.2 unchanged;fourotherheads/RL/HAT/emotions/HFmetadata/blog/ownpublication/migrationproof unchanged. No tracker runtime/tests/robot/preview/page/service/model/build actions. Historicalv0.4.0paginationreturn notnewformalrelease."
+    "notes": "Newopen646/d1e prepares0.23.2 version only,1commit2files32+32-.RawGitCargo+31lock workspaceversion linechanges,no dependency/runtime change,IPC72/MODEL3 inheritedmain8b. Followupobserveddevelopment1918/467835046 published14:06:37Z afterheartbeat,2raw386/564manifests match20232992bytepackage hashmetadata,notstaging/formal. PRsyntheticb90treee31b matchesd1; newboard/check logs verified withlayoutORTignored,coverage inprogress atmetadata snapshot; noallgreen/physicalacceptanceclaim. Author plansmerge/stage/installrobot/formal, none treateddone orauthorizedtrackeractions. Choruswarningforstable0.23.1oldv68 vsplanned72 rollout; compareactualC0/C1layout/entryposeforoldprototypes. Main1917/8b,formal0.23.1/93/API68,OS170draftand1.4.2/channels,fourotherheads/HFmetadata/blog/ownpublication/migrationproof unchanged. Onlydocs,no projecttests/robot/services/models/images actions."
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -105255,6 +105902,84 @@
       "main_release_id": 467635851,
       "new_OS_PR": 170,
       "OS_source_sha": "5b3c0d252d9f165a75731c6f26e8c9dd879280e7"
+    },
+    {
+      "archived_at_utc": "2026-12-03T14:11:20.527008Z",
+      "kind": "previous-substantive-review",
+      "historical_snapshot": {
+        "previous_substantive_review_utc": "2026-12-03T10:00:53.775Z",
+        "source_snapshot_utc": "2026-12-03T12:03:25.127Z",
+        "source_snapshot_jst": "2026-12-03T21:03:25.127000+09:00",
+        "final_relevant_sources_checked_at_utc": "2026-12-03T12:13:56.346155Z",
+        "default_branch_changes": true,
+        "changed_default_heads": {
+          "pollen-robotics/microduck": "8b1da22096c6b64b2aacded79f084deef0ece5e8"
+        },
+        "new_stable_release": false,
+        "stable_release_tag": "daemon-v0.23.1",
+        "stable_release_actual_sha": "93b26bbf2acf73babb53cd6b47e800d2661f54f4",
+        "stable_api_version": 68,
+        "main_api_version": 72,
+        "main_model_api": 3,
+        "main_sha": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
+        "new_pull_requests": {
+          "pollen-robotics/microduck_yocto": [
+            170
+          ]
+        },
+        "updated_pull_requests": {
+          "pollen-robotics/microduck": [
+            643
+          ]
+        },
+        "previous_tracked_prs_merged": true,
+        "merged_previously_tracked_pull_requests": {
+          "pollen-robotics/microduck": [
+            643
+          ]
+        },
+        "new_development_releases": [
+          {
+            "tag": "daemon-dev-main",
+            "release_id": 467635851,
+            "head_sha": "8b1da22096c6b64b2aacded79f084deef0ece5e8",
+            "version": "0.23.1-dev.1917.8b1da22"
+          }
+        ],
+        "moved_development_tags": [
+          "daemon-dev-main"
+        ],
+        "retired_development_tags": [
+          "daemon-dev-policy-mouth-dof"
+        ],
+        "new_runtime_capabilities": true,
+        "official_blog_new_articles": false,
+        "official_blog_article_count": 3,
+        "official_blog_latest_date": "2026-10-23",
+        "model_metadata_changed": false,
+        "official_os_release_changed": false,
+        "official_os_main_changed": false,
+        "official_os_pull_requests_changed": true,
+        "official_os_development_channels_changed": false,
+        "local_migration_record_changed": false,
+        "replica_public_software_changed": false,
+        "runtime_code_changed_by_heartbeat": false,
+        "tests_executed_by_tracker": false,
+        "robot_connected": false,
+        "image_built_or_published_by_tracker": false,
+        "package_bytes_downloaded": false,
+        "substantive_update_detected": true,
+        "active_development_tag_count": 44,
+        "retired_development_tag_count": 56,
+        "notes": "Merged643main8b/1917 IPC72/MODEL3/proto2de5,4commits29files vs7b;37commits70files sinceformal93/API68. All29PRblobsequalmerge;wholec1a tree equals priorPRsynthetic4db but not1916artifact075. NewmainCIactual8b11successmetadata/APIgate+modelApi3pass/layoutORTignored/ARM64Trixieboard, notrelabeloldCIorhardware. Main retains638/644 unlike075. Two386/544rawmanifests verified1917/source/package20587326byte hashmetadata;1916tag+release404 retired with lastknownsource/proof. NewOSdraft170/5b2commits2files11+6- detectorrecipev1->v3baretag/fixed9b24hashes plusbumpversioncomparison. ExistingHF LFSmetadata matches, no modelbytes. Draftdaemonrecipe still93/formal23.1pixeldecoder, waits newformal631decoder. Recipeoldroot vs mainseederd835one-time namedduck migration/noexistingmodelreplacement;defaultdetectoroff. OSstaticCI3actualsynthetic62e/treematches5b,lint+shell/pagechecks notBitBake/images/inference. OSmain/channels/formal1.4.2 unchanged;fourotherheads/RL/HAT/emotions/HFmetadata/blog/ownpublication/migrationproof unchanged. No tracker runtime/tests/robot/preview/page/service/model/build actions. Historicalv0.4.0paginationreturn notnewformalrelease."
+      }
+    },
+    {
+      "checked_at_utc": "2026-12-03T14:04:26.975Z",
+      "kind": "pending-0.23.2-preparation646",
+      "source_sha": "d1e83c99770b5d4a554feb7979173c0e8e31bac5",
+      "development_release_id": 467835046,
+      "stable_release_changed": false
     }
   ],
   "replica_public_image": {
