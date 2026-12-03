@@ -77,6 +77,9 @@ SERVO_IDLE_S = 60.0      # 舵机页没人在看（页面关了、断网、切�
 ONBOARD_TICK_S = 0.5     # 上手清单多久判一次（站起来过 3 秒、走过 2 秒按这个粒度数）
 SERVO_MARKER = "servo-session.json"   # 舵机会话开着的标记（state 目录；交还成功才删：审查 D1）
 ROBOTD_PROBE_S = 5.0     # 舵机会话期间多久看一眼 robotd 起没起来（审查 D9）
+# 搜索中点「配对 / 连接」：等搜索收尾放锁的上限。搜索每秒看一次停止旗子，正在查的那台设备最多 6 秒，
+# 停 bluetoothctl 最多 5 秒，加上小助手退出
+VOICE_HANDOFF_WAIT = 20.0
 # 手柄快照里带说明文字的长列表：没变就不每帧推（总览重排审查 O12：一帧 4.8 KB，WiFi 跟蓝牙是同一颗芯片）。
 # 每 1 秒还是整份推一次，页面按缺了哪个就沿用上一份
 PAD_HEAVY = ("skills", "actions", "combos", "sounds")
@@ -198,6 +201,18 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
     ai = AiService(state_dir)
     microphone_settings = MicrophoneSettings(state_dir or getattr(auth, 'dir', None))
     voice_operation_lock = asyncio.Lock()
+    voice_bt_status = voice_bluetooth.StatusCache(read=lambda: voice_bluetooth.status())
+    # 正在进行的搜索：小助手每找到一副耳机吐一行，这里攒起来，页面轮询 GET 时边搜边显示
+    # handoff：搜索中有人点了「配对 / 连接」，正等搜索收尾后接着连接的耳机地址
+    voice_scan = {'running':False, 'devices':[], 'started':None, 'handoff':None}
+    # 配对 / 连接时正在等耳机自己连过来（板子不主动连）：页面据此提示「放回充电仓再取出」
+    voice_waiting = {'address':None}
+
+    def voice_scan_view():
+        devices = list(voice_scan['devices'])
+        started = voice_scan['started']
+        return {'running':voice_scan['running'], 'devices':devices, 'handoff':voice_scan['handoff'],
+                'elapsed_s':round(time.monotonic() - started, 1) if voice_scan['running'] and started else None}
     updates = updates or Updates()
     if pad is not None:
         pad.update_guard=updates.installing
@@ -382,36 +397,102 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                     raise ValueError()
                 action = body['action']
                 keys = {'action','address'} if action in ('pair','connect','disconnect','forget') else {'action'}
-                if action not in ('scan','pair','connect','disconnect','forget') or set(body) != keys:
+                if action not in ('scan','stop-scan','pair','connect','disconnect','forget','reboot') or set(body) != keys:
                     raise ValueError()
+                if action == 'stop-scan':
+                    # 「停止搜索」/ 要去连接已经搜到的耳机：只放停止旗子，搜索循环 1 秒内自己收尾；不排队、不加锁。
+                    # 没在搜就什么都不做（免得旗子留到下一次搜索）
+                    view = voice_scan_view()                 # 收到「停止」那一刻的搜索状态
+                    if view['running']:
+                        await asyncio.to_thread(voice_bluetooth.stop_scan)
+                    return JSONResponse({'ok':True, 'data':{'scan':view}})
                 if 'address' in keys and (not isinstance(body['address'], str) or
                         not re.fullmatch(r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}', body['address'])):
                     raise ValueError()
                 if updates.installing():
                     return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+                if voice_scan['handoff']:
+                    # 已经有人在「搜索中直接连接」，等着接手搜索的锁：别的操作不能插进来
+                    return JSONResponse({'ok':False, 'error':'正在停止搜索并连接耳机，请稍后重试。'}, status_code=409)
                 if voice_operation_lock.locked():
-                    return JSONResponse({'ok':False, 'error':'语音蓝牙操作正在进行，请稍后重试。'}, status_code=409)
+                    if action not in ('pair','connect') or not voice_scan['running']:
+                        return JSONResponse({'ok':False, 'error':'语音蓝牙操作正在进行，请稍后重试。'}, status_code=409)
+                    # 搜索中点「配对 / 连接」：在这一个请求里先停搜索，等它收尾放锁，紧接着由本请求拿锁去连接。
+                    # 不让页面先停、再等、再另发请求——中间的空档里别的请求可能插进来，页面关了也会半途而废。
+                    # handoff 标记从这里到拿到锁一直挂着，上面的检查让其他 POST 都回 409，锁只能交给本请求。
+                    voice_scan['handoff'] = body['address']
+                    try:
+                        await asyncio.to_thread(voice_bluetooth.stop_scan)
+                        try:
+                            await asyncio.wait_for(voice_operation_lock.acquire(), VOICE_HANDOFF_WAIT)
+                        except asyncio.TimeoutError:
+                            return JSONResponse({'ok':False, 'error':'搜索没有及时停下，请等搜索结束后再连接。'},
+                                                status_code=409)
+                    finally:
+                        voice_scan['handoff'] = None
+                    log.info(f"语音蓝牙：搜索中选中耳机 {body['address']}，已停止搜索，接着{'配对' if action == 'pair' else '连接'}",
+                             cat="语音", step=f"voice-bluetooth {action}", dedup=False)
+                else:
+                    # 检查和上锁之间不能有 await：没被占用时 acquire() 立刻返回、不会让出，两个并发请求只有一个能拿到
+                    await voice_operation_lock.acquire()
                 async def operate():
-                    async with voice_operation_lock:
-                        if action in ('pair','connect'):
+                    switched = False
+                    try:
+                        if action in ('scan','pair','connect'):
+                            # 搜索、配对、建通话声道都占射频：先停掉复读自测（它开着耳机的通话声道）
                             await read_microphone({'method':'self-test','action':'stop'})
                         elif action in ('disconnect','forget'):
                             current = await read_microphone({'method':'status'})
-                            saved = await asyncio.to_thread(voice_bluetooth.request, {'action':'status'})
+                            saved = await asyncio.to_thread(voice_bluetooth.status)   # 要拿当下的，不用缓存
                             selected = saved.get('configured') or {}
                             if ((current.get('microphone_source') == 'bluetooth' or current.get('microphone_fallback'))
                                     and selected.get('address') == body['address']):
                                 await read_microphone({'method':'self-test','action':'stop'})
                                 await microphone_settings.apply('onboard', read_microphone)
-                        data = await asyncio.to_thread(voice_bluetooth.request, body)
-                        if action in ('pair','connect'):
+                                switched = True
+                        if action == 'scan':
+                            def found(info):
+                                # 小助手读线程里调用：只追加，GET 那边拿副本
+                                if (isinstance(info, dict) and isinstance(info.get('address'), str)
+                                        and all(d.get('address') != info['address'] for d in voice_scan['devices'])):
+                                    voice_scan['devices'].append(info)
+                            voice_scan.update(running=True, devices=[], started=time.monotonic())
+                            try:
+                                data = await asyncio.to_thread(voice_bluetooth.scan, found)
+                            finally:
+                                voice_scan['running'] = False
+                            if isinstance(data.get('devices'), list):
+                                voice_scan['devices'] = list(data['devices'])
+                        elif action in ('pair','connect'):
+                            def progress(obj):
+                                # 小助手读线程里调用：waiting = 开始等耳机连过来，linked = 连上了
+                                if isinstance(obj, dict) and obj.get('step') in ('waiting','linked'):
+                                    voice_waiting['address'] = body['address'] if obj['step'] == 'waiting' else None
+                            try:
+                                data = await asyncio.to_thread(voice_bluetooth.request, body, progress)
+                            finally:
+                                voice_waiting['address'] = None
+                        else:
+                            data = await asyncio.to_thread(voice_bluetooth.request, body)
+                        if action in ('pair','connect') and not data.get('paired_only'):
+                            # 只配对、还没连上通话服务（页面接着发连接）：先别切收音来源
                             await microphone_settings.apply('bluetooth', read_microphone, force=True)
                         elif action in ('disconnect','forget'):
                             data['microphone_source'] = (await read_microphone({'method':'status'})).get('microphone_source')
                         return data
+                    except BaseException:
+                        if switched:
+                            # 断开 / 忘记没成功：耳机还在用，把刚才为它切走的输入切回来（尽力而为），
+                            # 不能让保存的收音选择因为一次失败的操作永久变成板载
+                            with contextlib.suppress(Exception):
+                                await microphone_settings.apply('bluetooth', read_microphone, force=True)
+                        raise
+                    finally:
+                        voice_operation_lock.release()
                 async def logged():
                     # 搜索/配对/连接/断开/忘记各记一条：动作、地址、成没成、原因、耗时；状态轮询不记
-                    what = {'scan':'搜索','pair':'配对','connect':'连接','disconnect':'断开','forget':'忘记'}[action]
+                    what = {'scan':'搜索','pair':'配对','connect':'连接','disconnect':'断开','forget':'忘记',
+                            'reboot':'重启鸭子'}[action]
                     where = f"{body['address']}，" if 'address' in body else ''
                     started = time.monotonic()
                     try:
@@ -420,7 +501,9 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         log.warn(f"语音蓝牙{what}没成功（{where}用时 {time.monotonic()-started:.1f} 秒）：{e}",
                                  cat="语音", step=f"voice-bluetooth {action}", raw=f"{type(e).__name__}: {e}", dedup=False)
                         raise
-                    log.info(f"语音蓝牙{what}成功（{where}用时 {time.monotonic()-started:.1f} 秒）",
+                    steps = data.pop('timings', None) if isinstance(data, dict) else None
+                    log.info(f"语音蓝牙{what}成功（{where}用时 {time.monotonic()-started:.1f} 秒）"
+                             + (f"：{steps}" if isinstance(steps, str) and steps else ""),
                              cat="语音", step=f"voice-bluetooth {action}", dedup=False)
                     return data
                 job = asyncio.create_task(logged())
@@ -432,8 +515,11 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         raise
                 finally:
                     update_commands.discard(job)
+                    voice_bt_status.invalidate()   # 操作改了蓝牙状态：下一次 GET 重新查
             else:
-                data = await asyncio.to_thread(voice_bluetooth.request, body)
+                data = await voice_bt_status.get()
+                data['scan'] = voice_scan_view()       # 不进缓存：搜索中每次都要最新的
+                data['waiting'] = voice_waiting['address']
             data['component'] = voice_components.merge(data.get('component'), data.get('available'))
             return JSONResponse({'ok':True, 'data':data})
         except OverflowError:
