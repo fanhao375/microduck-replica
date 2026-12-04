@@ -54,6 +54,9 @@ test('source labels never promote configuration or a test image to hardware proo
   assert.match(ui.cameraSource({ source: 'camera' }, { simulated: 'true' }).label, /模拟/);
   assert.match(ui.cameraSource({ source: 'unknown' }, {}).label, /未知/);
   assert.equal(ui.cameraSource({ source: 'camera' }, {}).verified, false);
+  const detected = ui.cameraSource({ source: 'camera', auto: { camera_present: true } }, {});
+  assert.match(detected.note, /已识别 IMX219/);
+  assert.equal(detected.verified, false);
 });
 
 function clock() {
@@ -74,9 +77,11 @@ test('status cards distinguish hardware data, simulation and camera service evid
   assert.equal(ui.cameraBandStatus({ source: 'camera', service_state: 'online' }).word, '服务在线');
   assert.equal(ui.cameraBandStatus({ source: 'test', service_state: 'online' }).word, '测试画面');
   assert.equal(ui.cameraBandStatus({ source: 'test', service_state: 'offline' }).state, 'offline');
-  assert.equal(ui.tofBandStatus(frame()).word, '在线');
+  assert.equal(ui.tofBandStatus(frame()).word, '500 mm');
+  assert.equal(ui.tofBandStatus({ ...frame(), status: Array(64).fill(255) }).word, '无有效距离');
   assert.equal(ui.tofBandStatus({ ...frame(), simulated: true }).word, '模拟数据');
-  assert.equal(ui.tofBandStatus({ ...frame(), state: 'unavailable', connected: true }).state, 'offline');
+  assert.equal(ui.tofBandStatus({ ...frame(), state: 'unavailable', connected: true }).word, '服务在线');
+  assert.equal(ui.tofBandStatus({ state: 'unavailable', connected: false }).state, 'offline');
   assert.equal(ui.tofBandStatus({ state: 'waiting', connected: true }).word, '等待数据');
   assert.equal(ui.tofBandStatus({ ...frame(), age_ms: 5000 }).state, 'unknown');
   assert.equal(ui.tofBandStatus({ ...frame(), status: [5] }).state, 'error');
@@ -92,8 +97,9 @@ test('band reader checks once per ten seconds and cancels both independent reque
   reader.start(); await tick();
   assert.equal(calls.length, 2);
   assert.equal(values.at(-1).camera.word, '测试画面');
-  assert.equal(values.at(-1).tof.word, '在线');
-  c.advance(9999); await tick(); assert.equal(calls.length, 2);
+  assert.equal(values.at(-1).tof.word, '500 mm');
+  c.advance(3000); await tick(); assert.equal(values.at(-1).tof.state, 'unknown');
+  c.advance(6999); await tick(); assert.equal(calls.length, 2);
   c.advance(1); await tick(); assert.equal(calls.length, 4);
   reader.stop(); assert.equal(c.count, 0);
   c.advance(20000); await tick(); assert.equal(calls.length, 4);
@@ -350,4 +356,26 @@ test('default browser timers retain the global receiver when stored by CameraLin
     globalThis.setTimeout = nativeSetTimeout;
     globalThis.clearTimeout = nativeClearTimeout;
   }
+});
+
+test('a switched-off camera or ToF shows as off and reads nothing', async () => {
+  assert.deepEqual(ui.cameraBandStatus({ power: 'off' }).state, 'off');
+  assert.deepEqual(ui.tofBandStatus({ power: 'off' }).state, 'off');
+  const seen = [];
+  const reader = ui.createTofReader({ request: async () => ({ ok: true, data: { power: 'off' } }), onValue: v => seen.push(v.state),
+    setTimeout: () => 0, clearTimeout: () => {} });
+  reader.start(); await tick(); reader.stop();
+  assert.deepEqual(seen, ['loading', 'off']);
+});
+test('a camera or ToF that was not found shows its own state, apart from switched off', async () => {
+  for (const band of [ui.cameraBandStatus({ power: 'absent' }), ui.tofBandStatus({ power: 'absent' })]) {
+    assert.equal(band.state, 'absent'); assert.equal(band.word, '没扫到');
+  }
+  assert.notEqual(ui.cameraBandStatus({ power: 'absent' }).word, ui.cameraBandStatus({ power: 'off' }).word);
+  const seen = [];
+  const reader = ui.createTofReader({ request: async () => ({ ok: true, data: { power: 'absent' } }), onValue: v => seen.push(v),
+    setTimeout: () => 0, clearTimeout: () => {} });
+  reader.start(); await tick(); reader.stop();
+  assert.deepEqual(seen.map(v => v.state), ['loading', 'absent']);
+  assert.match(seen[1].reason, /没扫到 ToF/);
 });

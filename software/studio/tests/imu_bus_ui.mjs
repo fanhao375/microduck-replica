@@ -301,22 +301,6 @@ try {
   await js(`props.imu={...props.imu,coarse_sampling:{...props.imu.coarse_sampling,needs_unload:false}};draw()`);
   await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'motion HOME unload preserves solved candidate');
   assert.equal(await js(`calls.some(c=>c.args.op==='redo-start'||c.name==='relax'||c.args.op==='verify')`),false);
-  await js(`props.imu={...props.imu,coarse_sampling:{available:true,live_verify:true,needs_unload:false,
-    hold_ready:false,verify_reason:'先站稳',reason:null}};draw()`);
-  const verifyButton = `[...document.querySelectorAll('.imu-coarse button')].find(b=>b.textContent.trim()==='交给主程序验证')`;
-  await wait(`(${verifyButton})?.disabled`, 'live verification requires ready HOME');
-  await js(`props.imu.coarse_sampling={...props.imu.coarse_sampling,hold_ready:true,verify_reason:null};
-    props.live=false;draw()`);
-  await wait(`(${verifyButton})?.disabled`, 'offline live verification stays disabled');
-  await js(`props.live=true;draw()`);
-  await wait(`(${verifyButton})?.disabled===false`, 'fresh live HOME can verify without unloading');
-  await js(`clickText('交给主程序验证')`);
-  await wait(`calls.length===4`, 'only the explicit click sends live verification');
-  assert.deepEqual(await js(`calls[3]`), {name:'imu.op',args:{op:'verify',confirmed:true,mount_wxyz:[1,0,0,0]}});
-  await js(`replies.shift()({ok:true,data:{note:'安装方向已核验、保存并生效，保持当前站姿'}})`);
-  await wait(`document.querySelector('.imu-coarse').innerText.includes('安装方向已核验、保存并生效')`, 'live save result');
-  await js(`props.st={...props.st,imu:{...props.st.imu,generation:200}};draw()`);
-  await wait(`!document.querySelector('.imu-coarse').innerText.includes('安装方向已核验、保存并生效')`, 'new daemon clears previous HOME result');
   // A persisted redo session may hold HOME for sampling, but must unload before
   // final verification/cancellation. Unloading must keep the solved samples.
   await js(`window.calls=[];window.replies=[];window.confirm=()=>true;
@@ -350,6 +334,29 @@ try {
   await wait(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'unloading preserves the solved candidate');
   assert.equal(await js(`calls.filter(c=>c.args.op==='coarse-capture').length`),2);
   assert.equal(await js(`calls.some(c=>c.args.op==='verify')`),false, 'UI never auto-verifies or auto-relaxes');
+  // Importing an existing mounting sends only the chip type and the four numbers.
+  const pickFile = (doc) => js(`(() => { const input=document.querySelector('.imu-import-file'); const dt=new DataTransfer();
+    dt.items.add(new File([${JSON.stringify(doc)}], 'mount.json', {type:'application/json'})); input.files=dt.files;
+    input.dispatchEvent(new Event('change', {bubbles:true})); })()`);
+  await js(`calls.length=0; replies.length=0`);
+  await pickFile(JSON.stringify({ records: [{ note: 'private note', imu: { source: 'bus', quat: [0.5, -0.5, 0.5, -0.5] } }] }));
+  await wait(`calls.some(c=>c.args.op==='import-mount')`, 'import request');
+  assert.deepEqual(await js(`calls.find(c=>c.args.op==='import-mount').args`), { op: 'import-mount', source: 'bus', quat: [0.5, -0.5, 0.5, -0.5] });
+  await js(`replies.shift()({ok:true,data:{ok:true,source:'bus',mount:[0.5,-0.5,0.5,-0.5],standard:{text:'chip text'}}})`);
+  await wait(`/导入好了/.test(document.querySelector('.imu-import-out')?.innerText||'')`, 'import result shown');
+  assert.match(await js(`document.querySelector('.imu-import-out').innerText`), /写进主程序/);
+  await js(`calls.length=0`);
+  await pickFile(JSON.stringify({ records: [{ imu: { source: 'bus', quat: [1, 0, 0, 0] } }, { imu: { source: 'bus', quat: [0, 1, 0, 0] } }] }));
+  await wait(`/2 份方向/.test(document.querySelector('.imu-import-out')?.innerText||'')`, 'ambiguous file refused in the page');
+  const first = {source: 'bus', quat: [1, 0, 0, 0]};
+  const other = {source: 'bus', quat: [0, 1, 0, 0]};
+  await pickFile(JSON.stringify({imu: first, mount: other, records: [{imu: other}]}));
+  await wait(`/3 份方向/.test(document.querySelector('.imu-import-out')?.innerText || '') && !calls.length`, 'mixed shapes refused');
+  await pickFile(JSON.stringify({imu: {source: 'bus', quat: [1, 0, 0, {note: 'private'}]}}));
+  await wait(`/四个有限数/.test(document.querySelector('.imu-import-out')?.innerText || '') && !calls.length`, 'non-numeric file stays local');
+  await pickFile('not json');
+  await wait(`/不是 json/.test(document.querySelector('.imu-import-out')?.innerText||'')`, 'broken file refused in the page');
+  assert.equal(await js(`calls.some(c=>c.args.op==='import-mount')`), false, 'refused files never reach the robot');
   assert.deepEqual(errors, []);
   process.stdout.write('IMU bus browser assertions passed\n');
 } finally {

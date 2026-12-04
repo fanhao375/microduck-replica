@@ -25,9 +25,15 @@
 | [image/](image/README.md) | 镜像准备、构建、首启与标定 |
 | `devlog/` | 按日期记录成果、验证与回退方法 |
 
+## 2026-11-27 · A7Z Studio 与行走模型 preview6
+
+[下载烧录镜像](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz) · [SHA256 校验文件](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz.sha256) · [全部附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)
+
+适用于 Cubie A7Z、飞特 HD1910 和总线 IMU。烧录后用热点配网，在 Studio 完成本机标定，再使用网页手柄。预装的 9600 用于默认行走及独立恢复，9000 可在模型库中切换。[首次调试与行走](image/first-use-preview6.md) · [构建与校验](image/release-studio-preview6.md)
+
 ## 镜像与重建
 
-[A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) 基于 2026-11-09 源码，摄像头默认关闭。后续修复与本轮成果以当前分支源码及开发日志为准，新整卡镜像待构建验收。
+[A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) 基于 2026-11-09 源码，摄像头默认关闭。后续修复与本轮成果以当前分支源码及开发日志为准，包含本分支最新 HAT 与随乐功能的整卡镜像待构建验收。
 
 重建需要官方 A7Z 基础系统、固定 R17 动作/声音/推理库、A7Z robotd、Studio Python 安装归档和固定版本源码。按 [镜像说明](image/README.md) 准备版本、摘要与目录，再执行 [构建步骤](BUILD-AND-UPDATE.md)。系统镜像、模型和运行时下载归档单独管理，Git 保存源码与配置。
 

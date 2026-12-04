@@ -7,8 +7,9 @@ from pathlib import Path
 from . import helper
 
 MAX_UPLOAD=160*1024*1024
-OPS={'check','download','validate','install','rollback'}
+OPS={'check','check_auto','download','validate','install','rollback'}
 NATIVE_OPS={'native_status','native_install','native_recover','native_restore'}
+STABLE_VERSION=re.compile(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}')
 
 def safe_during_update(name,args):
     if name in {'relax','servo.ports'}:return True
@@ -46,7 +47,21 @@ class Updates:
         self.native_gate=asyncio.Lock()
         self.native_error=None
 
-    def installing(self): return self.marker.exists() or self.native_state().get('active') is True
+    def motion_locked(self):
+        if os.name != 'posix':
+            return False
+        import fcntl
+        try:
+            with (self.marker.parent/'motion.lock').open('rb') as gate:
+                fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except FileNotFoundError:
+            return False
+        except OSError:
+            return True
+        return False
+
+    def installing(self):
+        return self.marker.exists() or self.motion_locked() or self.native_state().get('active') is True
 
     def native_preparing(self): return self.native_gate.locked() or (self.native_task is not None and not self.native_task.done())
 
@@ -60,7 +75,7 @@ class Updates:
         try: ok,code,detail=await asyncio.to_thread(self.native_call,'Studio','status',timeout=10)
         except Exception: ok,code,detail=False,'unavailable',None
         fields=('active','phase','transaction_id','available','installed_sha256','target_sha256','running_verified','mode','reason',
-                'bundle_schema','bundle_current','components','restorable')
+                'bundle_schema','bundle_current','components','restorable','direct_upgrade')
         value={key:detail[key] for key in fields if isinstance(detail,dict) and key in detail} if ok else dict(persisted)
         if persisted.get('active') is True:
             value['active']=True
@@ -123,14 +138,25 @@ class Updates:
             raise UpdateError(code,str(result.get('error','更新请求失败'))[:500],409 if code in {'busy','preflight','cache'} else 400)
         return result
 
-    async def request(self,operation='status'):
-        if operation not in OPS|{'status'}: raise UpdateError('validation','不支持的更新操作')
-        if operation in {'install','rollback'} and (self.native_preparing() or self.native_state().get('active') is True):
+    async def request(self,operation='status',*,version=None):
+        if operation=='online':
+            if not isinstance(version,str) or len(version)>80 or not STABLE_VERSION.fullmatch(version):
+                raise UpdateError('validation','请选择已发布的正式软件版本')
+        elif operation not in OPS|{'status'} or version is not None:
+            raise UpdateError('validation','不支持的更新操作')
+        if operation not in {'online','install','rollback'}:
+            return await self._send(operation)
+        if self.native_preparing() or self.native_state().get('active') is True:
             raise UpdateError('busy','主程序更新尚未结束：先完成或恢复主程序更新',409)
-        if operation=='rollback' and self.native_state().get('bundle_schema'):
-            native=await self.native_status()
-            if native.get('restorable') or native.get('phase')!='restored':
-                raise UpdateError('busy','退回旧网页 / 语音前，请先恢复旧配套驱动并核验',409)
+        # Serialize software admission with the native helper's async idle check.
+        async with self.native_gate:
+            if operation=='rollback' and self.native_state().get('bundle_schema'):
+                native=await self.native_status()
+                if native.get('restorable') or native.get('phase')!='restored':
+                    raise UpdateError('busy','退回旧网页 / 语音前，请先恢复旧配套驱动并核验',409)
+            return await self._send('online:'+version if operation=='online' else operation)
+
+    async def _send(self,operation):
         writer=None
         try:
             reader,writer=await self.connect()
@@ -171,6 +197,10 @@ class Updates:
                 request=json.loads(raw)
                 if request=={'op':'readiness'}:
                     result=snapshot()
+                elif request=={'op':'maintenance-readiness'}:
+                    result=snapshot(ignore_motion_lock=True)
+                elif request=={'op':'software-readiness'}:
+                    result=snapshot(software=True)
                 elif (isinstance(request,dict) and set(request)=={'op','transaction_id'}
                         and request['op']=='native-recovery-readiness' and isinstance(request['transaction_id'],str)
                         and re.fullmatch('[0-9a-f]{32}',request['transaction_id'])):
@@ -206,6 +236,8 @@ async def handle(request,updates,session,has_password,local_dev,origin_ok):
         if set(body)!=expected or (body['op']!='native_status' and body.get('confirmed') is not True):
             raise UpdateError('validation','主程序更新需要明确确认，且不接受额外字段')
         return await updates.native_request(body['op'][7:],confirmed=body.get('confirmed'))
+    if body['op']=='online' and set(body)=={'op','version'}:
+        return await updates.request('online',version=body['version'])
     if set(body)!={'op'} or body['op'] not in OPS:
         raise UpdateError('validation','不支持的更新操作或字段')
     return await updates.request(body['op'])

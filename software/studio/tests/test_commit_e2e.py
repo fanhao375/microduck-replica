@@ -119,12 +119,12 @@ def outcome():
         return "ok"
 
 
-def fake_calib_commit(by, joints, imu, dry_run=False, timeout=180, on_line=None):
+def fake_calib_commit(by, joints, imu, dry_run=False, timeout=180, on_line=None, *, joint_mode="recorded"):
     cur = {"motion_enabled": False, "imu_mount_verified": False,
            "imu_mount_quat": list(C.DEFAULT_BUS_QUAT), "current_ma_per_count": 0.0, "units_verified": False,
            "imu_mounts": {}, "joints": [{"name": n, "id": C.JOINT_IDS[n], "zero_raw": 2048,
                                          "direction": -1, "calibrated": False} for n in C.JOINT_ORDER]}
-    cal = C.build_calibration(cur, joints, imu)
+    cal = C.build_calibration(cur, joints, imu, joint_mode)
     C.validate_calibration(cal, imu["source"])
     text = C.render_calibration(cal)
     if on_line:
@@ -258,7 +258,7 @@ class CommitE2E(unittest.TestCase):
         self.assertNotEqual(m["afterOne"], "完成", m)                          # 点一下不算
         self.assertEqual(m["after"]["row"], "完成", m)
         self.assertIn("你标了已完成", m["after"]["text"])
-        self.assertIn("你标了第 1 步已完成：15 颗按 2048 写零位（零位要是用 Studio 的舵机页校过的才对）", m["after"]["check"])
+        self.assertIn("你标了第 1 步已完成：沿用主程序里每颗舵机原有的中位（方向照舵机页的写）", m["after"]["check"])
         self.assertEqual(m["errors"], [])
 
     def test_01d_ssh_card_on_the_more_page(self):
@@ -363,12 +363,14 @@ class CommitE2E(unittest.TestCase):
         self.outcome_file.write_text(json.dumps({"outcome": "ok"}), encoding="utf-8")
 
     def test_03c_verified_imu_can_be_recalibrated(self):
-        """保存过方向后仍可重新粗校；进入前需第二次确认，取消能恢复原运动模式。"""
+        """HOME 入口保留运动模式；旧客户端打开的重标定会话可以继续、取消和恢复。"""
         self.fake_set({"mode": "motion", "calib": "seed", "posture": "limp", "imu_pose": "upright"})
         result = self.node("imu-redo")
         self.assertTrue(result["entryVisible"], result)
         self.assertEqual(result["beforeConfirm"], [], result)
-        self.assertTrue(result["active"]["stand"]["disabled"], result)
+        self.assertEqual(result["entryMode"], "motion", result)
+        self.assertEqual(result["entryCommands"], [], result)
+        self.assertFalse(result["active"]["stand"]["disabled"], result)
         self.assertFalse(result["active"]["relax"]["disabled"], result)
         self.assertIn("点击验证前，先把实物回正", result["verifyInstruction"])
         self.assertEqual(result["original"]["calibration"]["joints"], result["after"]["calibration"]["joints"])

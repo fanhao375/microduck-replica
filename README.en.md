@@ -14,13 +14,15 @@ Match the full model printed on the board before downloading. **Radxa ZERO 3W** 
 | **Radxa Cubie A7Z** | [A7Z preview1 image](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) | [Flashing and setup](radxa-cubie-a7z/image/README.md) · [IMX219 camera support in source, after preview1](radxa-cubie-a7z/control/camera/README.md) |
 | **Orange Pi Zero 3W (Allwinner A733)** | [Orange Pi R2 preview image](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [First boot and Studio password setup](software/orangepi-zero3w/image/README.md) · Controller starts read-only. SD card boot on the A733 board awaits verification. |
 
-**Already using a Radxa ZERO 3W 1104 card?** Run the preparation tool once and reboot. Open **Studio → Settings → Software Update** and select **Update now** when a new version appears. The duck downloads and verifies the package. Reconnect to check the result. [Download the preparation tool](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.20) · [One-time setup guide (Chinese)](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
+**New card:** Flash the 1104 image above. It boots with the stable software version shown on its release page. **Existing card:** Open **Studio → Settings → Software Update** to check for and install the next release. Original 1104 cards need the one-time preparation and a reboot before their first online update. [One-time setup for original cards (Chinese)](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
 
 **The Feetech HD-1910 build has passed real hardware validation: standing, walking, a forward roll and standing back up.** Our main build uses **15 Feetech HD-1910 servos**. We provide a **ready-to-flash system image** and the **Microduck Studio web console** for Wi-Fi setup, calibration, and remote control from a phone or computer browser.
 
 **The first-use workflow has also been completed on real hardware:** flash the image → hotspot and Wi-Fi setup → servo and IMU calibration → gamepad pairing and e-stop test → stand and walk. [Real hardware validation records](docs/update-history.en.md#latest)
 
 **Wiring diagram (3D, rotatable, step-by-step highlight):** [open online](https://fanhao375.github.io/microduck-replica/wiring3d/). Battery → banana board → HUB → legs / head / IMU, plus the camera, ToF, speaker and every HAT connector, so you can see exactly where each wire goes.
+
+**Motion library (motion plaza):** [open online (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/). The 8 motions the duck can do, each with a simulated preview, source and license, plus a downloadable motion package. Import it on the Studio Motions page, then play it or bind it to a gamepad button.
 
 ## The ducks in action
 
@@ -43,7 +45,7 @@ Match the full model printed on the board before downloading. **Radxa ZERO 3W** 
 
 The GIFs are silent previews; the MP4 files include the complete video and audio.
 
-**[Download the image for your board](#download-the-image-for-your-board)** · **[First-use guide (PDF / web)](docs/上手指南/README.md)** · **[CAD and print files](https://github.com/fanhao375/microduck-replica-cad)** · **[Assembly tutorials](#-assembly-videos)** · **[BOM shopping list](BOM/README.md)** · **[Hardware projects](hardware/README.md)**
+**[Download the image for your board](#download-the-image-for-your-board)** · **[First-use guide (PDF / web)](docs/上手指南/README.md)** · **[CAD and print files (Feetech roller skate update, Nov 19)](https://github.com/fanhao375/microduck-replica-cad#下载)** · **[Assembly tutorials](#-assembly-videos)** · **[BOM shopping list](BOM/README.md)** · **[Hardware projects](hardware/README.md)**
 
 ---
 
@@ -62,12 +64,12 @@ The GIFs are silent previews; the MP4 files include the complete video and audio
 
 A WeChat group for people working on the same thing — build progress, pitfalls, sourcing.
 
-The code below is for **Duck Replica Group 16** (WeChat disables QR joins once a group reaches 200 members).
+The code below is for **Duck Replica Group 18** (WeChat disables QR joins once a group reaches 200 members).
 
 <div align="center">
-  <img src="assets/wechat-group-16.png" alt="Duck Replica Group 16 WeChat QR code" width="280">
+  <img src="assets/wechat-group-18-20261203.png" alt="Duck Replica Group 18 WeChat QR code" width="280">
   <br>
-  <sub><b>Duck Replica Group 16 · QR code valid before 2026-11-20</b> — WeChat group codes are valid for 7 days<br>
+  <sub><b>Duck Replica Group 18 · QR code valid before 2026-12-10</b> — WeChat group codes are valid for 7 days<br>
   If it has expired, open an <a href="https://github.com/fanhao375/microduck-replica/issues">issue</a> and I will post a fresh one</sub>
 </div>
 
@@ -131,8 +133,8 @@ As of **2026-10-25**, **the Feetech replica, first-use workflow and robot motion
 <!-- Keep one row each for the current software and disk image. Put full release notes in the history, newest first. -->
 | Date | ZERO 3W release | When to use it |
 |---|---|---|
-| 2026-11-20 | [Stable software 2026.11.20](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.20) | Update Studio on an existing 1104 card for mobile control, offline voice commands, and servo and IMU diagnostics. |
-| 2026-11-04 | [Disk image 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | Flash a new SD card. Includes standing IMU calibration and hotspot recovery after a Wi-Fi change. [Image notes (Chinese)](docs/更新说明-20261104.md) |
+| 2026-12-03 | [Stable software 2026.12.3](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3) | Update an existing card in Studio. Adds laser tracking: the duck's head and legs follow a red laser dot on the floor. It needs a camera plus the new companion drivers (main program, gamepad and camera daemons), installed separately under Settings → companion driver update; they are optional, can be restored to the old ones, and **have not been verified on a real duck**. Everything else works without them. A card still on 2026.11.27 through 2026.12.1 must first follow the one-time manual step in the [2026.12.2 notes](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2). [Motion plaza](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
+| 2026-11-04 | [Disk image 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | Flash a new SD card. The release page lists the preinstalled software version and image checksum. [Flashing guide (Chinese)](docs/更新说明-20261104.md) |
 
 <details>
 <summary>Earlier software releases</summary>
@@ -152,13 +154,25 @@ The image is free for personal non-commercial builds; see the release for compon
 
 ---
 
+## 🕺 Motion library · Motion plaza
+
+Every motion the duck can do is on the **[motion plaza (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/)**, with a simulated preview, key frames, source and license, plus a downloadable motion package. It lists 8 motions: the factory roll, left kick, right kick, ground pick and sit / stand, plus walking, a squat and a community-contributed shimmy. Motions still in training are listed as well.
+
+<p align="center"><a href="https://fanhao375.github.io/microduck-replica/motion-plaza/"><img src="assets/motion-plaza-20261125.webp" alt="Microduck motion plaza: home page and all motions, sliding" width="920"></a><br><sub>The home page and the full motion list slide in turn; click to open the plaza</sub></p>
+
+Import a downloaded package on the duck in **Studio → Motions** (software 2026.11.25 or later): play it once, or click a keycap to bind it to a gamepad button. You can also submit your own trained motions; see the plaza's submission section.
+
+**[Open the motion plaza](https://fanhao375.github.io/microduck-replica/motion-plaza/)** · [All motions](https://fanhao375.github.io/microduck-replica/motion-plaza/#all) · [Studio motion import notes (Chinese)](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.25/software/studio/MODEL_IMPORT.md)
+
+---
+
 ## 🔧 Mechanics · one-stop printing and assembly
 
 **机械行者Robo maintains separate Feetech HD-1910 and Dynamixel XL330 resources.** Models, print projects and update notes live in the CAD repository; choose the files matching your servos.
 
 | What you need | Where to find it |
 |---|---|
-| **One-stop printing** | **[Bambu MakerWorld (Feetech)](https://makerworld.com.cn/zh/models/2963569-microduck#profileId-3478428)** · [Bambu Studio 3MF project](https://github.com/fanhao375/microduck-replica-cad#打印) |
+| **Feetech HD-1910 roller skates · 2026-11-19** | 机械行者Robo updated the print project. Print two identical brackets, one for each side. Plate 6 holds four one-piece tires and uses TPU. [Download the Bambu Studio 3MF](https://raw.githubusercontent.com/fanhao375/microduck-replica-cad/2dd453f467af0469afb10a042f3cc02accc59bf3/%E6%89%93%E5%8D%B0/microduck-%E9%A3%9E%E7%89%B9%E7%89%88-BambuStudio2026-11-19.3mf) · [Feetech project on MakerWorld](https://makerworld.com.cn/zh/models/2963569-microduck#profileId-3478428) |
 | **Models and print resources** | **[Feetech HD-1910 section](https://github.com/fanhao375/microduck-replica-cad#飞特-hd-1910-打印资料)** · **[XL330 section](https://github.com/fanhao375/microduck-replica-cad#dynamixel-xl330-打印资料)** |
 | **Assembly tutorials** | **[Assembly manual PDF](https://github.com/fanhao375/microduck-replica-cad/blob/master/安装说明书/microduck装配安装说明书.pdf)** · **[Episode videos](#-assembly-videos)**; use the matching structural parts for each build |
 | **Shopping list** | **[Online BOM preview](BOM/README.md)** · **[Download Excel](BOM/装配BOM-机械行者Robo-2026-10-23-带采购链接.xlsx)**: 2026-10-23 Feetech list; XL330 servos and associated electronics need separate checks |

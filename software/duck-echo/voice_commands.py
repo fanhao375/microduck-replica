@@ -238,7 +238,7 @@ EXACT = {
     '捡个东西': 'ground_pick', '捡一下东西': 'ground_pick', '低头': 'ground_pick',
     # 叫一声：robot.sound {tag}。不动关节，卸力时也能叫（robotd main.rs:4300-4307）
     # 「叫一下」会被「一下」剥成「叫」，所以单字也要认
-    '叫一声': 'chirp', '叫一下': 'chirp', '叫叫': 'chirp', '嘎一声': 'chirp',
+    '叫一声': 'chirp', '叫一声儿': 'chirp', '叫一下': 'chirp', '叫叫': 'chirp', '嘎一声': 'chirp',
     '嘎一下': 'chirp', '叫唤': 'chirp', '叫': 'chirp',
     '打招呼': 'greet', '打个招呼': 'greet', '问好': 'greet', '问个好': 'greet',
     # 点头 / 摇头 / 歪头：robot.head 通知，按顺序发完再回正（头是锁存的，不回正就一直歪着）

@@ -70,8 +70,8 @@ function chipLabel(imu, live = true, diagnosticElapsed = 0) {
   return info ? `${BUS_BOARD_CN[info.board] || info.board || '总线小板'} · ${BUS_PROTOCOL_CN[info.protocol] || info.protocol}（ID 200）`
     : CHIP_CN.bus;
 }
-function imuContext(st, imu) {
-  return JSON.stringify([st?.mode || imu?.mode, st?.imu?.generation, imu?.source, imu?.source === 'bus' ? imu.imu_bus || null : null,
+function imuContext(mode, imu) {
+  return JSON.stringify([mode, imu?.source, imu?.source === 'bus' ? imu.imu_bus || null : null,
     imu?.configured_imu_profile ?? null, imu?.metadata_error ?? null, imu?.profile_error ?? null,
     imu?.redo?.session_id || null, !!imu?.redo?.active]);
 }
@@ -856,7 +856,7 @@ function CoarseCard({ st, imu, link, live }) {
   const [busy, setBusy] = useState(false);
   const mode = st?.mode || imu?.mode;
   const redo = imu?.redo || {};
-  const context = imuContext(st, imu);
+  const context = imuContext(mode, imu);
   useLayoutEffect(() => { setOpened(false); setMsg(null); }, [context]);
   const open = link.status === 'open' && live !== false;
   const commissioning = mode === 'commissioning';
@@ -1035,6 +1035,60 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
 // imu.job = { kind: 'coarse'|'save'|'set_chip'|'detect', title, msg, tilt_deg?, target_deg?, hold?, failed?, done? }
 // 托着鸭子的那几步（摆正 ≤5°、低头 15–30°）要看倾角，所以 tilt_deg 放大写
 
+// ---------------- 导入 IMU 方向 ----------------
+// 已经有这只鸭子的方向文件时用，不用再站着校。页面只从文件里取 IMU 类型和四个数交给后端（文件里别的内容不上传）；
+// 后端记成「待写入的方向」，上手清单第 3 步「写进主程序」才生效。
+const IMPORT_MAX_BYTES = 256 * 1024;
+function mountFromFile(doc) {
+  if (!doc || typeof doc !== 'object') throw new Error('文件内容不是方向文件');
+  const records = Array.isArray(doc.records) ? doc.records.map(r => r?.imu) : [];
+  const found = [doc, doc.imu, doc.mount, ...records].filter(m => m && typeof m === 'object' && 'quat' in m);
+  if (!found.length) throw new Error('文件里没找到 IMU 方向');
+  if (found.length > 1) throw new Error(`文件里有 ${found.length} 份方向：请用只含一份方向的文件`);
+  const { source, quat } = found[0];
+  if (!['bus', 'bno08x', 'lsm6dsv16x'].includes(source)) throw new Error('文件里没写清是哪种 IMU 的方向');
+  if (!Array.isArray(quat) || quat.length !== 4 || !quat.every(Number.isFinite)) {
+    throw new Error('方向需要四个有限数');
+  }
+  if (Math.abs(Math.hypot(...quat) - 1) > 1e-3) throw new Error('文件里的方向不是单位四元数');
+  return { source, quat };
+}
+function ImportCard({ link, live }) {
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState(null);
+  const input = useRef(null);
+  const off = live === false || link.status !== 'open';
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setOut(null);
+    let mount;
+    try {
+      if (file.size > IMPORT_MAX_BYTES) throw new Error('文件太大：不像是方向文件');
+      let doc;
+      try { doc = JSON.parse(await file.text()); } catch { throw new Error('文件读不出来：不是 json'); }
+      mount = mountFromFile(doc);
+    } catch (err) { setOut({ ok: false, text: `没导入：${err.message}` }); return; }
+    setBusy(true);
+    const r = await link.cmd('imu.op', { op: 'import-mount', source: mount.source, quat: mount.quat }, 15000);
+    setBusy(false);
+    setOut(r.ok
+      ? { ok: true, text: `导入好了${r.data?.standard?.text ? `（${r.data.standard.text}）` : ''}，还没生效：去总览上手清单第 3 步点「写进主程序」。` }
+      : { ok: false, text: `没导入：${r.reason || r.error || '没说原因'}` });
+  };
+  return html`<section class="board imu-card imu-import">
+    <h3>导入 IMU 方向 <span class="sv-small">已经有方向文件时用，不用再站着校</span></h3>
+    <div class="imu-actions">
+      <button class="btn-light imu-import-btn" disabled=${busy || off} onClick=${() => input.current?.click()}>${busy ? '正在导入…' : '导入 IMU 方向…'}</button>
+      <input ref=${input} class="imu-import-file" type="file" accept=".json,application/json" hidden onChange=${pick} />
+      <span class="sv-small">文件里的方向要是这只鸭子、这种装法的；装法不一样，写进去站起来会往一边倒。</span>
+    </div>
+    ${out ? html`<p class=${out.ok ? 'sv-small imu-import-out' : 'sv-warn imu-import-out'} role="status">${out.text}
+      ${out.ok ? html` <a href="#/" onClick=${() => setTimeout(() => document.querySelector('[data-step="commit"]')?.scrollIntoView({ block: 'center' }), 300)}>去上手清单</a>` : null}</p>` : null}
+  </section>`;
+}
+
 function JobBanner({ job }) {
   if (!job) return null;
   const kind = job.failed ? 'bad' : 'warn';
@@ -1062,7 +1116,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
   const [muted, setMutedState] = useState(loadMute);
   const mutedRef = useRef(muted);
   const setMuted = (v) => { mutedRef.current = v; setMutedState(v); saveMute(v); };
-  const context = imuContext(st, imu);
+  const context = imuContext(st?.mode || imu?.mode, imu);
 
   useEffect(() => {
     W.current = freshWizard(); setRes(null); setMsg(null); redraw();
@@ -1142,6 +1196,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
         <${StanceCard} st=${st} imu=${imu} pd=${pd} link=${link} live=${live} />
         <${CollectCard} st=${st} imu=${imu} live=${live} W=${w} act=${act} muted=${muted} setMuted=${setMuted} />
         <${ResultCard} res=${w.phase === 'done' ? res || w.result : null} imu=${imu} link=${link} live=${live} onRedo=${onRedo} />
+        <${ImportCard} link=${link} live=${live} />
         <${ChipCard} imu=${imu} link=${link} live=${live} diagnosticElapsed=${diagnosticElapsed} />
       </div>
     </div>

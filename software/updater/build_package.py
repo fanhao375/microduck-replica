@@ -11,7 +11,8 @@ import tarfile
 import types
 from package import runtime_path, valid_version
 
-NATIVE_MEMBERS=frozenset('studio/deploy/native/'+name for name in ('robotd','manifest.json','padd','controller-manifest.json'))
+NATIVE_MEMBERS=frozenset('studio/deploy/native/'+name for name in ('robotd','manifest.json','padd','mediad','controller-manifest.json'))
+EXECUTABLES=('robotd','padd','mediad')
 
 def frozen_voice_contract(archive):
     """Read an explicit consumer declaration without importing the audio daemon."""
@@ -37,6 +38,10 @@ def frozen_voice_contract(archive):
             raise ValueError('voice mapping contract requires the frozen reader')
         return {'padd_mapping':1}
 
+def frozen_has(archive, name):
+    with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+        return any(item.name==name for item in source)
+
 def frozen_manifest_module(archive, filename):
     """Publisher metadata must come from the same frozen tree as the payload."""
     name='software/studio/deploy/'+filename
@@ -50,13 +55,30 @@ def frozen_manifest_module(archive, filename):
     exec(compile(data,name,'exec'),module.__dict__)
     return module
 
-def build(repo, ref, version, output, signing_key, public_key, minisign='minisign', changelog='', zstd='zstd', native_robotd=None, native_padd=None):
+def bounded_input(value, label):
+    path=Path(value)
+    if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=32*1024*1024:
+        raise ValueError(label+' input must be a bounded regular file')
+    return path.read_bytes()
+
+def build(repo, ref, version, output, signing_key, public_key, minisign='minisign', changelog='', zstd='zstd', native_robotd=None, native_padd=None, native_mediad=None):
     if not valid_version(version): raise ValueError('version must be SemVer')
     if native_padd is not None and native_robotd is None:
         raise ValueError('controller bundle requires an explicit matching robotd input')
+    if native_mediad is not None and native_padd is None:
+        raise ValueError('mediad is only published inside a controller bundle with explicit robotd and padd inputs')
     revision=subprocess.check_output(['git','-C',str(repo),'rev-parse','--verify',ref+'^{commit}'],text=True).strip()
     frozen=subprocess.check_output(['git','-C',str(repo),'archive','--format=tar',revision,'software/studio','software/duck-echo'])
     contracts=frozen_voice_contract(frozen)
+    # 冻结树里的原生程序审核身份只要还有一项是占位值，什么包都不打（包括只带软件的包）：
+    # 装到鸭子上的中控 / 小助手会拿这些常量去认程序，占位值不能进任何发布包。
+    pending=[]
+    for filename in ('native_update.py','controller_bundle.py'):
+        if not frozen_has(frozen,'software/studio/deploy/'+filename):continue
+        check=getattr(frozen_manifest_module(frozen,filename),'pending_pins',None)
+        if callable(check):pending+=check()
+    if pending:
+        raise ValueError('frozen release still has placeholder (待冻结) native identities, refusing to build any package: '+', '.join(pending))
     if native_padd is not None and contracts!={'padd_mapping':1}:
         raise ValueError('controller bundle requires the declared voice mapping contract')
     native_files={}
@@ -70,13 +92,20 @@ def build(repo, ref, version, output, signing_key, public_key, minisign='minisig
         native_files={'studio/deploy/native/robotd':data,
                       'studio/deploy/native/manifest.json':(json.dumps(native_manifest,sort_keys=True,indent=2)+'\n').encode()}
         if native_padd is not None:
-            path=Path(native_padd)
-            if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=32*1024*1024:
-                raise ValueError('padd input must be a bounded regular file')
-            padd=path.read_bytes()
+            padd=bounded_input(native_padd,'padd')
             bundle=frozen_manifest_module(frozen,'controller_bundle.py')
-            manifest=bundle.bundle_manifest(version,data,padd)
-            bundle.validate_bundle(data,padd,manifest,version)
+            # 冻结的配套驱动模块自己声明这一版带哪几件；声明了 mediad 就必须给，没声明就不许给。
+            # 身份（摘要、大小、待冻结占位）一律交给冻结模块的 validate_bundle 判断。
+            if 'mediad' in getattr(bundle,'MEMBERS',('robotd','padd')):
+                if native_mediad is None:raise ValueError('frozen controller bundle declares mediad: --native-mediad is required')
+                mediad=bounded_input(native_mediad,'mediad')
+                manifest=bundle.bundle_manifest(version,data,padd,mediad)
+                bundle.validate_bundle(data,padd,manifest,version,mediad)
+                native_files['studio/deploy/native/mediad']=mediad
+            else:
+                if native_mediad is not None:raise ValueError('frozen controller bundle does not declare mediad')
+                manifest=bundle.bundle_manifest(version,data,padd)
+                bundle.validate_bundle(data,padd,manifest,version)
             native_files.update({'studio/deploy/native/padd':padd,
                 'studio/deploy/native/controller-manifest.json':(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()})
     output=Path(output); output.mkdir(parents=True,exist_ok=True)
@@ -99,7 +128,7 @@ def build(repo, ref, version, output, signing_key, public_key, minisign='minisig
                 raise ValueError('frozen source does not contain the native updater')
             for name,data in native_files.items():
                 files[name]=hashlib.sha256(data).hexdigest()
-                info=tarfile.TarInfo(name);info.size=len(data);info.mode=0o755 if name.rsplit('/',1)[-1] in ('robotd','padd') else 0o644
+                info=tarfile.TarInfo(name);info.size=len(data);info.mode=0o755 if name.rsplit('/',1)[-1] in EXECUTABLES else 0o644
                 dest.addfile(info,io.BytesIO(data))
         metadata={'version':version,'source_revision':revision,'files':files}
         if contracts:metadata['contracts']=contracts
@@ -144,5 +173,6 @@ if __name__=='__main__':
     parser.add_argument('--minisign',default='minisign'); parser.add_argument('--zstd',default='zstd'); parser.add_argument('--changelog',default='')
     parser.add_argument('--native-robotd',help='Optional reviewed Qinmo AArch64 ELF; all identities are fixed and verified')
     parser.add_argument('--native-padd',help='Reviewed AArch64 padd companion; requires the matching explicit robotd input')
+    parser.add_argument('--native-mediad',help='Reviewed AArch64 mediad companion; required when the frozen controller bundle declares it')
     args=vars(parser.parse_args())
     print(build(**{key.replace('-','_'):value for key,value in args.items()}))

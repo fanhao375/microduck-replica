@@ -37,11 +37,12 @@ from . import helper as helper_api
 from .estop import STARTING_PHASES, relaxed, torque_off
 from .pad_combo import Refused
 from .motion_studio import MotionStudio, _digest
+from .pad_diaglog import PadDiagLog
 from .pad_mapping import MappingClient, MappingError, PadMapping
 from .pad_drive import (DRIVING, FAST_WORKERS, MAX_V, MAX_W, RELAX_CLEAR_DELAY_S, RELAX_GUARD_S,  # noqa: F401 —— MAX_V / MAX_W 给别处 import
                         DriveMixin, parse_speed_limits)
 from .rpc import LINE_LIMIT, RpcError, Timeout, Unreachable, parse_addr
-from .state import MAX_AGE
+from .state import MAX_AGE, control_features, project_bus
 from .state import posture as _posture
 
 SCAN_S, SCAN_MAX_S = 12, 30
@@ -418,6 +419,10 @@ class PadOps(DriveMixin):
         self._attach_said = None             # 旁路 attached 只在换了设备时记一行（审查 O16：滚出去 6 秒再滚回来就是一行）
         self._pad_config = robotd_toml       # padd 读 [netpad]、[pad_imu_head_control] 的文件：padd.service 的 --config（_refresh_files）
         self._drive_init(state_dir)
+        # 手柄断开 / 连不上时留现场（pad_diaglog.py）：只记录，不改手柄的任何行为
+        self.padlog = PadDiagLog(log, state_dir, helper=self.helper, clock=clock,
+                                 quiet=self._padlog_quiet, context=self._padlog_context,
+                                 robot_away=self._padlog_robot_away)
         self.motion_studio = MotionStudio(self)
         self.mapping = PadMapping(mapping_client, guard=self._mapping_guard, clock=clock)
         # move / sticks / keys / stop 走自己的小线程池，不跟 configd、蓝牙、一次性请求这些慢调用挤（审查二 一般 4）；
@@ -491,10 +496,10 @@ class PadOps(DriveMixin):
             return self.motion_studio.handle(args, conn, by)
         if op == "audio":
             values = {key:value for key,value in args.items() if key != "op"}
-            if not values or set(values)-{"listening","music"} or any(type(value) is not bool for value in values.values()):
-                raise Refused("语音只支持监听和音乐两个开关")
-            # Audio switches are also available on the voice/media page.
-            # Leaving the driving area must not grant driving access or block audio.
+            if (not values or set(values)-{"listening","music","echo","denoise"}
+                    or any(type(value) is not bool for key, value in values.items() if key != "denoise")
+                    or values.get("denoise", "off") not in ("off","low","moderate","high","very-high")):
+                raise Refused("语音只支持监听、音乐、复读三个开关和降噪档位")
             if conn is None or conn in self._gone:
                 raise Refused("页面连接已断开，请刷新后操作语音")
             if self.audio is None:
@@ -564,6 +569,10 @@ class PadOps(DriveMixin):
             return self._start(args, conn, by)
         if op == "key":
             return self._key_press(args, conn, by)
+        if op == "bind":
+            return self._bind_op(args, conn, by)
+        if op in ("laser_track", "autonomous"):
+            return self._mode_toggle_cmd(op, conn, by, target=args.get("on"))
         if op == "reboot":
             return self._reboot(args, conn, by)
         if op == "drive_mode":
@@ -600,6 +609,7 @@ class PadOps(DriveMixin):
             # robotd.py 本来就 5 秒问一次 pad.status：没人看手柄页时直接用它，不再自己问
             if isinstance(st, dict) and at is not None and (self._status_at is None or at > self._status_at):
                 self._status, self._status_at, self._status_error = st, at, None
+                self.padlog.observe(st)
             elif view.get("pad_status_error") and self._status_at is None:
                 self._status_error = view.get("pad_status_error")
             relax_new = self._relax_seen(view, self.clock())
@@ -732,6 +742,7 @@ class PadOps(DriveMixin):
 
     def close(self):
         self._closing = True
+        self.padlog.close()
         self.mapping.close()
         self._cancel.set()
         self._wake.set()
@@ -914,6 +925,7 @@ class PadOps(DriveMixin):
             if self._status_error is not None:
                 self.log.info("configd 的手柄状态恢复了", cat="手柄")
             self._status, self._status_at, self._status_error = r, self.clock(), None
+            self.padlog.observe(r)
         return r
 
     def _pad_in_status(self, mac):
@@ -922,6 +934,48 @@ class PadOps(DriveMixin):
             if isinstance(p, dict) and (p.get("mac") or "").upper() == (mac or "").upper():
                 return p
         return None
+
+    def _padlog_quiet(self):
+        """手柄断开时这些情况不抓现场（PadDiagLog 调；只读几个标志，不拿锁）。"""
+        if self._closing:
+            return "Studio 在关"
+        job = self._job
+        if job is not None and job[1].is_alive():
+            return "正在搜索 / 配对手柄"
+        t = self._configd_thread
+        if t is not None and t.is_alive():
+            return "configd 还在配对"
+        return None
+
+    def _padlog_robot_away(self):
+        """主程序本身不在时返回原因（PadDiagLog 调）：被舵机页接管、没在跑、正在启动、Studio 收不到它的回读。
+        这时 padd 够不着主程序、隔 5 秒退出一次是正常的。沿用 _robot_ok 的判断；主程序在、只是不在运动模式不算不在。"""
+        with self._lk:
+            ok, why = self._robot_ok(self.clock())
+            if ok is True:
+                return None
+            bus = (self._robot or {}).get("bus")
+            mode = bus.get("mode") if isinstance(bus, dict) else None
+            if why in ("调试模式：Select 不经过主程序", f"主程序在 {mode} 模式"):
+                return None
+            return why or "主程序不在"
+
+    def _padlog_context(self):
+        """存手柄现场时 Studio 这边知道的：主程序状态摘要、padd 旁路、配对向导在哪一步（只读内存）。"""
+        with self._lk:
+            r = self._robot or {}
+            bus = r.get("bus") if isinstance(r.get("bus"), dict) else {}
+            native = bus.get("native") if isinstance(bus.get("native"), dict) else {}
+            dev = self.live.device or {}
+            return {"robot": {"present": r.get("present"), "paused": r.get("paused"), "posture": r.get("posture"),
+                              "mode": bus.get("mode"), "phase": bus.get("phase"),
+                              "policy_enabled": bus.get("policy_enabled"),
+                              "torque_state_confirmed": native.get("torque_state_confirmed"), "build": bus.get("build"),
+                              "age_s": None if self._robot_at is None else round(self.clock() - self._robot_at, 1)},
+                    "padd_driver": (self._status or {}).get("driver") if isinstance(self._status, dict) else None,
+                    "tap": {"on": self._tap_on, "state": self.tap_state, "why": self.tap_why,
+                            "device": {k: dev.get(k) for k in ("name", "unique", "node")} if dev else None},
+                    "wizard": {"state": self.wiz.get("state"), "phase": self.wiz.get("phase"), "via": self.wiz.get("via")}}
 
     # ================= 看守线程：有人看、有任务、在测急停才活着 =================
 
@@ -1177,6 +1231,8 @@ class PadOps(DriveMixin):
                 self.wiz["elapsed_s"] = self.clock() - self.wiz["started"]
         lvl = "info" if code == "cancelled" else "warn"
         self.log.write(f"手柄配对没成功：{err['msg']}", cat="手柄", level=lvl, step=key, raw=raw, hint=err["fix"])
+        self.padlog.job_failed(code, mac=self.wiz.get("mac"), name=self.wiz.get("result_name"), step=key,
+                               msg=err["msg"], raw=raw)
 
     def _set_steps(self, jid, defs, keep=False):
         with self._lk:
@@ -1623,6 +1679,27 @@ class PadOps(DriveMixin):
             self._step(jid, "trust", "ok")
         # helper/configd 会把已绑定但 Connect 还忙的设备返回；补连有次数和时间上限，不删钥匙、不重开蓝牙。
         tries, retry_at = 0, self.clock() + self.w["reconnect_after"]
+        # padd 出错退出后 systemd 隔 5 秒重启它（Restart=always），这几秒 configd 报 restarting。
+        # 不是 active 时不马上判失败：在这一步自己的时限里等它回来，到时限还没回来才判 padd_down。
+        padd_wait = {"since": None, "drv": None}
+        resume = {"connect": "等它连上…", "padd": "等 padd 打开它…"}
+
+        def padd_away(stage, drv):
+            """drv 不是 active 返回 True（并把这一步的说明改成在等 padd）；回到 active 时把说明改回去。"""
+            if drv is None or drv == "active":
+                if padd_wait["since"] is not None:
+                    padd_wait["since"] = None
+                    self._step(jid, stage, "doing", resume.get(stage))
+                return False
+            if padd_wait["since"] is None:
+                padd_wait["since"] = self.clock()
+            padd_wait["drv"] = drv
+            self._step(jid, stage, "doing", "padd 正在重启，等它起来…" if drv == "restarting" else "padd 没在跑，等它起来…")
+            return True
+
+        def padd_down_raw():
+            waited = 0.0 if padd_wait["since"] is None else max(0.0, self.clock() - padd_wait["since"])
+            return f"padd 是 {padd_wait['drv']}（等了 {waited:.0f} 秒）"
 
         def reconnect(end):
             nonlocal tries, retry_at
@@ -1634,9 +1711,8 @@ class PadOps(DriveMixin):
                     self._fail(jid, "padd", "wrong_input")
                     return False
                 drv = (self._status or {}).get("driver") if isinstance(self._status, dict) else None
-                if drv is not None and drv != "active":
-                    self._fail(jid, "padd", "padd_down", f"padd 是 {drv}")
-                    return False
+                if padd_away(self.wiz.get("phase"), drv):
+                    return True              # padd 起来之前不补连；外层接着等，到这一步的时限再说
                 bus = (self._robot or {}).get("bus")
                 if self._posture() in DRIVING or (isinstance(bus, dict) and bus.get("policy_enabled") is True):
                     self._fail(jid, None, "driving")
@@ -1675,9 +1751,15 @@ class PadOps(DriveMixin):
                 self._fail(jid, "connect", "cancelled")
                 return
         if not connected:
+            if padd_wait["since"] is not None:
+                # 到时限时 padd 还没回来：等的期间没补连，照 padd 没在跑说（跟原来 padd 不在时判的一样）
+                self._fail(jid, "padd", "padd_down", f"{padd_down_raw()}；{name} {mac} 在 pad.status 里也还没连上")
+                return
             self._fail(jid, "connect", "not_connected", f"{name} {mac}：pad.status 里 {self.w['connect']:g} 秒都没连上",
                        retry={"op": "pair", "mac": mac} if mac else None)
             return
+        if padd_wait["since"] is not None:
+            self._step(jid, "connect", "doing", resume["connect"])     # 连上了：说明改回去，等 padd 挪到下一步
         self._step(jid, "connect", "ok")
         # padd：configd 说 padd active，旁路也看到它打开了一个手柄，才算认到
         self._step(jid, "padd", "doing", "等 padd 打开它…")
@@ -1692,9 +1774,12 @@ class PadOps(DriveMixin):
                 attached = self.tap_state == "attached"
                 matching = self._pair_input_matches(mac)
                 tap_dead = self.tap is None or self.tap_state in ("absent", "denied", "error")
-            if drv is not None and drv != "active":
-                self._fail(jid, "padd", "padd_down", f"padd 是 {drv}")
-                return
+            if padd_away("padd", drv):
+                # padd 不在：旁路这时看到的不作数，也不补连，只等它回来
+                if self._sleep(self.w["status_job"]):
+                    self._fail(jid, "padd", "cancelled")
+                    return
+                continue
             if attached:
                 if not matching:
                     self._fail(jid, "padd", "wrong_input")
@@ -1709,6 +1794,9 @@ class PadOps(DriveMixin):
                 self._fail(jid, "padd", "cancelled")
                 return
         else:
+            if padd_wait["since"] is not None:
+                self._fail(jid, "padd", "padd_down", padd_down_raw())
+                return
             # 最后一轮 connect / sleep 期间收到的真实 attached 也有效，不能被稍晚的计时器覆盖。
             with self._lk:
                 matching = self._pair_input_matches(mac)
@@ -1794,6 +1882,7 @@ class PadOps(DriveMixin):
             p = self._pad_in_status(mac) or {}
             if p.get("connected") and self._posture() in DRIVING:
                 raise Refused("这个手柄正连着、鸭子在走：忘掉它，鸭子会马上停下（我们改过的 padd 还会坐下）。先点「停下（站好）」再忘掉")
+        self.padlog.forgetting(mac)
         removed, via = None, None
         try:
             available = bool(self.helper.available())
@@ -2039,11 +2128,17 @@ def robot_view(rd, posture=None):
         return sample.value if age is not None and age <= MAX_AGE[key] else None
 
     pol, st, health = fresh(rd.policies, "policies"), fresh(rd.state, "state"), fresh(rd.health, "health")
+    if getattr(rd, "legacy_bus", None) is False:
+        bus = project_bus(None, st, pol)
+        bus_at = rd.state.at if bus is not None else None
+    else:
+        bus, bus_at = rd.bus.value, rd.bus.at
     if posture is None:
-        posture = _posture(rd.present, rd.bus.value, pol, st)
+        posture = _posture(rd.present, bus, pol, st)
     applied = ((st or {}).get("move") or {}).get("applied") if isinstance(st, dict) else None
     batt = ((health or {}).get("battery") or {}).get("percent") if isinstance(health, dict) else None
-    return {"present": rd.present, "bus": rd.bus.value, "bus_at": rd.bus.at, "posture": posture,
+    return {"present": rd.present, "control_features": control_features(rd),
+            "bus": bus, "bus_at": bus_at, "posture": posture,
             "state": st if isinstance(st, dict) else None, "state_at": rd.state.at,
             "policies_at": rd.policies.at,
             "policies": pol if isinstance(pol, dict) else None, "applied": applied, "battery_pct": batt,
@@ -2799,5 +2894,7 @@ def default_pad(log, configd_addr="unix:/run/configd.sock", robotd_addr="unix:/r
     bt = BluetoothCtl(prefix=bt_prefix) if shutil.which("bluetoothctl") else None
     from .audio_interaction import AudioClient
     return PadOps(log, configd=ConfigdPort(configd_addr), bt=bt, tap=PaddTap(tap_addr, log=log),
-                  robot=RobotPort(robotd_addr), state_dir=state_dir, audio=AudioClient(),
+                  robot=RobotPort(robotd_addr), state_dir=state_dir,
+                  audio=AudioClient(echo_path=os.path.join(state_dir, "voice-echo.json") if state_dir else None,
+                                    denoise_path=os.path.join(state_dir, "voice-denoise.json") if state_dir else None),
                   mapping_client=MappingClient())

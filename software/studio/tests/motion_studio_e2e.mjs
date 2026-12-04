@@ -208,6 +208,18 @@ try {
   }
   await fakeSet({posture:'holding'}); await sleep(1300); await fakeSet({posture:'policy'});
   await js(`document.querySelector('#audio-interaction').scrollIntoView({block:'center'})`);
+  // 「复读」开关，开了按钮和说明都跟着变，再关回去
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：关' && !document.querySelector('[data-audio="echo"]').disabled`, 'echo switch offered');
+  await click('[data-audio="echo"]');
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：开' && /复读开着/.test(document.querySelector('#audio-interaction').innerText)`, 'echo on');
+  await shot('echo-on');
+  await click('[data-audio="echo"]');
+  await wait(`document.querySelector('[data-audio="echo"]')?.innerText==='复读：关'`, 'echo off');
+  // 「降噪」下拉框，换档后页面跟着语音服务确认的档位走
+  await wait(`document.querySelector('[data-audio="denoise"]')?.value==='high' && !document.querySelector('[data-audio="denoise"]').disabled`, 'denoise offered');
+  await js(`(() => { const s = document.querySelector('[data-audio="denoise"]'); s.value = 'moderate'; s.dispatchEvent(new Event('change', {bubbles: true})); })()`);
+  await wait(`document.querySelector('[data-audio="denoise"]')?.value==='moderate' && !document.querySelector('[data-audio="denoise"]').disabled`, 'denoise changed');
+  await shot('denoise');
   const musicBegin = records().length;
   await click('[data-motion-kind="music"]'); await state('idle_motion');
   await wait(`document.querySelector('#motion-studio .motion-state')?.innerText==='等待稳定节拍'`, 'explicit waiting state before rhythm evidence');
