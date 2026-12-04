@@ -12,6 +12,7 @@ BLUETOOTH_CONFIG = Path('/etc/microduck/bluetooth-microphone.json')
 BLUETOOTH_PCM = 'microduck_bt_microphone'
 BOOT_NOTICE = '蓝牙耳机未连接，已改用板载麦克风；耳机连回后，下次开启监听会自动换回'
 DROPPED_NOTICE = '蓝牙耳机已断开，已改用板载麦克风继续收音；耳机连回后，下次开启监听会自动换回'
+MISSING_NOTICE = '蓝牙耳机没有连上（可能在充电仓里），已改用板载麦克风；耳机连回后，下次开启监听会自动换回'
 
 
 def bluetooth_ready(path=BLUETOOTH_CONFIG):
@@ -103,14 +104,27 @@ class InputRoutes:
         return self
 
     def resume_bluetooth(self):
-        """Return self after switching back to the headset, else None. Only probes while falling back."""
-        if not self.fallback:
+        """开始监听 / 自测前核对一次输入；路线变了回 self，没变回 None。
+
+        - 临时用着板载（耳机之前不在）：耳机回来了就换回耳机
+        - 选的是耳机、也没在临时用板载：耳机不在（放进充电仓、断开了）就立刻改用板载，
+          不再先对一个不存在的耳机录 3 次、每次等 5 秒才放弃
+        - 选的是模拟输入：什么都不查
+        """
+        if self.fallback:
+            try:
+                self.select('bluetooth')
+            except Exception:
+                return None
+            return self
+        if self.source != 'bluetooth':
             return None
         try:
-            self.select('bluetooth')
+            self.ready()
         except Exception:
-            return None
-        return self
+            self.fall_back(MISSING_NOTICE)
+            return self
+        return None
 
     def speech_threshold(self, default):
         # The near-mouth HFP signal has a much lower floor than the HAT analog
