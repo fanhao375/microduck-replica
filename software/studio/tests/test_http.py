@@ -761,8 +761,13 @@ class PadHttpTest(HttpTest):
     async def music_client(self):
         self.fake.set_posture("policy")
         class Audio:
+            listening = music = False
+            def set(self, **values):
+                for key,value in values.items():
+                    setattr(self,key,value)
+                return self.snapshot()
             def snapshot(self):
-                return {"available": True, "listening": True, "music": True,
+                return {"available": True, "listening": self.listening, "music": self.music,
                         "rhythm": {"bpm": 120., "confidence": .9, "feel": "lively",
                                    "last_beat": time.monotonic(), "age": .01}}
             def close(self):
@@ -775,7 +780,7 @@ class PadHttpTest(HttpTest):
         await c.send({"t": "hb", "visible": True, "route": "/pad", "pad_visible": True})
         await c.send({"t": "cmd", "id": "open", "name": "pad.op", "args": {"op": "drive", "open": True}})
         await c.pump(until=lambda: any(m.get("motion_studio", {}).get("idle_available", {}).get("ok")
-                                     for m in c.msgs) and self.rd.state.at is not None, timeout=4.)
+                                     for m in c.msgs) and self.pad.motion_studio._music_ready_why(time.monotonic(), check_source=False) is None, timeout=4.)
         await c.send({"t": "cmd", "id": "music", "name": "pad.op", "args": {"op": "motion", "action": "idle_start", "kind": "music"}})
         await c.pump(until=lambda: any(m.get("id") == "music" for m in c.msgs), timeout=3.)
         result = next(m for m in c.msgs if m.get("id") == "music")

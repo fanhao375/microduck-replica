@@ -2,6 +2,7 @@
 import copy
 import json
 import math
+import random
 import socket
 import threading
 import time
@@ -148,11 +149,47 @@ class AudioClient:
 
 class MusicRhythm:
     """Same generator interface as Lively; the caller owns motion arbitration."""
-    def __init__(self, snapshot):
+    def __init__(self, snapshot, rng=None, linear_limit=.15, angular_limit=.5):
         self.snapshot = snapshot
+        self.rng = rng or random.Random()
+        # Keep constructor compatibility; body motion is disabled in music mode.
+        self.sound_tag = None
+        self.sound_count = 0
+        self.sound_fast = None
+        self.sound_last_emit = None
+        self.sound_ready_at = 0.
+        self.sound_beat = None
+        self.sound_divisor = 1
+        self.mouth_started = None
+        self.mouth_duration = 0.
         self.moving = False
         self.source_active = False
         self.started = None
+        self.last_time = None
+        self.beats = 0.
+        self.phrase_start = self.phrase_end = 0.
+        self.head_kind = self.body_kind = self.mouth_kind = None
+
+    def _choose_phrase(self, bpm, now):
+        # Independent choices permit head-only, body-only and mixed phrases.
+        def choose(options, previous):
+            return self.rng.choice([v for v in options if v != previous])
+        self.head_kind = choose(('nod', 'shake', 'tilt', 'circle', 'still'), self.head_kind)
+        self.body_kind = 'still'
+        self.mouth_kind = 'sound'
+        self.variant = self.rng.choice((1, 2))
+        self.sign = self.rng.choice((-1, 1))
+        # One full head cycle per effective beat; cap at 3 Hz, using powers of 2.
+        # This is command timing, not measured footfall control by the policy.
+        self.divisor = 1
+        while bpm / 60 / self.divisor > 3.:
+            self.divisor *= 2
+        self.phrase_start = math.floor(self.beats)
+        period = 60*self.divisor/bpm
+        self.half_duration = math.ceil((2.5 if self.variant == 1 else 3.)/period)*period
+        self.body_start = now
+        self.body_end = now+2*self.half_duration
+        self.phrase_end = self.beats+2*self.half_duration*bpm/60
 
     def sample(self, now, head_limit, mouth_percent):
         state = self.snapshot()
@@ -167,21 +204,102 @@ class MusicRhythm:
                  and type(rhythm.get('confidence')) in (int,float) and .55 <= rhythm['confidence'] <= 1)
         if not valid:
             self.started = None
+            self.mouth_started = None
+            self.last_time = None
+            self.sound_beat = None
+            self.sound_last_emit = None
+            self.sound_count = 0
+            self.sound_fast = None
             if self.moving:
                 self.moving = False
-                return [('robot.head',dict(HEAD_ZERO)),('robot.pose',{'active':False})]
+                return [('robot.head',dict(HEAD_ZERO)),
+                        ('robot.mouth', {'open':0.})]
             return []
         if self.started is None:
             self.started = now
+            self.beats = (now-beat)*bpm/60
+            self._choose_phrase(bpm, now)
+        elif self.last_time is not None:
+            # Unwrapped clock: last_beat advances every beat, so using it directly
+            # would reset a half-time or multi-beat movement before it finishes.
+            self.beats += max(0., now-self.last_time)*bpm/60
+            # Gently track detector phase without jumping at each new last_beat.
+            error = ((now-beat)*bpm/60-self.beats+.5) % 1-.5
+            self.beats += max(-.02, min(.02, error))
+        self.last_time = now
+        if now >= self.body_end:
+            self._choose_phrase(bpm, now)
         self.moving = True
         fade = min(1.,max(0.,now-self.started))
-        amount = {'lively':1.,'mellow':.55,'sway':.75}.get(rhythm.get('feel'),.5)*fade
-        phase = 2*math.pi*(now-beat)*bpm/60
+        local = (self.beats-self.phrase_start)/self.divisor
+        length = (self.phrase_end-self.phrase_start)/self.divisor
+        # Fade through neutral at phrase boundaries, including mouth and velocity.
+        envelope = math.sin(math.pi*min(1., local/length))**2
+        amount = {'lively':1.,'mellow':.55,'sway':.75}.get(rhythm.get('feel'),.5)*fade*envelope
+        phase = 2*math.pi*local
         sway, nod = math.sin(phase), math.cos(phase)
-        limit = min(.18,max(0.,head_limit))
-        head = {'neck_pitch':.06*amount*nod,'head_pitch':-.08*amount*nod,
-                'head_yaw':limit*amount*sway,'head_roll':.06*amount*sway}
-        head = {key:max(-limit,min(limit,value)) for key,value in head.items()}
-        return [('robot.head',head),
-                ('robot.pose',{'active':True,'roll':.025*amount*sway,
-                               'pitch':.018*amount*nod,'z':.0015*amount*nod})]
+        limit = min(.32,max(0.,head_limit))
+        heads = {'nod': (.12*nod, -.16*nod, 0., .04*sway),
+                 'shake': (0., .06*nod, .32*sway, .06*sway),
+                 'tilt': (.04*nod, 0., .14*sway, .18*sway),
+                 'circle': (.08*nod, -.12*nod, .24*sway, .12*nod),
+                 'still': (0., 0., 0., 0.)}
+        gain = amount*(1. if self.variant == 1 else .7)
+        head = {key:max(-limit,min(limit,value*gain*self.sign))
+                for key,value in zip(HEAD_ZERO, heads[self.head_kind])}
+        sounds = self._sound(now, bpm)
+        mouth = self._mouth(now, mouth_percent)
+        # Queue mouth and sound in the same sample; no random silent-mouth phrase.
+        return [('robot.head',head), ('robot.mouth',{'open':mouth})]+sounds
+
+    def _mouth(self, now, mouth_percent):
+        if self.mouth_started is None:
+            return 0.
+        t = now-self.mouth_started
+        if t < 0 or t >= self.mouth_duration:
+            return 0.
+        attack = min(1., t/.06)
+        attack = .25+.75*attack*attack*(3-2*attack)
+        release = min(1., (self.mouth_duration-t)/min(.15,self.mouth_duration*.35))
+        release = release*release*(3-2*release)
+        # Gentle articulation during long calls, closing fully between calls.
+        articulation = .9+.1*math.cos(4*math.pi*t/self.mouth_duration)
+        return min(.8,max(0.,mouth_percent/100))*attack*release*articulation
+
+    def _sound(self, now, bpm):
+        durations = {'chirp':.32, 'greet':.87, 'inquire':.61,
+                     'coo':1.28, 'alarm':.30, 'peck':.24}
+        beat = math.floor(self.beats+1e-8)
+        previous = self.sound_beat
+        self.sound_beat = beat
+        fast = bpm > 150.
+        if self.sound_fast != fast:
+            self.sound_fast = fast
+            self.sound_count = 0
+            self.sound_divisor = self.rng.choice((2,4)) if fast else 1
+        # No startup call, late-beat replay, or catch-up burst.
+        if (previous is None or beat <= previous
+                or (self.beats-beat)*60/bpm > .12 or now < self.sound_ready_at
+                or (self.sound_last_emit is not None
+                    and beat-self.sound_last_emit < self.sound_divisor)):
+            return []
+        quota = 2 if fast else 4
+        if self.sound_count >= quota:
+            self.sound_count = 0
+        eligible = [tag for tag,duration in durations.items()
+                    if duration+.06 <= self.sound_divisor*60/bpm]
+        if self.sound_count == 0 or self.sound_tag not in eligible:
+            # Short calls at full rate; longer calls only when they fit the interval.
+            choices = [tag for tag in eligible if tag != self.sound_tag]
+            self.sound_tag = self.rng.choice(choices or eligible)
+            self.sound_count = 0
+        self.mouth_started = now
+        self.mouth_duration = durations[self.sound_tag]
+        self.sound_ready_at = now+durations[self.sound_tag]+.06
+        self.sound_last_emit = beat
+        self.sound_count += 1
+        if self.sound_count == quota:
+            self.sound_divisor = self.rng.choice((2,4)) if fast else 1
+            if fast and self.sound_divisor*60/bpm < durations[self.sound_tag]+.06:
+                self.sound_divisor = 4
+        return [('robot.sound', {'tag':self.sound_tag})]

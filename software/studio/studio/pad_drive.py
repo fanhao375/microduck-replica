@@ -1274,7 +1274,7 @@ class DriveMixin:
     # ================= 后台线程：按住的键、看门狗、清理（25 Hz，没事做就睡） =================
 
     def _tick_work(self):
-        return bool(self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
+        return bool(self.motion_studio._music_audio_owned or self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
                     or (self._latch["head"] or {}).get("nonzero") or (self._latch["body"] or {}).get("nonzero"))
 
     def _tick_loop(self):

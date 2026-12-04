@@ -208,9 +208,6 @@ try {
   }
   await fakeSet({posture:'holding'}); await sleep(1300); await fakeSet({posture:'policy'});
   await js(`document.querySelector('#audio-interaction').scrollIntoView({block:'center'})`);
-  await wait(`document.querySelector('[data-audio="music"]') && !document.querySelector('[data-audio="music"]').disabled`, 'audio control ready');
-  await click('[data-audio="music"]');
-  await wait(`document.querySelector('[data-audio-listening="true"]') && document.querySelector('[data-audio-rhythm]')?.innerText==='等待清晰节拍'`, 'microphone waiting for its first stable beat');
   const musicBegin = records().length;
   await click('[data-motion-kind="music"]'); await state('idle_motion');
   await wait(`document.querySelector('#motion-studio .motion-state')?.innerText==='等待稳定节拍'`, 'explicit waiting state before rhythm evidence');
@@ -223,7 +220,7 @@ try {
   const musicFrames = records().slice(musicBegin);
   report.music_head_frames = musicFrames.filter(nonzeroHead).length;
   report.music_body_frames = musicFrames.filter(r=>r.method==='robot.pose' && r.params.active && Math.abs(r.params.roll||0)>.001).length;
-  assert(report.music_head_frames>2 && report.music_body_frames>2,'music drives small head/body intents');
+  assert(report.music_head_frames>2 && report.music_body_frames===0,'music drives head without body intents');
   assert(!musicFrames.some(r=>['robot.init','robot.enable'].includes(r.method)),'music never powers or starts policy');
   // The server owns a confirmed standalone music session. Losing focus must
   // not require browser action heartbeats to keep it running.
@@ -253,7 +250,8 @@ try {
   await wait(`window.__pad?.active`, 'foreground control restored after background music');
   report.music_background_returned = await js(`document.querySelector('#motion-studio .motion-state')?.innerText==='随乐律动中'`);
   assert(report.music_background_returned,'return shows the current server music session');
-  await click('[data-audio="listening"]'); await state('idle'); await sleep(250);
+  await click('[data-motion="idle_stop"]'); await state('idle');
+  await wait(`document.querySelector('[data-audio-listening="false"]')`, 'stopping music closes capture'); await sleep(250);
   const musicOff = records().length; await sleep(550);
   report.music_off_stopped = !records().slice(musicOff).some(movingIntent);
   assert(report.music_off_stopped,'microphone off stops subsequent music movement');
@@ -268,7 +266,6 @@ try {
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await js(`document.querySelector('#motion-studio').scrollIntoView({block:'center'})`);
   await wait(`window.__pad?.active`, 'active area before disconnect test');
-  await click('[data-audio="music"]');
   await click('[data-motion-kind="music"]'); await state('idle_motion');
   await wait(`document.querySelector('#motion-studio .motion-state')?.innerText==='随乐律动中'`, 'music restarted for real disconnect check');
   await sleep(300);

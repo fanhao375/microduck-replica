@@ -115,6 +115,8 @@ class MotionStudio:
         self._skill_fence = 0
         self._request_local = threading.local()
         self.posture = PostureTracker()
+        self._music_audio_owned = False
+        self._audio_retry_at = 0.
 
     def background_music(self, conn=None):
         """Only standalone music owns a server-managed, socket-bound lifetime."""
@@ -127,11 +129,11 @@ class MotionStudio:
     def _heartbeat_expired(self, s, now):
         return not self.background_music() and now - s["heartbeat"] > HEARTBEAT_S
 
-    def _music_ready_why(self, now):
+    def _music_ready_why(self, now, check_source=True):
         p = self.pad
         audio = getattr(p, "audio", None)
         source = audio.snapshot() if audio is not None else {}
-        if (source.get("available") is not True or source.get("listening") is not True
+        if check_source and (source.get("available") is not True or source.get("listening") is not True
                 or source.get("music") is not True or source.get("error")):
             return "监听、音乐模式或语音服务已关闭；重新开启后请再点「随乐律动」"
         try:
@@ -315,7 +317,55 @@ class MotionStudio:
                 yield
             finally:
                 # Callers have left their state-lock context before this runs.
-                self._flush_outputs()
+                try:
+                    self._flush_outputs()
+                finally:
+                    self._release_music_audio()
+
+    def _release_music_audio(self):
+        # Called under the send lock, never under the state lock. Stop output first.
+        with self.pad._lk:
+            s = self.session
+            active = bool(s and s.get("lively") and s.get("idle_kind") == "music" and not s.get("invalid"))
+            if not self._music_audio_owned or active or self.pad.clock() < self._audio_retry_at:
+                return
+        try:
+            self.pad.audio.set(listening=False, music=False)
+        except (OSError, ValueError, TypeError):
+            self._audio_retry_at = self.pad.clock()+1.
+            self.error = "律动已停止，但监听关闭失败，正在重试"
+            self.pad._tick_evt.set()
+        else:
+            self._music_audio_owned = False
+            self._audio_retry_at = 0.
+
+    def _start_music_audio(self, conn, entry_session, entry_epoch, supplied_token):
+        # Validate before enabling capture, then recheck all gates in handle after I/O.
+        with self.pad._lk:
+            if self.session is not entry_session or self.epoch != entry_epoch:
+                return False
+            if supplied_token is not None and (not self.session or self.session["id"] != supplied_token):
+                return False
+            self._own(conn)
+            if self.draft or self._storage_busy:
+                raise Refused("先处理草稿或等待保存结束")
+            s = self.session
+            if s and (self.state != "recording" or s.get("lively") or s.get("invalid")):
+                raise Refused("已有动作会话：先停止")
+            why = self.ready_why(conn, self.pad.clock(), starting=True)
+            if not s:
+                why = why or self._music_ready_why(self.pad.clock(), check_source=False)
+            if why:
+                raise Refused(why)
+            if self.pad.audio is None:
+                raise Refused("语音服务尚未配置")
+            self._music_audio_owned = True
+            self._audio_retry_at = 0.
+        try:
+            self.pad.audio.set(listening=True, music=True)
+        except (OSError, ValueError, TypeError):
+            raise Refused("自动开启监听和音乐分析失败，请检查 duck-echo") from None
+        return True
 
     def _flush_outputs(self):
         outputs, self._outputs = self._outputs, []
@@ -620,6 +670,11 @@ class MotionStudio:
                     self._refresh_request()
                     return
                 self._own(conn)
+                if (s.get("idle_kind") == "music" and s.get("lively") and not s.get("invalid")
+                        and self.state in ("idle_motion", "recording")) and (op == "move" or
+                        (op in ("sticks", "stop") and self.pad._mode_of(conn) == "drive"
+                         and args.get("mode", "drive") == "drive")):
+                    return
                 if self._storage_busy:
                     raise Refused("正在保存或整理动作文件，等它完成")
                 if self.state == "record_paused":
@@ -649,11 +704,6 @@ class MotionStudio:
         if action == "idle_start":
             if idle_kind not in ("lively", "music"):
                 raise Refused("律动类型只能选择灵动或音乐")
-            if idle_kind == "music":
-                audio = getattr(self.pad, "audio", None)
-                status = audio.snapshot() if audio is not None else {}
-                if not status.get("available") or not status.get("listening") or not status.get("music"):
-                    raise Refused("先在语音面板开启「听音乐」，等待服务连接")
         supplied_token = args.get("session_id")
         with self.pad._lk:
             entry_session, entry_epoch = self.session, self.epoch
@@ -696,6 +746,9 @@ class MotionStudio:
                 if args.get("loops", 1) > 1 and postures and postures[-1] != "stand":
                     raise Refused("多次循环需要最后录回站姿；请补录站起后再循环")
         with self._ordered():
+            if action == "idle_start" and idle_kind == "music":
+                if not self._start_music_audio(conn, entry_session, entry_epoch, supplied_token):
+                    return {"dropped": "动作会话已经改变"}
             with self.pad._lk:
                 # Starts/resumes can hash large models without locks. Their target must
                 # remain the exact session/epoch that existed when the request arrived.
@@ -743,7 +796,7 @@ class MotionStudio:
                             # Starting a producer is a new request generation even
                             # when the recording keeps its public session token.
                             self._boundary(record=True)
-                            s["lively"] = MusicRhythm(self.pad.audio.snapshot) if idle_kind == "music" else Lively()
+                            s["lively"] = MusicRhythm(self.pad.audio.snapshot, linear_limit=self.pad._limits["v"], angular_limit=self.pad._limits["w"]) if idle_kind == "music" else Lively()
                             s["idle_kind"] = idle_kind
                         return {"session_id": s["id"]}
                     self._boundary(conn=conn)
@@ -753,7 +806,7 @@ class MotionStudio:
                         self.state = "recording"
                     elif action == "idle_start":
                         self.state = "idle_motion"
-                        s["lively"] = MusicRhythm(self.pad.audio.snapshot) if idle_kind == "music" else Lively()
+                        s["lively"] = MusicRhythm(self.pad.audio.snapshot, linear_limit=self.pad._limits["v"], angular_limit=self.pad._limits["w"]) if idle_kind == "music" else Lively()
                         s["idle_kind"] = idle_kind
                     else:
                         self.state = "playing"
