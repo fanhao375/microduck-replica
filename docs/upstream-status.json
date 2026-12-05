@@ -94061,27 +94061,28 @@
           "url": "https://github.com/pollen-robotics/microduck/pull/370",
           "state": "open",
           "merged": false,
-          "classification": "newly tracked existing PR with substantive latest-source update, not a newly created PR and not a navette PR",
-          "head_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
-          "head_tree_sha": "8899a3472a627460a8f10e6257a5c2b91272c537",
-          "base_sha": "8174c33b24f7a9a1c71cb2e19fe8a0db850557fb",
+          "classification": "Existing open community PR updated by merging already-recorded upstream main; no new stop implementation and no accepted merge",
+          "head_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+          "head_tree_sha": "17118b0bd6c2a73d450a8fe05cda4f28a472960e",
+          "base_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
           "api_version": 72,
           "model_api": 3,
           "created_at_utc": "2026-10-06T14:37:56Z",
           "created_at_jst": "2026-10-06T23:37:56+09:00",
-          "latest_source_committed_at_utc": "2026-12-03T22:31:29Z",
-          "latest_source_committed_at_jst": "2026-12-04T07:31:29+09:00",
-          "updated_at_utc": "2026-12-03T22:32:54Z",
-          "updated_at_jst": "2026-12-04T07:32:54+09:00",
-          "fixed_source_url": "https://github.com/rbeauchamp/microduck/commit/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+          "latest_source_committed_at_utc": "2026-12-05T04:13:40Z",
+          "latest_source_committed_at_jst": "2026-12-05T13:13:40+09:00",
+          "updated_at_utc": "2026-12-05T04:13:42Z",
+          "updated_at_jst": "2026-12-05T13:13:42+09:00",
+          "fixed_source_url": "https://github.com/rbeauchamp/microduck/commit/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
           "baseline_dedup": "Full baseline JSON (including199 pending PRs,9 related records, review_history and nested source histories) has0 occurrences of exact PR370 URL, SmoothedTwist,0e8f69,837cfe1,d63e345,rbeauchamp or current title. Thus newly tracked now; older October comments/approval remain historical evidence only.",
-          "relationship_to_navette": "Independent. navette eight-commit ancestry is based on formal65d691 and contains no PR370 implementation; PR370 head has merged currentmain8174c33, and modifies robotd control-loop stopping only.",
-          "latest_change": "0e8f69 merges upstream8174c33 into the October837cfe1 fix, resolves robotd/main conflicts, delegates SmoothedTwist per-axis smoothing to ramp with policy_cfg.twist_accel anddt, preserves idle_head.after and policy_mouth; extends3 unit tests to acceleration-limited ramps as well as EMA.",
+          "relationship_to_navette": "Independent pending robotd stop-filter PR. It now contains main600d DVT changes; current Navette1973/a360 and autod1977/8142 do not include this PR370 fix. PR370 does not fix separateautod666 early-return dropping the zero command.",
+          "latest_change": "0a4f340 merges already-recorded upstream main600d123 (DVT model/parallel ToF geometry, PR662) into previous0e8. Parent pair0e8+600d verified. Old-to-new4commits/11files/+4922-3970 includes known main commits, not4 new stop fixes. Four-file PR remains+153-18 versus main600d; stop implementation and3 source tests byte-unchanged. robotd/main differs from0e8 only inherited asset alpha->dvt; the other3 PR files are byte-identical.",
           "diff": {
-            "commits": 2,
+            "commits": 3,
             "files": 4,
             "additions": 153,
             "deletions": 18,
+            "merge_base": "600d1236da80cde78352cdf07cb6efb3da3f2020",
             "files_read": [
               "deploy/robotd.toml",
               "docs/design/robotd-design.md",
@@ -94094,21 +94095,12 @@
             "tracker_tests_executed": false,
             "source_tests": "3 SmoothedTwist tests read: expected ramp completion including accel-limited case; inclusive per-component budget andNaN/Inf rejection; reversal/underflow/nonzero target staysActive. No ONNXfixture or ignored end-to-end fixture remains.",
             "author_latest_claim": "At0e8 onmacOS excluding Linux-only configd/nfc: fmt, clippy, cargo test andRust1.94.1 check reported pass. These are author-reported local checks, not tracker reruns or hardware acceptance.",
-            "latest_ci_run": {
-              "id": 47218387397,
-              "url": "https://github.com/pollen-robotics/microduck/actions/runs/47218387397",
-              "head_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
-              "event": "pull_request",
-              "status": "completed",
-              "conclusion": "action_required",
-              "created_at_utc": "2026-12-03T22:32:13Z",
-              "updated_at_utc": "2026-12-03T22:32:13Z",
-              "scope": "CI approval required; no executed exact-head CI pass claimed. No waiting performed."
-            },
+            "latest_ci_run": null,
             "current_head_check_runs": 0,
             "current_head_status": {
               "state": "pending",
-              "contexts": 0
+              "contexts": 0,
+              "scope": "Zero entries; not evidence of a running or failed test."
             },
             "historical_only": [
               "Maintainer comment6034748037 at2026-10-07T09:09:50Z reported missingtwist_ema compile error atd63e345 and requested scope reduction; not a new failure at0e8.",
@@ -94120,55 +94112,80 @@
               "created_at_utc": "2026-12-03T22:32:54Z",
               "scope": "Author describes upstream merge/ramp adaptation and local macOS claims; asks for CI approval and merge."
             },
-            "hardware": "No robot/hardware tests established for latest head;1e-6 explicitly not a physical safety limit."
+            "hardware": "No robot/hardware tests established for latest head;1e-6 explicitly not a physical safety limit.",
+            "previous_source_ci_run": {
+              "id": 47218387397,
+              "url": "https://github.com/pollen-robotics/microduck/actions/runs/47218387397",
+              "head_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+              "event": "pull_request",
+              "status": "completed",
+              "conclusion": "action_required",
+              "created_at_utc": "2026-12-03T22:32:13Z",
+              "updated_at_utc": "2026-12-03T22:32:13Z",
+              "scope": "CI approval required; no executed exact-head CI pass claimed. No waiting performed."
+            },
+            "current_head_workflow_runs": 0,
+            "synthetic_merge_observation": {
+              "sha": "a145570af3158d5a88f67d60fba93b5710652582",
+              "root_tree_sha": "17118b0bd6c2a73d450a8fe05cda4f28a472960e",
+              "root_tree_equals_head": true,
+              "check_runs": 0,
+              "workflow_runs": 0,
+              "scope": "GitHub generated merge object only; not an accepted main merge or CI pass."
+            },
+            "author_latest_claim_source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+            "source_tests_unchanged_since_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+            "current_source_scope": "Author body still explicitly names0e8 macOS checks. New0a4 contains same3 tests but has no observed exact-head or synthetic check/workflow entries at audit time. Oct7 approved review5440635219 targets837cfe1 only. No old action_required or compile failure assigned to0a4."
           },
           "impact": {
             "HD1910": {
-              "priority": "medium pending integration",
-              "change": "No HD1910 actuator/ABI change; command-state timing could affect maintenance restart permission after stop.",
-              "limit": "No exactsource physical acceptance."
+              "priority": "medium for tracking; high before any future physical adoption",
+              "change": "Stop patch unchanged; fork sync inherits main600d DVT geometry and asset selection. No HD1910 driver/HOME/limits/dynamics adaptation or acceptance is established."
             },
             "camera": {
-              "priority": "low",
-              "change": "No camera source change."
+              "priority": "medium before geometry adoption",
+              "change": "Inherits already-recorded main662 DVT head/camera geometry. No new camera algorithm or calibration validation from this fork merge."
             },
             "ToF": {
-              "priority": "low",
-              "change": "No ToF source change."
+              "priority": "medium before geometry adoption",
+              "change": "Inherits already-recorded parallel-ToF geometry; no new sampling, threshold, global fall protection or hardware validation."
             },
             "model_management": {
-              "priority": "low",
-              "change": "No new weight/layout/model contract; API72/MODEL3 inherited from main. safeToRestart update-gate responsiveness is adjacent operational effect."
+              "priority": "medium before adoption",
+              "change": "API72/MODEL_API3 unchanged numerically; inherited asset alpha->dvt and physical-frame semantics still matter. No new weights or local model replacement; stop-state safeToRestart effect remains pending."
             },
             "training": {
               "priority": "low",
-              "change": "No training/export change."
+              "change": "No new training/export/weight source; known DVT data is inherited from main662."
             },
             "motion": {
-              "priority": "medium-high control-loop review",
+              "priority": "medium-high before integration",
               "change": "Explicit exactzero terminal twist state; preserves accel ramp; moving and idle-head still sharestate.",
-              "limit": "Unmerged, local claims only, CIaction_required, physical stop unverified."
+              "limit": "Same unmerged zero-target filter; no exact0a4 CI or physical stopping bound. Requires daemon receiving zero target and cannot repair autod666 sending its previous nonzero command."
             },
             "sound": {
               "priority": "low",
-              "change": "No sound change; current policy_mouth preserved by merge, not new sound capability."
+              "change": "No new sound change; existing policy_mouth preservation is unchanged."
             }
           },
           "sources": [
-            "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L2103",
-            "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L3982",
-            "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L12038",
+            "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/deploy/robotd.toml",
+            "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/docs/design/robotd-design.md",
+            "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/robotd-params/src/lib.rs",
+            "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/robotd/src/main.rs",
+            "https://github.com/rbeauchamp/microduck/compare/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7...0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+            "https://github.com/pollen-robotics/microduck/pull/370#pullrequestreview-5440635219",
             "https://github.com/pollen-robotics/microduck/pull/370#issuecomment-7394357450"
           ],
           "repository": "pollen-robotics/microduck",
           "author": "rbeauchamp",
           "created_at": "2026-10-06T14:37:56Z",
-          "updated_at": "2026-12-03T22:32:54Z",
+          "updated_at": "2026-12-05T04:13:42Z",
           "merged_at": null,
           "closed_at": null,
           "base_branch": "main",
           "draft": false,
-          "merge_commit_sha": "48ca409608e0949a4e40237bb97573df2bf07f40",
+          "merge_commit_sha": "a145570af3158d5a88f67d60fba93b5710652582",
           "MODEL_API": 3,
           "included_in_main": false,
           "included_in_formal_release": false,
@@ -94177,7 +94194,285 @@
           "robot_connected": false,
           "package_bytes_downloaded": false,
           "included_in_autod_v2": false,
-          "tracking_classification": "Newly tracked existing updated PR, not newly created or merged; old approval and later action_required/source boundaries preserved."
+          "tracking_classification": "Pending community PR source sync only; formal/main/development package inclusion and own integration remain false. Old approval, author macOS checks and action_required refer to their historical SHAs, not current0a4.",
+          "history": [
+            {
+              "number": 370,
+              "title": "fix(robotd): complete twist stops with a zero command",
+              "url": "https://github.com/pollen-robotics/microduck/pull/370",
+              "state": "open",
+              "merged": false,
+              "classification": "newly tracked existing PR with substantive latest-source update, not a newly created PR and not a navette PR",
+              "head_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+              "head_tree_sha": "8899a3472a627460a8f10e6257a5c2b91272c537",
+              "base_sha": "8174c33b24f7a9a1c71cb2e19fe8a0db850557fb",
+              "api_version": 72,
+              "model_api": 3,
+              "created_at_utc": "2026-10-06T14:37:56Z",
+              "created_at_jst": "2026-10-06T23:37:56+09:00",
+              "latest_source_committed_at_utc": "2026-12-03T22:31:29Z",
+              "latest_source_committed_at_jst": "2026-12-04T07:31:29+09:00",
+              "updated_at_utc": "2026-12-03T22:32:54Z",
+              "updated_at_jst": "2026-12-04T07:32:54+09:00",
+              "fixed_source_url": "https://github.com/rbeauchamp/microduck/commit/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+              "baseline_dedup": "Full baseline JSON (including199 pending PRs,9 related records, review_history and nested source histories) has0 occurrences of exact PR370 URL, SmoothedTwist,0e8f69,837cfe1,d63e345,rbeauchamp or current title. Thus newly tracked now; older October comments/approval remain historical evidence only.",
+              "relationship_to_navette": "Independent. navette eight-commit ancestry is based on formal65d691 and contains no PR370 implementation; PR370 head has merged currentmain8174c33, and modifies robotd control-loop stopping only.",
+              "latest_change": "0e8f69 merges upstream8174c33 into the October837cfe1 fix, resolves robotd/main conflicts, delegates SmoothedTwist per-axis smoothing to ramp with policy_cfg.twist_accel anddt, preserves idle_head.after and policy_mouth; extends3 unit tests to acceleration-limited ramps as well as EMA.",
+              "diff": {
+                "commits": 2,
+                "files": 4,
+                "additions": 153,
+                "deletions": 18,
+                "files_read": [
+                  "deploy/robotd.toml",
+                  "docs/design/robotd-design.md",
+                  "robotd-params/src/lib.rs",
+                  "robotd/src/main.rs"
+                ]
+              },
+              "behavior": "SmoothedTwist::Stopped emits only exact[0;3]. A target exactlyzero after deadman reaches Stopped once every updated absolute component<=1e-6; nonzero target remains Active even if filtered output roundszero. Policy receives twist.command; moving uses step.busy || !twist.is_stopped and idle-head still uses same state. cmd_alpha docs corrected to bodypose+velocity; head_alpha is head only. This concerns command stop completion/safeToRestart gating, not a physical stopping-distance bound.",
+              "tests_and_review": {
+                "tracker_tests_executed": false,
+                "source_tests": "3 SmoothedTwist tests read: expected ramp completion including accel-limited case; inclusive per-component budget andNaN/Inf rejection; reversal/underflow/nonzero target staysActive. No ONNXfixture or ignored end-to-end fixture remains.",
+                "author_latest_claim": "At0e8 onmacOS excluding Linux-only configd/nfc: fmt, clippy, cargo test andRust1.94.1 check reported pass. These are author-reported local checks, not tracker reruns or hardware acceptance.",
+                "latest_ci_run": {
+                  "id": 47218387397,
+                  "url": "https://github.com/pollen-robotics/microduck/actions/runs/47218387397",
+                  "head_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+                  "event": "pull_request",
+                  "status": "completed",
+                  "conclusion": "action_required",
+                  "created_at_utc": "2026-12-03T22:32:13Z",
+                  "updated_at_utc": "2026-12-03T22:32:13Z",
+                  "scope": "CI approval required; no executed exact-head CI pass claimed. No waiting performed."
+                },
+                "current_head_check_runs": 0,
+                "current_head_status": {
+                  "state": "pending",
+                  "contexts": 0
+                },
+                "historical_only": [
+                  "Maintainer comment6034748037 at2026-10-07T09:09:50Z reported missingtwist_ema compile error atd63e345 and requested scope reduction; not a new failure at0e8.",
+                  "Author comment6035212297 Oct7 says837cfe1 narrowed fix.",
+                  "Review5440635219 APPROVED Oct7 at837cfe1, not approval of December0e8."
+                ],
+                "new_comment": {
+                  "id": 7394357450,
+                  "created_at_utc": "2026-12-03T22:32:54Z",
+                  "scope": "Author describes upstream merge/ramp adaptation and local macOS claims; asks for CI approval and merge."
+                },
+                "hardware": "No robot/hardware tests established for latest head;1e-6 explicitly not a physical safety limit."
+              },
+              "impact": {
+                "HD1910": {
+                  "priority": "medium pending integration",
+                  "change": "No HD1910 actuator/ABI change; command-state timing could affect maintenance restart permission after stop.",
+                  "limit": "No exactsource physical acceptance."
+                },
+                "camera": {
+                  "priority": "low",
+                  "change": "No camera source change."
+                },
+                "ToF": {
+                  "priority": "low",
+                  "change": "No ToF source change."
+                },
+                "model_management": {
+                  "priority": "low",
+                  "change": "No new weight/layout/model contract; API72/MODEL3 inherited from main. safeToRestart update-gate responsiveness is adjacent operational effect."
+                },
+                "training": {
+                  "priority": "low",
+                  "change": "No training/export change."
+                },
+                "motion": {
+                  "priority": "medium-high control-loop review",
+                  "change": "Explicit exactzero terminal twist state; preserves accel ramp; moving and idle-head still sharestate.",
+                  "limit": "Unmerged, local claims only, CIaction_required, physical stop unverified."
+                },
+                "sound": {
+                  "priority": "low",
+                  "change": "No sound change; current policy_mouth preserved by merge, not new sound capability."
+                }
+              },
+              "sources": [
+                "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L2103",
+                "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L3982",
+                "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs#L12038",
+                "https://github.com/pollen-robotics/microduck/pull/370#issuecomment-7394357450"
+              ],
+              "repository": "pollen-robotics/microduck",
+              "author": "rbeauchamp",
+              "created_at": "2026-10-06T14:37:56Z",
+              "updated_at": "2026-12-03T22:32:54Z",
+              "merged_at": null,
+              "closed_at": null,
+              "base_branch": "main",
+              "draft": false,
+              "merge_commit_sha": "48ca409608e0949a4e40237bb97573df2bf07f40",
+              "MODEL_API": 3,
+              "included_in_main": false,
+              "included_in_formal_release": false,
+              "replica_integration": "not_integrated_by_tracker",
+              "tests_executed_by_tracker": false,
+              "robot_connected": false,
+              "package_bytes_downloaded": false,
+              "included_in_autod_v2": false,
+              "tracking_classification": "Newly tracked existing updated PR, not newly created or merged; old approval and later action_required/source boundaries preserved."
+            }
+          ],
+          "baseline_dedup_scope": "baseline_dedup records the initial Dec4 discovery only; this entry updates already-tracked370 and does not count a new PR.",
+          "merge_delta": {
+            "commits": 4,
+            "files": 11,
+            "additions": 4922,
+            "deletions": 3970,
+            "scope": "Known main662 three commits plus branch sync merge; fixture and bakedmesh only API metadata, no raw payload fetched."
+          },
+          "source_sync_audit": {
+            "checked_at_utc": "2026-12-05T04:49:13.575207Z",
+            "repository": "pollen-robotics/microduck",
+            "head_repository": "rbeauchamp/microduck",
+            "number": 370,
+            "source_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+            "source_tree_sha": "17118b0bd6c2a73d450a8fe05cda4f28a472960e",
+            "source_committed_at_utc": "2026-12-05T04:13:40Z",
+            "previous_source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+            "parents": [
+              "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+              "600d1236da80cde78352cdf07cb6efb3da3f2020"
+            ],
+            "delta": {
+              "commits": 4,
+              "files": 11,
+              "additions": 4922,
+              "deletions": 3970,
+              "scope": "Known main662 three commits plus branch sync merge; fixture and bakedmesh only API metadata, no raw payload fetched."
+            },
+            "current_pr_diff": {
+              "commits": 3,
+              "files": 4,
+              "additions": 153,
+              "deletions": 18,
+              "merge_base": "600d1236da80cde78352cdf07cb6efb3da3f2020"
+            },
+            "source_correspondence": {
+              "stop_logic_and_its_tests_unchanged": true,
+              "entire_robotd_equals_old_after_reverting_one_inherited_asset_identifier_line": true,
+              "three_other_pr_files_byte_identical": [
+                "deploy/robotd.toml",
+                "docs/design/robotd-design.md",
+                "robotd-params/src/lib.rs"
+              ],
+              "inherited_robot_model_asset_identifier": "alpha -> dvt",
+              "included_new_DVT_main_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+              "synthetic_merge_sha": "a145570af3158d5a88f67d60fba93b5710652582",
+              "synthetic_root_tree_equals_head": true,
+              "no_accepted_merge": true
+            },
+            "contracts": {
+              "API_VERSION": 72,
+              "MODEL_API": 3,
+              "scope": "Inherits main600d DVT/protocol/frame semantics; no new control/model contract from stop patch itself."
+            },
+            "ci": {
+              "head_check_runs": [],
+              "head_runs": [],
+              "head_status_state": "pending",
+              "head_status_entries": [],
+              "synthetic_check_runs": [],
+              "synthetic_runs": [],
+              "scope": "Zero exact-head/synthetic checks/runs/status entries observed; pending status with zero entries is not a running or failed test. No old approval/author test/past action_required transferred to this head."
+            },
+            "raw_source_proof": [
+              {
+                "snapshot": "old",
+                "path": "deploy/robotd.toml",
+                "source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+                "blob_sha1": "ac0c1032706030d89ba7a6aac3d24447466e71a3",
+                "byte_length": 53801,
+                "raw_sha256": "0659c4756954e59e3f22e418333eaa07e7e1ea2400fe7ca9d8ceeafc5c2eb431",
+                "raw_file": "pr370-old-source-0.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/deploy/robotd.toml"
+              },
+              {
+                "snapshot": "new",
+                "path": "deploy/robotd.toml",
+                "source_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+                "blob_sha1": "ac0c1032706030d89ba7a6aac3d24447466e71a3",
+                "byte_length": 53801,
+                "raw_sha256": "0659c4756954e59e3f22e418333eaa07e7e1ea2400fe7ca9d8ceeafc5c2eb431",
+                "raw_file": "pr370-new-source-0.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/deploy/robotd.toml"
+              },
+              {
+                "snapshot": "old",
+                "path": "docs/design/robotd-design.md",
+                "source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+                "blob_sha1": "61421df03bbc34986ee4feea596dafd8cd219659",
+                "byte_length": 88782,
+                "raw_sha256": "afb31b3b93379e26bc42a59f472e5723e16e9499c3515ae0fd16c96c3dd1fc9d",
+                "raw_file": "pr370-old-source-1.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/docs/design/robotd-design.md"
+              },
+              {
+                "snapshot": "new",
+                "path": "docs/design/robotd-design.md",
+                "source_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+                "blob_sha1": "61421df03bbc34986ee4feea596dafd8cd219659",
+                "byte_length": 88782,
+                "raw_sha256": "afb31b3b93379e26bc42a59f472e5723e16e9499c3515ae0fd16c96c3dd1fc9d",
+                "raw_file": "pr370-new-source-1.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/docs/design/robotd-design.md"
+              },
+              {
+                "snapshot": "old",
+                "path": "robotd-params/src/lib.rs",
+                "source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+                "blob_sha1": "64f00abf4c0e0d89f305023b520172544a420750",
+                "byte_length": 284626,
+                "raw_sha256": "c43aa3ba75d5ecd96a095c0bac293d139c45f730b4e556ba509823fa582f3345",
+                "raw_file": "pr370-old-source-2.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd-params/src/lib.rs"
+              },
+              {
+                "snapshot": "new",
+                "path": "robotd-params/src/lib.rs",
+                "source_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+                "blob_sha1": "64f00abf4c0e0d89f305023b520172544a420750",
+                "byte_length": 284626,
+                "raw_sha256": "c43aa3ba75d5ecd96a095c0bac293d139c45f730b4e556ba509823fa582f3345",
+                "raw_file": "pr370-new-source-2.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/robotd-params/src/lib.rs"
+              },
+              {
+                "snapshot": "old",
+                "path": "robotd/src/main.rs",
+                "source_sha": "0e8f69bffea4059eb6f939b89fa1b144cac4f9d7",
+                "blob_sha1": "80e86f08f1a39d5d3bfa7b8c114b4b40ebc8d268",
+                "byte_length": 533783,
+                "raw_sha256": "e723971e3b32826a0e523ddef45ca2354b74e5f45508b98dd7d6d650cc672280",
+                "raw_file": "pr370-old-source-3.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0e8f69bffea4059eb6f939b89fa1b144cac4f9d7/robotd/src/main.rs"
+              },
+              {
+                "snapshot": "new",
+                "path": "robotd/src/main.rs",
+                "source_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+                "blob_sha1": "6be760995f6e320e9bca2dde890d97076a5ea41d",
+                "byte_length": 533781,
+                "raw_sha256": "1d81c8c920bd0aa85e5533d6cfc903b01ae65f05abafc08ecec4afd306d94d81",
+                "raw_file": "pr370-new-source-3.raw",
+                "fixed_url": "https://github.com/rbeauchamp/microduck/blob/0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb/robotd/src/main.rs"
+              }
+            ],
+            "read_coverage": "Eight full text blobs hash-verified (old/new four-file PR). Current four-file PR patches and merge delta read; imported fixture/bakedmesh only metadata. Byte equivalence is source reuse, not fresh full semantic audit or a test rerun.",
+            "review_scope": "Only old837cfe1 approved review remains; body still explicitly reports macOS checks on0e8f69bf. New head0a4 not tested by tracker or established by that report.",
+            "behavior_scope": "Same SmoothedTwist state/zero-target/ramp/moving/idle-head/safeToRestart design; synchronizes current main DVT kinematics. This pending daemon stop filter cannot cure separateautod666 source sending an old nonzero command.",
+            "tests_executed_by_tracker": false,
+            "robot_connected": false,
+            "package_bytes_downloaded": false
+          }
         },
         {
           "repository": "pollen-robotics/microduck",
@@ -141210,12 +141505,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-04T16:00:40.124Z",
+  "checked_at_utc": "2026-12-05T04:46:29.973Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-04T11:55:06.192Z",
-    "source_snapshot_utc": "2026-12-04T16:00:40.124Z",
-    "source_snapshot_jst": "2026-12-05T01:00:40.124000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-04T16:10:56.686194Z",
+    "previous_substantive_review_utc": "2026-12-04T16:00:40.124Z",
+    "source_snapshot_utc": "2026-12-05T04:46:29.973Z",
+    "source_snapshot_jst": "2026-12-05T13:46:29.973000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-05T04:53:24.176222Z",
     "default_branch_changes": false,
     "changed_default_heads": {},
     "new_stable_release": false,
@@ -141229,8 +141524,8 @@
     "new_pull_requests": {},
     "newly_tracked_existing_pull_requests": {},
     "updated_pull_requests": {
-      "pollen-robotics/microduck_yocto": [
-        170
+      "pollen-robotics/microduck": [
+        370
       ]
     },
     "previous_tracked_prs_merged": false,
@@ -141256,10 +141551,10 @@
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
-    "public_model_metadata_scope": "12 prior public endpoints unchanged. Additional targetedHF audit distinguishesv3 annotatedtag144d567 from peeled9b24commit, matchingduck-v2 and recipeLFS hashes. No newly changed weights/training or payload-hash/inference verification.",
+    "public_model_metadata_scope": "12 monitored public HF endpoints unchanged; no model payloads downloaded or newly trained weights established.",
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_pull_requests_changed": true,
+    "official_os_pull_requests_changed": false,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
     "replica_public_software_changed": false,
@@ -141271,16 +141566,16 @@
     "substantive_update_detected": true,
     "active_development_tag_count": 46,
     "retired_development_tag_count": 64,
-    "notes": "Fourdefaults/main600d/formal0.23.2/65 plusOSdefault0f215/formal1.4.2 unchanged. ExistingOS170head8f4 receiveschangesrequestedreview6191771754at15:36:05UTC/Dec5 00:36JST, no newsourceorCI. Staticdefaultinstall oldroot/current vsformal65 namedduck/current mismatch confirmed; selectedOSrecipes do not invoke runtime seeder,shippingimage readonly/devimage writable source only. Reviewerclaims exact8f4devRAUC/manualrepairNPU~24ms/box0.36-0.63; shippingreadonly/RTP notchecked and no trackerrobot/bundleverification. IndependentGitv3tagobject144d567 peels9b24sameasrecipe/duck-v2; equalHF LFSoids andrecipehashes aremetadata only, pointerbytes reconstructed, notweightsdownloaded. Pin144suggestion notvalidatedwrongcommit/weights. PriorOS170author/CI/hash/model records archivedwhole; own1104continuouscode/publication/migration/canonicalGit/Windows/tests/ABI/worktrees untouched.46active64retired110unique, no newretirement; docs only.",
+    "notes": "PR370 head0e8->0a4 is a fork merge of known main600d. Verified parents, full raw text bytes of4 old/new files and source tree17118; stop code/3tests unchanged, only robotd asset alpha->dvt inherited. Current PR3commits/4files/+153-18; old->new4commits/11files includes already-recorded DVT/parallel-ToF main662. Synthetic a145 tree equals head but not accepted merge/CI. Exacthead and synthetic checks/runs0; combinedpending has0statuses and is not running/failure evidence. Author macOS checks still0e8; approval837, prior0e8action_required andd63compilecomment retained as historical only. Formal0.23.2/65/main600d, five defaults, prototypes, active46/retired64/unique110, 12HF and3blogarticles unchanged. Stop filter requireszero target and cannot fixautod666 P1 oldcommand send. All own1104 continuouscode/publication/migration/canonicalGit/Windows/tests/worktree records preserved; docs only.",
     "unique_tracked_development_tag_count": 110,
     "newly_observed_merged_pull_requests": {},
-    "new_runtime_capability_scope": "No new default/formal/runtime source or local adoption; newly observed review and source-contract/hardware-report evidence only.",
+    "new_runtime_capability_scope": "Open communityPR370 merges known main600d; same stop implementation/tests. No new formal/main capability, accepted stop fix, prototype inclusion or local adoption.",
     "development_package_source_changed": false,
     "new_development_package_inclusions": {},
     "prototype_source_changed_since_last_review": false,
-    "official_os_pull_request_review_changed": true,
+    "official_os_pull_request_review_changed": false,
     "final_default_and_formal_source_verification": {
-      "checked_at_utc": "2026-12-04T16:10:56.686194Z",
+      "checked_at_utc": "2026-12-05T04:53:24.176222Z",
       "repositories": [
         {
           "repository": "pollen-robotics/microduck",
@@ -141323,6 +141618,15 @@
           "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
         }
       ]
+    },
+    "final_updated_pr_source_verification": {
+      "state": "open",
+      "merged": false,
+      "updated_at": "2026-12-05T04:13:42Z",
+      "merge_commit_sha": "a145570af3158d5a88f67d60fba93b5710652582",
+      "head_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+      "base_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+      "checked_at_utc": "2026-12-05T04:54:36.366729Z"
     }
   },
   "replica_migration": {
@@ -157133,6 +157437,120 @@
       "prototype_source_changed_since_last_review": false,
       "final_default_and_formal_source_verification": {
         "checked_at_utc": "2026-12-04T11:59:36.072577Z",
+        "repositories": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "actual_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+            "latest_formal_tag": "daemon-v0.23.2",
+            "latest_formal_id": 467855129,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "actual_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "actual_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "actual_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "actual_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+            "latest_formal_tag": "microduck-os-v1.4.2",
+            "latest_formal_id": 444143385,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          }
+        ]
+      }
+    },
+    {
+      "previous_substantive_review_utc": "2026-12-04T11:55:06.192Z",
+      "source_snapshot_utc": "2026-12-04T16:00:40.124Z",
+      "source_snapshot_jst": "2026-12-05T01:00:40.124000+09:00",
+      "final_relevant_sources_checked_at_utc": "2026-12-04T16:10:56.686194Z",
+      "default_branch_changes": false,
+      "changed_default_heads": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.23.2",
+      "stable_release_actual_sha": "65d691407d802aa4b2725310d7a79003706d5ccd",
+      "stable_api_version": 72,
+      "stable_model_api": 3,
+      "main_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+      "main_api_version": 72,
+      "main_model_api": 3,
+      "new_pull_requests": {},
+      "newly_tracked_existing_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck_yocto": [
+          170
+        ]
+      },
+      "previous_tracked_prs_merged": false,
+      "merged_previously_tracked_pull_requests": {},
+      "merged_previously_tracked_pr_target_branch": null,
+      "autod_branch_merges_separate_from_main": {
+        "changed_this_review": false,
+        "actual_sha": "8142e1942696c340a6f29dcfb852645a05a6ea17",
+        "merged_prs": [],
+        "included_in_main": false,
+        "included_in_formal_release": false,
+        "observed_artifact_source_sha": "8142e1942696c340a6f29dcfb852645a05a6ea17",
+        "artifact_contains_pr666": true,
+        "artifact_and_branch_observed_at_utc": "2026-12-04T11:56:31.980158Z"
+      },
+      "new_development_releases": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "new_runtime_capabilities": false,
+      "new_development_capabilities": false,
+      "new_formal_capabilities": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "public_model_metadata_scope": "12 prior public endpoints unchanged. Additional targetedHF audit distinguishesv3 annotatedtag144d567 from peeled9b24commit, matchingduck-v2 and recipeLFS hashes. No newly changed weights/training or payload-hash/inference verification.",
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_pull_requests_changed": true,
+      "official_os_development_channels_changed": false,
+      "local_migration_record_changed": false,
+      "replica_public_software_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "active_development_tag_count": 46,
+      "retired_development_tag_count": 64,
+      "notes": "Fourdefaults/main600d/formal0.23.2/65 plusOSdefault0f215/formal1.4.2 unchanged. ExistingOS170head8f4 receiveschangesrequestedreview6191771754at15:36:05UTC/Dec5 00:36JST, no newsourceorCI. Staticdefaultinstall oldroot/current vsformal65 namedduck/current mismatch confirmed; selectedOSrecipes do not invoke runtime seeder,shippingimage readonly/devimage writable source only. Reviewerclaims exact8f4devRAUC/manualrepairNPU~24ms/box0.36-0.63; shippingreadonly/RTP notchecked and no trackerrobot/bundleverification. IndependentGitv3tagobject144d567 peels9b24sameasrecipe/duck-v2; equalHF LFSoids andrecipehashes aremetadata only, pointerbytes reconstructed, notweightsdownloaded. Pin144suggestion notvalidatedwrongcommit/weights. PriorOS170author/CI/hash/model records archivedwhole; own1104continuouscode/publication/migration/canonicalGit/Windows/tests/ABI/worktrees untouched.46active64retired110unique, no newretirement; docs only.",
+      "unique_tracked_development_tag_count": 110,
+      "newly_observed_merged_pull_requests": {},
+      "new_runtime_capability_scope": "No new default/formal/runtime source or local adoption; newly observed review and source-contract/hardware-report evidence only.",
+      "development_package_source_changed": false,
+      "new_development_package_inclusions": {},
+      "prototype_source_changed_since_last_review": false,
+      "official_os_pull_request_review_changed": true,
+      "final_default_and_formal_source_verification": {
+        "checked_at_utc": "2026-12-04T16:10:56.686194Z",
         "repositories": [
           {
             "repository": "pollen-robotics/microduck",
