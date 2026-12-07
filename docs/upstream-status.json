@@ -149720,11 +149720,11 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-07T07:49:25.185Z",
+  "checked_at_utc": "2026-12-07T10:50:27.982Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-07T04:44:21.125Z",
-    "source_snapshot_utc": "2026-12-07T07:49:25.185Z",
-    "source_snapshot_jst": "2026-12-07T16:49:25.185000+09:00",
+    "previous_substantive_review_utc": "2026-12-07T07:49:25.185Z",
+    "source_snapshot_utc": "2026-12-07T10:50:27.982Z",
+    "source_snapshot_jst": "2026-12-07T19:50:27.982000+09:00",
     "default_branch_changes": false,
     "changed_default_heads": {},
     "new_stable_release": false,
@@ -149736,12 +149736,16 @@
     "main_api_version": 72,
     "main_model_api": 3,
     "new_pull_requests": {
-      "pollen-robotics/microduck_rl": [
-        101
+      "pollen-robotics/microduck_yocto": [
+        171
       ]
     },
     "newly_tracked_existing_pull_requests": {},
-    "updated_pull_requests": {},
+    "updated_pull_requests": {
+      "pollen-robotics/microduck_yocto": [
+        170
+      ]
+    },
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
     "merged_previously_tracked_pr_target_branch": null,
@@ -149766,10 +149770,10 @@
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
-    "public_model_metadata_scope": "12 monitored public metadata endpoints unchanged; pending RL101 changes only pose reward selection and tests, with no new model/weight/layout/export delivery.",
+    "public_model_metadata_scope": "12 public model metadata endpoints unchanged; no model/weight delivery from media dependency bump or review approval.",
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_pull_requests_changed": false,
+    "official_os_pull_requests_changed": true,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
     "replica_public_software_changed": false,
@@ -149781,23 +149785,28 @@
     "substantive_update_detected": true,
     "active_development_tag_count": 46,
     "retired_development_tag_count": 65,
-    "notes": "Only new RL101/986ac on unchangeddevelop29fe, open nondraft unmerged. Productionea931 adds7lines to roller pose selection excluding exactmouth; follow-up986 adds41testlines only. Pinned mjlab1.3.0 default/variable_posture and existing mouth/backlash contexts statically reviewed; full tree delta exactly2files, synthetic48c tree=head1a9. No model/layout/weight/runtime/hardware delivery. Author reports16env3iterationCPU smoke for ordinary/backlash and360tests/4skips, not independently run; long-term learning explicitly untested. New tests directly cover ordinary factory train/play std counts and default mouth exclusion/reward existence, not backlash/fullstep/GPU/learning. Head/synthetic CI0/comments0. Existing278trackedsource/state and allother834PRsnapshots unchanged; total835. Formal0.23.2/65/main600d, OS1.4.2/0f215,46active65retired111unique,HF12/blog3 unchanged. Retired research tag remains archived without repeated failure. All own1104 continuous software/optionaldriver/migration/production/test/canonicalGit/Windows/publication records preserved. Docs only.",
+    "notes": "NewOS171/b2e pin d33af1d->f8fe4e36,11dependency commits/10files/+853-217; OSdiff1commit2files/+13-7. Encoder converts with outputbuffer memory instead of NULL; conditional passthrough/allocator/caps improvements, application RGA scaling not enabled, GPUoptiondisabled unchanged.3CIjobs checkoutsynthetic46245 treebad6=head; lint/system script checks only, not image build. Reviewer reports ownbranchbundle20261207094851/faceboardRAUC and on-boardwebrtcsrc/mediad0.23.1,ISP30fps40s and17720packets30s; no independent artifact/board/browser/latency validation. OS170same5eda/source/oldCI approvedreview6219824418 at10:50:31Z; parser two releasepaths checked, explicitly not rebuilt; old manualpath board report and1710.23.1 report not promoted to5eda/0.23.2 image acceptance. All279existingPRsources/states andprevious835PRsnapshots unchanged except new review activity; total836. Defaults/formals0.23.2/65/main600d/OS1.4.2/0f215,46active65retired111unique,HF12/blog3 andallown1104continuoussoftware/optionaldriver/migration/production/test/canonicalGit/Windows/publication records unchanged. Docs only.",
     "unique_tracked_development_tag_count": 111,
     "newly_observed_merged_pull_requests": {},
-    "new_runtime_capability_scope": "Only new pending roller training configuration fix; develop remains29fe, formal/main and development source contracts unchanged. No newly accepted capability or own integration.",
+    "new_runtime_capability_scope": "Only pending OS171 dependency/source proposal and review approval of unchanged OS170 source. Neither merged or formally delivered; no own integration or newly enabled RGA scaling.",
     "development_package_source_changed": false,
     "new_development_package_inclusions": {},
     "prototype_source_changed_since_last_review": false,
-    "official_os_pull_request_review_changed": false,
+    "official_os_pull_request_review_changed": true,
     "source_control_inventory": {
-      "heartbeat_at_utc": "2026-12-07T07:49:25.185Z",
-      "verified_at_utc": "2026-12-07T07:53:23.981939Z",
+      "heartbeat_at_utc": "2026-12-07T10:50:27.982Z",
+      "verified_at_utc": "2026-12-07T10:54:50.644300Z",
       "substantive_change": true,
-      "all_prs_compared": 835,
-      "baseline_tracked_prs_checked": 278,
+      "all_prs_compared": 836,
+      "baseline_tracked_prs_checked": 279,
       "new_pending_prs": {
-        "pollen-robotics/microduck_rl": [
-          101
+        "pollen-robotics/microduck_yocto": [
+          171
+        ]
+      },
+      "updated_review_only_prs": {
+        "pollen-robotics/microduck_yocto": [
+          170
         ]
       },
       "active_tags_unchanged": 46,
@@ -149808,25 +149817,20 @@
         "latest_date": "2026-10-23",
         "url": "https://pollen-robotics.com/microduck/blog/"
       },
-      "head": "e9a6c50f1ff38f1771711f97f30cf898335a8441",
+      "head": "78ae12bb13aece314f416ad9199ec2087a28a68c",
       "tracking_files_unchanged": true,
       "worktree_clean": true,
-      "scope": "Only new pending RL101; all previous PR source/state/body, defaults/formals, development tags, model metadata and blog inventory unchanged. No runtime operation or project test."
+      "scope": "Only new pending OS171 and review approval on unchanged OS170 source; all existing source/PR body/state/defaults/formals/tags/metadata/blog unchanged. No runtime operation or project test."
     },
     "development_release_availability_changed": false,
-    "new_pending_training_fixes": {
-      "repository": "pollen-robotics/microduck_rl",
-      "numbers": [
-        101
-      ],
-      "head_sha": "986ac3603209dac4d270124312d87e6f629dc00d",
-      "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
-      "included_in_default_branch": false,
-      "included_in_formal_release": false,
-      "replica_integration": "not_integrated_by_tracker"
-    },
+    "new_pending_os_dependency_proposals": [
+      171
+    ],
+    "review_approvals_on_unchanged_source": [
+      170
+    ],
     "final_default_and_formal_source_verification": {
-      "checked_at_utc": "2026-12-07T08:02:16.134755Z",
+      "checked_at_utc": "2026-12-07T10:57:46.490605Z",
       "repositories": [
         {
           "repository": "pollen-robotics/microduck",
@@ -149870,24 +149874,35 @@
         }
       ]
     },
-    "final_relevant_sources_checked_at_utc": "2026-12-07T08:02:16.134755Z",
-    "final_new_pr_source_verification": {
-      "checked_at_utc": "2026-12-07T08:02:13.385905Z",
-      "repository": "pollen-robotics/microduck_rl",
-      "number": 101,
-      "state": "open",
-      "draft": false,
-      "merged": false,
-      "head_sha": "986ac3603209dac4d270124312d87e6f629dc00d",
-      "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
-      "base_branch": "develop",
-      "merge_commit_sha": "48c8613b365dc5a2ed5017fb06241124e0124a38",
-      "commit_count": 2,
-      "changed_files": 2,
-      "additions": 48,
-      "deletions": 0,
-      "source_body_diff_unchanged": true,
-      "scope": "Final source/body/diff/state check only. CI and author reports retain separate earlier observations; no project tests executed."
+    "final_relevant_sources_checked_at_utc": "2026-12-07T10:57:46.490605Z",
+    "final_os_pr_source_verification": {
+      "checked_at_utc": "2026-12-07T10:57:43.538978Z",
+      "repository": "pollen-robotics/microduck_yocto",
+      "pull_requests": [
+        {
+          "number": 170,
+          "head_sha": "5edaf57c662c5a665cef04686662631bd0fdca4f",
+          "base_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "merge_commit_sha": "4aac104d61b5ed8d862c51f217a7e1a6066b6a0f"
+        },
+        {
+          "number": 171,
+          "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "base_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "merge_commit_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11"
+        }
+      ],
+      "review170_id": 6219824418,
+      "review170_state": "APPROVED",
+      "review170_commit": "5edaf57c662c5a665cef04686662631bd0fdca4f",
+      "source_body_review_report_unchanged": true,
+      "scope": "Final source/state/body and material approval/report consistency only; source, CI and author hardware observations retain separate scopes and times."
     }
   },
   "replica_migration": {
@@ -166575,6 +166590,175 @@
         ]
       },
       "final_relevant_sources_checked_at_utc": "2026-12-07T04:51:47.157550Z"
+    },
+    {
+      "previous_substantive_review_utc": "2026-12-07T04:44:21.125Z",
+      "source_snapshot_utc": "2026-12-07T07:49:25.185Z",
+      "source_snapshot_jst": "2026-12-07T16:49:25.185000+09:00",
+      "default_branch_changes": false,
+      "changed_default_heads": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.23.2",
+      "stable_release_actual_sha": "65d691407d802aa4b2725310d7a79003706d5ccd",
+      "stable_api_version": 72,
+      "stable_model_api": 3,
+      "main_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+      "main_api_version": 72,
+      "main_model_api": 3,
+      "new_pull_requests": {
+        "pollen-robotics/microduck_rl": [
+          101
+        ]
+      },
+      "newly_tracked_existing_pull_requests": {},
+      "updated_pull_requests": {},
+      "previous_tracked_prs_merged": false,
+      "merged_previously_tracked_pull_requests": {},
+      "merged_previously_tracked_pr_target_branch": null,
+      "autod_branch_merges_separate_from_main": {
+        "changed_this_review": false,
+        "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "merged_prs": [],
+        "included_in_main": false,
+        "included_in_formal_release": false,
+        "observed_artifact_source_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "artifact_contains_pr666": true,
+        "artifact_contains_pr667": true,
+        "artifact_and_branch_observed_at_utc": "2026-12-06T03:36:20.919332Z"
+      },
+      "new_development_releases": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "new_runtime_capabilities": false,
+      "new_development_capabilities": false,
+      "new_formal_capabilities": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "public_model_metadata_scope": "12 monitored public metadata endpoints unchanged; pending RL101 changes only pose reward selection and tests, with no new model/weight/layout/export delivery.",
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_pull_requests_changed": false,
+      "official_os_development_channels_changed": false,
+      "local_migration_record_changed": false,
+      "replica_public_software_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "active_development_tag_count": 46,
+      "retired_development_tag_count": 65,
+      "notes": "Only new RL101/986ac on unchangeddevelop29fe, open nondraft unmerged. Productionea931 adds7lines to roller pose selection excluding exactmouth; follow-up986 adds41testlines only. Pinned mjlab1.3.0 default/variable_posture and existing mouth/backlash contexts statically reviewed; full tree delta exactly2files, synthetic48c tree=head1a9. No model/layout/weight/runtime/hardware delivery. Author reports16env3iterationCPU smoke for ordinary/backlash and360tests/4skips, not independently run; long-term learning explicitly untested. New tests directly cover ordinary factory train/play std counts and default mouth exclusion/reward existence, not backlash/fullstep/GPU/learning. Head/synthetic CI0/comments0. Existing278trackedsource/state and allother834PRsnapshots unchanged; total835. Formal0.23.2/65/main600d, OS1.4.2/0f215,46active65retired111unique,HF12/blog3 unchanged. Retired research tag remains archived without repeated failure. All own1104 continuous software/optionaldriver/migration/production/test/canonicalGit/Windows/publication records preserved. Docs only.",
+      "unique_tracked_development_tag_count": 111,
+      "newly_observed_merged_pull_requests": {},
+      "new_runtime_capability_scope": "Only new pending roller training configuration fix; develop remains29fe, formal/main and development source contracts unchanged. No newly accepted capability or own integration.",
+      "development_package_source_changed": false,
+      "new_development_package_inclusions": {},
+      "prototype_source_changed_since_last_review": false,
+      "official_os_pull_request_review_changed": false,
+      "source_control_inventory": {
+        "heartbeat_at_utc": "2026-12-07T07:49:25.185Z",
+        "verified_at_utc": "2026-12-07T07:53:23.981939Z",
+        "substantive_change": true,
+        "all_prs_compared": 835,
+        "baseline_tracked_prs_checked": 278,
+        "new_pending_prs": {
+          "pollen-robotics/microduck_rl": [
+            101
+          ]
+        },
+        "active_tags_unchanged": 46,
+        "retired_tags_preserved_without_repeated_failure_alert": 65,
+        "public_model_metadata_endpoints_unchanged": 12,
+        "official_blog": {
+          "articles": 3,
+          "latest_date": "2026-10-23",
+          "url": "https://pollen-robotics.com/microduck/blog/"
+        },
+        "head": "e9a6c50f1ff38f1771711f97f30cf898335a8441",
+        "tracking_files_unchanged": true,
+        "worktree_clean": true,
+        "scope": "Only new pending RL101; all previous PR source/state/body, defaults/formals, development tags, model metadata and blog inventory unchanged. No runtime operation or project test."
+      },
+      "development_release_availability_changed": false,
+      "new_pending_training_fixes": {
+        "repository": "pollen-robotics/microduck_rl",
+        "numbers": [
+          101
+        ],
+        "head_sha": "986ac3603209dac4d270124312d87e6f629dc00d",
+        "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+        "included_in_default_branch": false,
+        "included_in_formal_release": false,
+        "replica_integration": "not_integrated_by_tracker"
+      },
+      "final_default_and_formal_source_verification": {
+        "checked_at_utc": "2026-12-07T08:02:16.134755Z",
+        "repositories": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "actual_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+            "latest_formal_tag": "daemon-v0.23.2",
+            "latest_formal_id": 467855129,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "actual_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "actual_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "actual_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "actual_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+            "latest_formal_tag": "microduck-os-v1.4.2",
+            "latest_formal_id": 444143385,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          }
+        ]
+      },
+      "final_relevant_sources_checked_at_utc": "2026-12-07T08:02:16.134755Z",
+      "final_new_pr_source_verification": {
+        "checked_at_utc": "2026-12-07T08:02:13.385905Z",
+        "repository": "pollen-robotics/microduck_rl",
+        "number": 101,
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "head_sha": "986ac3603209dac4d270124312d87e6f629dc00d",
+        "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+        "base_branch": "develop",
+        "merge_commit_sha": "48c8613b365dc5a2ed5017fb06241124e0124a38",
+        "commit_count": 2,
+        "changed_files": 2,
+        "additions": 48,
+        "deletions": 0,
+        "source_body_diff_unchanged": true,
+        "scope": "Final source/body/diff/state check only. CI and author reports retain separate earlier observations; no project tests executed."
+      }
     }
   ],
   "replica_public_image": {
@@ -177721,7 +177905,7 @@
       "deletions": 11,
       "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/5edaf57c662c5a665cef04686662631bd0fdca4f",
       "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/0f21522f86622f29629a55f9d7ae8643274c3e92...5edaf57c662c5a665cef04686662631bd0fdca4f.diff",
-      "classification": "Open non-draft official OS proposal, still changes-requested. New commit statically fixes named duck root and adds a partial path guard. Not a new OS release or hardware acceptance.",
+      "classification": "Open unmerged OS170 with latest review approving unchanged5eda source. Reviewer reports path-parser checks only; no post-fix rebuild/flash or shipping image acceptance.",
       "included_in_main": false,
       "included_in_formal_os_release": false,
       "replica_integration": "not_integrated_by_tracker",
@@ -178212,16 +178396,16 @@
           "limit": "No audio acceptance."
         }
       },
-      "checked_at_utc": "2026-12-06T03:37:28.068110Z",
-      "checked_at_jst": "2026-12-06T12:37:28.068110+09:00",
+      "checked_at_utc": "2026-12-07T10:54:22.363122Z",
+      "checked_at_jst": "2026-12-07T19:54:22.363122+09:00",
       "tests_executed_by_tracker": false,
       "robot_connected": false,
       "image_built_or_published_by_tracker": false,
       "package_bytes_downloaded": false,
       "created_at": "2026-12-03T11:15:16Z",
       "created_at_jst": "2026-12-03T20:15:16+09:00",
-      "updated_at": "2026-12-05T19:21:40Z",
-      "updated_at_jst": "2026-12-06T04:21:40+09:00",
+      "updated_at": "2026-12-07T10:50:31Z",
+      "updated_at_jst": "2026-12-07T19:50:31+09:00",
       "closed_at": null,
       "closed_at_jst": null,
       "merged_at": null,
@@ -179221,108 +179405,137 @@
             "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/commits/9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
             "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/commits/144d567af7b7dd989fc4e40de70b027b380d6f64"
           ]
-        }
-      ],
-      "review_state": "CHANGES_REQUESTED",
-      "latest_review_submission": {
-        "review_id": 6191771754,
-        "review_url": "https://github.com/pollen-robotics/microduck_yocto/pull/170#pullrequestreview-6191771754",
-        "reviewer": "FabienDanieau",
-        "state": "CHANGES_REQUESTED",
-        "commit_id": "8f4ca0cf8c8c50e43ac78acb2cc57e43202a93a0",
-        "submitted_at_utc": "2026-12-04T15:36:05Z",
-        "submitted_at_jst": "2026-12-05T00:36:05+09:00",
-        "body_sha256": "a9be5207c0ba023da25460cdf2801d3668f866723c27215143af79fef0323ac9",
-        "requested_change": "Review requested named duck root at old head 8f4. The literal root is corrected in new head 5eda, but the review remains CHANGES_REQUESTED with no new approval or re-review.",
-        "reported_environment": "Reviewer says they built exact8f4 branch as a development bundle and installed with RAUC on face-board-v1. This is a reviewer report; no bundle/hash/log/device evidence was fetched or independently reproduced.",
-        "reported_before_manual_change": "Reviewer reports named duck detector unavailable and missing named current path; mediad continued without that detector.",
-        "reported_after_manual_change": {
-          "manual_intervention": "Moved installed detector set to named layout by hand.",
-          "observations": "Reviewer reports detector checkv3 up-to-date, NPU detector about24ms/look, media.detect scores0.36–0.63 and boxes landing on a Microduck.",
-          "scope": "Developer bundle plus manual filesystem repair, not unchanged-recipe acceptance, shipped read-only bundle validation, new model accuracy study or HD1910/camera acceptance."
         },
-        "explicitly_not_checked": [
-          "shipping read-only bundle",
-          "RTP capture-time extension; no viewer connected"
-        ],
-        "pin_suggestion": {
-          "reviewer_suggested_revision": "144d567",
-          "recipe_revision_at_review": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-          "current_recipe_revision": "144d567af7b7dd989fc4e40de70b027b380d6f64",
-          "reviewer_claim": "Reviewer describes9b24 asduck-v2 and144 asv3, reports identical RKNN/ONNX LFS OIDs and suggests pin144.",
-          "audit_limit": "Fresh fixed-revision model APIs corroborate the retained Git-ref peel audit. Same LFS object IDs and pointer blobs identify the same ONNX/RKNN objects in metadata. No payload bytes downloaded or independently hashed; no new training or accuracy result inferred. The recipe comment calling this tag object a commit is imprecise.",
-          "independent_metadata_identity": {
-            "old_recipe_revision": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-            "new_recipe_revision": "144d567af7b7dd989fc4e40de70b027b380d6f64",
-            "new_revision_kind": "annotated Git tag object for v3; not a different model commit",
-            "peeled_commit_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-            "old_revision_resolved_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-            "both_resolve_to_same_commit": true,
-            "baseline_git_ref_peel_evidence_retained": {
-              "repository": "pollen-robotics/microduck-duck-detector",
-              "recipe_commit_pin": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-              "recipe_recorded_tag": "v3 (${PV})",
-              "duck_v2_ref_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-              "v3_ref_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64",
-              "v3_peeled_commit_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-              "v3_is_annotated_tag_object": true,
-              "v3_and_duck_v2_same_peeled_commit": true,
-              "raw_git_ref_advertisement_file": "hf-ls-remote-tags.txt",
-              "hf_refs_api_reported_v3_targetCommit": "144d567af7b7dd989fc4e40de70b027b380d6f64",
-              "hf_refs_field_scope": "HF refs API calls144d567 targetCommit, but independent Git refs with^{} and fixed-revision model/commit APIs distinguish annotated tag object from actual commit.",
-              "model_info_resolutions": {
-                "pinned_9b24": {
-                  "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-                  "lastModified": "2026-11-30T11:30:12.000Z"
-                },
-                "tag_duck-v2": {
-                  "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-                  "lastModified": "2026-11-30T11:30:12.000Z"
-                },
-                "tag_v3": {
-                  "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
-                  "lastModified": "2026-11-30T11:30:12.000Z"
+        {
+          "recorded_at_utc": "2026-12-07T10:54:22.363122Z",
+          "recorded_at_jst": "2026-12-07T19:54:22.363122+09:00",
+          "reason": "Review approval on unchanged5eda source; preserve previous review/source observation. No new source or post-fix image/hardware run.",
+          "previous": {
+            "review_state": "CHANGES_REQUESTED",
+            "latest_review_submission": {
+              "review_id": 6191771754,
+              "review_url": "https://github.com/pollen-robotics/microduck_yocto/pull/170#pullrequestreview-6191771754",
+              "reviewer": "FabienDanieau",
+              "state": "CHANGES_REQUESTED",
+              "commit_id": "8f4ca0cf8c8c50e43ac78acb2cc57e43202a93a0",
+              "submitted_at_utc": "2026-12-04T15:36:05Z",
+              "submitted_at_jst": "2026-12-05T00:36:05+09:00",
+              "body_sha256": "a9be5207c0ba023da25460cdf2801d3668f866723c27215143af79fef0323ac9",
+              "requested_change": "Review requested named duck root at old head 8f4. The literal root is corrected in new head 5eda, but the review remains CHANGES_REQUESTED with no new approval or re-review.",
+              "reported_environment": "Reviewer says they built exact8f4 branch as a development bundle and installed with RAUC on face-board-v1. This is a reviewer report; no bundle/hash/log/device evidence was fetched or independently reproduced.",
+              "reported_before_manual_change": "Reviewer reports named duck detector unavailable and missing named current path; mediad continued without that detector.",
+              "reported_after_manual_change": {
+                "manual_intervention": "Moved installed detector set to named layout by hand.",
+                "observations": "Reviewer reports detector checkv3 up-to-date, NPU detector about24ms/look, media.detect scores0.36–0.63 and boxes landing on a Microduck.",
+                "scope": "Developer bundle plus manual filesystem repair, not unchanged-recipe acceptance, shipped read-only bundle validation, new model accuracy study or HD1910/camera acceptance."
+              },
+              "explicitly_not_checked": [
+                "shipping read-only bundle",
+                "RTP capture-time extension; no viewer connected"
+              ],
+              "pin_suggestion": {
+                "reviewer_suggested_revision": "144d567",
+                "recipe_revision_at_review": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                "current_recipe_revision": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+                "reviewer_claim": "Reviewer describes9b24 asduck-v2 and144 asv3, reports identical RKNN/ONNX LFS OIDs and suggests pin144.",
+                "audit_limit": "Fresh fixed-revision model APIs corroborate the retained Git-ref peel audit. Same LFS object IDs and pointer blobs identify the same ONNX/RKNN objects in metadata. No payload bytes downloaded or independently hashed; no new training or accuracy result inferred. The recipe comment calling this tag object a commit is imprecise.",
+                "independent_metadata_identity": {
+                  "old_recipe_revision": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                  "new_recipe_revision": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+                  "new_revision_kind": "annotated Git tag object for v3; not a different model commit",
+                  "peeled_commit_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                  "old_revision_resolved_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                  "both_resolve_to_same_commit": true,
+                  "baseline_git_ref_peel_evidence_retained": {
+                    "repository": "pollen-robotics/microduck-duck-detector",
+                    "recipe_commit_pin": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                    "recipe_recorded_tag": "v3 (${PV})",
+                    "duck_v2_ref_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                    "v3_ref_object_sha": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+                    "v3_peeled_commit_sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                    "v3_is_annotated_tag_object": true,
+                    "v3_and_duck_v2_same_peeled_commit": true,
+                    "raw_git_ref_advertisement_file": "hf-ls-remote-tags.txt",
+                    "hf_refs_api_reported_v3_targetCommit": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+                    "hf_refs_field_scope": "HF refs API calls144d567 targetCommit, but independent Git refs with^{} and fixed-revision model/commit APIs distinguish annotated tag object from actual commit.",
+                    "model_info_resolutions": {
+                      "pinned_9b24": {
+                        "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                        "lastModified": "2026-11-30T11:30:12.000Z"
+                      },
+                      "tag_duck-v2": {
+                        "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                        "lastModified": "2026-11-30T11:30:12.000Z"
+                      },
+                      "tag_v3": {
+                        "sha": "9b24ae0589c97b43611dfd97247a2fcbec9c8bae",
+                        "lastModified": "2026-11-30T11:30:12.000Z"
+                      }
+                    },
+                    "tag_object_payload_fetched": false,
+                    "tag_object_sha_independently_hashed": false,
+                    "commit_date_utc": "2026-11-30T11:30:12.000Z",
+                    "commit_date_jst": "2026-11-30T20:30:12+09:00",
+                    "tag_creation_date_verified": false
+                  },
+                  "fresh_model_api_metadata": [
+                    {
+                      "name": "duck_detect.onnx",
+                      "size": 10438679,
+                      "pointer_git_blob_sha1": "99e3b4f1d9bd81bf8088ac274b76d460b87990d6",
+                      "lfs_sha256": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+                      "same_metadata_at_old_and_new_requested_revision": true
+                    },
+                    {
+                      "name": "duck_detect.rknn",
+                      "size": 3852239,
+                      "pointer_git_blob_sha1": "1854e3b6b8f8f486b469e8c36bfb516d7405d37d",
+                      "lfs_sha256": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+                      "same_metadata_at_old_and_new_requested_revision": true
+                    }
+                  ],
+                  "recipe_hashes_changed_by_new_commit": false,
+                  "scope": "Fresh fixed-revision model APIs corroborate the retained Git-ref peel audit. Same LFS object IDs and pointer blobs identify the same ONNX/RKNN objects in metadata. No payload bytes downloaded or independently hashed; no new training or accuracy result inferred. The recipe comment calling this tag object a commit is imprecise.",
+                  "sources": [
+                    "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/144d567af7b7dd989fc4e40de70b027b380d6f64?blobs=true",
+                    "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/9b24ae0589c97b43611dfd97247a2fcbec9c8bae?blobs=true"
+                  ]
                 }
               },
-              "tag_object_payload_fetched": false,
-              "tag_object_sha_independently_hashed": false,
-              "commit_date_utc": "2026-11-30T11:30:12.000Z",
-              "commit_date_jst": "2026-11-30T20:30:12+09:00",
-              "tag_creation_date_verified": false
+              "other_suggestions": [
+                "Update recipe header/history and old robotctl duck-detector command wording to current robotctl detector command.",
+                "Optional bump-daemon path-contract check in addition to version comparison."
+              ],
+              "tracker_verified_hardware": false,
+              "tracker_executed_tests": false,
+              "review_body": "**Request changes: one line.**\n\nTested on a face-board-v1. I built the branch as is (`8f4ca0c`) as a dev bundle and installed it with RAUC.\n\n**The detector set is installed where 0.23.2 no longer looks.** pollen-robotics/microduck_daemon#632 \"Detectors by name\" (in 0.23.2) moved each detector under its own folder, and mediad now loads `/opt/robot/detector/duck/current/duck_detect.{rknn,onnx}`. The recipe still installs at `/opt/robot/detector/current`. The daemon's `seed-detector.sh` would move it, but the image never runs it, and on the shipping image `/` is read-only anyway. On the board:\n\n```\n$ robotctl detector check\ninstalled  nothing yet  (pollen-robotics/microduck-duck-detector)\nmediad: a detector will not start; carrying on without it detector=\"duck\"\n  error=no duck model would load (/opt/robot/detector/duck/current/duck_detect.rknn: No such file or directory …)\n```\n\nFix, in `microduck-detector_v3.bb`:\n\n```diff\n-DETECTOR_ROOT = \"/opt/robot/detector\"\n+DETECTOR_ROOT = \"/opt/robot/detector/duck\"\n```\n\nWith the set moved by hand to that layout:\n- `detector check` says `installed v3 … up to date`.\n- mediad says `detector on the npu`, at about 24 ms per look.\n- `media.detect` finds a microduck (scores 0.36–0.63), and the boxes land on it, not in the top-left corner. So 0.23.2 decodes v3's fractional boxes correctly.\n\n**Nit:** `DETECTOR_REV = 9b24ae0` is the Hub's `duck-v2` tag. `v3` points to `144d567`. The `.rknn` and `.onnx` are byte-identical at both commits (same LFS oids), so the sha256s stay. Pinning `144d567` keeps \"fetched by commit, recorded as the tag\" true. The PR description says `9b24ae0` too.\n\n**Nit (comments):** the new header can be shorter. \"duck-v1 was the last prefixed one\" is history (and `duck-v2` exists too), and `robotctl duck-detector update` is `robotctl detector update` in 0.23.2. Suggested:\n\n```\n# The policy set's pattern (docs/agents/daemon-recipe.md, \"Policy set\"); PV is\n# the daemon's DETECTOR_VERSION, a bare tag from v3 on.\n#\n# Never ahead of the daemon: v3's boxes are fractions of the input, and a daemon\n# before 0.23.2 (microduck#631) draws them all in the top-left corner.\n```\n\n**Optional:** `bump-daemon.sh` checked the detector version but couldn't catch the path move. Comparing `DETECTOR_ROOT` in the release's `scripts/seed-detector.sh` with the recipe's would have caught it.\n\nNot checked: the shipping (read-only) bundle, and the RTP capture-time extension (no viewer was connected).\n",
+              "post_review_new_head_sha": "5edaf57c662c5a665cef04686662631bd0fdca4f",
+              "post_review_source_fix_present": true,
+              "post_fix_hardware_or_shipping_validation": false
             },
-            "fresh_model_api_metadata": [
-              {
-                "name": "duck_detect.onnx",
-                "size": 10438679,
-                "pointer_git_blob_sha1": "99e3b4f1d9bd81bf8088ac274b76d460b87990d6",
-                "lfs_sha256": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
-                "same_metadata_at_old_and_new_requested_revision": true
-              },
-              {
-                "name": "duck_detect.rknn",
-                "size": 3852239,
-                "pointer_git_blob_sha1": "1854e3b6b8f8f486b469e8c36bfb516d7405d37d",
-                "lfs_sha256": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
-                "same_metadata_at_old_and_new_requested_revision": true
-              }
-            ],
-            "recipe_hashes_changed_by_new_commit": false,
-            "scope": "Fresh fixed-revision model APIs corroborate the retained Git-ref peel audit. Same LFS object IDs and pointer blobs identify the same ONNX/RKNN objects in metadata. No payload bytes downloaded or independently hashed; no new training or accuracy result inferred. The recipe comment calling this tag object a commit is imprecise.",
-            "sources": [
-              "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/144d567af7b7dd989fc4e40de70b027b380d6f64?blobs=true",
-              "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/9b24ae0589c97b43611dfd97247a2fcbec9c8bae?blobs=true"
-            ]
+            "classification": "Open non-draft official OS proposal, still changes-requested. New commit statically fixes named duck root and adds a partial path guard. Not a new OS release or hardware acceptance.",
+            "updated_at": "2026-12-05T19:21:40Z",
+            "updated_at_jst": "2026-12-06T04:21:40+09:00",
+            "checked_at_utc": "2026-12-06T03:37:28.068110Z",
+            "checked_at_jst": "2026-12-06T12:37:28.068110+09:00",
+            "mergeable_state": "blocked"
           }
-        },
-        "other_suggestions": [
-          "Update recipe header/history and old robotctl duck-detector command wording to current robotctl detector command.",
-          "Optional bump-daemon path-contract check in addition to version comparison."
-        ],
+        }
+      ],
+      "review_state": "APPROVED",
+      "latest_review_submission": {
+        "review_id": 6219824418,
+        "review_url": "https://github.com/pollen-robotics/microduck_yocto/pull/170#pullrequestreview-6219824418",
+        "reviewer": "FabienDanieau",
+        "state": "APPROVED",
+        "commit_id": "5edaf57c662c5a665cef04686662631bd0fdca4f",
+        "submitted_at_utc": "2026-12-07T10:50:31Z",
+        "submitted_at_jst": "2026-12-07T19:50:31+09:00",
+        "body_sha256": "46ca2d4ac578878eb084a33fd8f75ff4a4ef322cb76226291b0e133a795fbf87",
+        "review_body": "All four fixed in 5edaf57, thanks. I ran the new `bump-daemon.sh` path check's parsing against both releases: 0.23.2's `seed-detector.sh` gives `/opt/robot/detector/duck` (matches the recipe), 0.23.1's gives `/opt/robot/detector`, so it would have caught this. Not rebuilt: the path itself was tested on the board with the set moved by hand.",
+        "reported_check": "Parser against0.23.2 seed path /opt/robot/detector/duck and0.23.1 /opt/robot/detector; path was historically manually moved on board. Whole bump script/image build/flash not rerun.",
         "tracker_verified_hardware": false,
         "tracker_executed_tests": false,
-        "review_body": "**Request changes: one line.**\n\nTested on a face-board-v1. I built the branch as is (`8f4ca0c`) as a dev bundle and installed it with RAUC.\n\n**The detector set is installed where 0.23.2 no longer looks.** pollen-robotics/microduck_daemon#632 \"Detectors by name\" (in 0.23.2) moved each detector under its own folder, and mediad now loads `/opt/robot/detector/duck/current/duck_detect.{rknn,onnx}`. The recipe still installs at `/opt/robot/detector/current`. The daemon's `seed-detector.sh` would move it, but the image never runs it, and on the shipping image `/` is read-only anyway. On the board:\n\n```\n$ robotctl detector check\ninstalled  nothing yet  (pollen-robotics/microduck-duck-detector)\nmediad: a detector will not start; carrying on without it detector=\"duck\"\n  error=no duck model would load (/opt/robot/detector/duck/current/duck_detect.rknn: No such file or directory …)\n```\n\nFix, in `microduck-detector_v3.bb`:\n\n```diff\n-DETECTOR_ROOT = \"/opt/robot/detector\"\n+DETECTOR_ROOT = \"/opt/robot/detector/duck\"\n```\n\nWith the set moved by hand to that layout:\n- `detector check` says `installed v3 … up to date`.\n- mediad says `detector on the npu`, at about 24 ms per look.\n- `media.detect` finds a microduck (scores 0.36–0.63), and the boxes land on it, not in the top-left corner. So 0.23.2 decodes v3's fractional boxes correctly.\n\n**Nit:** `DETECTOR_REV = 9b24ae0` is the Hub's `duck-v2` tag. `v3` points to `144d567`. The `.rknn` and `.onnx` are byte-identical at both commits (same LFS oids), so the sha256s stay. Pinning `144d567` keeps \"fetched by commit, recorded as the tag\" true. The PR description says `9b24ae0` too.\n\n**Nit (comments):** the new header can be shorter. \"duck-v1 was the last prefixed one\" is history (and `duck-v2` exists too), and `robotctl duck-detector update` is `robotctl detector update` in 0.23.2. Suggested:\n\n```\n# The policy set's pattern (docs/agents/daemon-recipe.md, \"Policy set\"); PV is\n# the daemon's DETECTOR_VERSION, a bare tag from v3 on.\n#\n# Never ahead of the daemon: v3's boxes are fractions of the input, and a daemon\n# before 0.23.2 (microduck#631) draws them all in the top-left corner.\n```\n\n**Optional:** `bump-daemon.sh` checked the detector version but couldn't catch the path move. Comparing `DETECTOR_ROOT` in the release's `scripts/seed-detector.sh` with the recipe's would have caught it.\n\nNot checked: the shipping (read-only) bundle, and the RTP capture-time extension (no viewer was connected).\n",
-        "post_review_new_head_sha": "5edaf57c662c5a665cef04686662631bd0fdca4f",
-        "post_review_source_fix_present": true,
         "post_fix_hardware_or_shipping_validation": false
       },
       "source_contract_review": {
@@ -179890,7 +180103,7 @@
       ],
       "previous_head_sha": "8f4ca0cf8c8c50e43ac78acb2cc57e43202a93a0",
       "mergeable": true,
-      "mergeable_state": "blocked",
+      "mergeable_state": "clean",
       "source_tree_sha": "161ad92ddd1faf728964cc5f4c88fe0020b0ac79",
       "fixed_delta_url": "https://github.com/pollen-robotics/microduck_yocto/compare/8f4ca0cf8c8c50e43ac78acb2cc57e43202a93a0...5edaf57c662c5a665cef04686662631bd0fdca4f",
       "current_pin_and_tag_metadata_audit": {
@@ -179962,7 +180175,2220 @@
         "trigger_at_utc": "2026-12-06T03:27:02.801Z",
         "trigger_at_jst": "2026-12-06T12:27:02.801000+09:00",
         "scope": "Public GitHub metadata, fixed-SHA source text, public job logs, and tiny HF model metadata only. Local audit code only assembled and hashed these records. No downloaded upstream scripts, tests, builds, inference, package/model/fixture payloads, hardware, services, previews or Git mutations were executed."
+      },
+      "approval_followup": {
+        "observed_at_utc": "2026-12-07T10:54:22.363122Z",
+        "source_unchanged": true,
+        "latest_review_commit_matches_head": true,
+        "new_image_build_or_flash_established": false,
+        "historical_CI_and_manual_board_records_not_relabelled": true,
+        "os171_mediad_0231_hardware_report_not_os170_acceptance": true,
+        "review_url": "https://github.com/pollen-robotics/microduck_yocto/pull/170#pullrequestreview-6219824418"
       }
+    },
+    {
+      "number": 171,
+      "repository": "pollen-robotics/microduck_yocto",
+      "title": "gstreamer1.0-rockchip: bump d33af1d -> f8fe4e36",
+      "url": "https://github.com/pollen-robotics/microduck_yocto/pull/171",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "author": "FabienDanieau",
+      "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+      "source_tree_sha": "bad6b330530ae36a5738c667ba664417db5a7b5d",
+      "base_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+      "base_branch": "main",
+      "merge_commit_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11",
+      "merge_commit_note": "Synthetic PR merge only, not accepted main or OS release; tree equals source.",
+      "created_at": "2026-12-07T09:49:59Z",
+      "created_at_jst": "2026-12-07T18:49:59+09:00",
+      "updated_at": "2026-12-07T09:59:18Z",
+      "updated_at_jst": "2026-12-07T18:59:18+09:00",
+      "source_committed_at_utc": "2026-12-07T09:45:06Z",
+      "source_committed_at_jst": "2026-12-07T18:45:06+09:00",
+      "commit_count": 1,
+      "changed_file_count": 2,
+      "additions": 13,
+      "deletions": 7,
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+      "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/compare/0f21522f86622f29629a55f9d7ae8643274c3e92...b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+      "classification": "Open non-draft OS dependency pin proposal, not merged or formal OS delivery. Includes encoder RGA repair and plugin capabilities, without enabling RGA scaling in the application.",
+      "priority": "Medium camera dependency adoption reference; high before custom rotation/format conversion or enabling RGA pipelines. No automatic runtime/image migration.",
+      "included_in_main": false,
+      "included_in_formal_os_release": false,
+      "replica_integration": "not_integrated_by_tracker",
+      "source_evidence": [
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/dmaheap/gstdmabufdownload.c",
+          "git_blob_sha1": "58528e2318cb7b81a11d471d5ea28dff8d9f1f85",
+          "byte_length": 16605,
+          "sha256": "00b97152e7ab09701ddbe9741c456be6282105bd2d9b218f5b9e73dbbfacc105",
+          "raw_file": "upstream-head-gst__dmaheap__gstdmabufdownload.c.raw",
+          "api_file": "upstream-head-gst__dmaheap__gstdmabufdownload.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/dmaheap/gstdmabufdownload.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/dmaheap/gstdmaheapalloc.c",
+          "git_blob_sha1": "7c5de54a1c5f93c22f141493d17449e22c247e51",
+          "byte_length": 22231,
+          "sha256": "c0c18b69ff3b6db212942d76da95feeaad581b7f425bda97ef7b9942a767f4b5",
+          "raw_file": "upstream-head-gst__dmaheap__gstdmaheapalloc.c.raw",
+          "api_file": "upstream-head-gst__dmaheap__gstdmaheapalloc.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/dmaheap/gstdmaheapalloc.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/dmaheap/gstdmaheapallocator.c",
+          "git_blob_sha1": "2898c84fc52772b3fe69278e7aee073a40af50b0",
+          "byte_length": 8751,
+          "sha256": "e8673e55762b8cdcfbc3d76d39d0c42dc8c2a2a441b5ac5c5b49fdd555310d9d",
+          "raw_file": "upstream-head-gst__dmaheap__gstdmaheapallocator.c.raw",
+          "api_file": "upstream-head-gst__dmaheap__gstdmaheapallocator.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/dmaheap/gstdmaheapallocator.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/dmaheap/gstdmaheapallocator.h",
+          "git_blob_sha1": "8f14a61325d8909d8263997120831efc5b20ac7f",
+          "byte_length": 1968,
+          "sha256": "395e74c9b76cc7789372c31c96214ad6406e01aca0ee5c004a93d26e9252f999",
+          "raw_file": "upstream-head-gst__dmaheap__gstdmaheapallocator.h.raw",
+          "api_file": "upstream-head-gst__dmaheap__gstdmaheapallocator.h.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/dmaheap/gstdmaheapallocator.h"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rga/gstrgavideoconvert.c",
+          "git_blob_sha1": "4ca0940ef80b2ce6e0510d9d31e14f0fe9b29fb9",
+          "byte_length": 50120,
+          "sha256": "045cbbeb388300cec6dddb24d8bf57bc8558f36a2a7fa169827b9373a2aa4866",
+          "raw_file": "upstream-head-gst__rga__gstrgavideoconvert.c.raw",
+          "api_file": "upstream-head-gst__rga__gstrgavideoconvert.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rga/gstrgavideoconvert.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rga/gstrgavideoconvert.h",
+          "git_blob_sha1": "17ffc9d5558f34dec4e304f32eec4ac5f3bf90e0",
+          "byte_length": 2872,
+          "sha256": "6814e39c879d4e725e605886983c20445dab7fdb6598573d03b97c3931d96c4d",
+          "raw_file": "upstream-head-gst__rga__gstrgavideoconvert.h.raw",
+          "api_file": "upstream-head-gst__rga__gstrgavideoconvert.h.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rga/gstrgavideoconvert.h"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rockchipmpp/gstmppenc.c",
+          "git_blob_sha1": "14a7abf2d8f3396d179985f9571404653ded706a",
+          "byte_length": 49289,
+          "sha256": "8aeae2366b757dcd77f77e7016a21d9ad1cb6ed9e4a74996ea99e93f493cafa9",
+          "raw_file": "upstream-head-gst__rockchipmpp__gstmppenc.c.raw",
+          "api_file": "upstream-head-gst__rockchipmpp__gstmppenc.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rockchipmpp/gstmppenc.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rockchipmpp/gstmpprga.c",
+          "git_blob_sha1": "67afbeab96a0189fa84d51898e303ebe1e3eefb4",
+          "byte_length": 6305,
+          "sha256": "ea714621d11f2fb0e198e65474baedf483deef7720194c703c892324d54547e0",
+          "raw_file": "upstream-head-gst__rockchipmpp__gstmpprga.c.raw",
+          "api_file": "upstream-head-gst__rockchipmpp__gstmpprga.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rockchipmpp/gstmpprga.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rockchipmpp/gstrgautil.c",
+          "git_blob_sha1": "dd39f67ec74857ed60ec4feab22e7fbd6d1eefad",
+          "byte_length": 10785,
+          "sha256": "7dcdb6b8a0604b952fd9ac140bcd695cbf80e8af283489fba25efd947de53781",
+          "raw_file": "upstream-head-gst__rockchipmpp__gstrgautil.c.raw",
+          "api_file": "upstream-head-gst__rockchipmpp__gstrgautil.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rockchipmpp/gstrgautil.c"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+          "path": "gst/rockchipmpp/gstrgautil.h",
+          "git_blob_sha1": "9c92b99f776318102f3bc4032eb89d04edc95d84",
+          "byte_length": 3115,
+          "sha256": "cb82db5c7835cc784b5526cc686a6e026289a52655272eafa615bfad146b72f1",
+          "raw_file": "upstream-head-gst__rockchipmpp__gstrgautil.h.raw",
+          "api_file": "upstream-head-gst__rockchipmpp__gstrgautil.h.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/f8fe4e36d9979390c2ee25e8395d1e4556ed3d18/gst/rockchipmpp/gstrgautil.h"
+        },
+        {
+          "repository": "JeffyCN/mirrors",
+          "ref": "d33af1daedf36247782d57d6539bdd1162a1dd07",
+          "path": "gst/rockchipmpp/gstmppenc.c",
+          "git_blob_sha1": "6f8857ae0794fd913a3036af50af1ce47404c3e6",
+          "byte_length": 49258,
+          "sha256": "3ff2b69826bd35357bd7d4a89393bfb2a43cb37cccd68944cb2d5e5d3db076a9",
+          "raw_file": "upstream-base-gst__rockchipmpp__gstmppenc.c.raw",
+          "api_file": "upstream-base-gst__rockchipmpp__gstmppenc.c.json",
+          "fixed_url": "https://github.com/JeffyCN/mirrors/blob/d33af1daedf36247782d57d6539bdd1162a1dd07/gst/rockchipmpp/gstmppenc.c"
+        },
+        {
+          "repository": "pollen-robotics/microduck_yocto",
+          "ref": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "path": "meta-microduck-bsp/recipes-multimedia/gstreamer-rockchip/gstreamer1.0-rockchip.bbappend",
+          "git_blob_sha1": "04748b3fce4d6968497cb1e76f4912ab1cca3907",
+          "byte_length": 555,
+          "sha256": "5fd8b482350b18cb6aa2950670f450ac607ccdeec1e51d55a35ae4be653c7340",
+          "raw_file": "os171-head-recipe.txt",
+          "api_file": "os171-head-recipe.json",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/b2e2b81409b09b60cc78bcb6c69819dcb3914453/meta-microduck-bsp/recipes-multimedia/gstreamer-rockchip/gstreamer1.0-rockchip.bbappend"
+        },
+        {
+          "repository": "pollen-robotics/microduck_yocto",
+          "ref": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+          "path": "meta-microduck-bsp/recipes-multimedia/gstreamer-rockchip/gstreamer1.0-rockchip.bbappend",
+          "git_blob_sha1": "a8164369c28d35fabeeebcb86f2118daca278642",
+          "byte_length": 532,
+          "sha256": "81b436173bb3913ab4de2981c9c11904bb2aac8bcde01c13b1413903c4cb9370",
+          "raw_file": "os171-base-recipe.txt",
+          "api_file": "os171-base-recipe.json",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/0f21522f86622f29629a55f9d7ae8643274c3e92/meta-microduck-bsp/recipes-multimedia/gstreamer-rockchip/gstreamer1.0-rockchip.bbappend"
+        },
+        {
+          "repository": "pollen-robotics/microduck_yocto",
+          "ref": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "path": "docs/agents/media.md",
+          "git_blob_sha1": "01b7211df27bb084109cdaecb39d23c1a0a3321d",
+          "byte_length": 6970,
+          "sha256": "e93578f94bee6126fb242cefd679d7ef21e0d15a333e4cf55ac63bb23869af4e",
+          "raw_file": "os171-head-docs.txt",
+          "api_file": "os171-head-docs.json",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/b2e2b81409b09b60cc78bcb6c69819dcb3914453/docs/agents/media.md"
+        },
+        {
+          "repository": "pollen-robotics/microduck_yocto",
+          "ref": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+          "path": "docs/agents/media.md",
+          "git_blob_sha1": "17158ceffb3345096084470430da8611e3cf8eff",
+          "byte_length": 6569,
+          "sha256": "3d0a951de89138acdb1dd91dc82cffe381766ce8795bb85027ead91d3206b672",
+          "raw_file": "os171-base-docs.txt",
+          "api_file": "os171-base-docs.json",
+          "fixed_url": "https://github.com/pollen-robotics/microduck_yocto/blob/0f21522f86622f29629a55f9d7ae8643274c3e92/docs/agents/media.md"
+        }
+      ],
+      "dependency_review": {
+        "repository": "JeffyCN/mirrors",
+        "branch": "gstreamer-rockchip",
+        "old_pin": "d33af1daedf36247782d57d6539bdd1162a1dd07",
+        "new_pin": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+        "ahead_by": 11,
+        "behind_by": 0,
+        "commit_count": 11,
+        "changed_files": 10,
+        "additions": 853,
+        "deletions": 217,
+        "fixed_compare_url": "https://github.com/JeffyCN/mirrors/compare/d33af1daedf36247782d57d6539bdd1162a1dd07...f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+        "commits": [
+          {
+            "sha": "4915495e4b9e5350babc38d1b689cea9e96d4322",
+            "subject": "rgavideoconvert: Don't leak the input buffer in passthrough",
+            "committed_at_utc": "2026-12-03T08:18:55Z",
+            "committed_at_jst": "2026-12-03T17:18:55+09:00"
+          },
+          {
+            "sha": "b52d2c19b77f9fe7bb01b83fb8ee78374f6cffad",
+            "subject": "mppenc: Hand the RGA the output memory again",
+            "committed_at_utc": "2026-12-03T08:19:37Z",
+            "committed_at_jst": "2026-12-03T17:19:37+09:00"
+          },
+          {
+            "sha": "405324b01bc4d77454736a3d5d998f5a2f5c3346",
+            "subject": "dmaheap: Register the allocator type once per process",
+            "committed_at_utc": "2026-12-03T08:19:49Z",
+            "committed_at_jst": "2026-12-03T17:19:49+09:00"
+          },
+          {
+            "sha": "9e34890b305a70b8df13938e4644acaa6fbf03a5",
+            "subject": "dmaheap: Init the debug category before logging",
+            "committed_at_utc": "2026-12-04T01:35:31Z",
+            "committed_at_jst": "2026-12-04T10:35:31+09:00"
+          },
+          {
+            "sha": "4ab45eb823b7f5e922dd00736429aada4c57fed9",
+            "subject": "dmaheap: Discover the default heap at runtime",
+            "committed_at_utc": "2026-12-04T01:35:31Z",
+            "committed_at_jst": "2026-12-04T10:35:31+09:00"
+          },
+          {
+            "sha": "df6722bde32cccafb44260e22ca005a8a4ee68f5",
+            "subject": "rgavideoconvert: Remove the unused format helpers",
+            "committed_at_utc": "2026-12-04T01:35:32Z",
+            "committed_at_jst": "2026-12-04T10:35:32+09:00"
+          },
+          {
+            "sha": "4a4b0ba8232e2221cd192634e7af12432b102d78",
+            "subject": "rga: Gate the formats on what the cores take",
+            "committed_at_utc": "2026-12-04T01:35:33Z",
+            "committed_at_jst": "2026-12-04T10:35:33+09:00"
+          },
+          {
+            "sha": "1b167cef4f094e6ef3791c13dc817e0b4511c886",
+            "subject": "rga: Add UYVY to the format table",
+            "committed_at_utc": "2026-12-04T01:35:33Z",
+            "committed_at_jst": "2026-12-04T10:35:33+09:00"
+          },
+          {
+            "sha": "b8bcc955a8b7e889a8d3cab82bb74bcdef4f6db7",
+            "subject": "rgavideoconvert: Forward dmabuf input as it is",
+            "committed_at_utc": "2026-12-04T01:35:34Z",
+            "committed_at_jst": "2026-12-04T10:35:34+09:00"
+          },
+          {
+            "sha": "c7a1c65b644340a856bef7d856c581e44f9bcab2",
+            "subject": "dmaheapalloc: Forward dmabuf input already padded",
+            "committed_at_utc": "2026-12-04T01:35:34Z",
+            "committed_at_jst": "2026-12-04T10:35:34+09:00"
+          },
+          {
+            "sha": "f8fe4e36d9979390c2ee25e8395d1e4556ed3d18",
+            "subject": "rgavideoconvert: Keep the input format when the peer takes it",
+            "committed_at_utc": "2026-12-07T03:24:33Z",
+            "committed_at_jst": "2026-12-07T12:24:33+09:00"
+          }
+        ],
+        "mpp_encoder_fix": {
+          "sha": "b52d2c19b77f9fe7bb01b83fb8ee78374f6cffad",
+          "change": "Output memory ownership has moved into outbuf and local out_mem is NULL; pass gst_buffer_peek_memory(outbuf,0) to RGA instead. Rotation/unsupported-MPP format conversion affected. Current camera UYVY direct MPP path is reported not to trigger it."
+        },
+        "other_changes": [
+          "RGA passthrough input reference leak fix; allocator type initialization uses g_once and existing-type lookup.",
+          "Default DMA heap discovery enumerates character devices, skips system-prefix names, sorts and picks first; heap-name property with deprecated heap alias. This name heuristic is not a proof of hardware CMA suitability or permission.",
+          "UYVY entry and per-format input/output capability probe; unusable NV12 control probe keeps formats, so gating is not an unconditional capability guarantee.",
+          "rgavideoconvert preserves accepted input format and forwards only qualifying same-frame zero-rotation single-dmabuf layouts. Bounds/crop/layout restrictions apply; forward-only links refuse unsuitable frames instead of converting.",
+          "dmaheapalloc forwards only same-heap-device, single-buffer, matching padded layout, sufficient usable size, zero offset, no crop input; otherwise copy."
+        ],
+        "review_scope": "Read recipe and documentation delta, all changed final blobs hashed and compared, encoder old/new function, allocator/forwarding/caps/passthrough selected contexts and comparison patches. Not a complete independent audit of all11 commits, runtime negotiation combinations or board compatibility.",
+        "application_scope": "Only bbappend pin and media documentation changed in OS171. No mediad/webrtcsink application pipeline or udev rule changed. PR/documentation say rgavideoconvert and dmaheapalloc unused, software scaling and downsampled mitigation remain; no new RGA scaling, FPS or latency improvement established.",
+        "gpu_option": "Existing -Dgpu=disabled remains; no automatic EGL/GPU feature enablement inferred."
+      },
+      "ci_observation": {
+        "checked_at_utc": "2026-12-07T10:54:22.363122Z",
+        "source_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+        "source_tree_sha": "bad6b330530ae36a5738c667ba664417db5a7b5d",
+        "synthetic_merge_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11",
+        "synthetic_tree_equals_head": true,
+        "full_non_tree_delta": [
+          "docs/agents/media.md",
+          "meta-microduck-bsp/recipes-multimedia/gstreamer-rockchip/gstreamer1.0-rockchip.bbappend"
+        ],
+        "tree_entries": 313,
+        "trees_not_truncated": true,
+        "jobs": [
+          {
+            "name": "test",
+            "job_id": 146542998829,
+            "run_id": 47793980759,
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980759/job/146542998829",
+            "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run scripts/test-slot-health.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run TEST_SH=dash scripts/test-slot-health.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run scripts/test-slot-trial.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run TEST_SH=dash scripts/test-slot-trial.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run scripts/test-osupdate-boot-report.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run TEST_SH=dash scripts/test-osupdate-boot-report.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run scripts/test-data-grow.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run TEST_SH=dash scripts/test-data-grow.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "conclusion": "success"
+              }
+            ],
+            "actual_checkout_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11",
+            "checkout_tree_sha": "bad6b330530ae36a5738c667ba664417db5a7b5d",
+            "checkout_tree_equals_head": true,
+            "log_file": "os171-ci-146542998829.log",
+            "log_byte_length": 41612,
+            "log_sha256": "546e789d34cf7702d27c6ea78a377f5c76b5bba15b441d7dad1f60e4258d0264",
+            "selected_log_evidence": [
+              {
+                "line": 138,
+                "text": "2026-12-07T09:50:07.7459124Z [command]/usr/bin/git log -1 --format=%H"
+              },
+              {
+                "line": 144,
+                "text": "2026-12-07T09:50:07.8934823Z ok   first boot with no record passes"
+              },
+              {
+                "line": 145,
+                "text": "2026-12-07T09:50:07.9610415Z ok   a board that never had a radio passes (nothing to lose)"
+              },
+              {
+                "line": 146,
+                "text": "2026-12-07T09:50:08.0336431Z ok   a release the boot check says did not come up fails the slot"
+              },
+              {
+                "line": 147,
+                "text": "2026-12-07T09:50:08.1061478Z ok   a boot check that could not answer fails the slot"
+              },
+              {
+                "line": 148,
+                "text": "2026-12-07T09:50:08.1732491Z ok   no boot check to ask fails the slot"
+              },
+              {
+                "line": 149,
+                "text": "2026-12-07T09:50:08.2499571Z ok   a kernel without its modules fails (U-Boot's fallback kernel)"
+              },
+              {
+                "line": 150,
+                "text": "2026-12-07T09:50:08.3254224Z ok   flashed A passes"
+              },
+              {
+                "line": 151,
+                "text": "2026-12-07T09:50:08.3844215Z ok   an update to B with both radios passes"
+              },
+              {
+                "line": 152,
+                "text": "2026-12-07T09:50:08.4612067Z ok   flashed A passes"
+              },
+              {
+                "line": 153,
+                "text": "2026-12-07T09:50:08.5211576Z ok   an update to B that lost wifi fails"
+              },
+              {
+                "line": 154,
+                "text": "2026-12-07T09:50:08.5852092Z ok   the rollback to A passes"
+              },
+              {
+                "line": 155,
+                "text": "2026-12-07T09:50:08.6594308Z ok   flashed A passes"
+              },
+              {
+                "line": 156,
+                "text": "2026-12-07T09:50:08.7209385Z ok   an update to B that lost Bluetooth fails"
+              },
+              {
+                "line": 157,
+                "text": "2026-12-07T09:50:08.7933325Z ok   flashed A passes"
+              },
+              {
+                "line": 158,
+                "text": "2026-12-07T09:50:08.8464610Z ok   the same OS losing wifi passes: hardware, not an update"
+              },
+              {
+                "line": 159,
+                "text": "2026-12-07T09:50:08.8986680Z ok   so the next update is not blocked by the dead chip"
+              },
+              {
+                "line": 160,
+                "text": "2026-12-07T09:50:08.9736610Z ok   a beta board with no Bluetooth yet passes"
+              },
+              {
+                "line": 161,
+                "text": "2026-12-07T09:50:09.0278959Z ok   and its update is held only to wifi"
+              },
+              {
+                "line": 162,
+                "text": "2026-12-07T09:50:09.1029708Z ok   A with wifi only passes"
+              },
+              {
+                "line": 163,
+                "text": "2026-12-07T09:50:09.1667896Z ok   an update that brings Bluetooth up passes"
+              },
+              {
+                "line": 164,
+                "text": "2026-12-07T09:50:09.2259240Z ok   a rollback to A, which passed without Bluetooth, passes"
+              },
+              {
+                "line": 165,
+                "text": "2026-12-07T09:50:09.3027785Z ok   and the next update is held to A's radios, the latest that passed"
+              },
+              {
+                "line": 166,
+                "text": "2026-12-07T09:50:09.3788157Z ok   A with wifi only passes"
+              },
+              {
+                "line": 167,
+                "text": "2026-12-07T09:50:09.4267648Z ok   a boot where rauc status fails fails the slot: no update could replace it"
+              },
+              {
+                "line": 168,
+                "text": "2026-12-07T09:50:09.4268510Z ok     ... and says why"
+              },
+              {
+                "line": 169,
+                "text": "2026-12-07T09:50:09.5021571Z ok   flashed A passes"
+              },
+              {
+                "line": 170,
+                "text": "2026-12-07T09:50:09.5598500Z ok   update to B passes"
+              },
+              {
+                "line": 171,
+                "text": "2026-12-07T09:50:09.6212761Z ok   a second update into the same slot that lost wifi still fails"
+              },
+              {
+                "line": 172,
+                "text": "2026-12-07T09:50:09.6951987Z ok   flashed A passes"
+              },
+              {
+                "line": 173,
+                "text": "2026-12-07T09:50:09.8623732Z ok   an update whose wifi comes up at 40 s is waited for, and passes"
+              },
+              {
+                "line": 174,
+                "text": "2026-12-07T09:50:09.9377520Z ok   flashed A passes"
+              },
+              {
+                "line": 175,
+                "text": "2026-12-07T09:50:10.1834853Z ok   an update whose wifi never comes up fails at 60 s"
+              },
+              {
+                "line": 176,
+                "text": "2026-12-07T09:50:10.2599291Z ok   flashed A passes"
+              },
+              {
+                "line": 177,
+                "text": "2026-12-07T09:50:10.3132874Z ok   the same OS missing wifi early passes without waiting"
+              },
+              {
+                "line": 178,
+                "text": "2026-12-07T09:50:10.3882716Z ok   a flashed card whose daemons fail fails the slot"
+              },
+              {
+                "line": 179,
+                "text": "2026-12-07T09:50:10.3883274Z ok     ... and is not rebooted: BOOT_ORDER names it alone"
+              },
+              {
+                "line": 180,
+                "text": "2026-12-07T09:50:10.4708321Z ok   an update on trial whose daemons fail fails the slot"
+              },
+              {
+                "line": 181,
+                "text": "2026-12-07T09:50:10.4708831Z ok     ... and is rebooted, to spend its attempts"
+              },
+              {
+                "line": 182,
+                "text": "2026-12-07T09:50:10.5461779Z ok   flashed A passes"
+              },
+              {
+                "line": 183,
+                "text": "2026-12-07T09:50:10.6135662Z ok   an update on trial that lost wifi fails"
+              },
+              {
+                "line": 184,
+                "text": "2026-12-07T09:50:10.6136216Z ok     ... and is rebooted too"
+              },
+              {
+                "line": 185,
+                "text": "2026-12-07T09:50:10.6916871Z ok   an update on trial that is healthy passes"
+              },
+              {
+                "line": 186,
+                "text": "2026-12-07T09:50:10.6917479Z ok     ... and is not rebooted"
+              },
+              {
+                "line": 187,
+                "text": "2026-12-07T09:50:10.7701450Z ok   the fallback slot after a failed trial, failing too, fails"
+              },
+              {
+                "line": 188,
+                "text": "2026-12-07T09:50:10.7702046Z ok     ... and is not rebooted: it is not first in BOOT_ORDER"
+              },
+              {
+                "line": 189,
+                "text": "2026-12-07T09:50:10.8528055Z ok   a trial whose other slot has no attempts left fails"
+              },
+              {
+                "line": 190,
+                "text": "2026-12-07T09:50:10.8528672Z ok     ... and is not rebooted: U-Boot would reset both and boot it again"
+              },
+              {
+                "line": 191,
+                "text": "2026-12-07T09:50:10.9323468Z ok   an OS that already passed (alone in BOOT_ORDER) failing fails"
+              },
+              {
+                "line": 192,
+                "text": "2026-12-07T09:50:10.9323978Z ok     ... and is not rebooted: it would loop on itself"
+              },
+              {
+                "line": 193,
+                "text": "2026-12-07T09:50:11.0174328Z ok   an unreadable U-Boot environment"
+              },
+              {
+                "line": 194,
+                "text": "2026-12-07T09:50:11.0174755Z ok     ... means no reboot"
+              },
+              {
+                "line": 195,
+                "text": "2026-12-07T09:50:11.0935493Z ok   no rauc.slot= on the command line"
+              },
+              {
+                "line": 196,
+                "text": "2026-12-07T09:50:11.0935880Z ok     ... means no reboot"
+              },
+              {
+                "line": 197,
+                "text": "2026-12-07T09:50:11.1637279Z ok   the data partition not mounted fails the slot"
+              },
+              {
+                "line": 198,
+                "text": "2026-12-07T09:50:11.1637722Z ok     ... and says why"
+              },
+              {
+                "line": 199,
+                "text": "2026-12-07T09:50:11.2333305Z ok   the data partition mounted read-only fails the slot"
+              },
+              {
+                "line": 200,
+                "text": "2026-12-07T09:50:11.2333792Z ok     ... and says why"
+              },
+              {
+                "line": 201,
+                "text": "2026-12-07T09:50:11.3090790Z ok   the last mount on the data partition is the one that counts"
+              },
+              {
+                "line": 202,
+                "text": "2026-12-07T09:50:11.3811013Z ok   a data partition nothing can be written to fails the slot"
+              },
+              {
+                "line": 203,
+                "text": "2026-12-07T09:50:11.3811497Z ok     ... and says why"
+              },
+              {
+                "line": 204,
+                "text": "2026-12-07T09:50:11.4555139Z ok   a healthy data partition passes"
+              },
+              {
+                "line": 205,
+                "text": "2026-12-07T09:50:11.4555471Z ok     ... and the probe file is removed"
+              },
+              {
+                "line": 206,
+                "text": "2026-12-07T09:50:11.5292466Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 207,
+                "text": "2026-12-07T09:50:11.5863471Z ok   an update whose kernel oopsed, after a clean OS, fails the slot"
+              },
+              {
+                "line": 208,
+                "text": "2026-12-07T09:50:11.5864029Z ok     ... and says why"
+              },
+              {
+                "line": 209,
+                "text": "2026-12-07T09:50:11.6599305Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 210,
+                "text": "2026-12-07T09:50:11.7165412Z ok   an oops among other taints still fails"
+              },
+              {
+                "line": 211,
+                "text": "2026-12-07T09:50:11.7925942Z ok   a board whose kernel oopses with no record yet passes"
+              },
+              {
+                "line": 212,
+                "text": "2026-12-07T09:50:11.7926296Z ok     ... and is reported"
+              },
+              {
+                "line": 213,
+                "text": "2026-12-07T09:50:11.8516583Z ok   so an update that oopses the same way still passes: the hardware, not the update"
+              },
+              {
+                "line": 214,
+                "text": "2026-12-07T09:50:11.9096614Z ok   an update that boots clean passes"
+              },
+              {
+                "line": 215,
+                "text": "2026-12-07T09:50:11.9681957Z ok   and the next update that oopses fails again: it follows a clean one"
+              },
+              {
+                "line": 216,
+                "text": "2026-12-07T09:50:12.0422622Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 217,
+                "text": "2026-12-07T09:50:12.0968356Z ok   the same OS oopsing later passes: reported, not failed"
+              },
+              {
+                "line": 218,
+                "text": "2026-12-07T09:50:12.0968736Z ok     ... and is reported"
+              },
+              {
+                "line": 219,
+                "text": "2026-12-07T09:50:12.1703487Z ok   a board that oopsed passes, recorded with oopsed"
+              },
+              {
+                "line": 220,
+                "text": "2026-12-07T09:50:12.2274084Z ok   an update is not held to an 'oopsed radio'"
+              },
+              {
+                "line": 221,
+                "text": "2026-12-07T09:50:12.3019849Z ok   warnings and out-of-tree modules alone pass"
+              },
+              {
+                "line": 222,
+                "text": "2026-12-07T09:50:12.3739881Z ok   an unreadable taint reads as clean"
+              },
+              {
+                "line": 223,
+                "text": "2026-12-07T09:50:12.4469469Z ok   NetworkManager not running fails the slot"
+              },
+              {
+                "line": 224,
+                "text": "2026-12-07T09:50:12.4469948Z ok     ... and names it"
+              },
+              {
+                "line": 225,
+                "text": "2026-12-07T09:50:12.5191868Z ok   bluetooth.service not running fails the slot"
+              },
+              {
+                "line": 226,
+                "text": "2026-12-07T09:50:12.5984969Z ok   an update on trial without its data partition fails"
+              },
+              {
+                "line": 227,
+                "text": "2026-12-07T09:50:12.5985502Z ok     ... and is rebooted like any other failure on trial"
+              },
+              {
+                "line": 228,
+                "text": "2026-12-07T09:50:12.6709129Z ok   flashed A passes"
+              },
+              {
+                "line": 229,
+                "text": "2026-12-07T09:50:12.7288541Z ok   an update whose wlan0 NetworkManager calls unavailable fails"
+              },
+              {
+                "line": 230,
+                "text": "2026-12-07T09:50:12.7288916Z ok     ... and says it stopped working"
+              },
+              {
+                "line": 231,
+                "text": "2026-12-07T09:50:12.7290963Z ok     ... and why"
+              },
+              {
+                "line": 232,
+                "text": "2026-12-07T09:50:12.8011271Z ok   flashed A passes"
+              },
+              {
+                "line": 233,
+                "text": "2026-12-07T09:50:12.8593487Z ok   an update whose wlan0 is unmanaged fails"
+              },
+              {
+                "line": 234,
+                "text": "2026-12-07T09:50:12.9319712Z ok   flashed A passes"
+              },
+              {
+                "line": 235,
+                "text": "2026-12-07T09:50:12.9885679Z ok   an update where NetworkManager does not answer for wlan0 fails"
+              },
+              {
+                "line": 236,
+                "text": "2026-12-07T09:50:12.9886291Z ok     ... and says so"
+              },
+              {
+                "line": 237,
+                "text": "2026-12-07T09:50:13.0619045Z ok   flashed A passes"
+              },
+              {
+                "line": 238,
+                "text": "2026-12-07T09:50:13.1190599Z ok   an update with wifi connected passes"
+              },
+              {
+                "line": 239,
+                "text": "2026-12-07T09:50:13.1917211Z ok   wifi disconnected (no network around) still counts as working"
+              },
+              {
+                "line": 240,
+                "text": "2026-12-07T09:50:13.2675028Z ok   flashed A passes"
+              },
+              {
+                "line": 241,
+                "text": "2026-12-07T09:50:13.3801620Z ok   an update whose Bluetooth adapter is not powered fails"
+              },
+              {
+                "line": 242,
+                "text": "2026-12-07T09:50:13.3802102Z ok     ... and says why"
+              },
+              {
+                "line": 243,
+                "text": "2026-12-07T09:50:13.4561762Z ok   flashed A passes"
+              },
+              {
+                "line": 244,
+                "text": "2026-12-07T09:50:13.5409898Z ok   an update where BlueZ does not answer fails"
+              },
+              {
+                "line": 245,
+                "text": "2026-12-07T09:50:13.6140573Z ok   flashed A passes"
+              },
+              {
+                "line": 246,
+                "text": "2026-12-07T09:50:13.7109520Z ok   the same OS with wifi now unavailable passes: hardware, not an update"
+              },
+              {
+                "line": 247,
+                "text": "2026-12-07T09:50:13.7110497Z ok     ... and is reported"
+              },
+              {
+                "line": 248,
+                "text": "2026-12-07T09:50:13.7945463Z ok   a board whose Bluetooth never powered passes, recorded without it"
+              },
+              {
+                "line": 249,
+                "text": "2026-12-07T09:50:13.8692905Z ok   and its update is held only to wifi"
+              },
+              {
+                "line": 250,
+                "text": "2026-12-07T09:50:13.9432218Z ok   a board whose update path is intact passes"
+              },
+              {
+                "line": 251,
+                "text": "2026-12-07T09:50:13.9432673Z ok     ... and nothing reached for the network"
+              },
+              {
+                "line": 252,
+                "text": "2026-12-07T09:50:14.0146186Z ok   no microduck-osupdate fails the slot"
+              },
+              {
+                "line": 253,
+                "text": "2026-12-07T09:50:14.0146597Z ok     ... and says why"
+              },
+              {
+                "line": 254,
+                "text": "2026-12-07T09:50:14.0896055Z ok   microduck-osupdate status failing fails the slot"
+              },
+              {
+                "line": 255,
+                "text": "2026-12-07T09:50:14.0896572Z ok     ... and says why"
+              },
+              {
+                "line": 256,
+                "text": "2026-12-07T09:50:14.1644687Z ok   a status naming no machine fails the slot"
+              },
+              {
+                "line": 257,
+                "text": "2026-12-07T09:50:14.2384699Z ok   a status that is not its JSON fails the slot"
+              },
+              {
+                "line": 258,
+                "text": "2026-12-07T09:50:14.3116310Z ok   an empty RAUC keyring fails the slot"
+              },
+              {
+                "line": 259,
+                "text": "2026-12-07T09:50:14.3116613Z ok     ... and says why"
+              },
+              {
+                "line": 260,
+                "text": "2026-12-07T09:50:14.3859053Z ok   a missing RAUC keyring fails the slot"
+              },
+              {
+                "line": 261,
+                "text": "2026-12-07T09:50:14.4583134Z ok   an unreadable U-Boot environment fails the slot"
+              },
+              {
+                "line": 262,
+                "text": "2026-12-07T09:50:14.4583843Z ok     ... and says why"
+              },
+              {
+                "line": 263,
+                "text": "2026-12-07T09:50:14.5318691Z ok   no CA bundle fails the slot"
+              },
+              {
+                "line": 264,
+                "text": "2026-12-07T09:50:14.5319040Z ok     ... and says why"
+              },
+              {
+                "line": 265,
+                "text": "2026-12-07T09:50:14.6047407Z ok   timesyncd not running fails the slot"
+              },
+              {
+                "line": 266,
+                "text": "2026-12-07T09:50:14.6047720Z ok     ... and names it"
+              },
+              {
+                "line": 267,
+                "text": "2026-12-07T09:50:14.6783119Z ok   no motor bus, camera or sound card still passes"
+              },
+              {
+                "line": 268,
+                "text": "2026-12-07T09:50:14.6783612Z ok     ... the motor bus is reported"
+              },
+              {
+                "line": 269,
+                "text": "2026-12-07T09:50:14.6783967Z ok     ... the camera is reported"
+              },
+              {
+                "line": 270,
+                "text": "2026-12-07T09:50:14.6784370Z ok     ... the sound card is reported"
+              },
+              {
+                "line": 271,
+                "text": "2026-12-07T09:50:14.7507578Z ok   a board with everything plugged in"
+              },
+              {
+                "line": 272,
+                "text": "2026-12-07T09:50:14.7508009Z ok     ... reports nothing missing"
+              },
+              {
+                "line": 273,
+                "text": "2026-12-07T09:50:14.8307537Z ok   an unwritable record does not fail the slot"
+              },
+              {
+                "line": 275,
+                "text": "2026-12-07T09:50:14.8352411Z 130 passed, 0 failed"
+              },
+              {
+                "line": 280,
+                "text": "2026-12-07T09:50:14.9988469Z ok   first boot with no record passes"
+              },
+              {
+                "line": 281,
+                "text": "2026-12-07T09:50:15.0663795Z ok   a board that never had a radio passes (nothing to lose)"
+              },
+              {
+                "line": 282,
+                "text": "2026-12-07T09:50:15.1387581Z ok   a release the boot check says did not come up fails the slot"
+              },
+              {
+                "line": 283,
+                "text": "2026-12-07T09:50:15.2127992Z ok   a boot check that could not answer fails the slot"
+              },
+              {
+                "line": 284,
+                "text": "2026-12-07T09:50:15.2824608Z ok   no boot check to ask fails the slot"
+              },
+              {
+                "line": 285,
+                "text": "2026-12-07T09:50:15.3580667Z ok   a kernel without its modules fails (U-Boot's fallback kernel)"
+              },
+              {
+                "line": 286,
+                "text": "2026-12-07T09:50:15.4313437Z ok   flashed A passes"
+              },
+              {
+                "line": 287,
+                "text": "2026-12-07T09:50:15.4878068Z ok   an update to B with both radios passes"
+              },
+              {
+                "line": 288,
+                "text": "2026-12-07T09:50:15.5628995Z ok   flashed A passes"
+              },
+              {
+                "line": 289,
+                "text": "2026-12-07T09:50:15.6210386Z ok   an update to B that lost wifi fails"
+              },
+              {
+                "line": 290,
+                "text": "2026-12-07T09:50:15.6859479Z ok   the rollback to A passes"
+              },
+              {
+                "line": 291,
+                "text": "2026-12-07T09:50:15.7598355Z ok   flashed A passes"
+              },
+              {
+                "line": 292,
+                "text": "2026-12-07T09:50:15.8214823Z ok   an update to B that lost Bluetooth fails"
+              },
+              {
+                "line": 293,
+                "text": "2026-12-07T09:50:15.8952305Z ok   flashed A passes"
+              },
+              {
+                "line": 294,
+                "text": "2026-12-07T09:50:15.9493376Z ok   the same OS losing wifi passes: hardware, not an update"
+              },
+              {
+                "line": 295,
+                "text": "2026-12-07T09:50:16.0024137Z ok   so the next update is not blocked by the dead chip"
+              },
+              {
+                "line": 296,
+                "text": "2026-12-07T09:50:16.0777585Z ok   a beta board with no Bluetooth yet passes"
+              },
+              {
+                "line": 297,
+                "text": "2026-12-07T09:50:16.1315023Z ok   and its update is held only to wifi"
+              },
+              {
+                "line": 298,
+                "text": "2026-12-07T09:50:16.2069076Z ok   A with wifi only passes"
+              },
+              {
+                "line": 299,
+                "text": "2026-12-07T09:50:16.2719371Z ok   an update that brings Bluetooth up passes"
+              },
+              {
+                "line": 300,
+                "text": "2026-12-07T09:50:16.3310479Z ok   a rollback to A, which passed without Bluetooth, passes"
+              },
+              {
+                "line": 301,
+                "text": "2026-12-07T09:50:16.3841196Z ok   and the next update is held to A's radios, the latest that passed"
+              },
+              {
+                "line": 302,
+                "text": "2026-12-07T09:50:16.4590011Z ok   A with wifi only passes"
+              },
+              {
+                "line": 303,
+                "text": "2026-12-07T09:50:16.5068174Z ok   a boot where rauc status fails fails the slot: no update could replace it"
+              },
+              {
+                "line": 304,
+                "text": "2026-12-07T09:50:16.5068697Z ok     ... and says why"
+              },
+              {
+                "line": 305,
+                "text": "2026-12-07T09:50:16.5820160Z ok   flashed A passes"
+              },
+              {
+                "line": 306,
+                "text": "2026-12-07T09:50:16.6384731Z ok   update to B passes"
+              },
+              {
+                "line": 307,
+                "text": "2026-12-07T09:50:16.6965309Z ok   a second update into the same slot that lost wifi still fails"
+              },
+              {
+                "line": 308,
+                "text": "2026-12-07T09:50:16.7687158Z ok   flashed A passes"
+              },
+              {
+                "line": 309,
+                "text": "2026-12-07T09:50:16.9372066Z ok   an update whose wifi comes up at 40 s is waited for, and passes"
+              },
+              {
+                "line": 310,
+                "text": "2026-12-07T09:50:17.0127247Z ok   flashed A passes"
+              },
+              {
+                "line": 311,
+                "text": "2026-12-07T09:50:17.3358431Z ok   an update whose wifi never comes up fails at 60 s"
+              },
+              {
+                "line": 312,
+                "text": "2026-12-07T09:50:17.4116438Z ok   flashed A passes"
+              },
+              {
+                "line": 313,
+                "text": "2026-12-07T09:50:17.4663439Z ok   the same OS missing wifi early passes without waiting"
+              },
+              {
+                "line": 314,
+                "text": "2026-12-07T09:50:17.5432731Z ok   a flashed card whose daemons fail fails the slot"
+              },
+              {
+                "line": 315,
+                "text": "2026-12-07T09:50:17.5433255Z ok     ... and is not rebooted: BOOT_ORDER names it alone"
+              },
+              {
+                "line": 316,
+                "text": "2026-12-07T09:50:17.6278091Z ok   an update on trial whose daemons fail fails the slot"
+              },
+              {
+                "line": 317,
+                "text": "2026-12-07T09:50:17.6278455Z ok     ... and is rebooted, to spend its attempts"
+              },
+              {
+                "line": 318,
+                "text": "2026-12-07T09:50:17.7037619Z ok   flashed A passes"
+              },
+              {
+                "line": 319,
+                "text": "2026-12-07T09:50:17.7714600Z ok   an update on trial that lost wifi fails"
+              },
+              {
+                "line": 320,
+                "text": "2026-12-07T09:50:17.7715111Z ok     ... and is rebooted too"
+              },
+              {
+                "line": 321,
+                "text": "2026-12-07T09:50:17.8482434Z ok   an update on trial that is healthy passes"
+              },
+              {
+                "line": 322,
+                "text": "2026-12-07T09:50:17.8482917Z ok     ... and is not rebooted"
+              },
+              {
+                "line": 323,
+                "text": "2026-12-07T09:50:17.9250476Z ok   the fallback slot after a failed trial, failing too, fails"
+              },
+              {
+                "line": 324,
+                "text": "2026-12-07T09:50:17.9251089Z ok     ... and is not rebooted: it is not first in BOOT_ORDER"
+              },
+              {
+                "line": 325,
+                "text": "2026-12-07T09:50:18.0067784Z ok   a trial whose other slot has no attempts left fails"
+              },
+              {
+                "line": 326,
+                "text": "2026-12-07T09:50:18.0068198Z ok     ... and is not rebooted: U-Boot would reset both and boot it again"
+              },
+              {
+                "line": 327,
+                "text": "2026-12-07T09:50:18.0840140Z ok   an OS that already passed (alone in BOOT_ORDER) failing fails"
+              },
+              {
+                "line": 328,
+                "text": "2026-12-07T09:50:18.0840746Z ok     ... and is not rebooted: it would loop on itself"
+              },
+              {
+                "line": 329,
+                "text": "2026-12-07T09:50:18.1620857Z ok   an unreadable U-Boot environment"
+              },
+              {
+                "line": 330,
+                "text": "2026-12-07T09:50:18.1621153Z ok     ... means no reboot"
+              },
+              {
+                "line": 331,
+                "text": "2026-12-07T09:50:18.3232625Z ok   no rauc.slot= on the command line"
+              },
+              {
+                "line": 332,
+                "text": "2026-12-07T09:50:18.3232957Z ok     ... means no reboot"
+              },
+              {
+                "line": 333,
+                "text": "2026-12-07T09:50:18.3933480Z ok   the data partition not mounted fails the slot"
+              },
+              {
+                "line": 334,
+                "text": "2026-12-07T09:50:18.3933792Z ok     ... and says why"
+              },
+              {
+                "line": 335,
+                "text": "2026-12-07T09:50:18.4628334Z ok   the data partition mounted read-only fails the slot"
+              },
+              {
+                "line": 336,
+                "text": "2026-12-07T09:50:18.4628791Z ok     ... and says why"
+              },
+              {
+                "line": 337,
+                "text": "2026-12-07T09:50:18.5350096Z ok   the last mount on the data partition is the one that counts"
+              },
+              {
+                "line": 338,
+                "text": "2026-12-07T09:50:18.6070935Z ok   a data partition nothing can be written to fails the slot"
+              },
+              {
+                "line": 339,
+                "text": "2026-12-07T09:50:18.6071283Z ok     ... and says why"
+              },
+              {
+                "line": 340,
+                "text": "2026-12-07T09:50:18.6791228Z ok   a healthy data partition passes"
+              },
+              {
+                "line": 341,
+                "text": "2026-12-07T09:50:18.6791547Z ok     ... and the probe file is removed"
+              },
+              {
+                "line": 342,
+                "text": "2026-12-07T09:50:18.7510853Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 343,
+                "text": "2026-12-07T09:50:18.8085366Z ok   an update whose kernel oopsed, after a clean OS, fails the slot"
+              },
+              {
+                "line": 344,
+                "text": "2026-12-07T09:50:18.8085720Z ok     ... and says why"
+              },
+              {
+                "line": 345,
+                "text": "2026-12-07T09:50:18.8811278Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 346,
+                "text": "2026-12-07T09:50:18.9374054Z ok   an oops among other taints still fails"
+              },
+              {
+                "line": 347,
+                "text": "2026-12-07T09:50:19.0113651Z ok   a board whose kernel oopses with no record yet passes"
+              },
+              {
+                "line": 348,
+                "text": "2026-12-07T09:50:19.0114563Z ok     ... and is reported"
+              },
+              {
+                "line": 349,
+                "text": "2026-12-07T09:50:19.0708330Z ok   so an update that oopses the same way still passes: the hardware, not the update"
+              },
+              {
+                "line": 350,
+                "text": "2026-12-07T09:50:19.1268506Z ok   an update that boots clean passes"
+              },
+              {
+                "line": 351,
+                "text": "2026-12-07T09:50:19.2581537Z ok   and the next update that oopses fails again: it follows a clean one"
+              },
+              {
+                "line": 352,
+                "text": "2026-12-07T09:50:19.3320396Z ok   flashed A, clean, passes"
+              },
+              {
+                "line": 353,
+                "text": "2026-12-07T09:50:19.3879403Z ok   the same OS oopsing later passes: reported, not failed"
+              },
+              {
+                "line": 354,
+                "text": "2026-12-07T09:50:19.3879766Z ok     ... and is reported"
+              },
+              {
+                "line": 355,
+                "text": "2026-12-07T09:50:19.4641414Z ok   a board that oopsed passes, recorded with oopsed"
+              },
+              {
+                "line": 356,
+                "text": "2026-12-07T09:50:19.5231526Z ok   an update is not held to an 'oopsed radio'"
+              },
+              {
+                "line": 357,
+                "text": "2026-12-07T09:50:19.5994193Z ok   warnings and out-of-tree modules alone pass"
+              },
+              {
+                "line": 358,
+                "text": "2026-12-07T09:50:19.6736789Z ok   an unreadable taint reads as clean"
+              },
+              {
+                "line": 359,
+                "text": "2026-12-07T09:50:19.7476795Z ok   NetworkManager not running fails the slot"
+              },
+              {
+                "line": 360,
+                "text": "2026-12-07T09:50:19.7477557Z ok     ... and names it"
+              },
+              {
+                "line": 361,
+                "text": "2026-12-07T09:50:19.8217784Z ok   bluetooth.service not running fails the slot"
+              },
+              {
+                "line": 362,
+                "text": "2026-12-07T09:50:19.8995880Z ok   an update on trial without its data partition fails"
+              },
+              {
+                "line": 363,
+                "text": "2026-12-07T09:50:19.8996268Z ok     ... and is rebooted like any other failure on trial"
+              },
+              {
+                "line": 364,
+                "text": "2026-12-07T09:50:19.9737750Z ok   flashed A passes"
+              },
+              {
+                "line": 365,
+                "text": "2026-12-07T09:50:20.0331975Z ok   an update whose wlan0 NetworkManager calls unavailable fails"
+              },
+              {
+                "line": 366,
+                "text": "2026-12-07T09:50:20.0332335Z ok     ... and says it stopped working"
+              },
+              {
+                "line": 367,
+                "text": "2026-12-07T09:50:20.0332550Z ok     ... and why"
+              },
+              {
+                "line": 368,
+                "text": "2026-12-07T09:50:20.1067456Z ok   flashed A passes"
+              },
+              {
+                "line": 369,
+                "text": "2026-12-07T09:50:20.1670971Z ok   an update whose wlan0 is unmanaged fails"
+              },
+              {
+                "line": 370,
+                "text": "2026-12-07T09:50:20.2396498Z ok   flashed A passes"
+              },
+              {
+                "line": 371,
+                "text": "2026-12-07T09:50:20.2956314Z ok   an update where NetworkManager does not answer for wlan0 fails"
+              },
+              {
+                "line": 372,
+                "text": "2026-12-07T09:50:20.2956802Z ok     ... and says so"
+              },
+              {
+                "line": 373,
+                "text": "2026-12-07T09:50:20.3682732Z ok   flashed A passes"
+              },
+              {
+                "line": 374,
+                "text": "2026-12-07T09:50:20.4265117Z ok   an update with wifi connected passes"
+              },
+              {
+                "line": 375,
+                "text": "2026-12-07T09:50:20.4985939Z ok   wifi disconnected (no network around) still counts as working"
+              },
+              {
+                "line": 376,
+                "text": "2026-12-07T09:50:20.5732153Z ok   flashed A passes"
+              },
+              {
+                "line": 377,
+                "text": "2026-12-07T09:50:20.6343867Z ok   an update whose Bluetooth adapter is not powered fails"
+              },
+              {
+                "line": 378,
+                "text": "2026-12-07T09:50:20.6344458Z ok     ... and says why"
+              },
+              {
+                "line": 379,
+                "text": "2026-12-07T09:50:20.7074076Z ok   flashed A passes"
+              },
+              {
+                "line": 380,
+                "text": "2026-12-07T09:50:20.7651676Z ok   an update where BlueZ does not answer fails"
+              },
+              {
+                "line": 381,
+                "text": "2026-12-07T09:50:20.8400113Z ok   flashed A passes"
+              },
+              {
+                "line": 382,
+                "text": "2026-12-07T09:50:20.8950839Z ok   the same OS with wifi now unavailable passes: hardware, not an update"
+              },
+              {
+                "line": 383,
+                "text": "2026-12-07T09:50:20.8951447Z ok     ... and is reported"
+              },
+              {
+                "line": 384,
+                "text": "2026-12-07T09:50:20.9690061Z ok   a board whose Bluetooth never powered passes, recorded without it"
+              },
+              {
+                "line": 385,
+                "text": "2026-12-07T09:50:21.0271073Z ok   and its update is held only to wifi"
+              },
+              {
+                "line": 386,
+                "text": "2026-12-07T09:50:21.1005261Z ok   a board whose update path is intact passes"
+              },
+              {
+                "line": 387,
+                "text": "2026-12-07T09:50:21.1005766Z ok     ... and nothing reached for the network"
+              },
+              {
+                "line": 388,
+                "text": "2026-12-07T09:50:21.1723026Z ok   no microduck-osupdate fails the slot"
+              },
+              {
+                "line": 389,
+                "text": "2026-12-07T09:50:21.1723482Z ok     ... and says why"
+              },
+              {
+                "line": 390,
+                "text": "2026-12-07T09:50:21.2466805Z ok   microduck-osupdate status failing fails the slot"
+              },
+              {
+                "line": 391,
+                "text": "2026-12-07T09:50:21.2467491Z ok     ... and says why"
+              },
+              {
+                "line": 392,
+                "text": "2026-12-07T09:50:21.3222163Z ok   a status naming no machine fails the slot"
+              },
+              {
+                "line": 393,
+                "text": "2026-12-07T09:50:21.3961634Z ok   a status that is not its JSON fails the slot"
+              },
+              {
+                "line": 394,
+                "text": "2026-12-07T09:50:21.4698238Z ok   an empty RAUC keyring fails the slot"
+              },
+              {
+                "line": 395,
+                "text": "2026-12-07T09:50:21.4698564Z ok     ... and says why"
+              },
+              {
+                "line": 396,
+                "text": "2026-12-07T09:50:21.5455775Z ok   a missing RAUC keyring fails the slot"
+              },
+              {
+                "line": 397,
+                "text": "2026-12-07T09:50:21.6212131Z ok   an unreadable U-Boot environment fails the slot"
+              },
+              {
+                "line": 398,
+                "text": "2026-12-07T09:50:21.6212627Z ok     ... and says why"
+              },
+              {
+                "line": 399,
+                "text": "2026-12-07T09:50:21.6965547Z ok   no CA bundle fails the slot"
+              },
+              {
+                "line": 400,
+                "text": "2026-12-07T09:50:21.6965944Z ok     ... and says why"
+              },
+              {
+                "line": 401,
+                "text": "2026-12-07T09:50:21.7702449Z ok   timesyncd not running fails the slot"
+              },
+              {
+                "line": 402,
+                "text": "2026-12-07T09:50:21.7702758Z ok     ... and names it"
+              },
+              {
+                "line": 403,
+                "text": "2026-12-07T09:50:21.8452968Z ok   no motor bus, camera or sound card still passes"
+              },
+              {
+                "line": 404,
+                "text": "2026-12-07T09:50:21.8453323Z ok     ... the motor bus is reported"
+              },
+              {
+                "line": 405,
+                "text": "2026-12-07T09:50:21.8453556Z ok     ... the camera is reported"
+              },
+              {
+                "line": 406,
+                "text": "2026-12-07T09:50:21.8453986Z ok     ... the sound card is reported"
+              },
+              {
+                "line": 407,
+                "text": "2026-12-07T09:50:21.9179138Z ok   a board with everything plugged in"
+              },
+              {
+                "line": 408,
+                "text": "2026-12-07T09:50:21.9179591Z ok     ... reports nothing missing"
+              },
+              {
+                "line": 409,
+                "text": "2026-12-07T09:50:21.9987337Z ok   an unwritable record does not fail the slot"
+              },
+              {
+                "line": 411,
+                "text": "2026-12-07T09:50:22.0033559Z 130 passed, 0 failed"
+              },
+              {
+                "line": 416,
+                "text": "2026-12-07T09:50:22.1112643Z ok   fresh card: exits 0"
+              },
+              {
+                "line": 417,
+                "text": "2026-12-07T09:50:22.1136100Z ok   fresh card: order stays A, and is not rewritten"
+              },
+              {
+                "line": 418,
+                "text": "2026-12-07T09:50:22.1160746Z ok   fresh card: only A@ is known good (B never booted)"
+              },
+              {
+                "line": 419,
+                "text": "2026-12-07T09:50:22.1505931Z ok   switched-to A that passed: order collapses to A"
+              },
+              {
+                "line": 420,
+                "text": "2026-12-07T09:50:22.1527417Z ok   B, which RAUC still called good, is remembered"
+              },
+              {
+                "line": 421,
+                "text": "2026-12-07T09:50:22.1811530Z ok   a later good boot of A writes no environment"
+              },
+              {
+                "line": 422,
+                "text": "2026-12-07T09:50:22.1821925Z ok   and B stays known good after RAUC starts calling it bad"
+              },
+              {
+                "line": 423,
+                "text": "2026-12-07T09:50:22.2166762Z ok   a new OS on trial that passes ends its trial: order B"
+              },
+              {
+                "line": 424,
+                "text": "2026-12-07T09:50:22.2206431Z ok   both OSes known good"
+              },
+              {
+                "line": 425,
+                "text": "2026-12-07T09:50:22.2599748Z ok   after a failed trial, the good slot is left alone in the order"
+              },
+              {
+                "line": 426,
+                "text": "2026-12-07T09:50:22.2611703Z ok   the OS that failed its trial is not known good"
+              },
+              {
+                "line": 427,
+                "text": "2026-12-07T09:50:22.2900138Z ok   a pending install or switch: order left as B A"
+              },
+              {
+                "line": 428,
+                "text": "2026-12-07T09:50:22.2911314Z ok   and its never-booted OS is not recorded as good"
+              },
+              {
+                "line": 429,
+                "text": "2026-12-07T09:50:22.3300029Z ok   BOOT_B_LEFT=0 is a fallback: order collapses to A"
+              },
+              {
+                "line": 430,
+                "text": "2026-12-07T09:50:22.3684519Z ok   BOOT_B_LEFT=00 is a fallback: order collapses to A"
+              },
+              {
+                "line": 431,
+                "text": "2026-12-07T09:50:22.4074171Z ok   BOOT_B_LEFT=0x00 is a fallback: order collapses to A"
+              },
+              {
+                "line": 432,
+                "text": "2026-12-07T09:50:22.4362196Z ok   BOOT_B_LEFT=0x2 is pending: order left as B A"
+              },
+              {
+                "line": 433,
+                "text": "2026-12-07T09:50:22.4642335Z ok   BOOT_B_LEFT=08 is pending: order left as B A"
+              },
+              {
+                "line": 434,
+                "text": "2026-12-07T09:50:22.4921820Z ok   BOOT_B_LEFT=1 is pending: order left as B A"
+              },
+              {
+                "line": 435,
+                "text": "2026-12-07T09:50:22.5281665Z ok   a rewritten slot's old OS is dropped from the record"
+              },
+              {
+                "line": 436,
+                "text": "2026-12-07T09:50:22.5391610Z ok   no rauc.slot= on the command line: exit 0, order untouched"
+              },
+              {
+                "line": 437,
+                "text": "2026-12-07T09:50:22.5516582Z ok   rauc status failing: non-zero, order untouched"
+              },
+              {
+                "line": 438,
+                "text": "2026-12-07T09:50:22.5877106Z ok   no BOOT_ORDER in the environment: set to the booted slot"
+              },
+              {
+                "line": 440,
+                "text": "2026-12-07T09:50:22.5877617Z 23 passed, 0 failed"
+              },
+              {
+                "line": 445,
+                "text": "2026-12-07T09:50:22.6493104Z ok   fresh card: exits 0"
+              },
+              {
+                "line": 446,
+                "text": "2026-12-07T09:50:22.6516826Z ok   fresh card: order stays A, and is not rewritten"
+              },
+              {
+                "line": 447,
+                "text": "2026-12-07T09:50:22.6540135Z ok   fresh card: only A@ is known good (B never booted)"
+              },
+              {
+                "line": 448,
+                "text": "2026-12-07T09:50:22.6887497Z ok   switched-to A that passed: order collapses to A"
+              },
+              {
+                "line": 449,
+                "text": "2026-12-07T09:50:22.6907973Z ok   B, which RAUC still called good, is remembered"
+              },
+              {
+                "line": 450,
+                "text": "2026-12-07T09:50:22.7202670Z ok   a later good boot of A writes no environment"
+              },
+              {
+                "line": 451,
+                "text": "2026-12-07T09:50:22.7216201Z ok   and B stays known good after RAUC starts calling it bad"
+              },
+              {
+                "line": 452,
+                "text": "2026-12-07T09:50:22.7606152Z ok   a new OS on trial that passes ends its trial: order B"
+              },
+              {
+                "line": 453,
+                "text": "2026-12-07T09:50:22.7646226Z ok   both OSes known good"
+              },
+              {
+                "line": 454,
+                "text": "2026-12-07T09:50:22.8086483Z ok   after a failed trial, the good slot is left alone in the order"
+              },
+              {
+                "line": 455,
+                "text": "2026-12-07T09:50:22.8096825Z ok   the OS that failed its trial is not known good"
+              },
+              {
+                "line": 456,
+                "text": "2026-12-07T09:50:22.8379173Z ok   a pending install or switch: order left as B A"
+              },
+              {
+                "line": 457,
+                "text": "2026-12-07T09:50:22.8392051Z ok   and its never-booted OS is not recorded as good"
+              },
+              {
+                "line": 458,
+                "text": "2026-12-07T09:50:22.8790772Z ok   BOOT_B_LEFT=0 is a fallback: order collapses to A"
+              },
+              {
+                "line": 459,
+                "text": "2026-12-07T09:50:22.9191451Z ok   BOOT_B_LEFT=00 is a fallback: order collapses to A"
+              },
+              {
+                "line": 460,
+                "text": "2026-12-07T09:50:22.9598786Z ok   BOOT_B_LEFT=0x00 is a fallback: order collapses to A"
+              },
+              {
+                "line": 461,
+                "text": "2026-12-07T09:50:22.9878132Z ok   BOOT_B_LEFT=0x2 is pending: order left as B A"
+              },
+              {
+                "line": 462,
+                "text": "2026-12-07T09:50:23.0154900Z ok   BOOT_B_LEFT=08 is pending: order left as B A"
+              },
+              {
+                "line": 463,
+                "text": "2026-12-07T09:50:23.0428686Z ok   BOOT_B_LEFT=1 is pending: order left as B A"
+              },
+              {
+                "line": 464,
+                "text": "2026-12-07T09:50:23.0783463Z ok   a rewritten slot's old OS is dropped from the record"
+              },
+              {
+                "line": 465,
+                "text": "2026-12-07T09:50:23.0889680Z ok   no rauc.slot= on the command line: exit 0, order untouched"
+              },
+              {
+                "line": 466,
+                "text": "2026-12-07T09:50:23.1012234Z ok   rauc status failing: non-zero, order untouched"
+              },
+              {
+                "line": 467,
+                "text": "2026-12-07T09:50:23.1358155Z ok   no BOOT_ORDER in the environment: set to the booted slot"
+              },
+              {
+                "line": 469,
+                "text": "2026-12-07T09:50:23.1358654Z 23 passed, 0 failed"
+              },
+              {
+                "line": 474,
+                "text": "2026-12-07T09:50:23.2066692Z ok   the new slot passed: updated"
+              },
+              {
+                "line": 475,
+                "text": "2026-12-07T09:50:23.2503582Z ok   the new slot failed on trial: no result yet, the update is kept"
+              },
+              {
+                "line": 476,
+                "text": "2026-12-07T09:50:23.2880018Z ok     ... and failed again: still none"
+              },
+              {
+                "line": 477,
+                "text": "2026-12-07T09:50:23.3261209Z ok     ... and a third time: still none"
+              },
+              {
+                "line": 478,
+                "text": "2026-12-07T09:50:23.3642147Z ok     ... then U-Boot went back to A: rolled back"
+              },
+              {
+                "line": 479,
+                "text": "2026-12-07T09:50:23.4058779Z ok   failed once on trial: no result yet"
+              },
+              {
+                "line": 480,
+                "text": "2026-12-07T09:50:23.4458867Z ok     ... then passed: updated"
+              },
+              {
+                "line": 481,
+                "text": "2026-12-07T09:50:23.4929382Z ok   failed with the other slot spent (no going back): final"
+              },
+              {
+                "line": 482,
+                "text": "2026-12-07T09:50:23.5371569Z ok   failed alone in BOOT_ORDER (not on trial): final"
+              },
+              {
+                "line": 483,
+                "text": "2026-12-07T09:50:23.5718213Z ok   failed, U-Boot environment unreadable: final, nothing kept for ever"
+              },
+              {
+                "line": 484,
+                "text": "2026-12-07T09:50:23.6148835Z ok   a switch that passed: switched"
+              },
+              {
+                "line": 485,
+                "text": "2026-12-07T09:50:23.6277181Z ok   an ordinary boot reports nothing"
+              },
+              {
+                "line": 486,
+                "text": "2026-12-07T09:50:23.6471572Z ok   cut while downloading: interrupted"
+              },
+              {
+                "line": 487,
+                "text": "2026-12-07T09:50:23.6775189Z ok   cut while RAUC was writing: interrupted"
+              },
+              {
+                "line": 488,
+                "text": "2026-12-07T09:50:23.7343160Z ok   cut after RAUC switched, the new slot passed: updated"
+              },
+              {
+                "line": 489,
+                "text": "2026-12-07T09:50:23.7899275Z ok   cut after RAUC switched, the new slot failed on trial: kept"
+              },
+              {
+                "line": 490,
+                "text": "2026-12-07T09:50:23.8289517Z ok     ... then U-Boot went back to A: rolled back"
+              },
+              {
+                "line": 491,
+                "text": "2026-12-07T09:50:23.8959079Z ok   cut after RAUC switched, the new slot never reached userspace: rolled back"
+              },
+              {
+                "line": 492,
+                "text": "2026-12-07T09:50:23.9115196Z ok   an apply running (the lock held): left alone"
+              },
+              {
+                "line": 494,
+                "text": "2026-12-07T09:50:23.9115705Z 19 passed, 0 failed"
+              },
+              {
+                "line": 499,
+                "text": "2026-12-07T09:50:23.9874215Z ok   the new slot passed: updated"
+              },
+              {
+                "line": 500,
+                "text": "2026-12-07T09:50:24.0322680Z ok   the new slot failed on trial: no result yet, the update is kept"
+              },
+              {
+                "line": 501,
+                "text": "2026-12-07T09:50:24.0710134Z ok     ... and failed again: still none"
+              },
+              {
+                "line": 502,
+                "text": "2026-12-07T09:50:24.1096703Z ok     ... and a third time: still none"
+              },
+              {
+                "line": 503,
+                "text": "2026-12-07T09:50:24.1475953Z ok     ... then U-Boot went back to A: rolled back"
+              },
+              {
+                "line": 504,
+                "text": "2026-12-07T09:50:24.1888610Z ok   failed once on trial: no result yet"
+              },
+              {
+                "line": 505,
+                "text": "2026-12-07T09:50:24.2284478Z ok     ... then passed: updated"
+              },
+              {
+                "line": 506,
+                "text": "2026-12-07T09:50:24.2758180Z ok   failed with the other slot spent (no going back): final"
+              },
+              {
+                "line": 507,
+                "text": "2026-12-07T09:50:24.3190320Z ok   failed alone in BOOT_ORDER (not on trial): final"
+              },
+              {
+                "line": 508,
+                "text": "2026-12-07T09:50:24.3537744Z ok   failed, U-Boot environment unreadable: final, nothing kept for ever"
+              },
+              {
+                "line": 509,
+                "text": "2026-12-07T09:50:24.3962328Z ok   a switch that passed: switched"
+              },
+              {
+                "line": 510,
+                "text": "2026-12-07T09:50:24.4092162Z ok   an ordinary boot reports nothing"
+              },
+              {
+                "line": 511,
+                "text": "2026-12-07T09:50:24.4279366Z ok   cut while downloading: interrupted"
+              },
+              {
+                "line": 512,
+                "text": "2026-12-07T09:50:24.4575164Z ok   cut while RAUC was writing: interrupted"
+              },
+              {
+                "line": 513,
+                "text": "2026-12-07T09:50:24.5126249Z ok   cut after RAUC switched, the new slot passed: updated"
+              },
+              {
+                "line": 514,
+                "text": "2026-12-07T09:50:24.5669566Z ok   cut after RAUC switched, the new slot failed on trial: kept"
+              },
+              {
+                "line": 515,
+                "text": "2026-12-07T09:50:24.6044851Z ok     ... then U-Boot went back to A: rolled back"
+              },
+              {
+                "line": 516,
+                "text": "2026-12-07T09:50:24.6629790Z ok   cut after RAUC switched, the new slot never reached userspace: rolled back"
+              },
+              {
+                "line": 517,
+                "text": "2026-12-07T09:50:24.6773441Z ok   an apply running (the lock held): left alone"
+              },
+              {
+                "line": 519,
+                "text": "2026-12-07T09:50:24.6773758Z 19 passed, 0 failed"
+              },
+              {
+                "line": 524,
+                "text": "2026-12-07T09:50:24.7839770Z ok   fresh flash: table grown, kernel told, then the ext4"
+              },
+              {
+                "line": 525,
+                "text": "2026-12-07T09:50:24.7863436Z ok     ... and the kernel sees the new size"
+              },
+              {
+                "line": 526,
+                "text": "2026-12-07T09:50:24.8550176Z ok   already full size: the table is left alone, only resize2fs (a no-op)"
+              },
+              {
+                "line": 527,
+                "text": "2026-12-07T09:50:24.9340605Z ok   table grown on an earlier boot, kernel not: the kernel is told, the ext4 grown"
+              },
+              {
+                "line": 528,
+                "text": "2026-12-07T09:50:25.0119518Z ok   the kernel keeps the old size: the service fails, no resize2fs"
+              },
+              {
+                "line": 529,
+                "text": "2026-12-07T09:50:25.0120061Z ok     ... and says why"
+              },
+              {
+                "line": 530,
+                "text": "2026-12-07T09:50:25.0819114Z ok   a card barely bigger than the image (under 1 MiB spare): left alone"
+              },
+              {
+                "line": 531,
+                "text": "2026-12-07T09:50:25.1344063Z ok   data not the last partition: nothing touched at all"
+              },
+              {
+                "line": 532,
+                "text": "2026-12-07T09:50:25.1344545Z ok     ... and says why"
+              },
+              {
+                "line": 533,
+                "text": "2026-12-07T09:50:25.1506405Z ok   no data partition: exits quietly"
+              },
+              {
+                "line": 535,
+                "text": "2026-12-07T09:50:25.1506902Z 10 passed, 0 failed"
+              },
+              {
+                "line": 540,
+                "text": "2026-12-07T09:50:25.2627927Z ok   fresh flash: table grown, kernel told, then the ext4"
+              },
+              {
+                "line": 541,
+                "text": "2026-12-07T09:50:25.2651905Z ok     ... and the kernel sees the new size"
+              },
+              {
+                "line": 542,
+                "text": "2026-12-07T09:50:25.3337724Z ok   already full size: the table is left alone, only resize2fs (a no-op)"
+              },
+              {
+                "line": 543,
+                "text": "2026-12-07T09:50:25.4130672Z ok   table grown on an earlier boot, kernel not: the kernel is told, the ext4 grown"
+              },
+              {
+                "line": 544,
+                "text": "2026-12-07T09:50:25.4911896Z ok   the kernel keeps the old size: the service fails, no resize2fs"
+              },
+              {
+                "line": 545,
+                "text": "2026-12-07T09:50:25.4912449Z ok     ... and says why"
+              },
+              {
+                "line": 546,
+                "text": "2026-12-07T09:50:25.5600551Z ok   a card barely bigger than the image (under 1 MiB spare): left alone"
+              },
+              {
+                "line": 547,
+                "text": "2026-12-07T09:50:25.6113003Z ok   data not the last partition: nothing touched at all"
+              },
+              {
+                "line": 548,
+                "text": "2026-12-07T09:50:25.6113631Z ok     ... and says why"
+              },
+              {
+                "line": 549,
+                "text": "2026-12-07T09:50:25.6273060Z ok   no data partition: exits quietly"
+              },
+              {
+                "line": 551,
+                "text": "2026-12-07T09:50:25.6273377Z 10 passed, 0 failed"
+              }
+            ],
+            "read_scope": "Job steps and selected checkout/command/result lines only; no image build, HF artifact or board test independently verified."
+          },
+          {
+            "name": "test",
+            "job_id": 146542997584,
+            "run_id": 47793980848,
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980848/job/146542997584",
+            "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run node scripts/test-osupdate-page.mjs",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run sh scripts/test-osupdate-battery.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run sh scripts/test-osupdate-status.sh",
+                "conclusion": "success"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "conclusion": "success"
+              }
+            ],
+            "actual_checkout_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11",
+            "checkout_tree_sha": "bad6b330530ae36a5738c667ba664417db5a7b5d",
+            "checkout_tree_equals_head": true,
+            "log_file": "os171-ci-146542997584.log",
+            "log_byte_length": 13156,
+            "log_sha256": "b5d8040c3fb3bb6cb670a45cac1b72a8a1cdc5996925d6094de4d8fb0d920a6b",
+            "selected_log_evidence": [
+              {
+                "line": 138,
+                "text": "2026-12-07T09:50:07.5183123Z [command]/usr/bin/git log -1 --format=%H"
+              },
+              {
+                "line": 144,
+                "text": "2026-12-07T09:50:07.7234714Z osupdate page: ok"
+              },
+              {
+                "line": 149,
+                "text": "2026-12-07T09:50:07.7633139Z ok   full pack"
+              },
+              {
+                "line": 150,
+                "text": "2026-12-07T09:50:07.7690073Z ok   low pack"
+              },
+              {
+                "line": 151,
+                "text": "2026-12-07T09:50:07.7747948Z ok   exactly the threshold"
+              },
+              {
+                "line": 152,
+                "text": "2026-12-07T09:50:07.7804282Z ok   a hair above empty, in exponent form"
+              },
+              {
+                "line": 153,
+                "text": "2026-12-07T09:50:07.7863062Z ok   no reading (servos off)"
+              },
+              {
+                "line": 154,
+                "text": "2026-12-07T09:50:07.7919733Z ok   5 V bench supply reads 0%"
+              },
+              {
+                "line": 155,
+                "text": "2026-12-07T09:50:07.7986769Z ok   no robotctl at all"
+              },
+              {
+                "line": 160,
+                "text": "2026-12-07T09:50:07.9288845Z ok   busy RAUC, nothing cached: still answers, with the phase"
+              },
+              {
+                "line": 161,
+                "text": "2026-12-07T09:50:08.0178554Z ok   RAUC answers"
+              },
+              {
+                "line": 162,
+                "text": "2026-12-07T09:50:08.0990754Z ok   busy RAUC: the last answer's slots stand in"
+              }
+            ],
+            "read_scope": "Job steps and selected checkout/command/result lines only; no image build, HF artifact or board test independently verified."
+          },
+          {
+            "name": "oelint",
+            "job_id": 146542997388,
+            "run_id": 47793980851,
+            "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980851/job/146542997388",
+            "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Set up job",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run pip install oelint-adv==9.11.2",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run oelint-adv $(git ls-files 'meta-microduck*' | grep -E '\\.(bb|bbappend|bbclass|inc|conf)$')",
+                "conclusion": "success"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "conclusion": "success"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "conclusion": "success"
+              },
+              {
+                "name": "Complete job",
+                "conclusion": "success"
+              }
+            ],
+            "actual_checkout_sha": "46245bac4f6e50996cf4bde1c67083877ac87c11",
+            "checkout_tree_sha": "bad6b330530ae36a5738c667ba664417db5a7b5d",
+            "checkout_tree_equals_head": true,
+            "log_file": "os171-ci-146542997388.log",
+            "log_byte_length": 18359,
+            "log_sha256": "73aca24e4340d66416fd924eb5dcfec6d0602e1abc76a248ea1a706787a55f6b",
+            "selected_log_evidence": [
+              {
+                "line": 51,
+                "text": "2026-12-07T09:50:07.3476452Z Complete job name: oelint"
+              },
+              {
+                "line": 139,
+                "text": "2026-12-07T09:50:08.1860742Z [command]/usr/bin/git log -1 --format=%H"
+              },
+              {
+                "line": 155,
+                "text": "2026-12-07T09:50:08.3662333Z ##[group]Run pip install oelint-adv==9.11.2"
+              },
+              {
+                "line": 156,
+                "text": "2026-12-07T09:50:08.3662981Z \u001b[36;1mpip install oelint-adv==9.11.2\u001b[0m"
+              },
+              {
+                "line": 166,
+                "text": "2026-12-07T09:50:09.0225024Z Collecting oelint-adv==9.11.2"
+              },
+              {
+                "line": 167,
+                "text": "2026-12-07T09:50:09.0550388Z   Downloading oelint_adv-9.11.2-py3-none-any.whl.metadata (42 kB)"
+              },
+              {
+                "line": 168,
+                "text": "2026-12-07T09:50:09.0774519Z Collecting anytree~=2.13 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 170,
+                "text": "2026-12-07T09:50:09.1031793Z Collecting argcomplete~=3.6 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 172,
+                "text": "2026-12-07T09:50:09.1250905Z Collecting colorama~=0.4 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 174,
+                "text": "2026-12-07T09:50:09.1531736Z Collecting oelint-parser~=8.12 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 175,
+                "text": "2026-12-07T09:50:09.1607398Z   Downloading oelint_parser-8.13.2-py3-none-any.whl.metadata (10 kB)"
+              },
+              {
+                "line": 176,
+                "text": "2026-12-07T09:50:09.1823975Z Collecting oelint-data>=1.4.0 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 177,
+                "text": "2026-12-07T09:50:09.1900041Z   Downloading oelint_data-1.6.2-py3-none-any.whl.metadata (1.8 kB)"
+              },
+              {
+                "line": 178,
+                "text": "2026-12-07T09:50:09.2205531Z Collecting urllib3~=2.5 (from oelint-adv==9.11.2)"
+              },
+              {
+                "line": 180,
+                "text": "2026-12-07T09:50:09.5902041Z Collecting regex==2026.9.29 (from oelint-parser~=8.12->oelint-adv==9.11.2)"
+              },
+              {
+                "line": 182,
+                "text": "2026-12-07T09:50:09.6135862Z Collecting Deprecated~=1.2 (from oelint-parser~=8.12->oelint-adv==9.11.2)"
+              },
+              {
+                "line": 184,
+                "text": "2026-12-07T09:50:09.9292162Z Collecting wrapt<3,>=1.10 (from Deprecated~=1.2->oelint-parser~=8.12->oelint-adv==9.11.2)"
+              },
+              {
+                "line": 186,
+                "text": "2026-12-07T09:50:09.9479262Z Downloading oelint_adv-9.11.2-py3-none-any.whl (364 kB)"
+              },
+              {
+                "line": 190,
+                "text": "2026-12-07T09:50:09.9942453Z Downloading oelint_parser-8.13.2-py3-none-any.whl (73 kB)"
+              },
+              {
+                "line": 196,
+                "text": "2026-12-07T09:50:10.0491668Z Downloading oelint_data-1.6.2-py3-none-any.whl (345 kB)"
+              },
+              {
+                "line": 197,
+                "text": "2026-12-07T09:50:10.1396508Z Installing collected packages: wrapt, urllib3, regex, colorama, argcomplete, anytree, Deprecated, oelint-parser, oelint-data, oelint-adv"
+              },
+              {
+                "line": 199,
+                "text": "2026-12-07T09:50:10.8211853Z Successfully installed Deprecated-1.3.1 anytree-2.13.0 argcomplete-3.8.0 colorama-0.4.6 oelint-adv-9.11.2 oelint-data-1.6.2 oelint-parser-8.13.2 regex-2026.9.29 urllib3-2.8.0 wrapt-2.5.2"
+              },
+              {
+                "line": 200,
+                "text": "2026-12-07T09:50:10.8935361Z ##[group]Run oelint-adv $(git ls-files 'meta-microduck*' | grep -E '\\.(bb|bbappend|bbclass|inc|conf)$')"
+              },
+              {
+                "line": 201,
+                "text": "2026-12-07T09:50:10.8936080Z \u001b[36;1moelint-adv $(git ls-files 'meta-microduck*' | grep -E '\\.(bb|bbappend|bbclass|inc|conf)$')\u001b[0m"
+              }
+            ],
+            "read_scope": "Job steps and selected checkout/command/result lines only; no image build, HF artifact or board test independently verified."
+          }
+        ],
+        "scope": "Three repository checks on synthetic checkout tree equal to fixed PR171 source; not an OS image build or hardware acceptance. Tracker executes no project tests/builds."
+      },
+      "current_head_checks": [
+        {
+          "id": 146542998829,
+          "name": "test",
+          "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980759/job/146542998829"
+        },
+        {
+          "id": 146542997584,
+          "name": "test",
+          "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980848/job/146542997584"
+        },
+        {
+          "id": 146542997388,
+          "name": "oelint",
+          "head_sha": "b2e2b81409b09b60cc78bcb6c69819dcb3914453",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/47793980851/job/146542997388"
+        }
+      ],
+      "author_report": {
+        "pr_body_source_url": "https://github.com/pollen-robotics/microduck_yocto/pull/171",
+        "pr_body_sha256": "b2e7fd1ee9f0783f2c6b8b07fc5c931955be2bc0d1d14fd0a1afde69f9dd71d0",
+        "larger_branch_bundle": "20261207090943: same pin built/tested as part of larger branch, not source identity proof for this PR alone.",
+        "reported_heap_test": "As mediad user on face-board-v1, camera mpph264enc encoded with reserved heap open and closed; board-specific report, not universal permission compatibility.",
+        "followup_comment_url": "https://github.com/pollen-robotics/microduck_yocto/pull/171#issuecomment-7478411093",
+        "followup_comment_id": 7478411093,
+        "comment_created_at_utc": "2026-12-07T09:59:18Z",
+        "comment_created_at_jst": "2026-12-07T18:59:18+09:00",
+        "comment_body_sha256": "e4f07e77e0b169a37805fdd25f0cc7405a29290314181f744ca8f197dd5182af",
+        "reported_own_branch_bundle": "HF job6b16804d, bundle20261207094851, installed with RAUC and booted on face-board-v1, per reviewer. Artifact bytes/source identity not independently verified by tracker.",
+        "reported_media_version": "Image mediad0.23.1; this report is not OS170 daemon0.23.2/detectorv3 acceptance.",
+        "reported_webrtc": "On-board webrtcsrc viewer, camera720p30, H264/RTP/ULPFEC;17720 jitter-buffer Received packet lines in30s.",
+        "reported_camera": "ISP30fps and no frames lost in /proc/rkisp-vir0 over40s; does not establish received/decoded/rendered FPS, end-to-end latency, long-run reliability or remote browser behavior.",
+        "reported_warning": "No mediad errors since boot; data-channel opened assertion attributed to test viewer not opening channel.",
+        "tracker_verified_hardware": false,
+        "tracker_downloaded_bundle": false
+      },
+      "comments_and_reviews": {
+        "observed_at_utc": "2026-12-07T10:54:22.363122Z",
+        "issue_comments": 1,
+        "reviews": 0,
+        "review_comments": 0
+      },
+      "impact": {
+        "HD1910": {
+          "priority": "low direct delta",
+          "change": "无舵机驱动/HOME/限位/增益/动力学改动；官方板端视频报告不等于飞特实机验收。"
+        },
+        "camera": {
+          "priority": "medium adoption; high before rotation/RGA format use",
+          "change": "依赖修复MPP编码走RGA时的空memory转换错误，并带入有条件DMA转发/格式协商。",
+          "limit": "未启用应用RGA缩放；ISP与包计数不能换算成浏览器帧率/延迟；国产板/相机仍需验证。"
+        },
+        "ToF": {
+          "priority": "low direct delta",
+          "change": "无采集、坐标、导航或停车修复。"
+        },
+        "model_management": {
+          "priority": "low direct delta",
+          "change": "无检测权重/模型注册表/推理布局改动；#170的v3配套仍独立待合并。"
+        },
+        "training": {
+          "priority": "low direct delta",
+          "change": "无训练配方、模型或策略更新；CI系统脚本测试不是视频算法/模型训练验证。"
+        },
+        "motion": {
+          "priority": "low direct delta",
+          "change": "无步态/动作/停止控制改动或新实机运动验收。"
+        },
+        "sound": {
+          "priority": "low direct delta",
+          "change": "无音频/麦克风/声音资产改动。"
+        }
+      },
+      "checked_at_utc": "2026-12-07T10:54:22.363122Z",
+      "checked_at_jst": "2026-12-07T19:54:22.363122+09:00",
+      "heartbeat_at_utc": "2026-12-07T10:50:27.982Z",
+      "heartbeat_at_jst": "2026-12-07T19:50:27.982000+09:00",
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false
     }
   ],
   "official_os_main_since_release": {
