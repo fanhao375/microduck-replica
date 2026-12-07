@@ -2,7 +2,7 @@
 
 [Home](../README.en.md) · [Documentation](README.en.md) · [简体中文](历史更新.md)
 
-These entries record what had been verified at the time of release. For a new card, [choose the image for your board](../README.en.md#download-the-image-for-your-board). See the [homepage](../README.en.md#where-things-stand) for current project progress.
+These entries preserve the state at each release date. Old faults, preview status and unfinished work apply to those versions. The main Feetech replica and first-use workflow have passed hardware validation; see the [current completion scope](../README.en.md#where-things-stand). For a new card, [choose the image for your board](../README.en.md#download-the-image-for-your-board). See the [homepage](../README.en.md#where-things-stand) for current project progress.
 
 ## Software and image releases
 
