@@ -26,24 +26,30 @@ Match the full model printed on the board before downloading. **Radxa ZERO 3W** 
 
 ## The ducks in action
 
-**2026-10-24 · Motion validated on real hardware**: the two recordings below show a forward roll followed by standing back up, and walking on a tabletop.
+**Real hardware motion demos**: a handstand, jumping, a forward roll and recovery, and tabletop walking. The handstand and jumping demos were added on 2026-12-07.
 
 <table>
 <tr>
-<th align="center">Forward roll and recovery</th>
-<th align="center">Tabletop walking</th>
+<th align="center" width="280">Handstand</th>
+<th align="center" width="280">Jumping</th>
+<th align="center" width="280">Forward roll and recovery</th>
+<th align="center" width="280">Tabletop walking</th>
 </tr>
 <tr>
-<td align="center" valign="middle"><a href="assets/demos/2026-10-24-roll-and-rise.mp4"><img src="assets/demos/2026-10-24-roll-and-rise.gif" alt="A real duck performs a forward roll and stands back up" width="260"></a></td>
-<td align="center" valign="middle"><a href="assets/demos/2026-10-24-walking.mp4"><img src="assets/demos/2026-10-24-walking.gif" alt="A Feetech duck walks on a tabletop" width="400"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-12-07-handstand.mp4"><img src="assets/demos/2026-12-07-handstand.gif" alt="A Feetech duck balances upside down on its head with both feet raised" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-12-07-jumping.mp4"><img src="assets/demos/2026-12-07-jumping.gif" alt="A Feetech duck jumps and lands on a mat" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-10-24-roll-and-rise.mp4"><img src="assets/demos/2026-10-24-roll-and-rise.gif" alt="A real duck performs a forward roll and stands back up" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-10-24-walking.mp4"><img src="assets/demos/2026-10-24-walking.gif" alt="A Feetech duck walks on a tabletop" width="260"></a></td>
 </tr>
 <tr>
-<td align="center"><a href="assets/demos/2026-10-24-roll-and-rise.mp4">Full MP4 · about 8 seconds</a></td>
-<td align="center"><a href="assets/demos/2026-10-24-walking.mp4">Full MP4 · about 6 seconds</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-12-07-handstand.mp4">Watch the full video (MP4, about 6 seconds)</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-12-07-jumping.mp4">Watch the full video (MP4, about 6 seconds)</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-10-24-roll-and-rise.mp4">Watch the full video (MP4, about 8 seconds)</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-10-24-walking.mp4">Watch the full video (MP4, about 6 seconds)</a></td>
 </tr>
 </table>
 
-The GIFs are silent previews; the MP4 files include the complete video and audio.
+Scroll horizontally to see more motions. The GIFs are silent previews; click a GIF or MP4 link for the complete video and audio.
 
 **[Download the image for your board](#download-the-image-for-your-board)** · **[First-use guide (PDF / web)](docs/上手指南/README.md)** · **[CAD and print files (Feetech roller skate update, Nov 19)](https://github.com/fanhao375/microduck-replica-cad#下载)** · **[Assembly tutorials](#-assembly-videos)** · **[BOM shopping list](BOM/README.md)** · **[Hardware projects](hardware/README.md)**
 

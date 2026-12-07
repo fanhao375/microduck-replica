@@ -26,24 +26,30 @@
 
 ## 鸭子现在的样子
 
-**2026-10-24 · 实机运动验证通过**：下方两段实拍视频分别展示前滚翻后起身和桌面行走。
+**实机动作展示**：倒立、跳跃、前滚翻与起身、桌面行走。倒立与跳跃于 2026-12-07 补充展示。
 
 <table>
 <tr>
-<th align="center">前滚翻与起身</th>
-<th align="center">桌面行走</th>
+<th align="center" width="280">倒立</th>
+<th align="center" width="280">跳跃</th>
+<th align="center" width="280">前滚翻与起身</th>
+<th align="center" width="280">桌面行走</th>
 </tr>
 <tr>
-<td align="center" valign="middle"><a href="assets/demos/2026-10-24-roll-and-rise.mp4"><img src="assets/demos/2026-10-24-roll-and-rise.gif" alt="实机完成前滚翻后重新站起" width="260"></a></td>
-<td align="center" valign="middle"><a href="assets/demos/2026-10-24-walking.mp4"><img src="assets/demos/2026-10-24-walking.gif" alt="飞特版鸭子在桌面上迈步行走" width="400"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-12-07-handstand.mp4"><img src="assets/demos/2026-12-07-handstand.gif" alt="飞特版鸭子头部着地倒立，双脚抬起保持平衡" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-12-07-jumping.mp4"><img src="assets/demos/2026-12-07-jumping.gif" alt="飞特版鸭子在垫子上起跳并落地" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-10-24-roll-and-rise.mp4"><img src="assets/demos/2026-10-24-roll-and-rise.gif" alt="实机完成前滚翻后重新站起" width="260"></a></td>
+<td align="center" valign="middle" width="280"><a href="assets/demos/2026-10-24-walking.mp4"><img src="assets/demos/2026-10-24-walking.gif" alt="飞特版鸭子在桌面上迈步行走" width="260"></a></td>
 </tr>
 <tr>
-<td align="center"><a href="assets/demos/2026-10-24-roll-and-rise.mp4">完整 MP4 · 约 8 秒</a></td>
-<td align="center"><a href="assets/demos/2026-10-24-walking.mp4">完整 MP4 · 约 6 秒</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-12-07-handstand.mp4">点击查看完整视频（MP4，约 6 秒）</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-12-07-jumping.mp4">点击查看完整视频（MP4，约 6 秒）</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-10-24-roll-and-rise.mp4">点击查看完整视频（MP4，约 8 秒）</a></td>
+<td align="center" nowrap><a href="assets/demos/2026-10-24-walking.mp4">点击查看完整视频（MP4，约 6 秒）</a></td>
 </tr>
 </table>
 
-动图为无声预览，MP4 保留完整画面和声音。
+左右滑动查看更多动作。动图为无声预览，点击动图或 MP4 链接查看完整画面和声音。
 
 **[按主板下载镜像](#按主板下载镜像)** · **[首次使用指南（PDF / 网页）](docs/上手指南/README.md)** · **[CAD 与打印件（飞特轮滑件 11-19 更新）](https://github.com/fanhao375/microduck-replica-cad#下载)** · **[装配教程](#-装配视频教程)** · **[BOM 采购清单](BOM/README.md)** · **[硬件工程](hardware/README.md)**
 
