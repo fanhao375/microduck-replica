@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_on": "2026-12-06",
+  "recorded_on": "2026-12-07",
   "display_timezone": "Asia/Tokyo",
   "scope": "Upstream documentation tracking; this snapshot does not certify integration into the replica image.",
   "repositories": {
@@ -147131,6 +147131,1177 @@
             "https://github.com/pollen-robotics/microduck_rl/blob/29fe1f1a50ba2f05f196c3979da8b42622413d21/src/mjlab_microduck/sim/body_server.py",
             "https://github.com/pollen-robotics/microduck_rl/blob/29fe1f1a50ba2f05f196c3979da8b42622413d21/src/mjlab_microduck/sim/tof.py"
           ]
+        },
+        {
+          "repository": "pollen-robotics/microduck_rl",
+          "number": 99,
+          "classification": "Pending, unmerged training performance workaround and test-tolerance correction; not default-branch integration, formal daemon capability, new trained weights or replica validation.",
+          "priority": "高：大规模训练吞吐与导入时全局patch采用评审；中：口部checkpoint测试稳定性；本地交付无直接更新。",
+          "review": {
+            "summary": "Two commits, three files (+47/-2). mdp.py adds Patch7; a new CPU Scene-compile test asserts environment-origin site count invariance; test_mouth_layout.py adjusts two assertions. No loader, layout, model weights, robot geometry, actuator or training reward/config changes.",
+            "patch7": {
+              "lines": "src/mjlab_microduck/tasks/mdp.py:220-236",
+              "mechanism": "At mdp import, imports mjlab.terrains.terrain_entity.TerrainEntity and, when the environment variable is missing, empty or exactly 0, assigns the class method _add_env_origin_sites = lambda self: None.",
+              "environment_variable": "MICRODUCK_ENV_ORIGIN_SITES",
+              "enabled_for_values": [
+                "unset",
+                "",
+                "0"
+              ],
+              "bypass_values": "Any value other than empty string or exactly 0, including the documented 1, skips installation of this patch during that import.",
+              "restore_scope": "Set 1 before import in a fresh process to retain the upstream method/viewer spheres. No original-method reference is saved; setting 1 after Patch7 was applied does not restore the class method, and existing compiled models are not retroactively changed.",
+              "scope": "Process-wide class assignment affects later TerrainEntity construction, including non-MicroDuck tasks in the same interpreter after the plugin imports. It is not scoped to a task instance or to the GPU.",
+              "runtime_source_hash_guard_present": false,
+              "method_identity_or_version_guard_present": false,
+              "original_method_saved": false,
+              "exception_fallback": "Broad try/except logs Patch7 NOT applied and continues if importing/applying raises. It does not establish parity, verify source identity or restore a method already replaced by this or another import.",
+              "dependency_pin": "pyproject.toml remains mjlab==1.3.0 and warp-lang==1.12.0; dependency files unchanged.",
+              "pinned_dependency_static_source": "mjlab v1.3.0 commit19d6c06c17572dafcb31ad5110a902006b58d944, terrain_entity.py:161 invokes _add_env_origin_sites; lines258-275 iterate env_origins and add named group4 sphere sites to worldbody. The env_origins tensor and terrain/curriculum routines are separate and untouched by this assignment.",
+              "physics_scope": "Static diff changes no physical masses, collisions, joints, actuators, integration settings, actions or rewards. The removed method adds markers in the pinned source. Author claim that no physics changes was not independently demonstrated by a simulation or physics-parity run.",
+              "upstream": {
+                "url": "https://github.com/mujocolab/mjlab/issues/1391",
+                "state": "open",
+                "kind": "issue, not a merged fix",
+                "author_note": "Workaround may be removed after mjlab fixes upstream and the pin is bumped; that has not occurred in PR99."
+              }
+            },
+            "new_test_definition": {
+              "path": "tests/test_env_origin_sites.py",
+              "lines": "15-25",
+              "tasks": [
+                "Mjlab-Velocity-Flat-MicroDuck",
+                "Mjlab-Velocity-Rough-MicroDuck"
+              ],
+              "checks": "For num_envs1 and64, builds Scene(cfg.scene, device=cpu).compile(), asserts no site name starts with env_origin and equal nsite across the two sizes. It does not assert a fixed total site count.",
+              "limits": "CPU compile definition only; tracker did not run it. No physics stepping, throughput, GPU behavior, non-MicroDuck task, environment-switch restoration or exception fallback test is added. With the restoring switch set before imports, this invariant is intentionally expected to fail according to the author, not a reproduced result."
+            },
+            "mouth_test_change": {
+              "path": "tests/test_mouth_layout.py",
+              "lines": "72-85",
+              "output_allclose_before_atol": "1e-5",
+              "output_allclose_after_atol": "1e-6 * y_old.abs().max().item()",
+              "allclose_rtol_argument": "Not explicitly changed; remains unspecified in this call.",
+              "verify_extension_assertion_before": "< 1e-5",
+              "verify_extension_assertion_after": "< 1e-4",
+              "retained_assertions": "The new mouth action must remain exactly zero and its distribution.std_param equals the old median. Synthetic legacy-network parameters use a seeded generator, but x_new remains an unseeded torch.randn(128,65)*3.",
+              "loader_gates_unchanged": "Existing mdp.py Patch6 lines195-197 still verifies both actor and critic <1e-4; distill.py load_expert_from lines234-243 already uses <1e-4. No loader gate or checkpoint transformation was changed by PR99.",
+              "author_reason_only": "Author attributes i9-13900H error1.53e-5=2^-16 and roughly20% output-check flakiness to float32/BLAS reduction order at output scale100-200; tracker did not reproduce the error, flakiness or30/30 fixes."
+            },
+            "model_and_checkpoint_contract": {
+              "layout_name": "mouth-v1",
+              "actor_observation_dimensions": 65,
+              "action_dimensions": 15,
+              "mouth_servo_index": 9,
+              "order": "left leg0-4, neck/head5-8, mouth9, right leg10-14",
+              "legacy_actor_dimensions": "61 observations ->14 actions",
+              "mouth_observation_columns_skipped_by_legacy_map": [
+                15,
+                30,
+                45,
+                64
+              ],
+              "existing_extension_behavior": "Unchanged legacy_ckpt maps legacy first-layer columns and output rows by layout, fills new input weights and mouth output row/bias with zeros, uses neutral normalizer mean0/var1/std1 for added columns, and old std median for mouth; Adam moments are extended by existing Patch6.",
+              "existing_load_guards": "Patch6 forwards non-file/non-checkpoint/nonlegacy/non65D cases to the previous loader; asserts actor mapping matches layout; rejects a critic mapping with incompatible old width; then checks actor/critic errors <1e-4. Distill strict-loads the unchanged extended state and excludes mouth from configured BC loss.",
+              "unchanged_source_blobs": [
+                "src/mjlab_microduck/layout.py",
+                "src/mjlab_microduck/legacy_ckpt.py",
+                "src/mjlab_microduck/tasks/distill.py",
+                "src/mjlab_microduck/robot/microduck_constants.py",
+                "src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py",
+                "src/mjlab_microduck/tasks/__init__.py",
+                "pyproject.toml"
+              ],
+              "adoption_limit": "Dimension parity and test tolerance do not prove joint order, normalizer, action scales, geometry, HD1910/BAM dynamics or policy-byte compatibility. No new checkpoint/ONNX/model-package bytes or model API change in the complete3-file diff."
+            },
+            "author_validation": {
+              "source_url": "https://github.com/pollen-robotics/microduck_rl/pull/99",
+              "suite": "Author reports uv run --with pytest pytest tests/:360 passed,4 skipped.",
+              "flaky_test": "Author reports30/30 passes.",
+              "smoke": "Author reports64 environments x5 iterations Velocity-Flat, obs65/actions15, noNaN, all penalties<=0 andONNX export.",
+              "training": "Author reports4096-environment training resumed from the same checkpoint onRTX5090 running normally,0.80s->0.68s per iteration.",
+              "benchmark_scope": "Author RTX5090, Mjlab-Velocity-Flat-MicroDuck, random actions,100env steps after warmup; environment-step throughput, not an end-to-end learner, device runtime or universal throughput result.",
+              "benchmark_rows": [
+                {
+                  "num_envs": 4096,
+                  "before_env_steps_per_s": 137000,
+                  "after_env_steps_per_s": 164000,
+                  "author_rounded_increase_percent": 20
+                },
+                {
+                  "num_envs": 8192,
+                  "before_env_steps_per_s": 143000,
+                  "after_env_steps_per_s": 242000,
+                  "author_rounded_increase_percent": 69
+                },
+                {
+                  "num_envs": 16384,
+                  "before_env_steps_per_s": 108000,
+                  "after_env_steps_per_s": 290000,
+                  "author_rounded_increase_percent": 168
+                }
+              ],
+              "profile_claims": "Author37% GPU site-kinematics time at4096envs (5.8ms/env step;site_xmat~605MB),61% at8192(23ms), O(N^2) scaling; post-Patch7 approximately3.4k kernel launches,80host syncs,9.9msGPU kernel time of24.9ms env step at4096. These are author measurements, not independently validated data.",
+              "comment_scope": "Author issuecomment7458337649 separately reports stockUnitreeG1 RTX4060Laptop4096envs101.7->88.0ms, thirteen-percent improvement, and process-wide non-MicroDuck impact. This is a separate robot/GPU benchmark, not the MicroDuck RTX5090 run.",
+              "tracker_independently_reproduced": false,
+              "no_training_or_performance_validation_by_tracker": true,
+              "body_sha256": "2afc852d042339d58577073795f57dc50c0fb1ec0c9a64d70352a162162daa3d"
+            }
+          },
+          "tests_and_ci": {
+            "head_checks": 0,
+            "synthetic_merge_checks": 0,
+            "head_status_entry_count": 0,
+            "synthetic_merge_status_entry_count": 0,
+            "head_status_rollup": "pending",
+            "synthetic_merge_status_rollup": "pending",
+            "head_actions_run_count": 0,
+            "synthetic_merge_actions_run_count": 0,
+            "actual_test_checkout_evidence": null,
+            "scope": "No GitHub check, commit-status entry or workflow run was returned for either exact current head or synthetic merge SHA. pending with zero entries is absence of reported results; it is not evidence of running or failed tests. No execution checkout SHA exists to inspect for this PR; author shell results have no attached public CI run.",
+            "only_repository_actions_run": {
+              "id": 31373838081,
+              "name": "Graph Update: uv in /. #1517025293",
+              "head_sha": "908e7089d7a7289a4423a5553f18d9ec11cd0ba0",
+              "conclusion": "success",
+              "url": "https://github.com/pollen-robotics/microduck_rl/actions/runs/31373838081",
+              "scope": "Historical dependency-graph run; not PR99 validation."
+            },
+            "new_source_tests_added": true,
+            "tracker_tests_executed": false,
+            "head_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+            "synthetic_merge_sha": "c9899ccd1a50b4d31e157742ee1559c995df1576",
+            "observed_at_utc": "2026-12-07T02:54:19.1235785Z"
+          },
+          "comments_and_reviews": {
+            "issue_comments": 1,
+            "reviews": 0,
+            "review_comments": 0,
+            "issue_comment_url": "https://github.com/pollen-robotics/microduck_rl/pull/99#issuecomment-7458337649",
+            "issue_comment_author": "YSBF",
+            "issue_comment_created_at_utc": "2026-12-06T13:39:13Z",
+            "issue_comment_created_at_jst": "2026-12-06T22:39:13+09:00",
+            "scope": "One author follow-up linking upstream issue1391 and disclosing workaround/plugin/global scope; no maintainer review approval or independent validation returned."
+          },
+          "stack_relationship": {
+            "downstream_pr": 100,
+            "url": "https://github.com/pollen-robotics/microduck_rl/pull/100",
+            "state": "open",
+            "draft": false,
+            "merged_at": null,
+            "source": "PR100 body explicitly requests merging99 first; PR100 commits API lists PR99's exact two commits first, followed by d0ed9e3849ba8ede865118c08ff760eb7e453a44 and83fc70def3b5d5d4ef35c53001065fc7ca271a0b.",
+            "limit": "PR99 remains pending; PR100's source-hash guards, Patch8/9 tests or performance claims must not be credited to PR99 or treated as merged source."
+          },
+          "impact": {
+            "HD1910": {
+              "priority": "高：采用前硬件与动力学适配；本PR无直接驱动变化",
+              "change": "未修改HD1910/飞特驱动、舵机参数、BAM、HOME、关节轴/限制、质量/碰撞或步态策略。既有官方模型仍是XL330/BAM体系。",
+              "limit": "省略可视化site和作者GPU吞吐数不能作为HD1910板上性能、稳定性或物理动作验收。"
+            },
+            "camera": {
+              "priority": "低直接影响；中：仿真viewer采用",
+              "change": "相机模型、head_camera参考系、渲染四元数、FoV和真实相机参数无变化；默认仅不添加env_origin球形标记。",
+              "limit": "不是新的相机标定或视频链路能力；恢复可视化须在新进程导入前设环境变量。"
+            },
+            "ToF": {
+              "priority": "低：无新增ToF改动",
+              "change": "ToF site和ray consumer在完整tree差异中未改；PR98已合入的相机平行修正仍由base29fe携带。",
+              "limit": "本PR不会新增测距、避障、防跌落或物理外参验证。"
+            },
+            "model_management": {
+              "priority": "中高：保持checkpoint/layout来源边界",
+              "change": "仅放宽两处测试容差；65D->15、mouth-v1、mouth索引9及61D->14自动扩展和既有1e-4加载门槛未变。没有模型/ONNX/权重字节修改。",
+              "limit": "既有PR97口部/最终CAD模型与私人权重的验证记录不重新记作本轮结果；没有新MODEL_API或权重发布。"
+            },
+            "training": {
+              "priority": "高：大规模训练性能及全局patch兼容评审",
+              "change": "默认去掉每环境原点site，静态源码支持减少共享模型site数量；新增Flat/Rough的CPU编译不变量测试。作者报告RTX5090的4096/8192/16384吞吐提高20%/69%/168%。",
+              "limit": "性能、无物理影响、360pass4skip、30runs、smoke和resume均未由tracker复现；patch无运行时源码hash guard，上游pin变更需重审，全局影响同进程其他任务。"
+            },
+            "motion": {
+              "priority": "低直接控制变化；中：后续训练采用",
+              "change": "没有新增运动命令、动作顺序、口部控制、奖励、控制仲裁、停机或daemon能力；仅影响导入后的仿真site构建和测试断言。",
+              "limit": "不是正式固件/运行时运动功能，也不代表新训练策略更安全或本机已安装。"
+            },
+            "sound": {
+              "priority": "低：无直接变化",
+              "change": "没有音频、麦克风、语音、扬声器、音效资产或声音情绪改动。"
+            }
+          },
+          "included_in_default_branch": false,
+          "included_in_formal_release": false,
+          "replica_integration": "Not integrated by tracker; no repository worktree/code/model/image/device/service mutation. Own1104 continuously updated software/optional driver policy and preexisting migration test results remain unchanged.",
+          "baseline_boundaries": {
+            "rl_default_branch": "develop",
+            "rl_default_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "formal_daemon_version": "0.23.2 unchanged per parent source audit",
+            "own_1104_continuously_updated_software_optional_driver": "unchanged",
+            "migration_test_records": "unchanged; no new migration test execution"
+          },
+          "tests_executed_by_tracker": false,
+          "robot_connected": false,
+          "package_bytes_downloaded": false,
+          "model_or_fixture_bytes_downloaded": false,
+          "source_code_executed_or_imported": false,
+          "services_or_preview_started": false,
+          "selection_coverage": {
+            "changed_file_diffs_read": 3,
+            "raw_changed_text_blobs_hash_verified": 3,
+            "raw_context_text_blobs_hash_verified": 7,
+            "upstream_pinned_text_blobs_hash_verified": 1,
+            "semantic_read": "All3 complete patches; complete new25-line test and full mouth-test file; mdp Patch1-7/load context and selected unchanged layout/legacy_ckpt/distill/robot/config/registry dependency context. Whole-blob hashing does not assert whole-file semantic audit.",
+            "not_run": "No tests, builds, target imports, MuJoCo simulation/rendering, GPU tasks, training, inference, package/model/fixture downloads, services, preview or hardware operations."
+          },
+          "title": "mdp Patch 7: drop per-env origin sites (O(num_envs²) site kinematics) + float32-robust mouth test",
+          "url": "https://github.com/pollen-robotics/microduck_rl/pull/99",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "author": "YSBF",
+          "created_at": "2026-12-06T13:29:37Z",
+          "created_at_jst": "2026-12-06T22:29:37+09:00",
+          "updated_at": "2026-12-06T13:39:13Z",
+          "updated_at_jst": "2026-12-06T22:39:13+09:00",
+          "merged_at": null,
+          "closed_at": null,
+          "head_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+          "head_ref": "perf/env-origin-sites",
+          "head_repository": "YSBF/microduck_rl",
+          "head_tree_sha": "a83094814e51489ce86c0cc5619265e69fa3d2a3",
+          "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+          "base_branch": "develop",
+          "latest_source_committed_at_utc": "2026-12-06T13:29:00Z",
+          "latest_source_committed_at_jst": "2026-12-06T22:29:00+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_rl/commit/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck_rl/compare/29fe1f1a50ba2f05f196c3979da8b42622413d21...06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+          "commit_count": 2,
+          "changed_file_count": 3,
+          "additions": 47,
+          "deletions": 2,
+          "commits": [
+            {
+              "sha": "12c4755075a94084103088ded6aa0760da479072",
+              "committer_utc": "2026-12-06T13:28:59Z",
+              "committer_jst": "2026-12-06T22:28:59+09:00",
+              "subject": "tests: float32-robust tolerances in test_actor_extension_is_function_preserving",
+              "parents": [
+                "29fe1f1a50ba2f05f196c3979da8b42622413d21"
+              ],
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/commit/12c4755075a94084103088ded6aa0760da479072"
+            },
+            {
+              "sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+              "committer_utc": "2026-12-06T13:29:00Z",
+              "committer_jst": "2026-12-06T22:29:00+09:00",
+              "subject": "mdp Patch 7: drop per-env origin sites (O(num_envs^2) site kinematics)",
+              "parents": [
+                "12c4755075a94084103088ded6aa0760da479072"
+              ],
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/commit/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e"
+            }
+          ],
+          "source_evidence": [
+            {
+              "path": "src/mjlab_microduck/tasks/mdp.py",
+              "git_blob_sha1": "c066976d0710558eacaf779b038ed4c990722872",
+              "tree_blob_sha1": "c066976d0710558eacaf779b038ed4c990722872",
+              "base_tree_blob_sha1": "393f5f3b7d99d274adca1f7dc5de99b9727b158f",
+              "byte_length": 343142,
+              "sha256": "133a1f2fb96a3b3d739faace393ad73813fef3b847caed2e6ae082fd615bdca2",
+              "raw_file": "src__mjlab_microduck__tasks__mdp.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/mdp.py",
+              "changed": true,
+              "matches_base_blob": false
+            },
+            {
+              "path": "tests/test_env_origin_sites.py",
+              "git_blob_sha1": "14712da4d4ed2683903366b4402bad9d5a3ecdd9",
+              "tree_blob_sha1": "14712da4d4ed2683903366b4402bad9d5a3ecdd9",
+              "base_tree_blob_sha1": null,
+              "byte_length": 1058,
+              "sha256": "5e66d5a498e8817eef85b78ebbd759c9b4d3980dcac33ba31b012f863a7c2c46",
+              "raw_file": "tests__test_env_origin_sites.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/tests/test_env_origin_sites.py",
+              "changed": true,
+              "matches_base_blob": false
+            },
+            {
+              "path": "tests/test_mouth_layout.py",
+              "git_blob_sha1": "acdd11035434611347a04ea00537fb50c4557f03",
+              "tree_blob_sha1": "acdd11035434611347a04ea00537fb50c4557f03",
+              "base_tree_blob_sha1": "d3b5de8d909dbb197b10e393d035db8a3fd2d566",
+              "byte_length": 10310,
+              "sha256": "80fa515166e7acf1c1005b3e979e9337ac7385a875264f5beafc8c4a8f355a6a",
+              "raw_file": "tests__test_mouth_layout.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/tests/test_mouth_layout.py",
+              "changed": true,
+              "matches_base_blob": false
+            },
+            {
+              "path": "src/mjlab_microduck/layout.py",
+              "git_blob_sha1": "4c6aea06b8310ffa3c00d05a97c4159f570fddad",
+              "tree_blob_sha1": "4c6aea06b8310ffa3c00d05a97c4159f570fddad",
+              "base_tree_blob_sha1": "4c6aea06b8310ffa3c00d05a97c4159f570fddad",
+              "byte_length": 5014,
+              "sha256": "f5900922f13fdc96b5c50c507439ef6640d70c5cb984ab075d2e577762772091",
+              "raw_file": "src__mjlab_microduck__layout.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/layout.py",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "src/mjlab_microduck/legacy_ckpt.py",
+              "git_blob_sha1": "c5a3ecbe51da3596eccbbb46c6f715df3e74a691",
+              "tree_blob_sha1": "c5a3ecbe51da3596eccbbb46c6f715df3e74a691",
+              "base_tree_blob_sha1": "c5a3ecbe51da3596eccbbb46c6f715df3e74a691",
+              "byte_length": 6794,
+              "sha256": "874f065d4bd65b3d165672267b10543d49d5f25e49e6d234094cc55a8ee54547",
+              "raw_file": "src__mjlab_microduck__legacy_ckpt.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/legacy_ckpt.py",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "src/mjlab_microduck/tasks/distill.py",
+              "git_blob_sha1": "f2ec0d5190f6515a1bed76cb401d22504a87de65",
+              "tree_blob_sha1": "f2ec0d5190f6515a1bed76cb401d22504a87de65",
+              "base_tree_blob_sha1": "f2ec0d5190f6515a1bed76cb401d22504a87de65",
+              "byte_length": 21302,
+              "sha256": "ba1edb494cf89c30af3cc0eaafe490b10ff05ec36a554ac3dfcf1ab523b28332",
+              "raw_file": "src__mjlab_microduck__tasks__distill.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/distill.py",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "pyproject.toml",
+              "git_blob_sha1": "48f778ff5161ea2eafa0ef42fd5631429d0809ae",
+              "tree_blob_sha1": "48f778ff5161ea2eafa0ef42fd5631429d0809ae",
+              "base_tree_blob_sha1": "48f778ff5161ea2eafa0ef42fd5631429d0809ae",
+              "byte_length": 5495,
+              "sha256": "7c75ef7a77494eda7a346a64cd7e0a81861b76be3942aaa3beb6f3fa5dee07f1",
+              "raw_file": "pyproject.toml.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/pyproject.toml",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "src/mjlab_microduck/robot/microduck_constants.py",
+              "git_blob_sha1": "9eef45c28f116aacc077ef73256cffeea51dbe04",
+              "tree_blob_sha1": "9eef45c28f116aacc077ef73256cffeea51dbe04",
+              "base_tree_blob_sha1": "9eef45c28f116aacc077ef73256cffeea51dbe04",
+              "byte_length": 15141,
+              "sha256": "2dbe90719bfd3dd484522e71aef3bef2876b2359eb9b579eb048d712dac7beb0",
+              "raw_file": "src__mjlab_microduck__robot__microduck_constants.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/robot/microduck_constants.py",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py",
+              "git_blob_sha1": "07ce89b3dc018c0235ce00977f20dce39459c533",
+              "tree_blob_sha1": "07ce89b3dc018c0235ce00977f20dce39459c533",
+              "base_tree_blob_sha1": "07ce89b3dc018c0235ce00977f20dce39459c533",
+              "byte_length": 46344,
+              "sha256": "f1f0b861059074bc9051cd887c978f51007730d5b0f80db56522048d110171bc",
+              "raw_file": "src__mjlab_microduck__tasks__microduck_velocity_env_cfg.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py",
+              "changed": false,
+              "matches_base_blob": true
+            },
+            {
+              "path": "src/mjlab_microduck/tasks/__init__.py",
+              "git_blob_sha1": "47fd59fd8fc9449af7465bce4223d3864a077395",
+              "tree_blob_sha1": "47fd59fd8fc9449af7465bce4223d3864a077395",
+              "base_tree_blob_sha1": "47fd59fd8fc9449af7465bce4223d3864a077395",
+              "byte_length": 12581,
+              "sha256": "08f888adfe61cdfdec70b464b9ecd2e25b58a0f24592354a84d7cffe18f37775",
+              "raw_file": "src__mjlab_microduck__tasks____init__.py.raw",
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/__init__.py",
+              "changed": false,
+              "matches_base_blob": true
+            }
+          ],
+          "upstream_pinned_source_evidence": {
+            "path": "src/mjlab/terrains/terrain_entity.py",
+            "git_blob_sha1": "0c1ce22f83d0e5fc9d937e4b04922e56d0123b72",
+            "api_sha1": "0c1ce22f83d0e5fc9d937e4b04922e56d0123b72",
+            "byte_length": 13225,
+            "api_size": 13225,
+            "sha256": "49c4657d2415ae2af08d6c67f51a40b6c980970b1d7613005b8ad42197c79cd1",
+            "raw_file": "mjlab_terrain.py.raw",
+            "ref": "v1.3.0",
+            "repository": "mujocolab/mjlab",
+            "commit_sha": "19d6c06c17572dafcb31ad5110a902006b58d944",
+            "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/terrains/terrain_entity.py"
+          },
+          "synthetic_merge": {
+            "sha": "c9899ccd1a50b4d31e157742ee1559c995df1576",
+            "root_tree_sha": "a83094814e51489ce86c0cc5619265e69fa3d2a3",
+            "head_root_tree_sha": "a83094814e51489ce86c0cc5619265e69fa3d2a3",
+            "root_trees_equal": true,
+            "parents": [
+              "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+              "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e"
+            ],
+            "scope": "GitHub synthetic merge candidate only, not actual acceptance/merged evidence. Root-tree equality maps any possible tree-level results to current source, but there are no checks or workflow runs for either SHA."
+          },
+          "checked_at_utc": "2026-12-07T02:54:19.1235785Z",
+          "heartbeat_at_utc": "2026-12-07T02:47:19.021Z",
+          "heartbeat_at_jst": "2026-12-07T11:47:19.021+09:00",
+          "fixed_sources": [
+            "https://github.com/pollen-robotics/microduck_rl/pull/99",
+            "https://github.com/pollen-robotics/microduck_rl/commit/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+            "https://github.com/pollen-robotics/microduck_rl/compare/29fe1f1a50ba2f05f196c3979da8b42622413d21...06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+            "https://github.com/pollen-robotics/microduck_rl/pull/99#issuecomment-7458337649",
+            "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/terrains/terrain_entity.py",
+            "https://github.com/mujocolab/mjlab/issues/1391",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/mdp.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/tests/test_env_origin_sites.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/tests/test_mouth_layout.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/layout.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/legacy_ckpt.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/distill.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/pyproject.toml",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/robot/microduck_constants.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/microduck_velocity_env_cfg.py",
+            "https://github.com/pollen-robotics/microduck_rl/blob/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e/src/mjlab_microduck/tasks/__init__.py"
+          ],
+          "checked_at_jst": "2026-12-07T11:54:19.1235785+09:00"
+        },
+        {
+          "number": 100,
+          "title": "mdp Patch 8+9: host syncs out of the env step, set_const from a CUDA graph (+20 % env throughput)",
+          "state": "open",
+          "draft": false,
+          "merged_at": null,
+          "created_at": "2026-12-07T00:49:06Z",
+          "created_at_jst": "2026-12-07T09:49:06+09:00",
+          "updated_at": "2026-12-07T00:49:06Z",
+          "updated_at_jst": "2026-12-07T09:49:06+09:00",
+          "url": "https://github.com/pollen-robotics/microduck_rl/pull/100",
+          "source_snapshot_utc": "2026-12-07T02:47:19.021Z",
+          "source_snapshot_jst": "2026-12-07T11:47:19.021000+09:00",
+          "checked_at_utc": "2026-12-07T02:55:46.977021Z",
+          "checked_at_jst": "2026-12-07T11:55:46.977021+09:00",
+          "head_sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+          "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+          "base_branch": "develop",
+          "head_branch": "perf/sync-points",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck_rl/compare/29fe1f1a50ba2f05f196c3979da8b42622413d21...83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+          "changed_file_count": 7,
+          "commit_count": 4,
+          "full_pr_diff": {
+            "from_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "to_sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+            "commits": 4,
+            "files": 7,
+            "additions": 710,
+            "deletions": 5,
+            "merge_base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "fixed_url": "https://github.com/pollen-robotics/microduck_rl/compare/29fe1f1a50ba2f05f196c3979da8b42622413d21...83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+            "file_changes": [
+              {
+                "filename": "src/mjlab_microduck/setconst_graph.py",
+                "status": "added",
+                "sha": "b29dacd5aa8585da7525cd4c01d5b9316fb4fe3c",
+                "additions": 115,
+                "deletions": 0
+              },
+              {
+                "filename": "src/mjlab_microduck/sync_patch.py",
+                "status": "added",
+                "sha": "383297f12f4e2c3c72b7628dd57cea81ec372553",
+                "additions": 252,
+                "deletions": 0
+              },
+              {
+                "filename": "src/mjlab_microduck/tasks/mdp.py",
+                "status": "modified",
+                "sha": "c03b568325e3e4376dfaf8d236a109ebe47a1fb8",
+                "additions": 53,
+                "deletions": 3
+              },
+              {
+                "filename": "tests/test_env_origin_sites.py",
+                "status": "added",
+                "sha": "14712da4d4ed2683903366b4402bad9d5a3ecdd9",
+                "additions": 25,
+                "deletions": 0
+              },
+              {
+                "filename": "tests/test_mouth_layout.py",
+                "status": "modified",
+                "sha": "acdd11035434611347a04ea00537fb50c4557f03",
+                "additions": 4,
+                "deletions": 2
+              },
+              {
+                "filename": "tests/test_setconst_graph.py",
+                "status": "added",
+                "sha": "7d23b041418f65dcc4f4299d6613979eb85ef11d",
+                "additions": 83,
+                "deletions": 0
+              },
+              {
+                "filename": "tests/test_sync_patch.py",
+                "status": "added",
+                "sha": "098e3fd190a0c3e3eb2455e181aa0423ee262f25",
+                "additions": 178,
+                "deletions": 0
+              }
+            ]
+          },
+          "latest_increment": {
+            "from_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+            "to_sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+            "commits": 2,
+            "files": 5,
+            "additions": 663,
+            "deletions": 3,
+            "merge_base_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+            "fixed_url": "https://github.com/pollen-robotics/microduck_rl/compare/06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e...83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+            "file_changes": [
+              {
+                "filename": "src/mjlab_microduck/setconst_graph.py",
+                "status": "added",
+                "sha": "b29dacd5aa8585da7525cd4c01d5b9316fb4fe3c",
+                "additions": 115,
+                "deletions": 0
+              },
+              {
+                "filename": "src/mjlab_microduck/sync_patch.py",
+                "status": "added",
+                "sha": "383297f12f4e2c3c72b7628dd57cea81ec372553",
+                "additions": 252,
+                "deletions": 0
+              },
+              {
+                "filename": "src/mjlab_microduck/tasks/mdp.py",
+                "status": "modified",
+                "sha": "c03b568325e3e4376dfaf8d236a109ebe47a1fb8",
+                "additions": 35,
+                "deletions": 3
+              },
+              {
+                "filename": "tests/test_setconst_graph.py",
+                "status": "added",
+                "sha": "7d23b041418f65dcc4f4299d6613979eb85ef11d",
+                "additions": 83,
+                "deletions": 0
+              },
+              {
+                "filename": "tests/test_sync_patch.py",
+                "status": "added",
+                "sha": "098e3fd190a0c3e3eb2455e181aa0423ee262f25",
+                "additions": 178,
+                "deletions": 0
+              }
+            ]
+          },
+          "dependencies": [
+            {
+              "pull_request": 99,
+              "url": "https://github.com/pollen-robotics/microduck_rl/pull/99",
+              "state": "open",
+              "draft": false,
+              "merged": false,
+              "head_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+              "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+              "included_commit_count": 2,
+              "incremental_base_is_exact_ancestor": true,
+              "merge_order_requested_by_author": "merge PR99 first",
+              "inherited_only": [
+                "test_actor_extension_is_function_preserving float32 tolerance adjustment",
+                "Patch7 skips per-env origin visualization sites and its CPU compile test"
+              ],
+              "double_count_inherited_changes_as_PR100_new": false
+            }
+          ],
+          "commits": [
+            {
+              "sha": "12c4755075a94084103088ded6aa0760da479072",
+              "subject": "tests: float32-robust tolerances in test_actor_extension_is_function_preserving",
+              "committed_at": "2026-12-06T13:28:59Z",
+              "committed_at_jst": "2026-12-06T22:28:59+09:00",
+              "parents": [
+                "29fe1f1a50ba2f05f196c3979da8b42622413d21"
+              ],
+              "inherited_from_pr99": true
+            },
+            {
+              "sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+              "subject": "mdp Patch 7: drop per-env origin sites (O(num_envs^2) site kinematics)",
+              "committed_at": "2026-12-06T13:29:00Z",
+              "committed_at_jst": "2026-12-06T22:29:00+09:00",
+              "parents": [
+                "12c4755075a94084103088ded6aa0760da479072"
+              ],
+              "inherited_from_pr99": true
+            },
+            {
+              "sha": "d0ed9e3849ba8ede865118c08ff760eb7e453a44",
+              "subject": "mdp Patch 8: remove GPU->CPU syncs from the env step (166 -> 28 per step)",
+              "committed_at": "2026-12-06T18:07:45Z",
+              "committed_at_jst": "2026-12-07T03:07:45+09:00",
+              "parents": [
+                "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e"
+              ],
+              "inherited_from_pr99": false
+            },
+            {
+              "sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "subject": "mdp Patch 9: replay mjwarp set_const from a CUDA graph",
+              "committed_at": "2026-12-07T00:46:50Z",
+              "committed_at_jst": "2026-12-07T09:46:50+09:00",
+              "parents": [
+                "d0ed9e3849ba8ede865118c08ff760eb7e453a44"
+              ],
+              "inherited_from_pr99": false
+            }
+          ],
+          "scope_note": "未合并且堆叠于 PR99 的训练效率提案。真正新增两笔提交为 Patch8 的 GPU→CPU 同步减少和 Patch9 的 set_const/set_const_0 CUDA 图重放，及二者测试定义；不新增运行时功能、模型权重、动作或传感器协议。",
+          "priority": "medium_pending_training_performance_reference; highest_relevance_CPU_bound_CUDA_training; no_replica_auto_adoption",
+          "replica_integration": "not_integrated_or_executed; tracker wrote evidence only in assigned temporary directory; own1104 continuous software/optional-driver and migration records untouched",
+          "protocol_changed": false,
+          "model_api_changed": false,
+          "protocol_and_model_api_scope": "判断仅限已读五文件增量和七文件完整差异；不从未执行依赖或既有注释推导新的部署契约。",
+          "dependency_contract": {
+            "pyproject_mjlab": "==1.3.0",
+            "pyproject_torch": "==2.9.1",
+            "pyproject_warp": "==1.12.0",
+            "lock_mujoco_warp": "3.8.1",
+            "lock_rsl_rl_lib": "5.0.1",
+            "lock_mujoco": "3.10.0",
+            "dependency_files_changed_by_pr100": false,
+            "source_hash_crosscheck": "8/8 source-function SHA256[:12] prefixes match public version-tag source statically; installed/PyPI distribution bytes not downloaded or verified"
+          },
+          "patch8": {
+            "installation": "mdp.py import installs by default; MICRODUCK_SYNC_PATCH in exact lowercase values 0/false/no skips apply; CPU Tensor indexing delegates originals, but five copied mjlab replacements also apply on CPU",
+            "global_index_hooks": {
+              "scope": "process-wide torch.Tensor.__setitem__/__getitem__, not restricted to MicroDuck tensors or env-step callsites",
+              "rewrite": "CUDA nonempty plain int lists (bool/nested/subclass lists excluded) cached by tuple(list)+device; CUDA tensor/list-index scalar writes for exact bool/int/float use 0-d torch.full with tensor dtype/device",
+              "side_effects": "one initial sync per cached list/device; cache has no size bound/clear path; hooks installed before source guards; exceptions can leave partial installation without rollback; broad rewrite is shape/type driven, not measured sync detection",
+              "hash_guarded": false
+            },
+            "hash_guards": {
+              "algorithm": "sha256(inspect.getsource(fn).encode())[:12]",
+              "individually_guarded": [
+                "CircularBuffer.append",
+                "CircularBuffer.__getitem__",
+                "_generate_random_values",
+                "TerminationManager.reset",
+                "CommandTerm.reset"
+              ],
+              "mismatch": "skip that piece and return its name; mdp prints active plus skipped/source-changed list",
+              "exception": "mdp catches import/apply exception and prints NOT applied; no transactional rollback"
+            },
+            "not_controlled_by_optout": "UniformPoseCommand zero bucket where writeback in mdp.py is a direct source change and remains when MICRODUCK_SYNC_PATCH=0",
+            "exactness_conditions": [
+              "DR uses same distribution.sample calls, axis order/shapes and dtype inferred from torch.tensor([bound]); torch.full adds no RNG draws; seeded tests compare output, not final RNG state",
+              "metrics return 0-d device tensors rather than Python scalars; unchanged logged float32 values rely on usual float32/default dtype and rsl_rl 5.0.1 conversion/concat/mean path; arbitrary metric dtype/default dtype or other consumers are not universally covered",
+              "CircularBuffer all-zero-lag path changes returned alias/view to gathered copy; value tests do not establish alias/mutation equivalence",
+              "UniformPoseCommand zero bucket has same uniform/rand draws and assumes unique env_ids; cached idle tensor assumes stable idle_value/device/dtype; no dedicated new zero-bucket test in test_sync_patch.py"
+            ]
+          },
+          "patch9": {
+            "installation": "mdp.py import installs by default; MICRODUCK_SETCONST_GRAPH exact 0/false/no skips apply",
+            "hash_guards": [
+              "mujoco_warp.set_const",
+              "mujoco_warp.set_const_fixed",
+              "Simulation.recompute_constants"
+            ],
+            "not_hash_guarded": [
+              "Simulation.create_graph",
+              "mujoco_warp.set_const_0",
+              "internal kernels and transitive callees"
+            ],
+            "mismatch": "any of the three source hashes changed => skip entire Patch9 and print NOT applied with changed names",
+            "graph_lifecycle": "per Simulation instance dictionary _microduck_const_graphs, lazy one capture per level.name for set_const and set_const_0, replay reads captured array addresses/current contents; wrapped create_graph pops whole cache before original; expansion and sensor-context changes in pinned mjlab invoke create_graph; arbitrary array replacement still requires create_graph",
+            "eager_fallback": "unknown levels (including set_const_fixed), use_cuda_graph false, and set_const when body_gravcomp is in _expanded_fields call original eagerly; set_const_0 remains graphable with expanded body_gravcomp",
+            "gravcomp_condition": "graphable set_const omits set_const_fixed body_gravcomp.numpy()/ngravcomp readback; exact only if ngravcomp remains valid and body_gravcomp is not changed outside expanded-field tracking",
+            "numerics": "authors report ~1e-7 float32 atomic-ordering noise and upstream last-writer behavior for unbatched actuator_acc0/stat.meaninertia; not independently reproduced, and excluded fields are not proven equivalent by committed test"
+          },
+          "committed_test_definitions": {
+            "new_tests_only": [
+              "tests/test_sync_patch.py",
+              "tests/test_setconst_graph.py"
+            ],
+            "sync_scope": "CPU plus CUDA when available; 11 indexing patterns, 6 scalar values, 5 dtypes, getitem/copy case; CircularBuffer 120 random reset/append/read operations over 4 lengths × 3 feature shapes; DR uniform/log_uniform/gaussian same seeded inputs, some int bounds; scalar dtype cases; standalone CPU float32 metric comparison",
+            "sync_limits": "no direct manager-reset integration/actual rsl_rl logger end-to-end test; no dedicated UniformPoseCommand zero bucket test, alias equivalence assertion, cache-bound test or alternate-default-dtype coverage",
+            "graph_scope": "CUDA-only Flat MicroDuck64-env test; levels set_const→set_const_0→set_const with changed masses; snapshots 5 selected per-world arrays if present plus qpos, rtol1e-5/atol1e-6; asserts cache keys and create_graph eviction",
+            "graph_limits": "does not exhaust all set_const outputs/camera/light/actuator_biasprm/ngravcomp/unbatched fields; no independent CoM/armature randomization, CPU/no-graph/expanded-body_gravcomp fallback, hash-skip or actual array-expansion regression test. Hash test skips already-patched recompute function and only asserts module marker; comment mentions closure but no closure check occurs.",
+            "inherited_not_new": [
+              "tests/test_env_origin_sites.py from PR99",
+              "tests/test_mouth_layout.py tolerance adjustment from PR99"
+            ],
+            "executed_by_tracker": false,
+            "reference_provenance": {
+              "indexing": "sync_patch captures original torch.Tensor.__setitem__/__getitem__ on module import before mdp invokes apply; test calls captured callables directly, not patched aliases",
+              "mjlab": "_orig(name) executes a fresh module from its spec and returns that fresh original definition; it does not globally restore Tensor hooks. Thus original function bodies are compared while global hooks remain installed; this is not a fully unpatched-process or rollout reference",
+              "graph": "test calls public mjwarp.set_const/set_const_0 directly for eager reference; Patch9 only replaces Simulation.recompute_constants/create_graph, leaving those mjwarp functions unchanged",
+              "no_tracker_execution": "All statements are source inspection of test definitions; test module or upstream code was not imported/executed"
+            }
+          },
+          "submitter_validation": {
+            "source": "PR100 body at fixed current head; no corresponding public CI/run linked",
+            "verified_by_tracker": false,
+            "full_suite_reported": "399 passed, 4 skipped",
+            "smoke_reported": "5 training iterations pass",
+            "shadow_reported": "uncommitted scratch script, Flat+Rough300 steps512envs, ~300k index ops,8.6k resets,0 mismatches",
+            "performance_reported": {
+              "RTX5090_solo_4096env": "develop+PR99 25.6ms/160k env-steps/s → Patch8 23.4ms/175k → Patch8+9 21.3ms/192k (~20% throughput)",
+              "syncs_per_step": "166→28",
+              "RTX5090_shared_GPU_Patch8": "57.0→31.6ms/step",
+              "training_iteration": "0.69→0.59s with reward/episode/fall/error metrics reported in same range",
+              "RTX4060_Laptop_4096env": "~6% improvement"
+            },
+            "independent_benchmark": false,
+            "physical_robot_test_reported": false
+          },
+          "ci_review_observation": {
+            "head_sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+            "head_check_runs": 0,
+            "head_commit_statuses": 0,
+            "head_combined_status": "pending with total_count0; not evidence of queued running CI",
+            "head_actions_runs": 0,
+            "synthetic_merge_check_runs": 0,
+            "synthetic_merge_commit_statuses": 0,
+            "synthetic_merge_actions_runs": 0,
+            "issue_comments": 0,
+            "reviews": 0,
+            "review_comments": 0,
+            "head_observed_at_utc": "2026-12-07T02:51:20.448741Z",
+            "synthetic_merge_observed_at_utc": "2026-12-07T02:55:09.286367Z"
+          },
+          "synthetic_merge": {
+            "sha": "c10c4785c612a1160039d26544cc98b99e7f3587",
+            "parents": [
+              "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+              "83fc70def3b5d5d4ef35c53001065fc7ca271a0b"
+            ],
+            "tree_sha": "4faa9d6bbe003a4e0524fc04187ff6184f3bd63c",
+            "same_tree_as_head": true,
+            "head_tree_sha": "4faa9d6bbe003a4e0524fc04187ff6184f3bd63c",
+            "recursive_tree_entries": 290,
+            "tree_blobs": 271,
+            "tree_truncated": false,
+            "meaning": "GitHub synthetic merge ref only; no actual merge/default-branch update, checkout, build, execution or deployment"
+          },
+          "impact_categories": {
+            "HD1910": {
+              "priority": "low_direct_impact; retain_separate_motor_BAM_adaptation_gate",
+              "conclusion": "增量未修改舵机类型、HD1910/BAM 动力学参数、关节映射或实机接口；训练效率提案不构成 HD1910 兼容性证明。"
+            },
+            "camera": {
+              "priority": "low_direct_impact",
+              "conclusion": "无相机朝向、FOV、渲染或真实相机参数变更；set_const_0 仍调用上游 camlight/相机常量计算，但新测试未逐项断言相机输出。"
+            },
+            "ToF": {
+              "priority": "low_direct_impact",
+              "conclusion": "无 ToF 几何、射线、帧协议或观测字段变更；图缓存生命周期随通用 create_graph 失效，未给出 ToF 专项验证。"
+            },
+            "model": {
+              "priority": "low_direct_impact",
+              "conclusion": "无模型权重、ONNX、观测/动作维度、归一化或模型 API 变更。完整差异里的 mouth 布局测试容差调整来自 PR99，不能重复计算。"
+            },
+            "training": {
+              "priority": "medium_high_for_CPU_bound_CUDA_training_review; medium_overall_pending_reference",
+              "conclusion": "主要影响 CUDA 仿真训练吞吐：全进程张量索引钩子、buffer/DR/指标改写及每实例常量图缓存。性能增益依硬件/并发负载；仍为未合并提案，需匹配依赖和工作负载验证。"
+            },
+            "motion": {
+              "priority": "low_direct_impact",
+              "conclusion": "无新增动作/步态/奖励/动作尺度；UniformPoseCommand 零桶保持相同随机抽样，在唯一 env_ids、稳定 idle_value 配置下以 where 写回。无实机运动证据。"
+            },
+            "sound": {
+              "priority": "none",
+              "conclusion": "增量没有音频、声音触发或情绪音效改动。"
+            }
+          },
+          "adoption_requirement": "先解决 PR99 依赖；对锁定依赖确认全局钩子、返回类型/别名语义、图生命周期和 body_gravcomp 条件，再在实际训练负载下独立复核。HD1910/BAM 适配、权重契约和实机验证仍是独立工作。",
+          "out_of_scope_actions_performed": false,
+          "tracker_actions": {
+            "upstream_imports": false,
+            "tests": false,
+            "builds": false,
+            "gpu": false,
+            "package_bytes": false,
+            "weight_or_fixture_bytes": false,
+            "hardware_or_services": false,
+            "repo_mutation": false,
+            "web_browser": false,
+            "authenticated_gh_api_public_metadata_and_text_git_blobs_only": true
+          },
+          "repository": "pollen-robotics/microduck_rl",
+          "author": "YSBF",
+          "merged": false,
+          "merge_commit_sha": "c10c4785c612a1160039d26544cc98b99e7f3587",
+          "head_tree_sha": "4faa9d6bbe003a4e0524fc04187ff6184f3bd63c",
+          "latest_source_committed_at_utc": "2026-12-07T00:46:50Z",
+          "latest_source_committed_at_jst": "2026-12-07T09:46:50+09:00",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck_rl/commit/83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+          "additions": 710,
+          "deletions": 5,
+          "classification": "New stacked pending CUDA training optimization PR; not merged/default/formal/model or own integration",
+          "impact": {
+            "HD1910": {
+              "priority": "low_direct_impact; retain_separate_motor_BAM_adaptation_gate",
+              "conclusion": "增量未修改舵机类型、HD1910/BAM 动力学参数、关节映射或实机接口；训练效率提案不构成 HD1910 兼容性证明。"
+            },
+            "camera": {
+              "priority": "low_direct_impact",
+              "conclusion": "无相机朝向、FOV、渲染或真实相机参数变更；set_const_0 仍调用上游 camlight/相机常量计算，但新测试未逐项断言相机输出。"
+            },
+            "ToF": {
+              "priority": "low_direct_impact",
+              "conclusion": "无 ToF 几何、射线、帧协议或观测字段变更；图缓存生命周期随通用 create_graph 失效，未给出 ToF 专项验证。"
+            },
+            "training": {
+              "priority": "medium_high_for_CPU_bound_CUDA_training_review; medium_overall_pending_reference",
+              "conclusion": "主要影响 CUDA 仿真训练吞吐：全进程张量索引钩子、buffer/DR/指标改写及每实例常量图缓存。性能增益依硬件/并发负载；仍为未合并提案，需匹配依赖和工作负载验证。"
+            },
+            "motion": {
+              "priority": "low_direct_impact",
+              "conclusion": "无新增动作/步态/奖励/动作尺度；UniformPoseCommand 零桶保持相同随机抽样，在唯一 env_ids、稳定 idle_value 配置下以 where 写回。无实机运动证据。"
+            },
+            "sound": {
+              "priority": "none",
+              "conclusion": "增量没有音频、声音触发或情绪音效改动。"
+            },
+            "model_management": {
+              "priority": "low_direct_impact",
+              "conclusion": "无模型权重、ONNX、观测/动作维度、归一化或模型 API 变更。完整差异里的 mouth 布局测试容差调整来自 PR99，不能重复计算。"
+            }
+          },
+          "included_in_default_branch": false,
+          "included_in_formal_release": false,
+          "tests_executed_by_tracker": false,
+          "robot_connected": false,
+          "package_bytes_downloaded": false,
+          "source_evidence": [
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "pyproject.toml",
+              "git_blob_sha1": "48f778ff5161ea2eafa0ef42fd5631429d0809ae",
+              "size": 5495,
+              "sha256": "7c75ef7a77494eda7a346a64cd7e0a81861b76be3942aaa3beb6f3fa5dee07f1",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/pyproject.toml",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/48f778ff5161ea2eafa0ef42fd5631429d0809ae",
+              "fetched_at_utc": "2026-12-07T02:52:17.848850Z",
+              "read_coverage": {
+                "scope": "full semantic read",
+                "lines": "1-112"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "src/mjlab_microduck/__init__.py",
+              "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+              "size": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/src/mjlab_microduck/__init__.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+              "fetched_at_utc": "2026-12-07T02:52:17.841882Z",
+              "read_coverage": {
+                "scope": "empty file verified",
+                "lines": "none"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "src/mjlab_microduck/setconst_graph.py",
+              "git_blob_sha1": "b29dacd5aa8585da7525cd4c01d5b9316fb4fe3c",
+              "size": 4579,
+              "sha256": "35259159d576a0bda117ad85c133ee151bcef3bf26f2bfd07002b75b20ea251f",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/src/mjlab_microduck/setconst_graph.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/b29dacd5aa8585da7525cd4c01d5b9316fb4fe3c",
+              "fetched_at_utc": "2026-12-07T02:52:17.861619Z",
+              "read_coverage": {
+                "scope": "full semantic read",
+                "lines": "1-115"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "src/mjlab_microduck/sync_patch.py",
+              "git_blob_sha1": "383297f12f4e2c3c72b7628dd57cea81ec372553",
+              "size": 9340,
+              "sha256": "36aa7c76124486e59c389b7a95f5c09f69d92db2f9292e118458698408c11a8f",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/src/mjlab_microduck/sync_patch.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/383297f12f4e2c3c72b7628dd57cea81ec372553",
+              "fetched_at_utc": "2026-12-07T02:52:17.917519Z",
+              "read_coverage": {
+                "scope": "full semantic read",
+                "lines": "1-252"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "src/mjlab_microduck/tasks/mdp.py",
+              "git_blob_sha1": "c03b568325e3e4376dfaf8d236a109ebe47a1fb8",
+              "size": 344920,
+              "sha256": "3ddfcd1c9f3f82989cf353237a67c2361e13ffb333718963b382097ba2f40ac5",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/src/mjlab_microduck/tasks/mdp.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/c03b568325e3e4376dfaf8d236a109ebe47a1fb8",
+              "fetched_at_utc": "2026-12-07T02:52:17.951819Z",
+              "read_coverage": {
+                "scope": "all incremental/full diff hunks plus bounded callwiring/UniformPose context; not full344920-byte semantic read",
+                "lines": [
+                  "1-20",
+                  "190-280",
+                  "5450-5530"
+                ]
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "tests/test_env_origin_sites.py",
+              "git_blob_sha1": "14712da4d4ed2683903366b4402bad9d5a3ecdd9",
+              "size": 1058,
+              "sha256": "5e66d5a498e8817eef85b78ebbd759c9b4d3980dcac33ba31b012f863a7c2c46",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/tests/test_env_origin_sites.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/14712da4d4ed2683903366b4402bad9d5a3ecdd9",
+              "fetched_at_utc": "2026-12-07T02:52:17.830796Z",
+              "read_coverage": {
+                "scope": "full read inherited PR99 test",
+                "lines": "1-25"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "tests/test_mouth_layout.py",
+              "git_blob_sha1": "acdd11035434611347a04ea00537fb50c4557f03",
+              "size": 10310,
+              "sha256": "80fa515166e7acf1c1005b3e979e9337ac7385a875264f5beafc8c4a8f355a6a",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/tests/test_mouth_layout.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/acdd11035434611347a04ea00537fb50c4557f03",
+              "fetched_at_utc": "2026-12-07T02:52:18.558135Z",
+              "read_coverage": {
+                "scope": "all inherited PR99 changed hunks and bounded surrounding test context",
+                "lines": "65-110"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "tests/test_setconst_graph.py",
+              "git_blob_sha1": "7d23b041418f65dcc4f4299d6613979eb85ef11d",
+              "size": 3282,
+              "sha256": "52a5a895f044ae6706548eccbe988137bdce55fa8971d3f8a001c90e94e51d88",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/tests/test_setconst_graph.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/7d23b041418f65dcc4f4299d6613979eb85ef11d",
+              "fetched_at_utc": "2026-12-07T02:52:18.567765Z",
+              "read_coverage": {
+                "scope": "full semantic read",
+                "lines": "1-83"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "tests/test_sync_patch.py",
+              "git_blob_sha1": "098e3fd190a0c3e3eb2455e181aa0423ee262f25",
+              "size": 7430,
+              "sha256": "d9876e777d3de9511bcfb5e4ba02dec82bd3c7d68973054ecb2df2119f470e79",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/tests/test_sync_patch.py",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/098e3fd190a0c3e3eb2455e181aa0423ee262f25",
+              "fetched_at_utc": "2026-12-07T02:52:18.531906Z",
+              "read_coverage": {
+                "scope": "full semantic read",
+                "lines": "1-178"
+              }
+            },
+            {
+              "repo": "pollen-robotics/microduck_rl",
+              "ref": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+              "path": "uv.lock",
+              "git_blob_sha1": "f613f83c3c53a31d7725523176afcbd79301e43f",
+              "size": 241441,
+              "sha256": "f2d538e933ab6ace7d7a6f0ca71ea05becfc68ce620fd7c0a4262dbc6cd2b953",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/pollen-robotics/microduck_rl/blob/83fc70def3b5d5d4ef35c53001065fc7ca271a0b/uv.lock",
+              "api_blob_url": "https://api.github.com/repos/pollen-robotics/microduck_rl/git/blobs/f613f83c3c53a31d7725523176afcbd79301e43f",
+              "fetched_at_utc": "2026-12-07T02:52:18.790744Z",
+              "read_coverage": {
+                "scope": "complete bytes hash; selected package/source metadata parsed for mjlab/mujoco/mujoco-warp/rsl-rl-lib/torch/warp-lang, no package bytes",
+                "lines": "selected entries"
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/envs/manager_based_rl_env.py",
+              "git_blob_sha1": "0d5b1b51f8ca89f6fbe63206ccc398478ddcc635",
+              "size": 22061,
+              "sha256": "a381027e336d6313cd338d541230b36864657edac89708a33e7e60c0c6fb74d2",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/envs/manager_based_rl_env.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/0d5b1b51f8ca89f6fbe63206ccc398478ddcc635",
+              "fetched_at_utc": "2026-12-07T02:53:33.269497Z",
+              "read_coverage": {
+                "scope": "downloaded and bytes/hash verified only; no semantic read used for conclusions"
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/envs/mdp/dr/_core.py",
+              "git_blob_sha1": "1cb664f9919fb3c92f8677ddbb1fef0e42ada98f",
+              "size": 10863,
+              "sha256": "8c7142f7a319a4f9fdcf0c08797b4852b616fad94339dc00fc560f10a6c72baa",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/envs/mdp/dr/_core.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/1cb664f9919fb3c92f8677ddbb1fef0e42ada98f",
+              "fetched_at_utc": "2026-12-07T02:53:33.307188Z",
+              "read_coverage": {
+                "scope": "guarded function static extraction and selected context; no import/exec; manager_based_rl_env used only for callsite search",
+                "functions": [
+                  "_generate_random_values"
+                ]
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/managers/command_manager.py",
+              "git_blob_sha1": "afa0d6e0b26ef79fa1555e2e513aae82d447039a",
+              "size": 10092,
+              "sha256": "2d4c81aa5f62172cb0dacf6b534341f4b09b017180ddd7c1987cb0730dd21fd0",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/managers/command_manager.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/afa0d6e0b26ef79fa1555e2e513aae82d447039a",
+              "fetched_at_utc": "2026-12-07T02:53:33.303415Z",
+              "read_coverage": {
+                "scope": "guarded function static extraction and selected context; no import/exec; manager_based_rl_env used only for callsite search",
+                "functions": [
+                  "CommandTerm.reset"
+                ]
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/managers/termination_manager.py",
+              "git_blob_sha1": "d318086094b7744cbb18990e9ce6c9b972af42a2",
+              "size": 4392,
+              "sha256": "05a8bff570cb9eafb5e5a733e54c18a9cd0750165446132e6ffa5138225dae66",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/managers/termination_manager.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/d318086094b7744cbb18990e9ce6c9b972af42a2",
+              "fetched_at_utc": "2026-12-07T02:53:33.348996Z",
+              "read_coverage": {
+                "scope": "guarded function static extraction and selected context; no import/exec; manager_based_rl_env used only for callsite search",
+                "functions": [
+                  "TerminationManager.reset"
+                ]
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/sim/sim.py",
+              "git_blob_sha1": "e5b29f4def6b8e3c3e25cd84ebc4d3c03f3ce80f",
+              "size": 15218,
+              "sha256": "2a8561e52d019b202cf105a6512abfdd8068701dafe321f43bbae96e346b2c68",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/sim/sim.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/e5b29f4def6b8e3c3e25cd84ebc4d3c03f3ce80f",
+              "fetched_at_utc": "2026-12-07T02:53:33.356506Z",
+              "read_coverage": {
+                "scope": "guarded function static extraction and selected context; no import/exec; manager_based_rl_env used only for callsite search",
+                "functions": [
+                  "Simulation.recompute_constants"
+                ]
+              }
+            },
+            {
+              "repo": "mujocolab/mjlab",
+              "ref": "19d6c06c17572dafcb31ad5110a902006b58d944",
+              "path": "src/mjlab/utils/buffers/circular_buffer.py",
+              "git_blob_sha1": "1031944031db96a8f2924349f1a0e9a2e8741bf3",
+              "size": 8021,
+              "sha256": "6a96cb79afbfb2d1234c3ee8e7531db371262673ddc509da7f3e66410ef2ae13",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/mujocolab/mjlab/blob/19d6c06c17572dafcb31ad5110a902006b58d944/src/mjlab/utils/buffers/circular_buffer.py",
+              "api_blob_url": "https://api.github.com/repos/mujocolab/mjlab/git/blobs/1031944031db96a8f2924349f1a0e9a2e8741bf3",
+              "fetched_at_utc": "2026-12-07T02:53:34.021605Z",
+              "read_coverage": {
+                "scope": "guarded function static extraction and selected context; no import/exec; manager_based_rl_env used only for callsite search",
+                "functions": [
+                  "CircularBuffer.append",
+                  "CircularBuffer.__getitem__"
+                ]
+              }
+            },
+            {
+              "repo": "leggedrobotics/rsl_rl",
+              "ref": "3ac56acd3376f2952eb636a133f4b5aa30142552",
+              "path": "rsl_rl/runners/on_policy_runner.py",
+              "git_blob_sha1": "2ce9fda66144ae301f304279adfce53cf7830047",
+              "size": 10316,
+              "sha256": "39358a0a60219fdb360df7acddf80f6a382837aa58e2ec0ccf875df4afee4825",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/leggedrobotics/rsl_rl/blob/3ac56acd3376f2952eb636a133f4b5aa30142552/rsl_rl/runners/on_policy_runner.py",
+              "api_blob_url": "https://api.github.com/repos/leggedrobotics/rsl_rl/git/blobs/2ce9fda66144ae301f304279adfce53cf7830047",
+              "fetched_at_utc": "2026-12-07T02:53:34.063664Z",
+              "read_coverage": {
+                "scope": "logger add_metrics/episode-extra conversion and averaging path; runner downloaded for context, not full semantic read",
+                "lines": "logger101-179;185-255"
+              }
+            },
+            {
+              "repo": "leggedrobotics/rsl_rl",
+              "ref": "3ac56acd3376f2952eb636a133f4b5aa30142552",
+              "path": "rsl_rl/utils/logger.py",
+              "git_blob_sha1": "d7b51b75518f4e085916c6af4475c8e7045347ce",
+              "size": 13933,
+              "sha256": "d9822d8317724507a7c817e85399db0db9e56a4eae959435138e75cf92e44b8d",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/leggedrobotics/rsl_rl/blob/3ac56acd3376f2952eb636a133f4b5aa30142552/rsl_rl/utils/logger.py",
+              "api_blob_url": "https://api.github.com/repos/leggedrobotics/rsl_rl/git/blobs/d7b51b75518f4e085916c6af4475c8e7045347ce",
+              "fetched_at_utc": "2026-12-07T02:53:35.033645Z",
+              "read_coverage": {
+                "scope": "logger add_metrics/episode-extra conversion and averaging path; runner downloaded for context, not full semantic read",
+                "lines": "logger101-179;185-255"
+              }
+            },
+            {
+              "repo": "google-deepmind/mujoco_warp",
+              "ref": "9edb8e09a6ea859a99232e154899ac0198910216",
+              "path": "mujoco_warp/_src/io.py",
+              "git_blob_sha1": "67abfa17e3dc3e3f2788292437c8f826e58889c2",
+              "size": 112043,
+              "sha256": "731a31f254274c6e04d9843b11bdcb0502cf9d49abf26aa1c82e52e1a13fa75a",
+              "git_blob_verified": true,
+              "fixed_url": "https://github.com/google-deepmind/mujoco_warp/blob/9edb8e09a6ea859a99232e154899ac0198910216/mujoco_warp/_src/io.py",
+              "api_blob_url": "https://api.github.com/repos/google-deepmind/mujoco_warp/git/blobs/67abfa17e3dc3e3f2788292437c8f826e58889c2",
+              "fetched_at_utc": "2026-12-07T02:53:34.104667Z",
+              "read_coverage": {
+                "scope": "static guarded-function extraction plus set_const_0 and meaninertia/actuator_acc0 helper context; not full112043-byte semantic read",
+                "lines": [
+                  "1821-1854",
+                  "2157-2167",
+                  "2276-2545"
+                ]
+              }
+            }
+          ],
+          "normalization_scope": "Parent added common tracker fields from actual PR/commit metadata, preserved original nested audit facts and source/test scopes; no additional execution."
         }
       ],
       "previous_head": {
@@ -148245,12 +149416,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-06T03:27:02.801Z",
+  "checked_at_utc": "2026-12-07T02:47:19.021Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-05T04:46:29.973Z",
-    "source_snapshot_utc": "2026-12-06T03:27:02.801Z",
-    "source_snapshot_jst": "2026-12-06T12:27:02.801000+09:00",
-    "final_relevant_sources_checked_at_utc": "2026-12-06T03:43:39.034876Z",
+    "previous_substantive_review_utc": "2026-12-06T03:27:02.801Z",
+    "source_snapshot_utc": "2026-12-07T02:47:19.021Z",
+    "source_snapshot_jst": "2026-12-07T11:47:19.021000+09:00",
+    "final_relevant_sources_checked_at_utc": "2026-12-07T03:00:56.884099Z",
     "default_branch_changes": false,
     "changed_default_heads": {},
     "new_stable_release": false,
@@ -148262,25 +149433,20 @@
     "main_api_version": 72,
     "main_model_api": 3,
     "new_pull_requests": {
-      "pollen-robotics/microduck": [
-        667
+      "pollen-robotics/microduck_rl": [
+        99,
+        100
       ]
     },
     "newly_tracked_existing_pull_requests": {},
-    "updated_pull_requests": {
-      "pollen-robotics/microduck_yocto": [
-        170
-      ]
-    },
+    "updated_pull_requests": {},
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
     "merged_previously_tracked_pr_target_branch": null,
     "autod_branch_merges_separate_from_main": {
-      "changed_this_review": true,
+      "changed_this_review": false,
       "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
-      "merged_prs": [
-        667
-      ],
+      "merged_prs": [],
       "included_in_main": false,
       "included_in_formal_release": false,
       "observed_artifact_source_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
@@ -148288,25 +149454,20 @@
       "artifact_contains_pr667": true,
       "artifact_and_branch_observed_at_utc": "2026-12-06T03:36:20.919332Z"
     },
-    "new_development_releases": [
-      "daemon-dev-av2/emergent-research"
-    ],
-    "moved_development_tags": [
-      "daemon-dev-autod-v2",
-      "daemon-dev-navette"
-    ],
+    "new_development_releases": [],
+    "moved_development_tags": [],
     "retired_development_tags": [],
     "new_runtime_capabilities": false,
-    "new_development_capabilities": true,
+    "new_development_capabilities": false,
     "new_formal_capabilities": false,
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
-    "public_model_metadata_scope": "12 monitored public HF endpoints unchanged. OS170 pin changes from9b24 commit to144d567 annotated tagobject resolving to same9b24; ONNX/RKNN LFS metadata unchanged. No payload bytes or independently hashed weights.",
+    "public_model_metadata_scope": "12 monitored public model metadata endpoints unchanged. NewPRs optimize simulation/training overhead and test tolerances; no new weight, model layout or trained checkpoint delivery established.",
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_pull_requests_changed": true,
+    "official_os_pull_requests_changed": false,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
     "replica_public_software_changed": false,
@@ -148318,47 +149479,35 @@
     "substantive_update_detected": true,
     "active_development_tag_count": 47,
     "retired_development_tag_count": 64,
-    "notes": "Defaults/main600d/API72/MODEL3/formaldaemon0.23.2/65 andOSmain0f215/formal1.4.2 unchanged. PR667 merges docs8/+1474 intoautod-v2 ataf5678; researchheade53 andmerge trees equal9f5f33fd and all non-doc code equalold8142. Development1979research/1980autod have7source-build checks each, no new test/hardware; source researchbranch deleted buttag/release retained. PriorautodP1/P2 andtests scopedunchanged. Navette1981/1bb19d switches local navigation to pinnedexternalNavettec27385be (72commits beyondoldpin), changes speed/cadence/frames/cameraoffset/legacyparams/heartbeat; API73/MODEL3 samenumbers do not prove behavior compatibility. DefaultnoSLAM mapcarryover not established by source; no runtime reproduction. Floor/recorder knownlimitations retained. OS170head5eda statically fixes namedduckroot plus partialbumpguard; newHFpin tagobject144 resolves same9b24weights. ThreeCI jobs checkout4aac synthetic tree equalhead161ad; noimagebuild/bump invocation, author no post-fix rebuild/flash, oldCHANGES_REQUESTED/8f4manualdevRAUCreport not newsourceacceptance.47active64retired111unique, 12HF and3blogarticles; oldv0.6 release listomission verifiedstillpresent. No own1104continuoussoftware/optionaldriver/publication/migration/canonicalGit/Windows/test/worktree records changed. Docs only.",
+    "notes": "NewRL99/06e05 and100/83fc are open nondraft unmerged on unchangeddevelop29fe.99two commits/3files/+47-2 removes per-env visualorigin sites globally by default (env control before import, no runtime sourcehash/original-method guard) and changes only mouth test tolerances; loader/layout/trainingrecipes unchanged.100full4commits7files/+710-5 includes99; incremental2commits5files/+663-3 adds CUDA Tensor sync hooks and guarded copiedfunctions plus set_const graph replay. Process-wide Tensorhooks precede5mjlab sourceguards; graph3guards not comprehensive library verification, specifiedeagerfallback/cacheinvalidation boundaries. Authors report5090/4060 training benchmarks,360or399tests/4skip andsmoke/rollout/scratch checks; tracker doesnot rerun, newheads/synthetic noCIrecords observed. Performance depends onenvcount, GPUsharing andbaseline, not additive or robotmovement/HD1910 acceptance. Existing276tracked PRsource/state records unchanged;PR370updated_at hasno newcode/body/review/comment/CI, notdatedasnewissue. Formaldaemon0.23.2/65/main600d,OS1.4.2/0f215,47active64retired111unique,HF12/blog3, allown1104continuoussoftware/optionaldriver/migration/canonicalGit/Windows/test/publication records preserved. Docs only.",
     "unique_tracked_development_tag_count": 111,
-    "newly_observed_merged_pull_requests": {
-      "pollen-robotics/microduck": {
-        "autod-v2": [
-          667
-        ]
-      }
-    },
-    "new_runtime_capability_scope": "No changed default/main/formal/local runtime. Navette development source changes its navigator/runtime dependency, timing, coordinates and control contracts; tracked as development capability below. Autod/research update is documentation only.",
-    "development_package_source_changed": true,
-    "new_development_package_inclusions": {
-      "pollen-robotics/microduck": [
-        667
-      ]
-    },
-    "prototype_source_changed_since_last_review": true,
+    "newly_observed_merged_pull_requests": {},
+    "new_runtime_capability_scope": "Only two new pending training optimization proposals; defaultRLdevelop29fe and formal/default daemon and moving development packages unchanged. No new accepted runtime, training policy/weight or ownintegration.",
+    "development_package_source_changed": false,
+    "new_development_package_inclusions": {},
+    "prototype_source_changed_since_last_review": false,
     "official_os_pull_request_review_changed": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-06T03:30:59.752458+00:00",
-      "all_prs_compared": 832,
-      "baseline_tracked_prs_checked": 275,
+      "checked_at_utc": "2026-12-07T02:52:07.654918Z",
+      "all_prs_compared": 834,
+      "baseline_tracked_prs_checked": 276,
       "changed_prs": {
-        "pollen-robotics/microduck": [
-          667
+        "pollen-robotics/microduck": [],
+        "pollen-robotics/microduck_rl": [
+          100,
+          99
         ],
-        "pollen-robotics/microduck_rl": [],
         "pollen-robotics/elec_RPI_Robot_HAT": [],
         "pollen-robotics/microduck_emotions": [],
-        "pollen-robotics/microduck_yocto": [
-          170
+        "pollen-robotics/microduck_yocto": []
+      },
+      "new_pending_prs": {
+        "pollen-robotics/microduck_rl": [
+          99,
+          100
         ]
       },
-      "changed_tags": [
-        "daemon-dev-autod-v2",
-        "daemon-dev-navette"
-      ],
-      "new_tags": [
-        "daemon-dev-av2/emergent-research"
-      ],
-      "counts_after": {
+      "counts": {
         "active": 47,
         "retired": 64,
         "unique": 111
@@ -148369,19 +149518,29 @@
         "latest": "2026-10-23",
         "url": "https://pollen-robotics.com/microduck/blog/"
       },
-      "pr370_exact_head_checks": 0,
-      "pr370_exact_head_workflows": 0,
-      "scope": "Actual PR/source/prototype changes to be audited separately; other tracked PR states and sources unchanged. Legacy v0.6 list omission separately resolved via direct unchanged release endpoint; no deletion."
+      "pr370": {
+        "head_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
+        "exact_head_checks": 0,
+        "exact_head_workflows": 0,
+        "new_reviews_or_comments_since_baseline": false,
+        "scope": "Updated_at changed without material source/state/body/review/comment/check changes; no new issue or dated tracker record."
+      },
+      "scope": "All existing tracked source/state/release/model/blog records unchanged; only new pending training PR99 and100."
     },
-    "legacy_release_list_consistency": {
-      "tag": "daemon-v0.6.0",
-      "release_id": 373100397,
-      "direct_endpoint_still_exists": true,
-      "metadata_changed": false,
-      "scope": "Broad releases listing omitted historical item; direct endpoint returns same archived metadata. Not a retirement, deletion or new failure."
+    "new_pending_training_proposals": {
+      "repository": "pollen-robotics/microduck_rl",
+      "numbers": [
+        99,
+        100
+      ],
+      "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+      "dependency": "100 contains the two99 commits plus two incremental8/9 commits; both targetdevelop and remainopen. Do not count99 twice or combine different benchmark baselines.",
+      "included_in_default_branch": false,
+      "included_in_formal_release": false,
+      "replica_integration": "not_integrated_by_tracker"
     },
     "final_default_and_formal_source_verification": {
-      "checked_at_utc": "2026-12-06T03:43:39.034876Z",
+      "checked_at_utc": "2026-12-07T03:00:56.884099Z",
       "repositories": [
         {
           "repository": "pollen-robotics/microduck",
@@ -148425,46 +149584,42 @@
         }
       ]
     },
-    "final_changed_sources_verification": {
-      "checked_at_utc": "2026-12-06T03:43:37.970670Z",
-      "development_releases": [
+    "final_new_pr_source_verification": {
+      "checked_at_utc": "2026-12-07T03:00:54.010817Z",
+      "repository": "pollen-robotics/microduck_rl",
+      "pull_requests": [
         {
-          "tag": "daemon-dev-autod-v2",
-          "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
-          "release_id": 470621665,
-          "asset_count": 16,
-          "assets_unchanged_from_audited_metadata": true
+          "number": 99,
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "head_sha": "06e05ca9cf0fd6b039c8624d7dee1e8ecfd6893e",
+          "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+          "base_branch": "develop",
+          "merge_commit_sha": "c9899ccd1a50b4d31e157742ee1559c995df1576",
+          "updated_at_utc": "2026-12-06T13:39:13Z",
+          "commit_count": 2,
+          "files": 3,
+          "additions": 47,
+          "deletions": 2
         },
         {
-          "tag": "daemon-dev-navette",
-          "actual_sha": "1bb19d4e59adfbd6662755e43a1f62c279742c5d",
-          "release_id": 470628597,
-          "asset_count": 16,
-          "assets_unchanged_from_audited_metadata": true
-        },
-        {
-          "tag": "daemon-dev-av2/emergent-research",
-          "actual_sha": "e53ad996c6f4eb2d04d01727b6d13235bd216809",
-          "release_id": 470621115,
-          "asset_count": 16,
-          "assets_unchanged_from_audited_metadata": true
+          "number": 100,
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "head_sha": "83fc70def3b5d5d4ef35c53001065fc7ca271a0b",
+          "base_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+          "base_branch": "develop",
+          "merge_commit_sha": "c10c4785c612a1160039d26544cc98b99e7f3587",
+          "updated_at_utc": "2026-12-07T00:49:06Z",
+          "commit_count": 4,
+          "files": 7,
+          "additions": 710,
+          "deletions": 5
         }
       ],
-      "runtime_pr667": {
-        "state": "closed",
-        "merged": true,
-        "base_branch": "autod-v2",
-        "head_sha": "e53ad996c6f4eb2d04d01727b6d13235bd216809",
-        "merge_commit_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05"
-      },
-      "os_pr170": {
-        "state": "open",
-        "merged": false,
-        "draft": false,
-        "head_sha": "5edaf57c662c5a665cef04686662631bd0fdca4f",
-        "merge_commit_sha": "4aac104d61b5ed8d862c51f217a7e1a6066b6a0f"
-      },
-      "scope": "Final source/ref/release inventory check; CI/text/manifest observations retain their own timestamps, no package or model bytes."
+      "scope": "Final pending/source/body check only; authors benchmark/test reports and CI observations retain their own scopes. No tests executed by tracker."
     }
   },
   "replica_migration": {
@@ -164554,6 +165709,227 @@
         "head_sha": "0a4f340599ccbf3d1c4dc13c59a947d80cfd97cb",
         "base_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
         "checked_at_utc": "2026-12-05T04:54:36.366729Z"
+      }
+    },
+    {
+      "previous_substantive_review_utc": "2026-12-05T04:46:29.973Z",
+      "source_snapshot_utc": "2026-12-06T03:27:02.801Z",
+      "source_snapshot_jst": "2026-12-06T12:27:02.801000+09:00",
+      "final_relevant_sources_checked_at_utc": "2026-12-06T03:43:39.034876Z",
+      "default_branch_changes": false,
+      "changed_default_heads": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.23.2",
+      "stable_release_actual_sha": "65d691407d802aa4b2725310d7a79003706d5ccd",
+      "stable_api_version": 72,
+      "stable_model_api": 3,
+      "main_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+      "main_api_version": 72,
+      "main_model_api": 3,
+      "new_pull_requests": {
+        "pollen-robotics/microduck": [
+          667
+        ]
+      },
+      "newly_tracked_existing_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck_yocto": [
+          170
+        ]
+      },
+      "previous_tracked_prs_merged": false,
+      "merged_previously_tracked_pull_requests": {},
+      "merged_previously_tracked_pr_target_branch": null,
+      "autod_branch_merges_separate_from_main": {
+        "changed_this_review": true,
+        "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "merged_prs": [
+          667
+        ],
+        "included_in_main": false,
+        "included_in_formal_release": false,
+        "observed_artifact_source_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "artifact_contains_pr666": true,
+        "artifact_contains_pr667": true,
+        "artifact_and_branch_observed_at_utc": "2026-12-06T03:36:20.919332Z"
+      },
+      "new_development_releases": [
+        "daemon-dev-av2/emergent-research"
+      ],
+      "moved_development_tags": [
+        "daemon-dev-autod-v2",
+        "daemon-dev-navette"
+      ],
+      "retired_development_tags": [],
+      "new_runtime_capabilities": false,
+      "new_development_capabilities": true,
+      "new_formal_capabilities": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "public_model_metadata_scope": "12 monitored public HF endpoints unchanged. OS170 pin changes from9b24 commit to144d567 annotated tagobject resolving to same9b24; ONNX/RKNN LFS metadata unchanged. No payload bytes or independently hashed weights.",
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_pull_requests_changed": true,
+      "official_os_development_channels_changed": false,
+      "local_migration_record_changed": false,
+      "replica_public_software_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "active_development_tag_count": 47,
+      "retired_development_tag_count": 64,
+      "notes": "Defaults/main600d/API72/MODEL3/formaldaemon0.23.2/65 andOSmain0f215/formal1.4.2 unchanged. PR667 merges docs8/+1474 intoautod-v2 ataf5678; researchheade53 andmerge trees equal9f5f33fd and all non-doc code equalold8142. Development1979research/1980autod have7source-build checks each, no new test/hardware; source researchbranch deleted buttag/release retained. PriorautodP1/P2 andtests scopedunchanged. Navette1981/1bb19d switches local navigation to pinnedexternalNavettec27385be (72commits beyondoldpin), changes speed/cadence/frames/cameraoffset/legacyparams/heartbeat; API73/MODEL3 samenumbers do not prove behavior compatibility. DefaultnoSLAM mapcarryover not established by source; no runtime reproduction. Floor/recorder knownlimitations retained. OS170head5eda statically fixes namedduckroot plus partialbumpguard; newHFpin tagobject144 resolves same9b24weights. ThreeCI jobs checkout4aac synthetic tree equalhead161ad; noimagebuild/bump invocation, author no post-fix rebuild/flash, oldCHANGES_REQUESTED/8f4manualdevRAUCreport not newsourceacceptance.47active64retired111unique, 12HF and3blogarticles; oldv0.6 release listomission verifiedstillpresent. No own1104continuoussoftware/optionaldriver/publication/migration/canonicalGit/Windows/test/worktree records changed. Docs only.",
+      "unique_tracked_development_tag_count": 111,
+      "newly_observed_merged_pull_requests": {
+        "pollen-robotics/microduck": {
+          "autod-v2": [
+            667
+          ]
+        }
+      },
+      "new_runtime_capability_scope": "No changed default/main/formal/local runtime. Navette development source changes its navigator/runtime dependency, timing, coordinates and control contracts; tracked as development capability below. Autod/research update is documentation only.",
+      "development_package_source_changed": true,
+      "new_development_package_inclusions": {
+        "pollen-robotics/microduck": [
+          667
+        ]
+      },
+      "prototype_source_changed_since_last_review": true,
+      "official_os_pull_request_review_changed": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-06T03:30:59.752458+00:00",
+        "all_prs_compared": 832,
+        "baseline_tracked_prs_checked": 275,
+        "changed_prs": {
+          "pollen-robotics/microduck": [
+            667
+          ],
+          "pollen-robotics/microduck_rl": [],
+          "pollen-robotics/elec_RPI_Robot_HAT": [],
+          "pollen-robotics/microduck_emotions": [],
+          "pollen-robotics/microduck_yocto": [
+            170
+          ]
+        },
+        "changed_tags": [
+          "daemon-dev-autod-v2",
+          "daemon-dev-navette"
+        ],
+        "new_tags": [
+          "daemon-dev-av2/emergent-research"
+        ],
+        "counts_after": {
+          "active": 47,
+          "retired": 64,
+          "unique": 111
+        },
+        "unchanged_model_endpoints": 12,
+        "blog": {
+          "articles": 3,
+          "latest": "2026-10-23",
+          "url": "https://pollen-robotics.com/microduck/blog/"
+        },
+        "pr370_exact_head_checks": 0,
+        "pr370_exact_head_workflows": 0,
+        "scope": "Actual PR/source/prototype changes to be audited separately; other tracked PR states and sources unchanged. Legacy v0.6 list omission separately resolved via direct unchanged release endpoint; no deletion."
+      },
+      "legacy_release_list_consistency": {
+        "tag": "daemon-v0.6.0",
+        "release_id": 373100397,
+        "direct_endpoint_still_exists": true,
+        "metadata_changed": false,
+        "scope": "Broad releases listing omitted historical item; direct endpoint returns same archived metadata. Not a retirement, deletion or new failure."
+      },
+      "final_default_and_formal_source_verification": {
+        "checked_at_utc": "2026-12-06T03:43:39.034876Z",
+        "repositories": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "actual_sha": "600d1236da80cde78352cdf07cb6efb3da3f2020",
+            "latest_formal_tag": "daemon-v0.23.2",
+            "latest_formal_id": 467855129,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "actual_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "actual_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "actual_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "actual_sha": "0f21522f86622f29629a55f9d7ae8643274c3e92",
+            "latest_formal_tag": "microduck-os-v1.4.2",
+            "latest_formal_id": 444143385,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          }
+        ]
+      },
+      "final_changed_sources_verification": {
+        "checked_at_utc": "2026-12-06T03:43:37.970670Z",
+        "development_releases": [
+          {
+            "tag": "daemon-dev-autod-v2",
+            "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+            "release_id": 470621665,
+            "asset_count": 16,
+            "assets_unchanged_from_audited_metadata": true
+          },
+          {
+            "tag": "daemon-dev-navette",
+            "actual_sha": "1bb19d4e59adfbd6662755e43a1f62c279742c5d",
+            "release_id": 470628597,
+            "asset_count": 16,
+            "assets_unchanged_from_audited_metadata": true
+          },
+          {
+            "tag": "daemon-dev-av2/emergent-research",
+            "actual_sha": "e53ad996c6f4eb2d04d01727b6d13235bd216809",
+            "release_id": 470621115,
+            "asset_count": 16,
+            "assets_unchanged_from_audited_metadata": true
+          }
+        ],
+        "runtime_pr667": {
+          "state": "closed",
+          "merged": true,
+          "base_branch": "autod-v2",
+          "head_sha": "e53ad996c6f4eb2d04d01727b6d13235bd216809",
+          "merge_commit_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05"
+        },
+        "os_pr170": {
+          "state": "open",
+          "merged": false,
+          "draft": false,
+          "head_sha": "5edaf57c662c5a665cef04686662631bd0fdca4f",
+          "merge_commit_sha": "4aac104d61b5ed8d862c51f217a7e1a6066b6a0f"
+        },
+        "scope": "Final source/ref/release inventory check; CI/text/manifest observations retain their own timestamps, no package or model bytes."
       }
     }
   ],
