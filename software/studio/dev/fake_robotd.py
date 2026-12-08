@@ -126,6 +126,9 @@ class FakeRobotd:
         self._bus0 = copy.deepcopy(replies.get("robot.busStatus"))      # 换成调试 / 等总线的样子以后从录的这份重新开始
         self.bus = copy.deepcopy(self._bus0)
         self.policies = replies.get("robot.policies")
+        # 主程序装上的官方情绪名（robotd 只在 robot.subscribe 的回复里把它们接在 skills 后面）。
+        # None = 像录像那时的旧主程序，回复里没有 skills
+        self.emotions = None
         self._calib0 = copy.deepcopy(replies.get("busCommand:calibration-status"))
         self.calib = copy.deepcopy(self._calib0)
         self.calib_mode = "ok"
@@ -812,7 +815,10 @@ class FakeRobotd:
             writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "error": {"code": -32603, "message": "commissioning mode"}}) + "\n").encode())
             await writer.drain()
             return
-        writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "result": {"accepted": True}}) + "\n").encode())
+        result = {"accepted": True}
+        if self.emotions is not None:
+            result["skills"] = list((self.policies or {}).get("skills") or []) + list(self.emotions)
+        writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "result": result}) + "\n").encode())
         await writer.drain()
         self.subscribers += 1
         i = 0

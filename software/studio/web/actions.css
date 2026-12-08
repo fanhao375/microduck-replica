@@ -68,6 +68,10 @@
 .ac-list-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 6px; }
 .ac-list-head h2 { margin: 0; font-size: 16px; }
 .ac-list-head span { font-size: 12px; color: var(--text-2); }
+/* 官方情绪那一段（主程序自带的情绪，列在导入按钮下面） */
+.ac-list-sub { margin-top: 10px; border-top: 1px solid #EFEFF4; padding-top: 12px; }
+.ac-list-sub h3 { margin: 0; font-size: 14px; }
+.ac-list-note { padding: 0 4px 4px; font-size: 12px; }
 .ac-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 5px 10px; border-radius: 14px; border: 2px solid transparent; background: transparent;
   font: inherit; color: var(--text); cursor: pointer; transition: background-color .18s ease; }
 .ac-item:hover { background: #F2F2F7; }

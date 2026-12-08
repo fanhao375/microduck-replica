@@ -24,8 +24,11 @@ export const TOGGLE_CN = { laser_track: '追激光', autonomous: '自主', follo
   chorale_accept: '允许合唱', idle: '东张西望（小习惯）', greet: '开机打招呼（小习惯）' };
 export const STICK_CN = { walk_x: '走路前后', walk_y: '横移（左右平移）', walk_yaw: '转向', head_pitch: '头：抬头 / 低头', head_yaw: '头：左右转', none: '不用' };
 export const AXIS_CN = { lx: '左摇杆 左右', ly: '左摇杆 上下', rx: '右摇杆 左右', ry: '右摇杆 上下' };
+// 官方情绪（主程序 robotd 自己做，do:<名字>；跟 studio/emotions.py 的 CATALOG 一样，顺序也一样；装死不列）
+export const EMOTION_CN = { sad: '难过', devastated: '委屈', curious: '好奇', mmh: '疑惑', yes: '点头', yes_fast: '爽快答应', no: '摇头',
+  defiant: '不服气', angry: '生气', mock: '调皮', excited: '兴奋', impatient: '不耐烦', laugh: '大笑' };
 export const SKILL_CN = { ground_pick: '捡东西', roulade: '前滚翻', kick_left: '踢左脚', kick_right: '踢右脚', sit_toggle: '坐下 / 站起',
-  handstand: '倒立', hop_stable: '跳跃', crouch: '深蹲', idle_chest: '抖一抖', yes: '点头', no: '摇头', excited: '兴奋' };
+  handstand: '倒立', hop_stable: '跳跃', crouch: '深蹲', idle_chest: '抖一抖', ...EMOTION_CN };
 export const LOCKED = [
   { key: 'start', label: 'Start', does: '进 / 出模型接管（站起来、开始走、停下）' },
   { key: 'select', label: 'Select', does: '短按卸力（急停）；按住 2 秒坐下、卸力、关机' },
@@ -189,15 +192,16 @@ export function wouldDo(cfg, pressed, axes, names = {}) {
   return out;
 }
 
-/** 左边的功能列表：固定的 + 「动作」页的动作（出厂的、导入的）+ 设置里有但列表里没有的动作。 */
+/** 左边的功能列表：固定的 + 「动作」页的动作（出厂的、导入的；官方情绪单放「情绪」一组）+ 设置里有但列表里没有的动作。 */
 export function functionRows(cfg, actions) {
   const rows = [];
   const add = (id, label, group, kind) => { if (!rows.some((r) => r.id === id)) rows.push({ id, label, group, kind }); };
   add('sys:slow', SYSTEM['sys:slow'][0], '走路', 'level');
   add('sys:head_mode', SYSTEM['sys:head_mode'][0], '走路', 'press');
   add('sys:body_mode', SYSTEM['sys:body_mode'][0], '走路', 'press');
-  for (const a of actions || []) if (a.skill && a.skill !== 'sit_toggle') add('do:' + a.skill, a.name, '动作', 'press');
+  for (const a of actions || []) if (a.skill && a.skill !== 'sit_toggle') add('do:' + a.skill, a.name, a.emotion ? '情绪' : '动作', 'press');
   for (const s of ['ground_pick', 'roulade', 'kick_left', 'kick_right', 'handstand', 'hop_stable']) add('do:' + s, SKILL_CN[s], '动作', 'press');
+  for (const s of Object.keys(EMOTION_CN)) add('do:' + s, EMOTION_CN[s], '情绪', 'press');   // 动作页读不到也列全 13 个
   for (const f of Object.values(cfg?.keys || {})) if (f.startsWith('do:') && f !== 'do:sit_toggle') add(f, SKILL_CN[f.slice(3)] || f.slice(3), '动作', 'press');
   add('sys:mouth_chirp', SYSTEM['sys:mouth_chirp'][0], '动作', 'level');
   add('sys:mouth_wheee', SYSTEM['sys:mouth_wheee'][0], '动作', 'level');

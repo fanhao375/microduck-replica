@@ -196,3 +196,22 @@ test('handstand / hops are only playable on a driver that can run them', () => {
   assert.match(off.error, /部署合同/);
   assert.equal(ac.keyChoice(v(false), off, 'rb').valid, false);
 });
+
+test('official emotions (robotd plays them) are listed after the actions, play_dead is not', () => {
+  const emotions = [
+    { name: 'sad', label: '难过', note: '垂下头。', seconds: 7.5, loaded: true, why: null },
+    { name: 'laugh', label: '大笑', note: '笑。', seconds: 2.9, loaded: false, why: '主程序没认到「大笑」：卡上 /var/lib/robot/emotions/ 缺 laugh.json' },
+    { name: 'mmh', label: '疑惑', note: '歪头。', seconds: 1.9, loaded: null, why: null },
+  ];
+  const list = ac.actionList({ ...pageView, emotions, bindings: [...pageView.bindings, { button: 'x', skill: 'sad' }] });
+  const em = list.filter((x) => x.kind === 'emotion');
+  assert.deepEqual(em.map((x) => x.name), ['难过', '大笑', '疑惑']);
+  assert.equal(list.slice(-3).every((x) => x.kind === 'emotion'), true);
+  const sad = em[0];
+  assert.deepEqual([sad.skill, sad.ready, sad.state, sad.duration, sad.image], ['sad', true, 'loaded', '约 7.5 秒', null]);
+  assert.deepEqual(sad.keys, ['x']);
+  assert.deepEqual([em[1].ready, em[1].state], [false, 'missing']);
+  assert.match(em[1].error, /laugh\.json/);
+  assert.equal(em[2].ready, true);                     // 还没读到名单：照样能点，主程序回话
+  assert.ok(!list.some((x) => x.skill === 'play_dead'));
+});

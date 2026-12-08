@@ -2158,7 +2158,8 @@ def robot_view(rd, posture=None):
             "policies_at": rd.policies.at,
             "policies": pol if isinstance(pol, dict) else None, "applied": applied, "battery_pct": batt,
             "estop_active": rd.estop.active, "estop_presses": rd.estop.press_count, "paused": rd.paused,
-            "pad_status": rd.pad.value, "pad_status_at": rd.pad.at, "pad_status_error": rd.pad.error}
+            "pad_status": rd.pad.value, "pad_status_at": rd.pad.at, "pad_status_error": rd.pad.error,
+            "do_names": getattr(getattr(rd, "do_names", None), "value", None)}   # 官方情绪认没认到（emotions.py）
 
 
 def _mask_mac(mac):

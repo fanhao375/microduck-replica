@@ -16,6 +16,7 @@ import uuid
 import zipfile
 from pathlib import Path
 
+from . import emotions as official_emotions
 from .model_package import ACTION_NAME, PackageError, extract_action_package, extract_package, validate_policy
 from .rpc import call_once
 
@@ -832,9 +833,13 @@ class Models:
         durations = {r['name']: r['duration'] for r in self._rows(snap.get('skills'), 'skills')
                      if isinstance(r, dict) and isinstance(r.get('name'), str) and isinstance(r.get('duration'), (int, float))
                      and not isinstance(r.get('duration'), bool)}
+        # 官方情绪（主程序自己做）：认没认到看 robot.subscribe 回复里的名单（robotd.py do_names），这里不另外问
+        emotions, emotions_note = official_emotions.view(
+            getattr(getattr(self.rd, 'do_names', None), 'value', None), (snap.get('policies') or {}).get('skills'))
         return {'items': items, 'slots': slots, 'bindings': bindings, 'actions': actions, 'manual_actions': manual,
                 'action_limit': MAX_ACTIONS, 'skill_durations': durations,
                 'loaded_skills': list((snap.get('policies') or {}).get('skills') or []),
+                'emotions': emotions, 'emotions_note': emotions_note,
                 'buttons': [{'button': b, 'label': l} for b, l in BUTTONS.items()],
                 'capabilities': {'import': available and not library_error, 'select': reason is None,
                                  'rename': not library_error, 'delete': not snap['error'] and not config_error and not library_error,

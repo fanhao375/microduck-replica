@@ -70,6 +70,7 @@ import os
 import re
 import threading
 
+from . import emotions as E
 from . import pad_combo as C
 from .estop import STARTING_PHASES, relaxed, torque_off
 from .log import log_cmd
@@ -124,7 +125,7 @@ BIND_KEYS = ("a", "x", "lb", "rb", "dpad_down")
 MODE_TOGGLES = ("laser_track", "autonomous")
 MODE_TOGGLE_RPC = {"laser_track": "robot.laserTrack", "autonomous": "robot.autonomous"}
 MODE_TOGGLE_CN = {"laser_track": "追激光", "autonomous": "自主模式"}
-EMOTIONS = ("yes", "no", "excited")
+EMOTIONS = E.NAMES               # 主程序自带的官方情绪（emotions.py）：robot.do <名字> 就做
 # 读不到 pad.bindings 时使用现有默认绑定；用户设置以主程序返回为准
 DEFAULT_BIND = {"a": "ground_pick", "x": "roulade", "lb": "kick_left", "rb": "kick_right", "dpad_down": "sit_toggle"}
 HEAD_ZERO = {"neck_pitch": 0.0, "head_pitch": 0.0, "head_yaw": 0.0, "head_roll": 0.0}
@@ -1680,6 +1681,14 @@ class DriveMixin:
             return "装了滑轮、切到轮滑模式才用（手柄十字上按住 3 秒切换）"
         return None
 
+    def _emotion_why(self, name, need_drive):
+        """一个官方情绪现在能不能做：主程序没认到（卡上缺文件）先说这个，再跟技能一样要「准备好走」。
+        认哪些没读到（订阅还没回过话）不猜：照发，主程序不认会回原因（robotd main.rs RobotDo）。"""
+        got = E.loaded((self._robot or {}).get("do_names"), (self._policies() or {}).get("skills"))
+        if got is not None and name not in got:
+            return E.missing_why(name)
+        return need_drive
+
     def _bind_map(self):
         """五个能绑的键现在各绑了什么（三 V14）：{键: {"skill", "error", "overridden", "src"}}。pad.bindings 读不到、
         或者列表里没有这个键，用官方默认（robotd-params lib.rs:175-215）。"""
@@ -1742,8 +1751,9 @@ class DriveMixin:
             out[k] = row
         return out
 
-    def _motion_view(self, now):  # noqa: C901
-        """推给页面：每个按钮能不能按、为什么不能。服务端按的时候也用这一份再判一遍。"""
+    def _motion_view(self, now, with_emotions=False):  # noqa: C901
+        """推给页面：每个按钮能不能按、为什么不能。服务端按的时候也用这一份再判一遍。
+        with_emotions：只在按「做」的时候带上 13 个官方情绪的判定（常推的那份不带，不让它变大）。"""
         base = self._base_block(now)
         relax = self._relax_block(now)
         block = base or relax
@@ -1874,6 +1884,12 @@ class DriveMixin:
                 why = gate(name)
             skills.append({"name": name, "label": C.SKILL_CN.get(name, name), "ok": why is None, "why": why})
         skills_why = None if known is not None else "读不到这只鸭子有哪些技能（robot.policies 只在运动模式下问）"
+        emotions = None
+        if with_emotions:
+            emotions = []
+            for name in E.NAMES:
+                why = self._emotion_why(name, need_drive)
+                emotions.append({"name": name, "label": E.CN[name], "ok": why is None, "why": why, "emotion": True})
         # 声音（叫一声不动关节，卸力后也能叫：main.rs:4300-4307）
         sounds = [{"tag": t, "label": lab, "ok": base is None, "why": base} for t, lab in C.SOUNDS.items()]
         # 动作、组合动作
@@ -1925,7 +1941,7 @@ class DriveMixin:
         if self._last_action is not None and now - self._last_action["at"] < 15:
             last_action = {k: v for k, v in self._last_action.items() if k != "at"}
         buttons = {"stand": stand, "walk": walk, "sit": sit}
-        return {"posture": pose, "posture_cn": POSTURE_CN.get(pose, pose), "block": block, "sitting": sitting,
+        out = {"posture": pose, "posture_cn": POSTURE_CN.get(pose, pose), "block": block, "sitting": sitting,
                 "buttons": buttons, "start": start, "reboot": reboot, "drive_mode": drive_mode,
                 "keys": self._key_rows(buttons, sitting, skills, skills_why, known, need_drive, pol, base=base),
                 "mode_states": {"laser_track": self._mode_toggle_active("laser_track"),
@@ -1941,6 +1957,9 @@ class DriveMixin:
                 "skills": skills, "skills_why": skills_why,
                 "sounds": sounds, "actions": actions, "combos": combos, "running": running, "last": last,
                 "last_action": last_action, "busy": self._cmd_busy}
+        if emotions is not None:
+            out["emotions"] = emotions
+        return out
 
     # ================= 站起来 / 开始走 / 坐下 / 技能 / 声音：按 =================
 
@@ -2082,10 +2101,10 @@ class DriveMixin:
                 return {"dropped": "动作会话已经改变，旧命令请求已丢弃"}
             if self._cmd_busy and exclusive:
                 raise Refused("上一个指令还没回话，等一下")
-            mv = self._motion_view(now)
+            mv = self._motion_view(now, with_emotions=op == "skill")
             if op == "skill":
                 name = args.get("name")
-                row = next((s for s in mv["skills"] if s["name"] == name), None)
+                row = next((s for s in mv["skills"] + mv["emotions"] if s["name"] == name), None)
                 if row is None:
                     bound_row = next((r for r in mv["keys"].values() if r.get("op") == "skill" and r.get("skill") == name), None)
                     if bound_row is not None:
@@ -2094,7 +2113,7 @@ class DriveMixin:
                     else:
                         raise Refused(mv["skills_why"] or f"这只鸭子没有「{C.SKILL_CN.get(name, name)}」")
                 else:
-                    what = f"技能：{row['label']}"
+                    what = f"{'情绪' if row.get('emotion') else '技能'}：{row['label']}"
                     ok, why = row["ok"], row["why"]
             elif op == "sound":
                 tag = args.get("tag")

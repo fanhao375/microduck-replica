@@ -118,7 +118,7 @@ class PadKeysE2E(unittest.TestCase):
         self.assertEqual(result.returncode, 0, f'{result.stderr[-4000:]}\n测试日志：{self.dir}')
         r = json.loads(result.stdout.strip().splitlines()[-1])
         self.assertEqual(r['errors'], [])
-        self.assertEqual(r['groups'], ['走路', '动作', '开关', '系统', '锁定的键'])
+        self.assertEqual(r['groups'], ['走路', '动作', '情绪', '开关', '系统', '锁定的键'])
         self.assertEqual(r['current'], '手柄')
         self.assertTrue(r['legacyNote'])
         self.assertEqual(r['callouts'], sorted(['south', 'east', 'west', 'north', 'lb', 'rb', 'du', 'dd', 'dl', 'dr', 'l3', 'r3',

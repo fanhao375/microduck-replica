@@ -45,7 +45,7 @@ export function padKeysOf(padKeys, skill) {
 }
 const seconds = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.round(v * 10) / 10} 秒` : null);
 
-/** 把模型库的回读整理成「我的动作」列表：出厂的 5 个 + 走路 + 导入的 + 别处手动加的。 */
+/** 把模型库的回读整理成「我的动作」列表：出厂的 5 个 + 走路 + 导入的 + 别处手动加的 + 主程序自带的官方情绪。 */
 export function actionList(view) {
   const binds = view?.bindings || [];
   const keysOf = (skill) => binds.filter((b) => b.skill === skill).map((b) => b.button);
@@ -74,6 +74,13 @@ export function actionList(view) {
     out.push({ key: 'm:' + m.name, kind: 'manual', name: m.name, id: m.name, skill: m.skill, action: m,
       image: still(m.skill), keys: m.buttons || [], ready: m.state === 'loaded' && loaded.has(m.skill),
       state: m.state, duration: seconds(m.params?.duration) });
+  }
+  // 官方情绪（主程序 robotd 自己做，robot.do <名字>；装死不列）。loaded：true 认到 / false 卡上缺文件 / null 还没读到（照样能点，主程序回话）
+  for (const e of view?.emotions || []) {
+    const missing = e.loaded === false;
+    out.push({ key: 'e:' + e.name, kind: 'emotion', name: e.label, id: e.name, skill: e.name, image: null, keys: keysOf(e.name),
+      ready: !missing, state: missing ? 'missing' : 'loaded', duration: seconds(e.seconds) ? '约 ' + seconds(e.seconds) : null,
+      error: missing ? e.why : null, note: e.note });
   }
   return out;
 }
@@ -350,7 +357,8 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const a = item?.action;
   const tags = [];
   if (item) {
-    tags.push({ cls: '', text: item.kind === 'builtin' ? '出厂自带' : item.kind === 'walk' ? '出厂自带' : item.kind === 'manual' ? '别处加的' : '导入' });
+    tags.push({ cls: '', text: item.kind === 'builtin' ? '出厂自带' : item.kind === 'walk' ? '出厂自带' : item.kind === 'manual' ? '别处加的'
+      : item.kind === 'emotion' ? '官方情绪' : '导入' });
     if (item.duration) tags.push({ cls: '', text: item.duration });
     if (item.kind !== 'walk') tags.push(item.keys.length ? { cls: 'key', text: item.keyNames.join('、') + ' 键' } : { cls: 'warn', text: '还没绑键' });
     if (item.pack) tags.push({ cls: '', text: '参数固定' });
@@ -361,10 +369,24 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   }
   const showInstall = item?.kind === 'imported' && (item.state !== 'loaded' || (editing && !item.pack));
   const builtinCount = items.filter((x) => x.kind === 'builtin' || x.kind === 'walk').length;
-  const importCount = items.length - builtinCount;
+  const emotionItems = items.filter((x) => x.kind === 'emotion');
+  const importCount = items.length - builtinCount - emotionItems.length;
   const dockSub = item?.kind === 'walk' ? '走路用「手柄」页的摇杆，按 Start 站起来、再按 Start 开始走。'
     : !item?.ready ? (item?.error || '这个动作现在用不了。')
-    : item?.pack ? item.pack.how : '点播放，鸭子就做这个动作（要先按 Start 站好）。';
+    : item?.pack ? item.pack.how
+    : item?.kind === 'emotion' ? `${item.note}点播放鸭子就做：要先按 Start 站好、开始走；做的时候摇杆暂停，叫声从鸭子喇叭出。`
+    : '点播放，鸭子就做这个动作（要先按 Start 站好）。';
+
+  const listItem = (x) => html`<button type="button" class=${'ac-item' + (x.key === item?.key ? ' sel' : '')} aria-pressed=${x.key === item?.key ? 'true' : 'false'} onClick=${() => pick(x.key)}>
+          <${Thumb} item=${x} />
+          <span class="ac-item-text"><span class="ac-item-name">${x.name}${x.kind === 'imported' && x.state === 'loaded' && !x.keys.length ? html`<em>新</em>` : null}</span>
+            <span class="ac-item-sub">${x.id}${x.duration ? ' · ' + x.duration : ''}</span></span>
+          ${x.kind === 'walk' ? html`<span class="ac-pill">摇杆</span>`
+            : x.state === 'none' ? html`<span class="ac-pill warn">没装</span>`
+            : x.state === 'failed' || x.state === 'missing' ? html`<span class="ac-pill bad">用不了</span>`
+            : x.keys.length ? x.keyNames.map((k) => html`<span class="ac-cap">${k}</span>`)
+            : html`<span class="ac-pill warn">没绑键</span>`}
+        </button>`;
 
   return html`<section class="ac-page" aria-label="动作" aria-busy=${busy}>
     <header class="ac-head">
@@ -410,18 +432,12 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
       </section>
 
       <section class="ac-list" aria-label="我的动作">
-        <div class="ac-list-head"><h2>我的动作</h2><span>内置 ${builtinCount} · 导入 ${importCount}</span></div>
-        ${items.map((x) => html`<button type="button" class=${'ac-item' + (x.key === item?.key ? ' sel' : '')} aria-pressed=${x.key === item?.key ? 'true' : 'false'} onClick=${() => pick(x.key)}>
-          <${Thumb} item=${x} />
-          <span class="ac-item-text"><span class="ac-item-name">${x.name}${x.kind === 'imported' && x.state === 'loaded' && !x.keys.length ? html`<em>新</em>` : null}</span>
-            <span class="ac-item-sub">${x.id}${x.duration ? ' · ' + x.duration : ''}</span></span>
-          ${x.kind === 'walk' ? html`<span class="ac-pill">摇杆</span>`
-            : x.state === 'none' ? html`<span class="ac-pill warn">没装</span>`
-            : x.state === 'failed' || x.state === 'missing' ? html`<span class="ac-pill bad">用不了</span>`
-            : x.keys.length ? x.keyNames.map((k) => html`<span class="ac-cap">${k}</span>`)
-            : html`<span class="ac-pill warn">没绑键</span>`}
-        </button>`)}
+        <div class="ac-list-head"><h2>我的动作</h2><span>内置 ${builtinCount} · 导入 ${importCount}${emotionItems.length ? ` · 情绪 ${emotionItems.length}` : ''}</span></div>
+        ${items.filter((x) => x.kind !== 'emotion').map(listItem)}
         <button class="ac-add" type="button" disabled=${busy || !cap.import} onClick=${() => fileInput.current?.click()}>＋ 导入动作包</button>
+        ${emotionItems.length ? html`<div class="ac-list-head ac-list-sub"><h3>官方情绪</h3><span>主程序自带</span></div>
+          ${view?.emotions_note ? html`<p class="ac-bad ac-list-note" role="status">${view.emotions_note}</p>` : null}
+          ${emotionItems.map(listItem)}` : null}
       </section>
     </div>
 

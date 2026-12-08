@@ -101,3 +101,23 @@ test('callouts name every key, the locked two, and the sticks', () => {
   assert.ok(rows.some((r) => r.id === 'do:sit_toggle' && r.group === '系统'));
   assert.ok(!rows.some((r) => r.id.includes('start')));
 });
+
+test('official emotions have their own group, all 13 even without the actions list', () => {
+  assert.deepEqual(Object.keys(ui.EMOTION_CN), ['sad', 'devastated', 'curious', 'mmh', 'yes', 'yes_fast', 'no', 'defiant', 'angry', 'mock',
+    'excited', 'impatient', 'laugh']);
+  const c = ui.factory(); c.keys.dl = 'do:devastated';
+  const rows = ui.functionRows(c, []);
+  const em = rows.filter((r) => r.group === '情绪');
+  assert.equal(em.length, 13);
+  assert.ok(em.every((r) => r.kind === 'press' && r.id.startsWith('do:')));
+  assert.equal(em.find((r) => r.id === 'do:yes_fast').label, '爽快答应');
+  assert.ok(!rows.some((r) => r.id === 'do:play_dead'));
+  assert.ok(rows.some((r) => r.id === 'do:handstand' && r.group === '动作'));
+  // 动作页给的名字也认（标了 emotion 的进「情绪」）
+  const named = ui.functionRows(c, [{ skill: 'sad', name: '难过', emotion: true }, { skill: 'crouch', name: '深蹲' }]);
+  assert.equal(named.find((r) => r.id === 'do:sad').group, '情绪');
+  assert.equal(named.find((r) => r.id === 'do:crouch').group, '动作');
+  assert.equal(ui.validate(c), c);
+  assert.equal(ui.functionLabel('do:devastated'), '委屈');
+  assert.deepEqual(ui.calloutsOf(c).dl, { text: '委屈', mark: null });
+});

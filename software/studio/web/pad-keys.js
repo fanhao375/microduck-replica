@@ -42,7 +42,7 @@ export function PadKeysPage({ api, link, pd }) {
         const r = await api('/api/models');
         if (r.ok && r.data) {
           const list = actionList(r.data).filter((x) => x.skill && x.kind !== 'walk');
-          setActions(list.map((x) => ({ skill: x.skill, name: x.name })));
+          setActions(list.map((x) => ({ skill: x.skill, name: x.name, emotion: x.kind === 'emotion' })));
           setNames(Object.fromEntries(list.map((x) => [x.skill, x.name])));
         }
       } catch { /* 动作名读不到就用技能名 */ }
@@ -146,7 +146,7 @@ export function PadKeysPage({ api, link, pd }) {
   };
 
   const rows = functionRows(cfg, actions);
-  const groups = ['走路', '动作', '开关', '系统'];
+  const groups = ['走路', '动作', '情绪', '开关', '系统'];
   const selSpec = sel && !sel.startsWith('stick:') && !sel.startsWith('lock:') ? specOf(cfg, sel) : null;
   const hi = sel?.startsWith('stick:') ? [sel.slice(6)[0] === 'l' ? 'ls' : 'rs'] : sel?.startsWith('lock:') ? [sel.slice(5)] : selSpec ? selSpec.split('+') : [];
   const kind = live.device?.kind || pd?.status?.active?.kind || 'xbox';

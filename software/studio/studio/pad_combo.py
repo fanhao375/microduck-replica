@@ -34,6 +34,8 @@ import os
 import re
 import tempfile
 
+from .emotions import CN as EMOTION_CN
+
 TICK_S = 0.04                 # 头、嘴的通知 25 Hz（padd 是 50 Hz：padd main.rs:150-151）
 NOD_AMP, SHAKE_AMP, TILT_AMP = 0.5, 0.6, 0.4     # rad，推测，要上机核
 NOD_PERIOD_S, SHAKE_PERIOD_S = 0.7, 0.8
@@ -63,9 +65,7 @@ SKILL_CN = {
     "kick_right": "右脚踢",
     "roller_stand": "轮滑起身",
     "sit_toggle": "坐下 ↔ 站起",
-    "yes": "点头（Yes）",
-    "no": "摇头（No）",
-    "excited": "兴奋",
+    **EMOTION_CN,                 # 主程序自带的官方情绪（emotions.py）：点头、摇头、兴奋……共 13 个
     "laser_track": "追激光（开关）",
     "autonomous": "自主模式（开关）",
 }

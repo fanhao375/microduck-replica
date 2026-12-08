@@ -14,7 +14,7 @@ Studio 只管改这个文件（root 小助手 pad-keys-set），两边都校验�
    "keys": {"south": "do:ground_pick",         键 → 功能；没写的键 = 不用
             "lb+south": "do:yes"},             修饰键按住 + 键 = 组合键
    "sticks": {"lx": {"use": "walk_y", "invert": false, "scale": 1.0, "deadzone": 0.1}, "ly": …, "rx": …, "ry": …}}
-功能：do:<技能名>（动作、导入的动作、倒立 / 跳跃、坐下 / 站起）、toggle:<开关>、sys:<系统功能>。
+功能：do:<技能名>（动作、导入的动作、倒立 / 跳跃、官方情绪、坐下 / 站起）、toggle:<开关>、sys:<系统功能>。
 
 手柄上按开关：追激光、自主由 padd 自己发主程序指令；跟随、允许合唱、东张西望、开机打招呼要改主程序配置
 （要 root），合唱开没开只在实时状态里——这几样 padd 写进 /run/padd/pad-requests.json（带序号），这里每 0.2 秒看一次，
@@ -30,6 +30,8 @@ import re
 import socket
 import time
 from pathlib import Path
+
+from .emotions import CN as EMOTION_CN
 
 SCHEMA = "microduck-pad-keys/1"
 STATE_SCHEMA = "microduck-pad-keys-state/1"
@@ -215,7 +217,7 @@ def label(function, names=None):
 
 SKILL_LABELS = {"ground_pick": "捡东西", "roulade": "前滚翻", "kick_left": "踢左脚", "kick_right": "踢右脚",
                 "sit_toggle": "坐下 / 站起", "handstand": "倒立", "hop_stable": "跳跃",
-                "crouch": "深蹲", "idle_chest": "抖一抖", "yes": "点头", "no": "摇头", "excited": "兴奋"}
+                "crouch": "深蹲", "idle_chest": "抖一抖", **EMOTION_CN}     # 官方情绪 13 个：主程序自己做（emotions.py）
 
 
 def catalog():
