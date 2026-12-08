@@ -113,6 +113,8 @@ report.actionsKeycaps = await js(`document.querySelectorAll('.ac-keycap').length
 report.actionsLink = await js(`document.querySelector('.ac-keys-link a')?.getAttribute('href')`);
 await wait(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent === 'A'`, '动作页键名照按键设置', 15000).catch(() => {});
 report.actionsRouladeKey = await js(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent`);
+report.actionsEmotions = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item').length`);
+report.actionsEmotionsMissing = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item .ac-pill.bad').length`);
 await shot('actions-page', true);
 // 手机宽度
 await send('Page.navigate', { url: arg('url') + '#/pad-keys' });

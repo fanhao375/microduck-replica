@@ -21,6 +21,7 @@
   enable / init 顺手改姿势（开 → 准备好走，关 / init → 站着保持），网页手柄的 e2e（tests/test_vpad_e2e.py）靠它；
 - --record 文件：收到的每一条（方法、参数、是不是通知、时间）一行 JSON，e2e 拿它核对「发给 robotd 的是什么」；
 - fake.set {posture?, pad_connected?}：测试用的控制口，换姿势、假装实体手柄连着（configd 的 pad.status 回连着）。
+  fake.set {emotions: [名字…] | null, build: "…"}：订阅回复里带上官方情绪名；busStatus 报的主程序版本。
   总览重排（审查 O18）又加了：{calib: ok / seed / uncal / unavailable}、{pads: [...]}（configd 原样回）、
   {cpu: {c, level, khz, max_khz}}（改 health 里的主板温度、降频）、{errors: {方法: {code, message} 或 null}}。
 - 主程序的模式只由 --mode commissioning|motion 决定（fork main.rs:1300-1315），跟标定文件里写了什么无关。
@@ -686,6 +687,11 @@ class FakeRobotd:
                         self.errors[m] = e
             if "roller_models" in params:
                 self.roller_models = bool(params["roller_models"])
+            if "emotions" in params:                   # 主程序装上的官方情绪名（订阅回复的 skills 后面）；null = 旧主程序
+                names = params["emotions"]
+                self.emotions = [n for n in names if isinstance(n, str)] if isinstance(names, list) else None
+            if isinstance(params.get("build"), str) and isinstance(self.bus, dict):
+                self.bus["build"] = params["build"]
             if "control_features" in params:
                 self.control_features = params["control_features"] if isinstance(params["control_features"], dict) else None
             if "battery" in params:

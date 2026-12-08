@@ -12,7 +12,7 @@ test('factory settings are today plus handstand and hop, R3 free, and validate',
   assert.equal(f.keys.dl, 'do:handstand');
   assert.equal(f.keys.l3, 'do:hop_stable');
   assert.equal(f.keys.r3, undefined);
-  assert.ok(!JSON.stringify(f).includes('hop_strong'));
+  assert.deepEqual(Object.keys(f.keys).sort(), ['dd', 'dl', 'dr', 'du', 'east', 'l3', 'lb', 'lt', 'north', 'rb', 'rt', 'south', 'west']);
   assert.equal(f.keys.south, 'do:ground_pick');
   assert.deepEqual(ui.AXES.map((a) => f.sticks[a].use), ['walk_y', 'walk_x', 'walk_yaw', 'none']);
 });

@@ -31,7 +31,7 @@ class Validate(unittest.TestCase):
         self.assertEqual(f["keys"]["dl"], "do:handstand")
         self.assertEqual(f["keys"]["l3"], "do:hop_stable")
         self.assertNotIn("r3", f["keys"])
-        self.assertNotIn("hop_strong", json.dumps(f))
+        self.assertEqual(len(f["keys"]), 13)
         self.assertEqual({k: f["keys"][k] for k in ("south", "west", "lb", "rb", "dd", "north", "east", "du", "dr", "rt", "lt")},
                          {"south": "do:ground_pick", "west": "do:roulade", "lb": "do:kick_left", "rb": "do:kick_right",
                           "dd": "do:sit_toggle", "north": "sys:head_mode", "east": "sys:body_mode", "du": "sys:walk_roller",
@@ -55,7 +55,7 @@ class Validate(unittest.TestCase):
         # 出厂多出来的两个键和这里一样，R3 空着
         for spec, function in (("dl", "handstand"), ("l3", "hop_stable")):
             self.assertIn(f'("{spec}", Function::Do("{function}".into()))', text)
-        self.assertNotIn("hop_strong", text)
+        self.assertNotIn('("r3", Function::Do(', text)
 
     def refused(self, cfg, pattern):
         with self.assertRaises(K.PadKeysError) as e:

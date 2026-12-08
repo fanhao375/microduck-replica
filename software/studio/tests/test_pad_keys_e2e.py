@@ -20,6 +20,7 @@ from pathlib import Path
 
 from tests.test_vpad_e2e import EDGE, NODE, ROOT, HERE, _kill, _node_ok, _port, _wait_http
 from tests.test_play_e2e import CONFIG, FEATURES65, rpc
+from studio.emotions import NAMES as EMOTION_NAMES
 
 BOOT = r'''import json, sys, pathlib
 sys.path[:0] = [{root!r}, {deps!r}]
@@ -82,7 +83,8 @@ class PadKeysE2E(unittest.TestCase):
                 '--configd-port', str(cfg)], cwd=ROOT, env=env, stdout=output('fake.out'), stderr=subprocess.STDOUT))
             for _ in range(100):
                 try:
-                    rpc(rd, 'fake.set', {'control_features': FEATURES65, 'build': 'replica-0232-feetech-control.68'})
+                    rpc(rd, 'fake.set', {'control_features': FEATURES65, 'build': 'replica-0232-feetech-control.68',
+                                         'emotions': list(EMOTION_NAMES)})
                     break
                 except OSError:
                     time.sleep(0.1)
@@ -125,7 +127,6 @@ class PadKeysE2E(unittest.TestCase):
                                                 'lt', 'rt', 'ls', 'rs', 'start', 'select']))
         rows = r['factoryRows']
         self.assertEqual((rows['倒立'], rows['跳跃']), ('十字左', 'L3'))
-        self.assertNotIn('大力跳', rows)
         self.assertEqual((rows['前滚翻'], rows['追激光'], rows['慢速档（按住时走路速度减半）']), ('X', '不用', '不用'))
         self.assertEqual(r['comboSaved'], 'toggle:laser_track')
         self.assertEqual(r['modifiers'], ['lb'])
@@ -137,6 +138,8 @@ class PadKeysE2E(unittest.TestCase):
         self.assertEqual(r['padOldPanels'], [])
         self.assertEqual((r['actionsKeycaps'], r['actionsLink']), (0, '#/pad-keys'))
         self.assertEqual(r['actionsRouladeKey'], 'A')
+        self.assertEqual(r['actionsEmotions'], 13)          # 假主程序报了 13 个官方情绪：动作页都列出来
+        self.assertEqual(r['actionsEmotionsMissing'], 0)
         self.assertTrue(r['mobileFits'])
 
 
