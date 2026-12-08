@@ -22,6 +22,7 @@
   var action = m.download ? '<a class="btn k" href="' + esc(m.download.href) + '" download>' + esc(m.download.label) + '</a>'
     : '<span class="state">' + esc(m.source === 'builtin' ? '镜像自带，不用装' : (m.downloadNote || '文件还没放上来')) + '</span>';
   if (m.files || m.checks) action += '<a class="btn o" href="#files">' + (m.files ? '看看包里有什么' : '怎么用') + '</a>';
+  if (m.realVideo) action += '<a class="btn o" href="' + esc(m.realVideo.href) + '" target="_blank" rel="noopener">' + esc(m.realVideo.label || '看实拍视频') + '</a>';
   $('#hero').innerHTML =
     '<div class="pad two" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 64px; align-items: center; padding-top: 28px; padding-bottom: 92px">' +
     '<div><div class="mono" style="font-size: 13px; letter-spacing: 0.06em">动作广场 / ' + esc(src) + ' / ' + esc(m.name) + '</div>' +

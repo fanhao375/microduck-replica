@@ -6,7 +6,7 @@
 
 **在线看：<https://fanhao375.github.io/microduck-replica/motion-plaza/>**
 
-**现在是预览版。** 能看、能筛选、能下载已经放出来的模型文件；在 Studio 里一键把动作装到鸭子上的功能还没做，页面上有标注。
+**现在是预览版。** 能看、能筛选、能下载已经放出来的模型文件。下载的包在 Studio「动作」页导入（2026.11.25 起的软件）；在 Studio 里直接从这里一键装的功能还没做。
 
 ## 怎么看
 
@@ -46,10 +46,11 @@
 
 ## 现在的边界
 
-- 「怎么装」那一段写的两种装法（Studio 里点「装」、手机传进去）还没做出来，页面上标了「Studio 里还在做」。功能做好以后把那行标记删掉（`index.html` 里搜 `class="soon"`）。
-- 抖一抖只有预览，模型文件没放上来。
-- 深蹲的模型作者和我们都没上过真机。它的下载包带了 `skill.toml`，等 Studio 带上「更多动作」以后能直接导入，那一版还没发布。
-- 预览用的是简化舵机的仿真回放，只能看出动作长什么样，不等于实机效果。
+- 「怎么装」那一段写的是现在的装法：在这里下载，再到 Studio「动作」页导入。Studio 里直接从动作广场一键装还没做。
+- 深蹲、抖一抖从 2026.11.27 起跟着软件更新装到鸭子上；倒立、跳跃从 2026.12.8 起跟着软件更新装到鸭子上，要配套驱动 control.66。
+- 能下载的只有深蹲（Apache-2.0）。抖一抖的作者同意的是随 Studio 发布；倒立、跳跃仓库里没有写许可。这三个只标「软件更新自带」，不单独放下载。
+- 深蹲的模型作者和我们都没上过真机。倒立、跳跃有实拍（仓库首页的动图），但还没在真鸭子上全面验过，容易摔。
+- 预览用的是简化舵机的仿真回放，只能看出动作长什么样，不等于实机效果。跳跃的预览按训练时的设置（腿不滤波）跑；鸭子上的主程序给动作加的腿滤波是 0.7，仿真里这样跳落地会往前翻。
 - 字体用的是 Google Fonts。打不开的地方会退回系统自带的黑体，能看，但大标题没那么粗。
 
 ## 素材和模型的来历
@@ -59,6 +60,7 @@
 | 网页代码（`index.html`、`motion.html`、`assets/*.css`、`assets/*.js`、`data/`、`tools/`） | 本项目原创 | Apache-2.0 |
 | 预览图和预览视频（`assets/img/`、各动作的 `poster.webp`、`preview.mp4`、`keys/`） | 用 Studio 网页里的那只 3D 鸭子渲染的仿真回放；鸭子的外形来自上游公开的仿真模型 | CC BY-NC-SA 4.0 |
 | 实拍小图（`motions/roulade/real.jpg`、`motions/walk/real.jpg`） | 本项目参与者拍摄 | CC BY-NC-SA 4.0 |
+| 实拍小图（`motions/handstand/real.jpg`、`motions/hop_stable/real.jpg`） | 从仓库首页的实拍视频 `assets/demos/2026-12-07-handstand.mp4`、`2026-12-07-jumping.mp4` 截的一帧 | CC BY-NC-SA 4.0 |
 | 深蹲模型（`motions/crouch/files/` 和 `crouch-leywl.zip`） | 原样取自 [Ley-WL/microduck-rl](https://github.com/Ley-WL/microduck-rl) 的 `models/crouch_hd1910_823g_3000`，提交 `4a4a34a5`；`policy.onnx` 的 SHA-256 与作者公布的一致 | Apache-2.0，许可全文和来源记录在同目录 |
 
-内置的 6 个动作（走路、坐下 / 站起、捡东西、前滚翻、左右踢）是复刻镜像里自带的模型，这里只放了它们的仿真预览，没有放模型文件。它们的作者和许可见[镜像里的模型说明](../../software/image/overlay/usr/share/doc/microduck/模型说明.txt)。
+内置的 6 个动作（走路、坐下 / 站起、捡东西、前滚翻、左右踢）是复刻镜像里自带的模型，这里只放了它们的仿真预览，没有放模型文件。抖一抖、倒立、跳跃也一样，模型只随 Studio 装到鸭子上（见 [2026.11.27](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.27) 和 [2026.12.8](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.8) 的发布说明）。它们的作者和许可见[镜像里的模型说明](../../software/image/overlay/usr/share/doc/microduck/模型说明.txt)。

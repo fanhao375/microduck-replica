@@ -17,7 +17,8 @@ OUT = os.path.join(SITE, 'data', 'curves.js')
 
 # 预览视频对应轨迹里的哪一段帧。新加的动作要出曲线，就在这里加一行。
 CLIP = {'roulade': (55, 234), 'idle_chest': (55, 269), 'ground_pick': (55, 264), 'kick_left': (55, 118),
-        'kick_right': (55, 118), 'walk': (100, 224), 'crouch': (55, 300), 'sitstand': (55, 294)}
+        'kick_right': (55, 118), 'walk': (100, 224), 'crouch': (55, 300), 'sitstand': (55, 294),
+        'handstand': (0, 250), 'hop_stable': (50, 214)}
 # 这些动作有专门渲染的透明底分解图（竖图），时间点写在 data/motions.js 的 keys 里，不从视频里截
 KEYS_OWN = {'idle_chest'}
 JOINT_CN = {'left_hip_yaw': '左髋转', 'left_hip_roll': '左髋侧摆', 'left_hip_pitch': '左髋前后', 'left_knee': '左膝', 'left_ankle': '左踝',
