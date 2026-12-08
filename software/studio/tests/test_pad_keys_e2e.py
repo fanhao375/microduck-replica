@@ -140,6 +140,8 @@ class PadKeysE2E(unittest.TestCase):
         self.assertEqual(r['actionsRouladeKey'], 'A')
         self.assertEqual(r['actionsEmotions'], 13)          # 假主程序报了 13 个官方情绪：动作页都列出来
         self.assertEqual(r['actionsEmotionsMissing'], 0)
+        self.assertEqual(r['actionsLayout'], {'same': True, 'fits': True, 'scrolls': True})   # 动作再多也是一个框，框里滚
+        self.assertEqual(r['actionsEmotionFilter'], [13, '前滚翻'])   # 筛选只动右边的列表，左边还是选中的那个
         self.assertTrue(r['mobileFits'])
 
 

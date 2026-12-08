@@ -115,6 +115,13 @@ await wait(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent
 report.actionsRouladeKey = await js(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent`);
 report.actionsEmotions = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item').length`);
 report.actionsEmotionsMissing = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item .ac-pill.bad').length`);
+// 两栏一样高、不超过窗口；列表在自己的框里滚；筛「情绪」只剩 13 个情绪，左边还是原来选中的
+report.actionsLayout = await js(`(() => { const s = document.querySelector('.ac-stage').getBoundingClientRect().height, l = document.querySelector('.ac-list').getBoundingClientRect().height, box = document.querySelector('.ac-scroll');
+  return { same: Math.abs(s - l) < 1, fits: l <= innerHeight, scrolls: box.scrollHeight > box.clientHeight + 10 }; })()`);
+await js(`[...document.querySelectorAll('.ac-filter button')].find((b) => b.textContent.startsWith('情绪')).click()`);
+await wait(`document.querySelectorAll('.ac-scroll .ac-item').length === 13`, '只看情绪', 5000).catch(() => {});
+report.actionsEmotionFilter = await js(`[document.querySelectorAll('.ac-scroll .ac-item').length, document.querySelector('.ac-stage h2')?.firstChild?.textContent]`);
+await js(`[...document.querySelectorAll('.ac-filter button')].find((b) => b.textContent.startsWith('全部')).click()`);
 // 这时 A / X 已经在上面互换过（前滚翻 = A、捡东西 = X），动作页的键名照按键设置走，所以图上是互换后的样子
 await shot('actions-page-after-ax-swap', true);
 // 手机宽度
