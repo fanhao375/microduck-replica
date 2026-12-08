@@ -74,9 +74,9 @@
 下面是**鸭子复刻群 18**的二维码（微信群满 200 人后无法扫码加入）。
 
 <div align="center">
-  <img src="assets/wechat-group-18-20261203.png" alt="鸭子复刻群 18 微信二维码" width="280">
+  <img src="assets/wechat-group-18-20261208.png" alt="鸭子复刻群 18 微信二维码" width="280">
   <br>
-  <sub><b>鸭子复刻群 18 · 二维码在 2026-12-10 前有效</b>（微信群码 7 天自动失效）<br>
+  <sub><b>鸭子复刻群 18 · 二维码在 2026-12-15 前有效</b>（微信群码 7 天自动失效）<br>
   过期了请开个 <a href="https://github.com/fanhao375/microduck-replica/issues">issue</a> 说一声，我会换上新的</sub>
 </div>
 
