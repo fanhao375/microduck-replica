@@ -18,25 +18,26 @@ import uuid
 SCHEMA = 'microduck-native-update/1'
 PAYLOAD_SCHEMA = 'microduck-native-payload/1'
 # ---------------------------------------------------------------------------
-# 已冻结：新版 robotd（基于官方 daemon 0.23.2 的 replica-0232-feetech-control.66：control.62 + 不带合同的动作不拖垮整套、
-# 小习惯默认关、动作单独的舵机 P、体检本修复、允许合唱 / 东张西望马上生效、合唱身份按主板、激光可选绿色、找点 5 次每秒 /
-# 停 0.12 m）的审核身份。取自源码提交 898e996f7c5c8bf768b62331be57c27c7536e127（官方仓库分支 own/runtime-0232-public-20261207）的定版产物
-# artifacts/runtime-0232-public-20261207/arm64-898e996f/robotd（同目录 SHA256SUMS）；DEPLOYMENT_INFO 是同目录
+# 已冻结：新版 robotd（基于官方 daemon 0.23.2 的 replica-0232-feetech-control.68：代码就是 control.66 的——control.62 + 不带合同的
+# 动作不拖垮整套、小习惯默认关、动作单独的舵机 P、体检本修复、允许合唱 / 东张西望马上生效、合唱身份按主板、激光可选绿色、
+# 找点 5 次每秒 / 停 0.12 m——只换了身份；这一版的新东西在 padd：手柄按键设置）的审核身份。取自源码提交
+# 19116235bc1616808d523680321d5c01b1a7ddae（官方仓库分支 own/runtime-0232-public-20261209）的定版产物
+# artifacts/natives-0232-public-control68-20261209/arm64-19116235/robotd（同目录 SHA256SUMS）；DEPLOYMENT_INFO 是同目录
 # deployment-info.json，即这份 robotd 实跑 `robotd deployment-info` 的完整输出（arm-identity.log 里同一行；安装核验要求
 # 输出和它整体相等，多一个字段少一个字段都不行）。
 # 以后出下一版：先把这几项换回下面的占位值（PENDING_*，DEPLOYMENT_INFO 里带「待冻结」键），
 # 打包和安装会明确拒绝，直到填成新版的真值；摘要 / 大小 / 源码提交要和 controller_bundle.py 的 ROBOTD_* 逐字一致。
 PENDING_SHA256 = '0' * 64
 PENDING_SOURCE = '0' * 40
-REVIEWED_SHA256 = '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
+REVIEWED_SHA256 = '8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5'
 REVIEWED_SIZE = 8935664
-SOURCE = '898e996f7c5c8bf768b62331be57c27c7536e127'
-DEPLOYMENT_INFO = {'api_version': 73, 'build': 'replica-0232-feetech-control.66', 'experimental': True,
-                   'identity': {'built_at': None, 'revision': '898e996f7c5c8bf768b62331be57c27c7536e127', 'version': '0.23.2'},
+SOURCE = '19116235bc1616808d523680321d5c01b1a7ddae'
+DEPLOYMENT_INFO = {'api_version': 73, 'build': 'replica-0232-feetech-control.68', 'experimental': True,
+                   'identity': {'built_at': None, 'revision': '19116235bc1616808d523680321d5c01b1a7ddae', 'version': '0.23.2'},
                    'model_api': 2, 'official_version': '0.23.2',
                    'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'}
 # ---------------------------------------------------------------------------
-BUILD = 'replica-0232-feetech-control.66'
+BUILD = 'replica-0232-feetech-control.68'
 IPC_API = 73
 LEGACY_OLD_SHA256 = 'edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16'
 LEGACY_TARGET_SHA256 = 'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063'
@@ -53,11 +54,15 @@ LEGACY_CONTROL61_SHA256 = '90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b2
 # control.62：2026.12.4-rt0232.2 / .3 测试包的配套驱动 robotd（官方 0.23.2，自主模式打开，接口 73，源码提交 7eb719bd）。
 # 跟 .61 一样只作为可以被替换下来、也可以被恢复回去的旧程序；和 controller_bundle.py 的 VECTOR_62['robotd'] 一致。
 LEGACY_CONTROL62_SHA256 = '490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f'
+# control.66：2026.12.8 的配套驱动 robotd（官方 0.23.2，接口 73，源码提交 898e996f），公版 1104 镜像 2026.12.8 起也出厂预装。
+# 只作为可以被替换下来、也可以被恢复回去的旧程序；和 controller_bundle.py 的 VECTOR_66['robotd'] 一致。
+LEGACY_CONTROL66_SHA256 = '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
 SUPPORTED_SHA256 = (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256,
-                    LEGACY_CONTROL48_SHA256, LEGACY_CONTROL60_SHA256, LEGACY_CONTROL61_SHA256, LEGACY_CONTROL62_SHA256)
+                    LEGACY_CONTROL48_SHA256, LEGACY_CONTROL60_SHA256, LEGACY_CONTROL61_SHA256, LEGACY_CONTROL62_SHA256,
+                    LEGACY_CONTROL66_SHA256)
 PREDECESSOR_IPC_API = {LEGACY_OLD_SHA256: 40, LEGACY_TARGET_SHA256: 40, LEGACY_STARTUP_SHA256: 41,
                        LEGACY_PUBLISHED_SHA256: 42, LEGACY_CONTROL48_SHA256: 43, LEGACY_CONTROL60_SHA256: 62,
-                       LEGACY_CONTROL61_SHA256: 73, LEGACY_CONTROL62_SHA256: 73}
+                       LEGACY_CONTROL61_SHA256: 73, LEGACY_CONTROL62_SHA256: 73, LEGACY_CONTROL66_SHA256: 73}
 LEGACY_TRANSACTIONS = {(LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256): '.45',
                        (LEGACY_OLD_SHA256, LEGACY_STARTUP_SHA256): '.46',
                        (LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256): '.46',

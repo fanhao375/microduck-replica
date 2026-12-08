@@ -1,0 +1,36 @@
+Microduck Studio — 官方情绪 / official Microduck emotions (robotd `robot.do <name>`)
+
+License / 许可：Apache-2.0  (https://www.apache.org/licenses/LICENSE-2.0)
+Source / 来源：Pollen Robotics, https://github.com/pollen-robotics/microduck_emotions
+Cut to each sound by the official Microduck daemon (scripts/vendor-emotions.py, robotd/emotions/,
+commit 6b97b714) and copied here unmodified. 装死（play_dead）官方没带。
+
+Files / 文件（sha256）：
+  angry.json  fe9e1d8c05a7b7668f239682c319356b5e0a2644ad7d679347ae94fdb57b8efc  5333 bytes
+  angry.wav  755b3e5302236139ebe89198449881ed60a89130af6ebf6fe1f8b86245cd5182  225624 bytes
+  curious.json  d8d1af18f6c34f5a97effd414df4f85634e681b979f3f94e7e8a0dc8d995f40b  3877 bytes
+  curious.wav  d137a4708ae0bdb342c0fd36aedb81ce2d96cdfbcc0ee5dfb00750567f6519a6  136706 bytes
+  defiant.json  48ac2f0c6711364fddd82022f110c1370ae879ec273c5911561b25983acdc478  4499 bytes
+  defiant.wav  73b7689361ba2c82a37cd1a0f3c3e684c08065654d92c127cc684281a4b48a15  134440 bytes
+  devastated.json  5e70e5a4f9d27ba199274c03c76fd247b49afdc96d8a1b5bf3ced965f1653bb5  11348 bytes
+  devastated.wav  c0fddf1c06151191fb2f4b1b0c3ad7110856bfcd519b25640d4990026a1e27bd  633354 bytes
+  excited.json  56a896a72acff348db3370062179810441a2c56de8f3c08cc83174db7024d718  7043 bytes
+  excited.wav  ad39ef89b59f6862e274679d0b130599ba9751cbeb547fbef68bc3da2c4105b9  272682 bytes
+  impatient.json  1fe77226ad1746134404deae87413391fd2738421ffcd161c1f95b8a205a2b44  5353 bytes
+  impatient.wav  f5cd36af8e4d8ad84979956d222048a911b0446e71066bbdcac795c6eef0f4b6  220842 bytes
+  laugh.json  005acab0b03e6ccc745f00c390f90344d1d7700f81f7a23c87e671093d33ef4a  6180 bytes
+  laugh.wav  ecdf67431d502a20981ab1cfc74da6457f4c8ac59e810a4c2efc5ec28be07205  232552 bytes
+  mmh.json  ffbe04611f52dd88ee1a54aafd6f109083b2527c6862882113c84eb39e713f92  4055 bytes
+  mmh.wav  616534c27c49118ca880d9c944d753565ed0bacf67acd6d85bece98142163df8  96042 bytes
+  mock.json  952b1fccba227fca26f6b58f29eb6544f8e178d049ce7ad4a9d1b3d7a8b491dc  5398 bytes
+  mock.wav  c41f4a859aa2bb86e3d1fdb7dd24916af3d4c63e54c20ba4b62db2ff4afb733e  197802 bytes
+  no.json  23ed587dd8e7eae4112af7583ac1c4d7a64257c56c85a68052f00b8ac18ae219  3662 bytes
+  no.wav  6ae280991fcbbe4acf2c68ddfd2dbf81d7ba6c1aef561b774e4a10d828ccf360  141162 bytes
+  sad.json  b48c84fd7a5cce367485806cad6dc89f13aeed5725872ff87d21ed80297ea2c7  10073 bytes
+  sad.wav  9067f3089f1723c6e2a6c1850a1bd1eba7aa468e99b8d284d666c8e704eae560  292138 bytes
+  yes.json  8fd3893dd32d2ad5a32071595eb4d1bcb28943f9873dad80801e8e184f470ce8  3046 bytes
+  yes.wav  0831b5f9d6b80a1f8e5893a521ed6a557069860b81b0c21333ffb312e00d2736  76842 bytes
+  yes_fast.json  beb3aaa18b777d6ade823e7334bfaa753d59ddf3bfcaf006cf6c074bd4f53d95  3045 bytes
+  yes_fast.wav  b1c6d456a132b3f521e0cad5f50a6f117d59fbaaf042acc0d64df50d15e95cf5  65322 bytes
+
+Installed by the microduck-replica companion driver bundle (control.68) into /var/lib/robot/emotions; 「恢复旧配套驱动」时和情绪文件一起删掉。

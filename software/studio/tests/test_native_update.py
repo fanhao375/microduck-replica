@@ -37,11 +37,13 @@ CONTROL60_SHA256 = '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c
 # control.61：2026.12.4-rt0232.1 测试包的配套驱动 robotd（官方 0.23.2，接口 73），本版起同样是旧程序
 CONTROL61_SHA256 = '90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc03f53'
 CONTROL62_SHA256 = '490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f'
+# control.66：2026.12.8 的配套驱动 robotd（官方 0.23.2，接口 73），本版（control.68）起同样是旧程序
+CONTROL66_SHA256 = '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
 PREDECESSOR_SHA256 = ('edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16',
                       'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063',
                       '3dbbf1723c0315afc15fd9f28787c0cfc194622a67802adcd1f5aa397ea47422',
                       '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00',
-                      CONTROL48_SHA256, CONTROL60_SHA256, CONTROL61_SHA256, CONTROL62_SHA256)
+                      CONTROL48_SHA256, CONTROL60_SHA256, CONTROL61_SHA256, CONTROL62_SHA256, CONTROL66_SHA256)
 DEPLOYMENT48 = {'build': 'replica-imu-verify-control.48', 'model_api': 2, 'official_version': '0.15.1'}
 # 本版 deployment-info 的测试替身：比老版多字段，official_version 是 0.21.1（真值待冻结，测试不依赖它）
 DEPLOYMENT60 = {'build': 'replica-0211-feetech-control.60', 'model_api': 2, 'official_version': '0.21.1',
@@ -61,19 +63,19 @@ class NativeReleaseTest(unittest.TestCase):
             if path.exists(): return path.read_bytes()
         self.skipTest('reviewed local release input not present')
 
-    def test_target_identity_is_frozen_control66(self):
-        self.assertEqual(N.BUILD, 'replica-0232-feetech-control.66')
+    def test_target_identity_is_frozen_control68(self):
+        self.assertEqual(N.BUILD, 'replica-0232-feetech-control.68')
         self.assertEqual(N.IPC_API, 73)
         self.assertEqual((N.REVIEWED_SHA256, N.REVIEWED_SIZE, N.SOURCE),
-                         ('2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c', 8935664,
-                          '898e996f7c5c8bf768b62331be57c27c7536e127'))
+                         ('8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5', 8935664,
+                          '19116235bc1616808d523680321d5c01b1a7ddae'))
         self.assertEqual(N.DEPLOYMENT_INFO, {
-            'api_version': 73, 'build': 'replica-0232-feetech-control.66', 'experimental': True,
-            'identity': {'built_at': None, 'revision': '898e996f7c5c8bf768b62331be57c27c7536e127', 'version': '0.23.2'},
+            'api_version': 73, 'build': 'replica-0232-feetech-control.68', 'experimental': True,
+            'identity': {'built_at': None, 'revision': '19116235bc1616808d523680321d5c01b1a7ddae', 'version': '0.23.2'},
             'model_api': 2, 'official_version': '0.23.2', 'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'})
         # 定版产物目录里实跑 deployment-info 的输出就是它
         for root in ('F:/', '/mnt/f/'):
-            info = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0232-public-20261207/arm64-898e996f/deployment-info.json')
+            info = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/natives-0232-public-control68-20261209/arm64-19116235/deployment-info.json')
             if info.exists():
                 self.assertEqual(json.loads(info.read_text(encoding='utf-8')), N.DEPLOYMENT_INFO)
                 break
@@ -86,7 +88,7 @@ class NativeReleaseTest(unittest.TestCase):
 
     def frozen_robotd(self):
         for root in ('F:/', '/mnt/f/'):
-            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0232-public-20261207/arm64-898e996f/robotd')
+            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/natives-0232-public-control68-20261209/arm64-19116235/robotd')
             if path.exists(): return path.read_bytes()
         self.skipTest('frozen 0232 auto release artifact not present')
 
@@ -96,13 +98,14 @@ class NativeReleaseTest(unittest.TestCase):
         manifest = N.native_manifest('2026.12.2', data)
         self.assertEqual(manifest, {
             'schema': 'microduck-native-payload/1', 'architecture': 'aarch64', 'software_version': '2026.12.2',
-            'source_revision': '898e996f7c5c8bf768b62331be57c27c7536e127', 'build': 'replica-0232-feetech-control.66',
+            'source_revision': '19116235bc1616808d523680321d5c01b1a7ddae', 'build': 'replica-0232-feetech-control.68',
             'official_version': '0.23.2', 'model_api': 2, 'ipc_api': 73, 'size': 8935664,
-            'sha256': '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c',
+            'sha256': '8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5',
             'supported_installed_sha256': list(PREDECESSOR_SHA256)})
         N.validate_payload(data, manifest, '2026.12.2')
         for field, value in (('ipc_api', 43), ('ipc_api', 62), ('official_version', '0.21.1'), ('build', 'replica-0211-feetech-control.60'),
-                             ('build', 'replica-0232-feetech-control.61'), ('build', 'replica-0232-feetech-control.62')):
+                             ('build', 'replica-0232-feetech-control.61'), ('build', 'replica-0232-feetech-control.62'),
+                             ('build', 'replica-0232-feetech-control.66')):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 N.validate_payload(data, {**manifest, field: value}, '2026.12.2')
         with self.assertRaises(ValueError):
@@ -114,6 +117,7 @@ class NativeReleaseTest(unittest.TestCase):
         self.assertEqual(N.LEGACY_CONTROL60_SHA256, CONTROL60_SHA256)
         self.assertEqual(N.LEGACY_CONTROL61_SHA256, CONTROL61_SHA256)
         self.assertEqual(N.LEGACY_CONTROL62_SHA256, CONTROL62_SHA256)
+        self.assertEqual(N.LEGACY_CONTROL66_SHA256, CONTROL66_SHA256)
         self.assertEqual((N.LEGACY_OLD_SHA256, N.LEGACY_TARGET_SHA256), PREDECESSOR_SHA256[:2])
 
     def test_known_predecessor_contracts_and_journal_pairs_are_exact(self):
@@ -123,7 +127,8 @@ class NativeReleaseTest(unittest.TestCase):
         published=PREDECESSOR_SHA256[3]
         self.assertEqual(N.LEGACY_PUBLISHED_SHA256,published)
         self.assertEqual(N.PREDECESSOR_IPC_API, {baseline: 40, previous: 40, startup: 41,published:42,CONTROL48_SHA256:43,
-                                                 CONTROL60_SHA256:62, CONTROL61_SHA256:73, CONTROL62_SHA256:73})
+                                                 CONTROL60_SHA256:62, CONTROL61_SHA256:73, CONTROL62_SHA256:73,
+                                                 CONTROL66_SHA256:73})
         self.assertEqual(N.LEGACY_TRANSACTIONS, {(baseline, previous): '.45',
                                                (baseline, startup): '.46', (previous, startup): '.46',
                                                **{(old,published):'.47' for old in (baseline,previous,startup)},
@@ -783,7 +788,7 @@ class NativeTest(unittest.TestCase):
             loaded, pinned = H.load_native_update(self.op)
             self.assertEqual(pinned,self.release)
             # 测试替身改过 N 的审核身份；装载的是磁盘上真正的模块（待冻结块原样）
-            self.assertEqual((loaded.BUILD,loaded.IPC_API),('replica-0232-feetech-control.66',73))
+            self.assertEqual((loaded.BUILD,loaded.IPC_API),('replica-0232-feetech-control.68',73))
             module.write_bytes(b'raise RuntimeError("must never execute")')
             with self.assertRaises(H.Stop) as error: H.load_native_update(self.op)
             self.assertEqual(error.exception.result,'native_untrusted_release')

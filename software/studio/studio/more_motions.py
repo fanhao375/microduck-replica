@@ -13,7 +13,7 @@
 主程序版本：Studio 装的动作只有 ONNX、旁边没有部署合同。配套驱动 .60 / .61 / .62 的
 selftrained_profile.rs accept() 要求动作表里每个模型都有合同，登记一个这样的动作，下次启动 / 重新加载时整套模型连走路都
 起不来。control.66 只要求固定槽（走路、站、坐站、捡球）有合同，动作照 0.15.1 线的老规矩跑。所以：
-这两个动作只在 control.66 上能装能用；要求合同的那几版上任何动作都不让装（深蹲、抖一抖也一样），页面写明先换配套驱动。
+这两个动作只在 control.66 / .68 上能装能用；要求合同的那几版上任何动作都不让装（深蹲、抖一抖也一样），页面写明先换配套驱动。
 
 安全规矩：
 - **除了按手柄 Start、或者在页面上点「停止」，什么都不许让鸭子退出模型接管**（robot.enable off / 关策略）。
@@ -49,14 +49,16 @@ HANDSTAND_S = 30.0
 
 # 核对过动作表写法、实时状态里有 policy 标签和重力的主程序。别的版本一律「用不了」，并写明原因。
 CONTROL66 = "replica-0232-feetech-control.66"
+CONTROL68 = "replica-0232-feetech-control.68"      # .66 的主程序原样换了身份（新东西在 padd：手柄按键设置）
 SUPPORTED_BUILDS = {
+    CONTROL68: None,
     CONTROL66: None,
 }
 # 这几版主程序要求动作表里每个模型旁边都有部署合同（selftrained_profile.rs accept()）：Studio 装的动作只有 ONNX，
 # 一登记，下次启动 / 重新加载时整套模型（连走路）都起不来。在这些主程序上任何「更多动作」都不让装，换配套驱动再装。
 STRICT_BUILDS = ("replica-0211-feetech-control.60", "replica-0232-feetech-control.61", "replica-0232-feetech-control.62")
 STRICT_REASON = ("这个主程序（{build}）要求每个动作模型旁边都有部署合同；装上 Studio 的动作，下次启动时连走路都会起不来。"
-                 "先在「设置 → 配套驱动」装 control.66 再装动作")
+                 "先在「设置 → 配套驱动」装新版配套驱动（control.68）再装动作")
 
 STATE_FRESH_S = 1.0       # 开始前读到的实时状态不能比这旧
 # 只用于「开始之前」的判定（开始以后不据此叫停）。robot.state 的 safety.gravity 和 robotd 日志
@@ -114,7 +116,7 @@ def availability(build):
     if build in STRICT_BUILDS:
         return False, STRICT_REASON.format(build=build), None
     if build not in SUPPORTED_BUILDS:
-        return False, f"主程序 {build} 跑不了这两个动作：先在「设置 → 配套驱动」装 control.66", None
+        return False, f"主程序 {build} 跑不了这两个动作：先在「设置 → 配套驱动」装新版配套驱动（control.68）", None
     return True, None, SUPPORTED_BUILDS[build]
 
 
@@ -264,7 +266,7 @@ class MoreMotions:
             spec["feetech_p"] = self.kp.get(motion.key) or 0      # 0 = 走路模型的 P（主程序清掉这一项）
         elif self.kp.get(motion.key):
             raise ModelError(f"给「{motion.title}」设了舵机 P {self.kp[motion.key]}，这个主程序（{self._build(snap)}）不认；"
-                             "先把 P 改回「跟走路一样」，或装配套驱动 control.66", status=409, code="kp_unsupported")
+                             "先把 P 改回「跟走路一样」，或装新版配套驱动（control.68）", status=409, code="kp_unsupported")
         return spec
 
     def annotate(self, sha256, snap):
@@ -368,7 +370,7 @@ class MoreMotions:
             raise Refusal("这个动作正在做，停下来再改", code="busy")
         bus = getattr(getattr(self.rd, "bus", None), "value", None)
         if p is not None and not kp_supported(bus):
-            raise Refusal("现在的主程序不能给动作单独设舵机 P：要装配套驱动 control.66",
+            raise Refusal("现在的主程序不能给动作单独设舵机 P：要装新版配套驱动（control.68）",
                           code="kp_unsupported")
         if self.kp.get(key) == p:
             return self.view()

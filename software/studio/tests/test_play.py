@@ -139,7 +139,7 @@ class PlayTest(unittest.TestCase):
     def test_laser_colour_needs_the_driver_that_reads_it(self):
         with self.assertRaises(P.PlayError) as e:
             asyncio.run(self.make().set("laser", {"color": "green"}, "x"))
-        self.assertIn("control.66", str(e.exception))
+        self.assertIn("control.68", str(e.exception))
         self.assertEqual(self.calls, [])
         asyncio.run(self.make({"control_features": self.FEATURES65}).set("laser", {"color": "green"}, "x"))
         self.assertEqual(self.calls, [("x", "laser", {"color": "green"})])

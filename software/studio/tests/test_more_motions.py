@@ -74,17 +74,18 @@ class Availability(unittest.TestCase):
 
     def test_per_driver(self):
         self.assertEqual(S.availability("replica-0232-feetech-control.66"), (True, None, None))
+        self.assertEqual(S.availability("replica-0232-feetech-control.68"), (True, None, None))
         self.assertEqual(S.STRICT_BUILDS, ("replica-0211-feetech-control.60", "replica-0232-feetech-control.61",
                                            "replica-0232-feetech-control.62"))
         for build in S.STRICT_BUILDS:
             ok, reason, _ = S.availability(build)
             self.assertFalse(ok)
             self.assertIn("部署合同", reason)
-            self.assertIn("control.66", reason)
+            self.assertIn("control.68", reason)
         for build in ("replica-imu-verify-control.48", "something-else"):
             ok, reason, _ = S.availability(build)
             self.assertFalse(ok)
-            self.assertIn("control.66", reason)
+            self.assertIn("control.68", reason)
         for build in (None, ""):
             self.assertFalse(S.availability(build)[0])
 

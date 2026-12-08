@@ -182,7 +182,7 @@ class Play:
         if section == "laser" and values.get("color", "red") != "red":
             bus = getattr(getattr(self.rd, "bus", None), "value", None)
             if not features_of(bus)["laser_color"]:
-                raise PlayError("现在的配套驱动不认激光颜色（写了也照样只追红色）：先在「设置 → 配套驱动」装 control.66")
+                raise PlayError("现在的配套驱动不认激光颜色（写了也照样只追红色）：先在「设置 → 配套驱动」装新版配套驱动（control.68）")
         async with self._lock:
             ok, result, detail = await asyncio.to_thread(self.helper.play_set, by, section, values)
         if not ok:

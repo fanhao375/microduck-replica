@@ -51,3 +51,7 @@ software/studio/deploy/bluetooth-audio/*.deb binary
 software/studio/tests/fixtures/controller_bundle_20261203.py text eol=lf
 software/studio/tests/fixtures/controller_bundle_20261204.py text eol=lf
 software/studio/tests/fixtures/controller_bundle_20261205.py text eol=lf
+# 官方情绪文件（随配套驱动装到卡上 /var/lib/robot/emotions/，按摘要核对）：一个字节都不能变
+software/studio/deploy/emotions/*.wav  binary
+software/studio/deploy/emotions/*.json -text
+software/studio/tests/fixtures/controller_bundle_20261208.py text eol=lf

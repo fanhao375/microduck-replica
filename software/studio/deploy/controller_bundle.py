@@ -20,32 +20,34 @@ SCHEMA='microduck-controller-update/1'
 # mediad 不换，只在 service_files 里记原样）；layout=2 = 2026.12.3（control.60：robotd、padd、mediad、支撑文件）；
 # layout=3 = 2026.12.4-rt0232.1 测试包（control.61：再加跟随用的识别模型和摄像头服务的 ONNX Runtime 配置，见 DETECTORS / ORT_DROPIN）；
 # layout=4 = 测试包 2026.12.4-rt0232.2 / .3（control.62）：再加 autod、mapd、tofd、btd 四个服务，见 SERVICE_COMPONENTS；
-# 记录里多 accounts / state_dirs；layout=5 = 本版（control.66）：第 4 种原样在前，再加识别模型目录里的许可说明
-# NOTICE.txt（见 DETECTOR_NOTICES）。
+# 记录里多 accounts / state_dirs；layout=5 = 2026.12.8（control.66）：第 4 种原样在前，再加识别模型目录里的许可说明
+# NOTICE.txt（见 DETECTOR_NOTICES）；layout=6 = 本版（control.68）：第 5 种原样在前，再加主程序的官方情绪文件和它们的
+# 许可说明（/var/lib/robot/emotions/，见 EMOTION_FILES / EMOTION_NOTICE）。
 # schema 不变：老小助手 / 老中控只看 schema 和几个布尔字段判断忙不忙，换 schema 会让它们一直判成忙。
-LAYOUT=5
+LAYOUT=6
 
 # ---------------------------------------------------------------------------
-# 已冻结：七件（基于官方 daemon 0.23.2）的审核身份。robotd control.66 和 mediad 是一对（mediad 认 [laser] color 和
-# [camera_ae]，robotd 只在它旁边才报 laser_color / camera_ae），两件都取自源码提交 898e996f7c5c8bf768b62331be57c27c7536e127
-# （官方仓库分支 own/runtime-0232-public-20261207）的定版产物 artifacts/runtime-0232-public-20261207/arm64-898e996f/；
-# padd、autod、mapd、tofd、btd 五件跟 control.62 逐字节相同，取自源码提交 7eb719bde9520b80b6d58bcd35ba103717db5986
-# （官方仓库分支 own/runtime-0232-auto-20261204）的定版产物 artifacts/runtime-0232-auto-20261204/arm64-7eb719bd/
-# （两个目录都有 SHA256SUMS）；padd-feetech 装到卡上仍叫 padd。
+# 已冻结：七件（基于官方 daemon 0.23.2）的审核身份。control.68 = control.66 + 手柄按键设置（padd 读
+# /etc/robot/feetech-ft5/pad-keys.json）。robotd、padd、mediad 三件取自源码提交 19116235bc1616808d523680321d5c01b1a7ddae
+# （官方仓库分支 own/runtime-0232-public-20261209）的定版产物 artifacts/natives-0232-public-control68-20261209/arm64-19116235/：
+# robotd 和 mediad 的代码就是 control.66 的，只换了身份重新编（仍是一对：mediad 认 [laser] color 和 [camera_ae]，robotd 只在
+# 它旁边才报 laser_color / camera_ae）；padd 是新的（按键设置）。autod、mapd、tofd、btd 四件跟 control.62 / .66 逐字节相同，
+# 取自源码提交 7eb719bde9520b80b6d58bcd35ba103717db5986（官方仓库分支 own/runtime-0232-auto-20261204）的定版产物
+# artifacts/runtime-0232-auto-20261204/arm64-7eb719bd/（两个目录都有 SHA256SUMS）；padd-feetech 装到卡上仍叫 padd。
 # 以后出下一版：先把这几项换回占位值（PENDING_SHA256、大小 0、PENDING_SOURCE），打包和安装会明确拒绝
 # （见 pending_pins），直到填成新版的真值；ROBOTD_* 要和 native_update.py 的 REVIEWED_SHA256 /
 # REVIEWED_SIZE / SOURCE 逐字一致（那边还有 deployment-info 的完整输出 DEPLOYMENT_INFO）。
 PENDING_SHA256='0'*64
 PENDING_SOURCE='0'*40
-ROBOTD_SHA256='2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
+ROBOTD_SHA256='8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5'
 ROBOTD_SIZE=8935664
-ROBOTD_SOURCE='898e996f7c5c8bf768b62331be57c27c7536e127'
-PADD_SHA256='78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71'
-PADD_SIZE=5037736
-PADD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
-MEDIAD_SHA256='6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b'
+ROBOTD_SOURCE='19116235bc1616808d523680321d5c01b1a7ddae'
+PADD_SHA256='1eebb7d3b35d2742e3329fa1eef3f06cadb296c9a40a1c9e5636e2518bc5c9b6'
+PADD_SIZE=5204728
+PADD_SOURCE='19116235bc1616808d523680321d5c01b1a7ddae'
+MEDIAD_SHA256='439245029ce625f89902db323b251394ceac92fedca214b37b2f218ec62099b8'
 MEDIAD_SIZE=12523784
-MEDIAD_SOURCE='898e996f7c5c8bf768b62331be57c27c7536e127'
+MEDIAD_SOURCE='19116235bc1616808d523680321d5c01b1a7ddae'
 AUTOD_SHA256='b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b'
 AUTOD_SIZE=3811616
 AUTOD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
@@ -59,7 +61,7 @@ BTD_SHA256='b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993'
 BTD_SIZE=8165544
 BTD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
 # ---------------------------------------------------------------------------
-ROBOTD_BUILD='replica-0232-feetech-control.66'
+ROBOTD_BUILD='replica-0232-feetech-control.68'
 ROBOTD_IPC_API=73
 LEGACY_ROBOTD_SHA256='725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00'
 PREDECESSOR_PROCEDURE=('已完成的上一版配套驱动（.47、2026.12.3 装的 .60、测试包 2026.12.4-rt0232.1 装的 .61，'
@@ -87,14 +89,30 @@ VECTOR_61={'robotd':'90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc
 VECTOR_62={'robotd':'490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f',
            'padd':'78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71',
            'mediad':'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23'}
+# .66 那一套：2026.12.8 的配套驱动（源码提交 898e996f，第 5 种布局），公版 1104 镜像 2026.12.8 起也出厂预装它（带出厂标记）。
+# 和 .48 一样是直接升级的前一版：已完成的 .66 记录核对现场后归档、直接装本版，本版恢复时回到 .66 那一套；没有记录、
+# 磁盘上就是 .66 那一套的卡（镜像出厂预装的，有没有出厂标记都一样）也直接装，恢复时同样回到它。
+# .66 的 padd（78b8，就是 .62 那份）不进下面的 SUPPORTED_PADD_SHA256：它只在和 .66 的 robotd 配成一套时才算可以替换的旧 padd
+# （PAIRED_PADD_SHA256），所以没有记录、磁盘上是 .62 的卡照旧拒绝。
+VECTOR_66={'robotd':'2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c',
+           'padd':'78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71',
+           'mediad':'6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b'}
 # 可以被替换下来的旧程序（robotd 的在 native_update.SUPPORTED_SHA256）：
 # padd 是 20261027 那份（85fc）、.48（dc1c）、.60（b125）、.61（5508）；mediad 是出厂那份（0417）、.60（d0f1）、.61（ff09）、
-# .62（ef03；.62 的 padd 就是本版的，不用列）
+# .62（ef03）、.66（6e33）
 SUPPORTED_PADD_SHA256=('85fc8051df2ce496abf32bbb5eba3c94c44d875365a8f33a2f53f90facba90db',
                        VECTOR_48['padd'],VECTOR_60['padd'],VECTOR_61['padd'])
-SUPPORTED_MEDIAD_SHA256=(VECTOR_48['mediad'],VECTOR_60['mediad'],VECTOR_61['mediad'],VECTOR_62['mediad'])
-# 恢复回去以后自己会写手柄映射运行时文件的 padd（.48、.60、.61）：属于刚核验过的旧 padd 进程就留着
-RUNTIME_WRITING_PADD_SHA256=(VECTOR_48['padd'],VECTOR_60['padd'],VECTOR_61['padd'])
+# 只在和这份 robotd 一起时才算可以替换的旧 padd：主程序摘要 → padd 摘要
+PAIRED_PADD_SHA256={VECTOR_66['robotd']:VECTOR_66['padd']}
+SUPPORTED_MEDIAD_SHA256=(VECTOR_48['mediad'],VECTOR_60['mediad'],VECTOR_61['mediad'],VECTOR_62['mediad'],VECTOR_66['mediad'])
+# 恢复回去以后自己会写手柄映射运行时文件的 padd（.48、.60、.61、.66）：属于刚核验过的旧 padd 进程就留着
+RUNTIME_WRITING_PADD_SHA256=(VECTOR_48['padd'],VECTOR_60['padd'],VECTOR_61['padd'],VECTOR_66['padd'])
+
+
+def old_padd(pad_hash,robot_hash,factory=None):
+    """这份 padd 能不能当作「可以替换下来的旧 padd」：通用名单里的；和它一起的 robotd 配成一套的（.66）；出厂标记那一套的。"""
+    return (pad_hash in SUPPORTED_PADD_SHA256 or PAIRED_PADD_SHA256.get(robot_hash)==pad_hash
+            or bool(factory and pad_hash==factory['padd']))
 ROBOTD='/opt/robot/feetech-ft5-r5/robotd'
 PADD='/opt/robot/feetech-ft5-r5/padd'
 MEDIAD='/opt/robot/feetech-ft5-r5/mediad'
@@ -160,6 +178,56 @@ def detector_notice(row):
             '「恢复旧配套驱动」时和模型一起删掉。']
     return ''.join(line+'\n' for line in lines).encode()
 DETECTOR_NOTICES={DETECTOR_ROOT+'/'+row['name']+'/current/NOTICE.txt':detector_notice(row) for row in DETECTORS}
+# 上面 NOTICE.txt 里写的「(control.66)」不能改成本版：.66 的记录和镜像出厂那一套按这几个字节核对，改了就认不出 .66。
+# ---------------------------------------------------------------------------
+# 官方情绪（第 6 种布局起随配套驱动装、随恢复删）。官方 0.23.2 的 robotd 自己会做 13 个情绪（robotd/src/emotion.rs，
+# `robot.do <名字>`），每个是 <名字>.json（关键帧）+ <名字>.wav（叫声）。它从两处读：官方发布目录
+# /opt/robot/daemon/current/emotions/（robotd_params::RELEASE_DIR 写死；公版卡上那是官方 0.15.1 的发布，没有这个目录，
+# 本事务也从不碰官方发布目录）和 [emotions] dir（默认 /var/lib/robot/emotions，卡上 robotd.toml 没写这一段），
+# 都只在 robotd 启动时读一次。所以装到 EMOTIONS_DIR：本事务在 robotd 重启、核验之前把文件写好。
+# 来源：Pollen Robotics 的 microduck_emotions（Apache-2.0），经官方 daemon 仓库 scripts/vendor-emotions.py 裁到叫声的长度
+# （官方提交 6b97b714，robotd/emotions/；control.68 的源码树里同一份），原样复制进本仓库 software/studio/deploy/emotions/，
+# 随软件包走（不是发布者另给的输入）；这里按摘要和大小逐个核对。装死（play_dead）官方没带。
+# 卡上：目录 root:robot 0755（本事务建的才改属组），文件 root:robot 0644；恢复时本事务新放的文件删掉、目录空了也删，
+# 装之前就有、内容相同的文件按原来的属主权限写回。装之前就有、内容不同的同名文件：不覆盖，安装在动手之前拒绝。
+EMOTIONS_DIR='/var/lib/robot/emotions'
+EMOTION_RELEASE='studio/deploy/emotions/'          # 软件包（release 目录）里的位置
+EMOTIONS=(
+    ('angry','fe9e1d8c05a7b7668f239682c319356b5e0a2644ad7d679347ae94fdb57b8efc',5333,'755b3e5302236139ebe89198449881ed60a89130af6ebf6fe1f8b86245cd5182',225624),
+    ('curious','d8d1af18f6c34f5a97effd414df4f85634e681b979f3f94e7e8a0dc8d995f40b',3877,'d137a4708ae0bdb342c0fd36aedb81ce2d96cdfbcc0ee5dfb00750567f6519a6',136706),
+    ('defiant','48ac2f0c6711364fddd82022f110c1370ae879ec273c5911561b25983acdc478',4499,'73b7689361ba2c82a37cd1a0f3c3e684c08065654d92c127cc684281a4b48a15',134440),
+    ('devastated','5e70e5a4f9d27ba199274c03c76fd247b49afdc96d8a1b5bf3ced965f1653bb5',11348,'c0fddf1c06151191fb2f4b1b0c3ad7110856bfcd519b25640d4990026a1e27bd',633354),
+    ('excited','56a896a72acff348db3370062179810441a2c56de8f3c08cc83174db7024d718',7043,'ad39ef89b59f6862e274679d0b130599ba9751cbeb547fbef68bc3da2c4105b9',272682),
+    ('impatient','1fe77226ad1746134404deae87413391fd2738421ffcd161c1f95b8a205a2b44',5353,'f5cd36af8e4d8ad84979956d222048a911b0446e71066bbdcac795c6eef0f4b6',220842),
+    ('laugh','005acab0b03e6ccc745f00c390f90344d1d7700f81f7a23c87e671093d33ef4a',6180,'ecdf67431d502a20981ab1cfc74da6457f4c8ac59e810a4c2efc5ec28be07205',232552),
+    ('mmh','ffbe04611f52dd88ee1a54aafd6f109083b2527c6862882113c84eb39e713f92',4055,'616534c27c49118ca880d9c944d753565ed0bacf67acd6d85bece98142163df8',96042),
+    ('mock','952b1fccba227fca26f6b58f29eb6544f8e178d049ce7ad4a9d1b3d7a8b491dc',5398,'c41f4a859aa2bb86e3d1fdb7dd24916af3d4c63e54c20ba4b62db2ff4afb733e',197802),
+    ('no','23ed587dd8e7eae4112af7583ac1c4d7a64257c56c85a68052f00b8ac18ae219',3662,'6ae280991fcbbe4acf2c68ddfd2dbf81d7ba6c1aef561b774e4a10d828ccf360',141162),
+    ('sad','b48c84fd7a5cce367485806cad6dc89f13aeed5725872ff87d21ed80297ea2c7',10073,'9067f3089f1723c6e2a6c1850a1bd1eba7aa468e99b8d284d666c8e704eae560',292138),
+    ('yes','8fd3893dd32d2ad5a32071595eb4d1bcb28943f9873dad80801e8e184f470ce8',3046,'0831b5f9d6b80a1f8e5893a521ed6a557069860b81b0c21333ffb312e00d2736',76842),
+    ('yes_fast','beb3aaa18b777d6ade823e7334bfaa753d59ddf3bfcaf006cf6c074bd4f53d95',3045,'b1c6d456a132b3f521e0cad5f50a6f117d59fbaaf042acc0d64df50d15e95cf5',65322),
+)
+# 软件包里的文件名 → 卡上的位置、摘要、大小
+EMOTION_FILES={'emotion/'+name+ext:{'path':EMOTIONS_DIR+'/'+name+ext,'sha256':digest,'size':size}
+               for name,json_sha,json_size,wav_sha,wav_size in EMOTIONS
+               for ext,digest,size in (('.json',json_sha,json_size),('.wav',wav_sha,wav_size))}
+EMOTION_NOTICE_PATH=EMOTIONS_DIR+'/NOTICE.txt'
+def emotion_notice():
+    """情绪目录里的 NOTICE.txt（和软件包里 deploy/emotions/NOTICE.txt 逐字节相同，测试核对）。"""
+    lines=['Microduck Studio — 官方情绪 / official Microduck emotions (robotd `robot.do <name>`)',
+           '',
+           'License / 许可：Apache-2.0  (https://www.apache.org/licenses/LICENSE-2.0)',
+           'Source / 来源：Pollen Robotics, https://github.com/pollen-robotics/microduck_emotions',
+           'Cut to each sound by the official Microduck daemon (scripts/vendor-emotions.py, robotd/emotions/,',
+           'commit 6b97b714) and copied here unmodified. 装死（play_dead）官方没带。',
+           '',
+           'Files / 文件（sha256）：']
+    for name,json_sha,json_size,wav_sha,wav_size in EMOTIONS:
+        lines+=['  '+name+'.json  '+json_sha+'  '+str(json_size)+' bytes','  '+name+'.wav  '+wav_sha+'  '+str(wav_size)+' bytes']
+    lines+=['','Installed by the microduck-replica companion driver bundle (control.68) into '+EMOTIONS_DIR+'; '
+            '「恢复旧配套驱动」时和情绪文件一起删掉。']
+    return ''.join(line+'\n' for line in lines).encode()
+EMOTION_NOTICE=emotion_notice()
 # 摄像头服务找 ONNX Runtime（只有 CPU 后备要用；NPU 能用时走 .rknn，不需要它）。官方 0.23 的 mediad.service
 # 自己带 ORT_DYLIB_PATH，公版卡上的 mediad.service 是老版本没有这一行；这里指向卡上主程序 robotd 已经在用的那一份
 # （robotd.service.d/zzzz-r17-0151.conf 的 ORT_DYLIB_PATH）。单独一个覆盖文件：已有的 DROPIN 内容不能改，
@@ -461,7 +529,7 @@ def pending_pins():
 def vectors():
     """认得的配套驱动目标：目标 robotd 摘要 → 那一套的布局和 padd / mediad 目标。
 
-    本版目标之外是以前发布过的。direct：已完成的那一套核对现场后归档、直接装本版（.48）；
+    本版目标之外是以前发布过的。direct：已完成的那一套核对现场后归档、直接装本版（.48、.66）；
     .47、.60、.61、.62 按老规矩先「恢复旧配套驱动」再装，这样本版以后恢复时回到的是装它们之前的驱动。
     services：第 4 种布局起那一套四个服务程序的目标（卡上路径 → 摘要）。
     以后出新版时，把本版这一行搬进来（layout 写本版的 5，mediad / services 写本版的目标），本版换成新目标即可。
@@ -471,6 +539,8 @@ def vectors():
             VECTOR_60['robotd']:{'label':'.60','layout':2,'padd':VECTOR_60['padd'],'mediad':VECTOR_60['mediad'],'direct':False},
             VECTOR_61['robotd']:{'label':'.61','layout':3,'padd':VECTOR_61['padd'],'mediad':VECTOR_61['mediad'],'direct':False},
             VECTOR_62['robotd']:{'label':'.62','layout':4,'padd':VECTOR_62['padd'],'mediad':VECTOR_62['mediad'],'direct':False,
+                                 'services':{component['path']:pin(component)[0] for component in SERVICE_COMPONENTS}},
+            VECTOR_66['robotd']:{'label':'.66','layout':5,'padd':VECTOR_66['padd'],'mediad':VECTOR_66['mediad'],'direct':True,
                                  'services':{component['path']:pin(component)[0] for component in SERVICE_COMPONENTS}},
             ROBOTD_SHA256:{'label':'本版','layout':LAYOUT,'padd':PADD_SHA256,'mediad':MEDIAD_SHA256,'direct':False,
                            'services':{component['path']:pin(component)[0] for component in SERVICE_COMPONENTS}}}
@@ -492,6 +562,23 @@ def validate_detectors(files):
                 or type(row['size']) is not int or not 0<row['size']<=32*1024*1024
                 or (sha(data),len(data))!=(row['sha256'],row['size'])):
             raise ValueError('follow detector model is not the frozen reviewed file: '+name)
+
+
+def emotion_manifest():
+    """升级包清单里官方情绪那一段：全部来自上面固定的表（字节在软件包 deploy/emotions/ 里，由 validate_emotions 核对）。"""
+    return {name:{'path':row['path'],'sha256':row['sha256'],'size':row['size']} for name,row in EMOTION_FILES.items()}
+
+
+def validate_emotions(files):
+    """files：软件包里的情绪文件（键是 emotion/<文件名>）→ 字节。必须正好是表里的那 26 份，一个字节都不能差。"""
+    if not isinstance(files,dict) or set(files)!=set(EMOTION_FILES):
+        raise ValueError('official emotions are not the frozen reviewed set')
+    for name,row in EMOTION_FILES.items():
+        data=files[name]
+        if (not isinstance(data,bytes) or not re.fullmatch('[0-9a-f]{64}',row['sha256'])
+                or type(row['size']) is not int or not 0<row['size']<=4*1024*1024
+                or (sha(data),len(data))!=(row['sha256'],row['size'])):
+            raise ValueError('official emotion is not the frozen reviewed file: '+name)
 
 
 def services_manifest():
@@ -533,11 +620,12 @@ def bundle_manifest(version,robotd_bytes,padd_bytes,mediad_bytes):
         'components':{
             'robotd':{'sha256':sha(robotd_bytes),'size':len(robotd_bytes),'source_revision':ROBOTD_SOURCE,'build':ROBOTD_BUILD,'ipc_api':ROBOTD_IPC_API},
             'padd':{'sha256':sha(padd_bytes),'size':len(padd_bytes),'source_revision':PADD_SOURCE,'mapping_api':1,
-                    'supported_installed_sha256':list(SUPPORTED_PADD_SHA256)},
+                    'supported_installed_sha256':[*SUPPORTED_PADD_SHA256,*sorted(set(PAIRED_PADD_SHA256.values()))]},
             'mediad':{'sha256':sha(mediad_bytes),'size':len(mediad_bytes),'source_revision':MEDIAD_SOURCE,
                       'supported_installed_sha256':list(SUPPORTED_MEDIAD_SHA256)}},
         'units':{path:{'sha256':sha(body),'mode':0o644} for path,body in bundle_units().items()},
         'detectors':detector_manifest(),
+        'emotions':emotion_manifest(),
         'services':services_manifest(),
         'voice_contract':{'padd_mapping':1}}
 
@@ -733,12 +821,16 @@ class BundleTransaction:
             # 四个服务：按待冻结块逐个核对
             services={name:self.read(base+name,32*1024*1024) for name in SERVICE_FILES}
             validate_services(services)
+            # 官方情绪：随软件包走（deploy/emotions/），按固定表逐个核对
+            emotions={name:self.read(self.release+'/'+EMOTION_RELEASE+name.split('/',1)[1],4*1024*1024) for name in EMOTION_FILES}
+            validate_emotions(emotions)
             # 写入顺序就是这个字典的顺序：先全部程序，再单元 / 覆盖配置，再模型，开机自启（WANTS）最后。
             # 断电在任何一步：覆盖配置在 = 它指的程序已经整份在；WANTS 在 = 两个新服务要的东西全在。
             support=self.support();wants=support.pop(WANTS,None)
             files={**{component['path']:members[component['name']] for component in COMPONENTS},
                    **{SERVICE_FILES[name]['path']:data for name,data in services.items()},**support,
-                   **{DETECTOR_FILES[name]['path']:data for name,data in models.items()}}
+                   **{DETECTOR_FILES[name]['path']:data for name,data in models.items()},
+                   **{EMOTION_FILES[name]['path']:data for name,data in emotions.items()}}
             if wants is not None:files[WANTS]=wants
             return files
         except (OSError,ValueError,TypeError,KeyError):
@@ -753,12 +845,18 @@ class BundleTransaction:
         if layout>=4:
             files.update({**NEW_UNITS,**{service_dropin_path(c):service_dropin(c) for c in SERVICE_COMPONENTS},WANTS:WANTS_BYTES})
         if layout>=5:files.update(DETECTOR_NOTICES)
+        if layout>=6:files[EMOTION_NOTICE_PATH]=EMOTION_NOTICE
         return files
 
     @staticmethod
     def model_paths(layout=LAYOUT):
         """第 3 种布局起随事务装的识别模型：卡上的路径 → 摘要。"""
         return {row['path']:row['sha256'] for row in DETECTOR_FILES.values()} if layout>=3 else {}
+
+    @staticmethod
+    def emotion_paths(layout=LAYOUT):
+        """第 6 种布局起随事务装的官方情绪文件：卡上的路径 → 摘要。"""
+        return {row['path']:row['sha256'] for row in EMOTION_FILES.values()} if layout>=6 else {}
 
     def paths(self,layout=LAYOUT):
         if layout==1:return (ROBOTD,PADD,*UNITS,VOICE_GUARD,COMPAT)
@@ -771,7 +869,10 @@ class BundleTransaction:
                 *(service_dropin_path(c) for c in SERVICE_COMPONENTS),WANTS)
         if layout==4:return fourth
         # 第 5 种布局：第 4 种原样在前，识别模型的许可说明接在最后
-        return (*fourth,*DETECTOR_NOTICES)
+        fifth=(*fourth,*DETECTOR_NOTICES)
+        if layout==5:return fifth
+        # 第 6 种布局：第 5 种原样在前，官方情绪文件和它们的许可说明接在最后
+        return (*fifth,*BundleTransaction.emotion_paths(6),EMOTION_NOTICE_PATH)
 
     def targets(self,robotd=None):
         vector=vectors()[ROBOTD_SHA256 if robotd is None else robotd]
@@ -780,7 +881,8 @@ class BundleTransaction:
         if vector['layout']>=4:binaries.update(vector['services'])
         return {**{p:{'sha256':digest,'mode':0o755} for p,digest in binaries.items()},
                 **{p:{'sha256':sha(b),'mode':0o644} for p,b in self.support(vector['layout']).items()},
-                **{p:{'sha256':digest,'mode':0o644} for p,digest in self.model_paths(vector['layout']).items()}}
+                **{p:{'sha256':digest,'mode':0o644} for p,digest in self.model_paths(vector['layout']).items()},
+                **{p:{'sha256':digest,'mode':0o644} for p,digest in self.emotion_paths(vector['layout']).items()}}
 
     def layout(self,m):return m.get('layout',1)
 
@@ -794,7 +896,7 @@ class BundleTransaction:
         return VECTOR_48['mediad']
 
     def direct(self,m):
-        """以前发布过、已完成就可以直接升级的那一套（.48）。"""
+        """以前发布过、已完成就可以直接升级的那一套（.48、.66）。"""
         return m['target_robotd']!=ROBOTD_SHA256 and vectors()[m['target_robotd']]['direct']
 
     def snapshot(self,path):
@@ -909,7 +1011,7 @@ class BundleTransaction:
                     raise ValueError('invalid absent preimage')
             if m['records'][0]['sha256'] not in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256):raise ValueError('unknown old robotd')
             factory=self.recorded_factory(m)
-            if m['records'][1]['sha256'] not in (*SUPPORTED_PADD_SHA256,*((factory['padd'],) if factory else ())):
+            if not old_padd(m['records'][1]['sha256'],m['records'][0]['sha256'],factory):
                 raise ValueError('unknown old padd')
             if layout==1:
                 if any(row['existed'] for row in m['records'][2:]):raise ValueError('owned path preimage was not empty')
@@ -977,9 +1079,9 @@ class BundleTransaction:
 
     @staticmethod
     def restore_updaters():
-        """会给恢复打标记的更新器（标记里写的是它那一版的目标 robotd 摘要）：本版、2026.12.4-rt0232.2 / .3（control.62）、
-        2026.12.4-rt0232.1（control.61）、2026.12.3（control.60）、2026.12.1 及以前（control.48）。"""
-        return (ROBOTD_SHA256,VECTOR_62['robotd'],VECTOR_61['robotd'],VECTOR_60['robotd'],VECTOR_48['robotd'])
+        """会给恢复打标记的更新器（标记里写的是它那一版的目标 robotd 摘要）：本版、2026.12.8（control.66）、
+        2026.12.4-rt0232.2 / .3（control.62）、2026.12.4-rt0232.1（control.61）、2026.12.3（control.60）、2026.12.1 及以前（control.48）。"""
+        return (ROBOTD_SHA256,VECTOR_66['robotd'],VECTOR_62['robotd'],VECTOR_61['robotd'],VECTOR_60['robotd'],VECTOR_48['robotd'])
 
     def retire(self,m):
         """以 restored 结束（主动恢复、安装失败自动退回、recover 之后退回）：记录归档进本事务目录，再删掉 journal。
@@ -1373,6 +1475,14 @@ class BundleTransaction:
                 return False
         return True
 
+    def emotion_directory(self):
+        """情绪目录：没有就建（root:robot 0755）；已经有的不改属主权限（不安全的照旧在读写时被拒）。"""
+        if self.present(EMOTIONS_DIR):return
+        self.directory(EMOTIONS_DIR,0o755)
+        if os.name=='posix' and self.ctx.check_owner:
+            os.chown(self.ctx.p(EMOTIONS_DIR),0,self.gid(),follow_symlinks=False)
+            self.base.sync_dir(os.path.dirname(EMOTIONS_DIR))
+
     def install_bytes(self,path,data,mode,uid=0,gid=0):
         self.directory(os.path.dirname(path))
         if path in (COMPAT,VOICE_GUARD):self.public_parents(path)
@@ -1615,9 +1725,9 @@ class BundleTransaction:
             else:shutil.rmtree(self.ctx.p(path))
             self.base.sync_dir(os.path.dirname(path))
 
-    def remove_empty_dropin_dirs(self):
-        """恢复：四个服务和 multi-user.target 的覆盖配置目录空了就删掉（别人放了东西的不动）。"""
-        for path in (*(service_dropin_path(c) for c in SERVICE_COMPONENTS),WANTS):
+    def remove_empty_dropin_dirs(self,layout=4):
+        """恢复：四个服务和 multi-user.target 的覆盖配置目录空了就删掉（别人放了东西的不动）；第 6 种布局还有情绪目录。"""
+        for path in (*(service_dropin_path(c) for c in SERVICE_COMPONENTS),WANTS,*((EMOTION_NOTICE_PATH,) if layout>=6 else ())):
             folder=os.path.dirname(path)
             try:os.rmdir(self.ctx.p(folder))
             except OSError:continue
@@ -1666,7 +1776,7 @@ class BundleTransaction:
         if self.ctx.run(['systemctl','daemon-reload'])[0]:self.refuse('恢复服务配置失败')
         if self.layout(m)>=4:
             self.restore_step='删掉新服务的账户和状态目录'
-            self.remove_state_dirs(m);self.remove_accounts(m);self.remove_empty_dropin_dirs()
+            self.remove_state_dirs(m);self.remove_accounts(m);self.remove_empty_dropin_dirs(self.layout(m))
         self.restore_step='核验原来的主程序'
         robot=self.normal_robot(m,m['records'][0]['sha256'])
         self.restore_step='重启并核验手柄 / 摄像头 / 网页等服务'
@@ -1705,14 +1815,14 @@ class BundleTransaction:
         factory=self.factory=self.factory_origin() if previous_bundle is None else None
         robot_hash=sha(self.read(ROBOTD));pad_hash=sha(self.read(PADD))
         if (robot_hash not in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256)
-                or pad_hash not in (*SUPPORTED_PADD_SHA256,*((factory['padd'],) if factory else ()))):
+                or not old_padd(pad_hash,robot_hash,factory)):
             self.refuse('当前 native 组件不属于已审核前驱版本')
         robot=self.base.process(robot_hash,args);pad_args=self.pad_arguments();pad=self.process('padd',pad_hash,pad_args)
         service_files=self.configuration()
         media_hash=sha(self.read(MEDIAD))
-        # 支撑文件和识别模型：不存在，或者和本版目标逐字节相同（.48 出厂卡上已经装好了）都可以；别的内容不覆盖
+        # 支撑文件、识别模型和情绪文件：不存在，或者和本版目标逐字节相同（.48 / .66 卡上已经装好了）都可以；别的内容不覆盖
         targets=self.targets()
-        for path in (*self.support(),*self.model_paths()):
+        for path in (*self.support(),*self.model_paths(),*self.emotion_paths()):
             current=sha(self.read(path)) if self.present(path) else None
             if (current is not None and current!=targets[path]['sha256']
                     and not (factory and current==factory['targets'].get(path,{}).get('sha256'))):
@@ -1789,7 +1899,7 @@ class BundleTransaction:
             # 出厂标记接替的前驱（没有记录时）：它的 padd 也算已审核（以后的版本里 padd 换了，这一套照样能装）
             factory=self.factory_origin() if m is None else None
             supported=(robot_hash in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256)
-                       and pad_hash in (*SUPPORTED_PADD_SHA256,PADD_SHA256,*((factory['padd'],) if factory else ())))
+                       and (pad_hash==PADD_SHA256 or old_padd(pad_hash,robot_hash,factory)))
             restorable=bool(m and m['phase']=='completed' and not active and self.vector_current(m))
             # 摄像头按「现在」在不在跑核对：装完以后用户关了摄像头 / 拔了，不能因此判成不可恢复或不是最新
             if restorable:self.target_health(m,live=True)
@@ -1804,7 +1914,7 @@ class BundleTransaction:
             components={'robotd':{'installed_sha256':robot_hash,'target_sha256':ROBOTD_SHA256},
                         'padd':{'installed_sha256':pad_hash,'target_sha256':PADD_SHA256}})
         if m and m['target_robotd']!=ROBOTD_SHA256 and m['phase']=='completed' and not self.direct(m):detail['reason']=PREDECESSOR_PROCEDURE
-        # 给网页的明确依据：已完成的 .48 记录可以不先恢复、直接安装本版（.47 仍要先恢复）
+        # 给网页的明确依据：已完成的 .48 / .66 记录可以不先恢复、直接安装本版（.47、.60、.61、.62 仍要先恢复）
         detail['direct_upgrade']=bool(m and m['phase']=='completed' and not active and self.direct(m))
         return self.op.finish(0,'controller_status',detail=detail)
 
@@ -1879,7 +1989,12 @@ class BundleTransaction:
                     self.refuse('替换前主程序的实际进程代次已改变')
                 if self.profile()!=m['profile_sha256']:self.refuse('升级期间手柄配置改变，未覆盖配置')
                 self.owned(m);self.stop_robot();self.save(m,'replacing')
-                for path,data in payload.items():self.install_bytes(path,data,m['targets'][path]['mode'])
+                emotion_paths=self.emotion_paths(self.layout(m))
+                if emotion_paths:self.emotion_directory()
+                for path,data in payload.items():
+                    # 情绪文件 root:robot（和卡上其他主程序数据一样，robot 组能读）；其余 root:root
+                    self.install_bytes(path,data,m['targets'][path]['mode'],0,
+                                       self.gid() if path in emotion_paths or path==EMOTION_NOTICE_PATH else 0)
                 if self.ctx.run(['systemctl','daemon-reload'])[0]:self.refuse('配套服务配置未加载')
                 if not self.vector_current(m):self.refuse('组件向量回读不一致')
                 if self.layout(m)>=4:self.create_accounts()

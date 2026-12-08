@@ -48,6 +48,10 @@ DEPLOYMENT61_FIXTURE={'build':'replica-0232-feetech-control.61','model_api':2,'o
 # .62 那一套的替身（测试包 2026.12.4-rt0232.2 / .3 装的）：padd 和四个服务跟本版同一份，robotd、mediad 是老的
 C62,MEDIA62=legacy.elf(b'control62'),legacy.elf(b'media-control62')
 DEPLOYMENT62_FIXTURE={'build':'replica-0232-feetech-control.62','model_api':2,'official_version':'0.23.2'}
+# .66 那一套的替身（2026.12.8 装的 / 2026.12.8 镜像出厂带的）：robotd、padd（真卡上是 .62 那份，也写映射运行时）、mediad
+# 都跟本版（.68）不是同一份；四个服务跟本版同一份（tests/test_controller_bundle_control68.py 用）
+C66,PAD66,MEDIA66=legacy.elf(b'control66'),legacy.elf(b'pad-control66'),legacy.elf(b'media-control66')
+DEPLOYMENT66_FIXTURE={'build':'replica-0232-feetech-control.66','model_api':2,'official_version':'0.23.2'}
 # 本版四个服务的替身（AArch64 ELF 头 + 名字）
 SERVICES={name:legacy.elf(('service-'+name).encode()) for name in ('autod','mapd','tofd','btd')}
 # 卡上 0.15.1 原来的 tofd / btd（官方发布目录里，事务不碰）
@@ -55,6 +59,8 @@ OFFICIAL_BIN={'tofd':'/opt/robot/daemon/current/bin/tofd','btd':'/opt/robot/daem
 # 跟随识别模型的替身：小文件，路径和真表一样的布局
 MODELS={'detector/duck_detect.rknn':b'duck-rknn','detector/duck_detect.onnx':b'duck-onnx',
         'detector/person_detect.rknn':b'person-rknn','detector/person_detect.onnx':b'person-onnx'}
+# 官方情绪文件的替身（第 6 种布局）：名字和真表一样，内容是小字节
+EMOTION_DATA={name:('emotion fixture '+name).encode() for name in (C.EMOTION_FILES if C else ())}
 SHA=lambda data:hashlib.sha256(data).hexdigest()
 DEPLOYMENT47={'build':'0791fcd-feetech-qinmo-control.47','model_api':2,'official_version':'0.15.1'}
 
@@ -84,7 +90,7 @@ class PublishedContract(unittest.TestCase):
     def test_target_robotd_identity_matches_native_update_and_api73(self):
         self.assertEqual((C.ROBOTD_SHA256,C.ROBOTD_SIZE,C.ROBOTD_SOURCE,C.ROBOTD_BUILD),
                          (legacy.N.REVIEWED_SHA256,legacy.N.REVIEWED_SIZE,legacy.N.SOURCE,legacy.N.BUILD))
-        self.assertEqual(C.ROBOTD_BUILD,'replica-0232-feetech-control.66')
+        self.assertEqual(C.ROBOTD_BUILD,'replica-0232-feetech-control.68')
         self.assertEqual((C.ROBOTD_IPC_API,legacy.N.IPC_API),(73,73))
         self.assertEqual(C.bundle_manifest('2026.12.4',b'',b'',b'')['components']['robotd']['ipc_api'],73)
 
@@ -127,7 +133,9 @@ class PublishedContract(unittest.TestCase):
             'mediad':'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23'})
         self.assertEqual((OLD62_C.ROBOTD_SHA256,OLD62_C.PADD_SHA256,OLD62_C.MEDIAD_SHA256),
                          (C.VECTOR_62['robotd'],C.VECTOR_62['padd'],C.VECTOR_62['mediad']))
-        self.assertEqual(C.VECTOR_62['padd'],C.PADD_SHA256);self.assertNotEqual(C.VECTOR_62['mediad'],C.MEDIAD_SHA256)
+        # .62 的 padd 就是 .66 那份（本版 .68 的 padd 是新的：按键设置）
+        self.assertEqual(C.VECTOR_62['padd'],C.VECTOR_66['padd']);self.assertNotEqual(C.VECTOR_62['padd'],C.PADD_SHA256)
+        self.assertNotEqual(C.VECTOR_62['mediad'],C.MEDIAD_SHA256)
         self.assertEqual(C.vectors()[C.VECTOR_62['robotd']]['services'],OLD62_C.vectors()[C.VECTOR_62['robotd']]['services'])
         self.assertEqual(C.SUPPORTED_PADD_SHA256,('85fc8051df2ce496abf32bbb5eba3c94c44d875365a8f33a2f53f90facba90db',
                                                   'dc1c7043a108964583fc09a11e3d6f87a25e259c346f7ce9154e77500a0881ec',
@@ -136,21 +144,25 @@ class PublishedContract(unittest.TestCase):
         self.assertEqual(C.SUPPORTED_MEDIAD_SHA256,('0417c8c2dc5a63dd2e1c2a65d652f31609c232abab95d50e4acbd1faab0f742b',
                                                     'd0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f',
                                                     'ff09fda7a593606ef26705c3263eddf5e9729ea7888ce5ab0d0b8b8e88bd89c3',
-                                                    'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23'))
-        self.assertEqual(C.RUNTIME_WRITING_PADD_SHA256,(C.VECTOR_48['padd'],C.VECTOR_60['padd'],C.VECTOR_61['padd']))
-        for vector,api in ((C.VECTOR_48,43),(C.VECTOR_60,62),(C.VECTOR_61,73),(C.VECTOR_62,73)):
+                                                    'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23',
+                                                    '6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b'))
+        self.assertEqual(C.RUNTIME_WRITING_PADD_SHA256,(C.VECTOR_48['padd'],C.VECTOR_60['padd'],C.VECTOR_61['padd'],C.VECTOR_66['padd']))
+        self.assertEqual(C.PAIRED_PADD_SHA256,{C.VECTOR_66['robotd']:C.VECTOR_66['padd']})
+        for vector,api in ((C.VECTOR_48,43),(C.VECTOR_60,62),(C.VECTOR_61,73),(C.VECTOR_62,73),(C.VECTOR_66,73)):
             self.assertIn(vector['robotd'],legacy.N.SUPPORTED_SHA256)
             self.assertEqual(legacy.N.PREDECESSOR_IPC_API[vector['robotd']],api)
         # .48 是直接升级的前一版；.47、.60、.61、.62 要先恢复（这样本版恢复时回到的是原来的驱动）
         vectors=C.vectors()
         self.assertTrue(vectors[C.VECTOR_48['robotd']]['direct']);self.assertFalse(vectors[C.LEGACY_ROBOTD_SHA256]['direct'])
         self.assertFalse(vectors[C.VECTOR_60['robotd']]['direct']);self.assertFalse(vectors[C.VECTOR_61['robotd']]['direct'])
-        self.assertFalse(vectors[C.VECTOR_62['robotd']]['direct'])
+        self.assertFalse(vectors[C.VECTOR_62['robotd']]['direct']);self.assertTrue(vectors[C.VECTOR_66['robotd']]['direct'])
         self.assertEqual({k:v['layout'] for k,v in vectors.items()},{C.LEGACY_ROBOTD_SHA256:1,C.VECTOR_48['robotd']:1,
                                                                     C.VECTOR_60['robotd']:2,C.VECTOR_61['robotd']:3,
-                                                                    C.VECTOR_62['robotd']:4,C.ROBOTD_SHA256:5})
+                                                                    C.VECTOR_62['robotd']:4,C.VECTOR_66['robotd']:5,
+                                                                    C.ROBOTD_SHA256:6})
         self.assertEqual(C.BundleTransaction.restore_updaters(),
-                         (C.ROBOTD_SHA256,C.VECTOR_62['robotd'],C.VECTOR_61['robotd'],C.VECTOR_60['robotd'],C.VECTOR_48['robotd']))
+                         (C.ROBOTD_SHA256,C.VECTOR_66['robotd'],C.VECTOR_62['robotd'],C.VECTOR_61['robotd'],C.VECTOR_60['robotd'],
+                          C.VECTOR_48['robotd']))
         self.assertIn('.61',C.PREDECESSOR_PROCEDURE);self.assertIn('.62',C.PREDECESSOR_PROCEDURE)
 
     def test_component_table_declares_every_field_for_the_next_step(self):
@@ -169,32 +181,36 @@ class PublishedContract(unittest.TestCase):
         self.assertEqual(C.BundleTransaction.paths(None,3),OLD61_C.BundleTransaction.paths(None))
         self.assertEqual(C.BundleTransaction.support(3),OLD61_C.BundleTransaction.support())
         self.assertEqual(C.BundleTransaction.paths(None)[:len(C.BundleTransaction.paths(None,3))],C.BundleTransaction.paths(None,3))
-        self.assertEqual(C.BundleTransaction.paths(None)[len(C.BundleTransaction.paths(None,3)):],
+        self.assertEqual(C.BundleTransaction.paths(None,5)[len(C.BundleTransaction.paths(None,3)):],
             (C.AUTOD,C.MAPD,C.TOFD,C.BTD,'/etc/systemd/system/autod.service','/etc/systemd/system/mapd.service',
              '/usr/lib/sysusers.d/autod.conf','/usr/lib/sysusers.d/mapd.conf',
              *('/etc/systemd/system/'+u+'.service.d/'+C.DROPIN for u in ('autod','mapd','tofd','btd')),
              '/etc/systemd/system/multi-user.target.d/'+C.DROPIN,
              '/opt/robot/detector/duck/current/NOTICE.txt','/opt/robot/detector/person/current/NOTICE.txt'))
-        # 第 4 种布局（测试包 rt0232.2 / .3 写的 .62 记录）逐项相同；第 5 种（本版）只在最后接两份许可说明
-        self.assertEqual(C.LAYOUT,5)
+        # 第 4 种布局（测试包 rt0232.2 / .3 写的 .62 记录）逐项相同；第 5 种（2026.12.8）只在最后接两份许可说明；
+        # 第 6 种（本版）再接情绪文件和它们的许可说明（和 2026.12.8 的逐项对照在 tests/test_controller_bundle_control68.py）
+        self.assertEqual(C.LAYOUT,6)
         self.assertEqual(C.BundleTransaction.paths(None,4),OLD62_C.BundleTransaction.paths(None))
         self.assertEqual(C.BundleTransaction.support(4),OLD62_C.BundleTransaction.support())
-        self.assertEqual(C.BundleTransaction.paths(None),(*C.BundleTransaction.paths(None,4),*C.DETECTOR_NOTICES))
-        self.assertEqual(C.BundleTransaction.support(),{**C.BundleTransaction.support(4),**C.DETECTOR_NOTICES})
+        self.assertEqual(C.BundleTransaction.paths(None,5),(*C.BundleTransaction.paths(None,4),*C.DETECTOR_NOTICES))
+        self.assertEqual(C.BundleTransaction.support(5),{**C.BundleTransaction.support(4),**C.DETECTOR_NOTICES})
+        self.assertEqual(C.BundleTransaction.paths(None),(*C.BundleTransaction.paths(None,5),
+                         *(row['path'] for row in C.EMOTION_FILES.values()),C.EMOTION_NOTICE_PATH))
+        self.assertEqual(C.BundleTransaction.support(),{**C.BundleTransaction.support(5),C.EMOTION_NOTICE_PATH:C.EMOTION_NOTICE})
         self.assertEqual(C.services_of(3),C.SERVICES);self.assertEqual(C.services_of(4),(*C.SERVICES,'autod','mapd','tofd','btd'))
-        self.assertEqual(C.services_of(5),C.services_of(4))
+        self.assertEqual(C.services_of(5),C.services_of(4));self.assertEqual(C.services_of(6),C.services_of(4))
         self.assertIn('zzzz-replica-netpad.conf',C.KNOWN_OVERRIDES['padd'])
 
     def test_frozen_identities_match_the_actual_release_artifacts(self):
         source='7eb719bde9520b80b6d58bcd35ba103717db5986'
-        # robotd control.66 和 mediad 是一对（源码提交 898e996f）；其余五件跟 control.62 同一份
-        pair='898e996f7c5c8bf768b62331be57c27c7536e127'
+        # control.68：robotd、padd、mediad 三件来自源码提交 19116235（robotd / mediad 仍是一对）；四个服务跟 control.62 同一份
+        pair='19116235bc1616808d523680321d5c01b1a7ddae'
         self.assertEqual((C.ROBOTD_SHA256,C.ROBOTD_SIZE,C.ROBOTD_SOURCE),
-            ('2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c',8935664,pair))
+            ('8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5',8935664,pair))
         self.assertEqual((C.PADD_SHA256,C.PADD_SIZE,C.PADD_SOURCE),
-            ('78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71',5037736,source))
+            ('1eebb7d3b35d2742e3329fa1eef3f06cadb296c9a40a1c9e5636e2518bc5c9b6',5204728,pair))
         self.assertEqual((C.MEDIAD_SHA256,C.MEDIAD_SIZE,C.MEDIAD_SOURCE),
-            ('6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b',12523784,pair))
+            ('439245029ce625f89902db323b251394ceac92fedca214b37b2f218ec62099b8',12523784,pair))
         self.assertEqual({c['name']:C.pin(c) for c in C.SERVICE_COMPONENTS},{
             'autod':('b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b',3811616,source),
             'mapd':('6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581',4635984,source),
@@ -210,19 +226,20 @@ class PublishedContract(unittest.TestCase):
             folder=root/'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd'
             if folder.is_dir():break
         else:self.skipTest('frozen 0232 auto release artifacts not present')
-        public=root/'artifacts/runtime-0232-public-20261207/arm64-898e996f'
-        if not public.is_dir():self.skipTest('frozen control.66 release artifacts not present')
-        robot,media=((public/name).read_bytes() for name in ('robotd','mediad'))
-        pad=(folder/'padd-feetech').read_bytes()
-        # 新目录里的另外五件就是 7eb719bd 那一份
-        for name in ('padd-feetech','autod','mapd','tofd','btd'):
-            self.assertEqual((public/name).read_bytes(),(folder/name).read_bytes(),name)
+        public=root/'artifacts/natives-0232-public-control68-20261209/arm64-19116235'
+        if not public.is_dir():self.skipTest('frozen control.68 release artifacts not present')
+        robot,pad,media=((public/name).read_bytes() for name in ('robotd','padd-feetech','mediad'))
+        # 2026.12.8 的 .66 那一套（artifacts/runtime-0232-public-20261207/arm64-898e996f）现在是可以被替换下来的旧程序
+        old66=root/'artifacts/runtime-0232-public-20261207/arm64-898e996f'
+        if old66.is_dir():
+            self.assertEqual([SHA((old66/name).read_bytes()) for name in ('robotd','padd-feetech','mediad')],
+                             [C.VECTOR_66['robotd'],C.VECTOR_66['padd'],C.VECTOR_66['mediad']])
         self.assertEqual([SHA((folder/name).read_bytes()) for name in ('robotd','mediad')],[C.VECTOR_62['robotd'],C.VECTOR_62['mediad']])
         manifest=C.bundle_manifest('2026.12.4',robot,pad,media)
         C.validate_bundle(robot,pad,manifest,'2026.12.4',media)
         legacy.N.validate_payload(robot,legacy.N.native_manifest('2026.12.4',robot),'2026.12.4')
         for name,value in manifest['components'].items():
-            self.assertEqual(value['source_revision'],pair if name in ('robotd','mediad') else source,name)
+            self.assertEqual(value['source_revision'],pair,name)
         # robotd 和 mediad 只能成对：老 mediad 配新 robotd 不行
         with self.assertRaises(ValueError):C.validate_bundle(robot,pad,manifest,'2026.12.4',(folder/'mediad').read_bytes())
         with self.assertRaises(ValueError):C.validate_bundle(robot,media,manifest,'2026.12.4',pad)
@@ -312,7 +329,8 @@ def frozen_pins():
         VECTOR_61={'robotd':SHA(C61),'padd':SHA(PAD61),'mediad':SHA(MEDIA61)},
         **{name.upper()+suffix:value for name,data in SERVICES.items()
            for suffix,value in (('_SHA256',SHA(data)),('_SIZE',len(data)),('_SOURCE','e'*40))},
-        DETECTOR_FILES={name:{**C.DETECTOR_FILES[name],'sha256':SHA(data),'size':len(data)} for name,data in MODELS.items()})
+        DETECTOR_FILES={name:{**C.DETECTOR_FILES[name],'sha256':SHA(data),'size':len(data)} for name,data in MODELS.items()},
+        EMOTION_FILES={name:{**C.EMOTION_FILES[name],'sha256':SHA(data),'size':len(data)} for name,data in EMOTION_DATA.items()})
 
 
 class BundleManifest(unittest.TestCase):
@@ -507,7 +525,7 @@ class BundleWorld(legacy.NativeWorld):
             # RuntimeDirectoryPreserve may retain new state after restoring old
             # padd, which never publishes this file. Do not let the fixture
             # accidentally make old padd implement the new protocol.
-            if binary.read_bytes() in (NEW_PAD,PAD48,PAD60,PAD61):
+            if binary.read_bytes() in (NEW_PAD,PAD48,PAD60,PAD61,PAD66):
                 runtime.write_text(json.dumps({'version':1,'pid':pid,'output_blocked':False,'device':None,'profile':None}));runtime.chmod(0o640)
 
     def show(self,unit,props):
@@ -618,6 +636,10 @@ class BundleTransaction(unittest.TestCase):
             path=self.w.path(directory+name);path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
         for name,data in SERVICES.items():
             path=self.w.path(directory+'service/'+name);path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+        # 官方情绪随软件包走（release 的 studio/deploy/emotions/），不在 native/ 里
+        for name,data in EMOTION_DATA.items():
+            path=self.w.path(self.release+'/'+C.EMOTION_RELEASE+name.split('/',1)[1]);path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(data)
 
     def update(self,action='install',module=None):
         self.op=legacy.H.Op(self.ctx,'robotd-update')
@@ -933,7 +955,7 @@ class BundleTransaction(unittest.TestCase):
         self.assertEqual(self.w.path(C.PADD).read_bytes(),NEW_PAD)
         self.assertEqual(self.w.path(C.MEDIAD).read_bytes(),NEW_MEDIA)
         self.assertEqual(self.journal()['phase'],'completed')
-        self.assertEqual(self.journal()['layout'],5)
+        self.assertEqual(self.journal()['layout'],6)
         for path,body in C.UNITS.items():self.assertEqual(self.w.path(path).read_bytes(),body)
         self.assertTrue(self.w.path(C.COMPAT).exists())
         # 跟随：模型、来源记录、摄像头服务的 ONNX Runtime 覆盖配置也一起装上
@@ -984,10 +1006,12 @@ class BundleTransaction(unittest.TestCase):
                 cmdline=self.w.path('/proc/'+str(self.w.generations[unit])+'/cmdline').read_bytes()
                 self.assertEqual(cmdline,b'\0'.join(a.encode() for a in C.service_args(component))+b'\0',unit)
 
-    def factory_vector(self,robot=None,pad=NEW_PAD,media=NEW_MEDIA,follow=True,services=None):
+    def factory_vector(self,robot=None,pad=NEW_PAD,media=NEW_MEDIA,follow=True,services=None,emotions=None):
         """没有记录、磁盘上已经是某一套。follow=False：公版 1104 卡那样，没有跟随用的模型和覆盖配置。
-        services（默认跟 follow 一样）：本版四个服务也已经装好、账户建好、在跑。"""
+        services（默认跟 follow 一样）：本版四个服务也已经装好、账户建好、在跑。
+        emotions（默认跟 services 一样）：本版的官方情绪文件和许可说明也在（2026.12.8 那样的 .66 卡上没有）。"""
         services=follow if services is None else services
+        emotions=services if emotions is None else emotions
         if robot is not None:self.w.path(C.ROBOTD).write_bytes(robot);self.w.publish_process()
         self.w.path(C.PADD).write_bytes(pad);self.w.path(C.MEDIAD).write_bytes(media)
         for path in (C.ROBOTD,C.PADD,C.MEDIAD):self.w.path(path).chmod(0o755)
@@ -998,6 +1022,8 @@ class BundleTransaction(unittest.TestCase):
                           **C.DETECTOR_NOTICES})
             for component in C.SERVICE_COMPONENTS:
                 target=self.w.path(component['path']);target.write_bytes(SERVICES[component['name']]);target.chmod(0o755)
+        if emotions:
+            extra.update({**{C.EMOTION_FILES[name]['path']:data for name,data in EMOTION_DATA.items()},C.EMOTION_NOTICE_PATH:C.EMOTION_NOTICE})
         for path,body in {**C.UNITS,C.VOICE_GUARD:C.VOICE_GUARD_PROGRAM,C.COMPAT:C.COMPAT_BYTES,**extra}.items():
             target=self.w.path(path);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);target.chmod(0o644)
         if services:
@@ -1429,7 +1455,7 @@ class BundleTransaction(unittest.TestCase):
         self.assertFalse(detail['bundle_current']);self.assertTrue(detail['running_verified']);self.assertTrue(detail['available'])
         self.assertEqual(self.update(),0)
         record=self.journal()
-        self.assertEqual((record['phase'],record['layout']),('completed',5))
+        self.assertEqual((record['phase'],record['layout']),('completed',6))
         self.assertEqual([r['sha256'] for r in record['records'][:3]],[SHA(C48),SHA(PAD48),SHA(MEDIA)])
         old_support=3+len(C.UNITS)+2
         self.assertTrue(all(r['existed'] for r in record['records'][3:old_support]),'factory support files are recorded as present')
@@ -1785,7 +1811,8 @@ class BundleTransaction(unittest.TestCase):
     def assert_original48(self,support):
         for path,data in ((C.ROBOTD,C48),(C.PADD,PAD48),(C.MEDIAD,MEDIA)):self.assertEqual(self.w.path(path).read_bytes(),data)
         self.assertEqual({p:self.w.path(p).read_bytes() for p in support},support)
-        for path in (C.ORT_DROPIN,*C.DETECTOR_SOURCES,*C.DETECTOR_NOTICES,*(row['path'] for row in C.DETECTOR_FILES.values())):
+        for path in (C.ORT_DROPIN,*C.DETECTOR_SOURCES,*C.DETECTOR_NOTICES,*(row['path'] for row in C.DETECTOR_FILES.values()),
+                     *(row['path'] for row in C.EMOTION_FILES.values()),C.EMOTION_NOTICE_PATH,C.EMOTIONS_DIR):
             self.assertFalse(self.w.path(path).exists(),path)
         self.assert_no_services()
 
@@ -1809,7 +1836,7 @@ class BundleTransaction(unittest.TestCase):
         # 再装本版：起点是原来的 .48
         self.assertEqual(self.update(),0)
         installed=self.journal()
-        self.assertEqual((installed['phase'],installed['layout']),('completed',5))
+        self.assertEqual((installed['phase'],installed['layout']),('completed',6))
         self.assertEqual([r['sha256'] for r in installed['records'][:3]],[SHA(C48),SHA(PAD48),SHA(MEDIA)])
         for name,data in MODELS.items():self.assertEqual(self.w.path(C.DETECTOR_FILES[name]['path']).read_bytes(),data)
         # 本版恢复：回到原来的 .48，不是 .60
@@ -2129,7 +2156,7 @@ class BundleTransaction(unittest.TestCase):
         # 再装本版：起点是原来的 .48，四个服务都装上
         self.assertEqual(self.update(),0)
         installed=self.journal()
-        self.assertEqual((installed['phase'],installed['layout']),('completed',5))
+        self.assertEqual((installed['phase'],installed['layout']),('completed',6))
         self.assertEqual([r['sha256'] for r in installed['records'][:3]],[SHA(C48),SHA(PAD48),SHA(MEDIA)])
         self.assert_services_installed()
         # 本版恢复：回到原来的 .48，不是 .61
@@ -2233,7 +2260,7 @@ class BundleTransaction(unittest.TestCase):
         # 再装本版：起点是原来的 .48；robotd、mediad 换成本版那一对
         self.assertEqual(self.update(),0)
         installed=self.journal()
-        self.assertEqual((installed['phase'],installed['layout']),('completed',5))
+        self.assertEqual((installed['phase'],installed['layout']),('completed',6))
         self.assertEqual([r['sha256'] for r in installed['records'][:3]],[SHA(C48),SHA(PAD48),SHA(MEDIA)])
         for path,data in ((C.ROBOTD,legacy.NEW),(C.PADD,NEW_PAD),(C.MEDIAD,NEW_MEDIA)):self.assertEqual(self.w.path(path).read_bytes(),data)
         self.assert_services_installed()
@@ -2614,13 +2641,15 @@ class BundleTransaction(unittest.TestCase):
     def marker_card(self):
         """以后的版本遇到镜像预装的那一套（这里用本版代码模拟「以后的版本」）：主程序是审核过的前驱（.48），padd 就是本版
         那份（不在可替换名单里，和 .62 / .66 那种情况一样），一份识别模型说明是旧字节；出厂标记和磁盘逐字节一致。"""
-        self.factory_vector(C48,NEW_PAD,MEDIA)
+        self.factory_vector(C48,NEW_PAD,MEDIA,emotions=False)
         # 在跑的 autod / mapd 在真卡上一定有 systemd 按 StateDirectory 建的状态目录
         for path in C.NEW_STATE_DIRS:
             state=self.w.path(path);state.mkdir(parents=True,exist_ok=True);(state/'started').write_text('boot')
         notice=next(iter(C.DETECTOR_NOTICES));old=b'older notice from the image\n'
         self.w.path(notice).write_bytes(old)
         targets=C.BundleTransaction(legacy.H,self.op,self.release,legacy.N).targets()
+        # 那一版镜像还没有情绪文件
+        targets={p:r for p,r in targets.items() if not p.startswith(C.EMOTIONS_DIR+'/')}
         targets={**targets,C.ROBOTD:{'sha256':SHA(C48),'mode':0o755},C.MEDIAD:{'sha256':SHA(MEDIA),'mode':0o755},
                  notice:{'sha256':SHA(old),'mode':0o644}}
         return notice,old,C.factory_marker('2026.12.7-rt0232.5',targets,'replica-imu-verify-control.48')

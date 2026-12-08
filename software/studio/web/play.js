@@ -180,11 +180,11 @@ export function CameraAeSettings({ api }) {
       仍是每秒 30 帧）；数字增益默认 16 倍。追激光时画面太暗可以把快门开到 1760。</p>
     ${note ? html`<div class=${'pl-note ' + note.kind} role=${note.kind === 'bad' ? 'alert' : 'status'}>${note.text}</div>` : null}
     <${Settings} section="camera_ae" sv=${sv} busy=${busy} onSave=${save} disabled=${!f.camera_ae} features=${f}
-      why=${'现在的配套驱动不支持：在「设置 → 配套驱动」装 control.66 后才能改'} />
+      why=${'现在的配套驱动不支持：在「设置 → 配套驱动」装新版（control.68）后才能改'} />
   </div>`;
 }
 
-const DRIVER_WHY = '现在的配套驱动不支持：在「设置 → 配套驱动」装新版（control.66）';
+const DRIVER_WHY = '现在的配套驱动不支持：在「设置 → 配套驱动」装新版（control.68）';
 const SETTLE_MS = 5000;     // 点了开关以后最多等这么久看到新状态
 const FAST_MS = 300;        // 等的时候多久回读一次
 
@@ -317,7 +317,7 @@ export function PlayPage({ api, link, pd }) {
       <p>官方 0.23.2 配套驱动自带的、鸭子没人叫它也会自己做的事。这一版里默认都关着，想要哪个再打开。</p>
       <${Card} id="idle" title="东张西望" what="站着不动 2 秒后，头自己左右看、歪头、脖子前后探、嘴一张一合，身体轻轻起伏「呼吸」，久了还会打哈欠。有人操控就停。"
         on=${idleOn} pending=${'idle' in pending} avail=${!!f.quiet_defaults} busy=${busy || !f.quiet_defaults}
-        why=${'现在的配套驱动（' + (view?.build || '不知道') + '）上东张西望一直开着、关不掉：在「设置 → 配套驱动」装 control.66 后默认关'}
+        why=${'现在的配套驱动（' + (view?.build || '不知道') + '）上东张西望一直开着、关不掉：在「设置 → 配套驱动」装新版（control.68）后默认关'}
         onToggle=${() => run(() => api('/api/play', { section: 'idle', values: { ...(s.idle?.written || {}), enabled: !idleOn } }, 30000),
           after('idle', idleOn ? '东张西望已关' : '东张西望已开'), { key: 'idle', on: !idleOn })}>
         <h3>设置 <${Badge} live=${live('idle')} /></h3>
