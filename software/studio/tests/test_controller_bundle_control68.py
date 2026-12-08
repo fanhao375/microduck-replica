@@ -165,7 +165,7 @@ class Control68(tcb.BundleTransaction):
             self.w.path(directory + 'manifest.json').write_text(json.dumps(legacy.N.native_manifest('2026.10.28', C66)))
             self.w.path(directory + 'controller-manifest.json').write_text(
                 json.dumps(OLD66_C.bundle_manifest('2026.10.28', C66, PAD66, MEDIA66)))
-            self.assertEqual(self.update(module=OLD66_C), 0)
+            self.assertEqual(self.update(module=OLD66_C), 0, self.ctx.stdout.lines()[-1:])
         record = self.journal()
         self.assertEqual((record['phase'], record['layout'], record['target_robotd']), ('completed', 5, SHA(C66)))
         self.assertEqual([r['sha256'] for r in record['records'][:3]], [SHA(tcb.C48), SHA(tcb.PAD48), SHA(tcb.MEDIA)])
@@ -216,7 +216,7 @@ class Control68(tcb.BundleTransaction):
         return self.user_files()
 
     def status(self):
-        self.assertEqual(self.update('status'), 0)
+        self.assertEqual(self.update('status'), 0, self.ctx.stdout.lines()[-1:])
         return self.ctx.stdout.lines()[-1]['detail']
 
     def assert_66_set_running(self):
@@ -258,7 +258,7 @@ class Control68(tcb.BundleTransaction):
         self.assertFalse(detail['bundle_current'])
         self.assertNotIn('reason', detail)
         raw = self.w.path(C.JOURNAL).read_bytes()
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         new = self.journal()
         self.assertEqual((new['phase'], new['layout'], new['target_robotd']), ('completed', 6, SHA(legacy.NEW)))
         self.assertNotEqual(new['transaction_id'], record['transaction_id'])
@@ -278,7 +278,7 @@ class Control68(tcb.BundleTransaction):
         self.assertTrue(detail['bundle_current'])
         self.assertTrue(detail['restorable'])
         # 恢复：回到 .66 那一套（不是 .48），情绪文件和目录拿走，四个服务、账户、状态目录照常
-        self.assertEqual(self.update('restore'), 0)
+        self.assertEqual(self.update('restore'), 0, self.ctx.stdout.lines()[-1:])
         self.assert_66_set_running()
         self.assert_no_emotions()
         self.assertEqual(self.w.hello_seen[-2:], [(C66, 'commissioning', 73), (C66, 'motion', 73)])
@@ -288,13 +288,13 @@ class Control68(tcb.BundleTransaction):
         self.assertEqual((detail['phase'], detail['bundle_current'], detail['restorable']), ('idle', False, False))
         self.assertTrue(detail['running_verified'])
         # 还能再装
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         self.assert_68_installed()
 
     def test_restore_refuses_when_the_owner_edits_the_config_after_install(self):
         """装好 .68 以后又改了主程序配置：恢复在动手之前就拒、什么都不停；按键设置文件改了不算。"""
         self.install66()
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         raw = self.w.path(C.JOURNAL).read_bytes()
         keys = self.w.path(PAD_KEYS)
         keys.parent.mkdir(parents=True, exist_ok=True)
@@ -311,11 +311,11 @@ class Control68(tcb.BundleTransaction):
 
     def test_pad_keys_file_alone_does_not_block_restore(self):
         self.install66()
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         keys = self.w.path(PAD_KEYS)
         keys.parent.mkdir(parents=True, exist_ok=True)
         keys.write_bytes(PAD_KEYS_BODY)
-        self.assertEqual(self.update('restore'), 0)
+        self.assertEqual(self.update('restore'), 0, self.ctx.stdout.lines()[-1:])
         self.assert_66_set_running()
         self.assertEqual(keys.read_bytes(), PAD_KEYS_BODY)
 
@@ -333,10 +333,10 @@ class Control68(tcb.BundleTransaction):
         self.assertTrue(self.status()['active'])
         with self.assertRaises(legacy.H.Stop):
             self.update()
-        self.assertEqual(self.update('recover'), 0)
+        self.assertEqual(self.update('recover'), 0, self.ctx.stdout.lines()[-1:])
         self.assert_original48(support)
         self.assert_restored_and_retired(record['transaction_id'])
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         self.assertEqual(self.journal()['records'][0]['sha256'], SHA(tcb.C48))
 
     # ---- (c) 2026.12.8 镜像出厂预装 .66 ----
@@ -354,18 +354,18 @@ class Control68(tcb.BundleTransaction):
                     self.assertTrue(detail['available'])
                     self.assertFalse(detail['bundle_current'])
                     self.assertFalse(detail['restorable'])
-                    self.assertEqual(fixture.update(), 0)
+                    self.assertEqual(fixture.update(), 0, fixture.ctx.stdout.lines()[-1:])
                     new = fixture.journal()
                     self.assertEqual((new['phase'], new['layout']), ('completed', 6))
                     self.assertEqual([r['sha256'] for r in new['records'][:3]], [SHA(C66), SHA(PAD66), SHA(MEDIA66)])
                     self.assertEqual('factory_origin' in new, marker)
                     fixture.assert_68_installed()
                     self.assertEqual(fixture.user_files(), files)
-                    self.assertEqual(fixture.update('restore'), 0)
+                    self.assertEqual(fixture.update('restore'), 0, fixture.ctx.stdout.lines()[-1:])
                     fixture.assert_66_set_running()
                     fixture.assert_no_emotions()
                     self.assertEqual(fixture.user_files(), files)
-                    self.assertEqual(fixture.update(), 0)
+                    self.assertEqual(fixture.update(), 0, fixture.ctx.stdout.lines()[-1:])
                     fixture.assert_68_installed()
             finally:
                 fixture.doCleanups()
@@ -393,13 +393,13 @@ class Control68(tcb.BundleTransaction):
         own.write_bytes(b'{"keyframes":[]}')
         for name, data in tcb.EMOTION_DATA.items():
             self.w.path(C.EMOTION_FILES[name]['path']).write_bytes(data)
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         rows = {r['path']: r for r in self.journal()['records']}
         for row in C.EMOTION_FILES.values():
             self.assertTrue(rows[row['path']]['existed'])
         self.assertFalse(rows[C.EMOTION_NOTICE_PATH]['existed'])
         self.assert_68_installed()
-        self.assertEqual(self.update('restore'), 0)
+        self.assertEqual(self.update('restore'), 0, self.ctx.stdout.lines()[-1:])
         self.assert_66_set_running()
         for name, data in tcb.EMOTION_DATA.items():
             self.assertEqual(self.w.path(C.EMOTION_FILES[name]['path']).read_bytes(), data)
@@ -446,20 +446,20 @@ class Control68(tcb.BundleTransaction):
         self.image66()
         files = self.owner_edits()
         self.w.hello_apis[legacy.NEW] = 44
-        self.assertEqual(self.update(), 5)
+        self.assertEqual(self.update(), 5, self.ctx.stdout.lines()[-1:])
         self.assertEqual(self.ctx.stdout.lines()[-1]['detail']['phase'], 'restored')
         self.assert_66_set_running()
         self.assert_no_emotions()
         self.assertEqual(self.user_files(), files)
         self.assertFalse(self.w.path(C.JOURNAL).exists())
         self.w.hello_apis[legacy.NEW] = 62
-        self.assertEqual(self.update(), 0)
+        self.assertEqual(self.update(), 0, self.ctx.stdout.lines()[-1:])
         self.assert_68_installed()
 
     def test_new_driver_without_walk_policy_rolls_back_to_66(self):
         self.install66()
         self.w.health_answer = {'healthy': False, 'reason': 'policy unavailable; holding the pose'}
-        self.assertEqual(self.update(), 5)
+        self.assertEqual(self.update(), 5, self.ctx.stdout.lines()[-1:])
         self.assertEqual(self.ctx.stdout.lines()[-1]['detail']['phase'], 'restored')
         self.assert_66_set_running()
         self.assert_no_emotions()
@@ -492,12 +492,12 @@ class PowerLossFrom66(unittest.TestCase):
                     files = fixture.owner_edits()
                     with mock.patch.object(C.BundleTransaction, 'install_bytes', die), self.assertRaises(PowerLoss):
                         fixture.update()
-                    self.assertEqual(fixture.update('recover'), 0)
+                    self.assertEqual(fixture.update('recover'), 0, fixture.ctx.stdout.lines()[-1:])
                     self.assertEqual(fixture.ctx.stdout.lines()[-1]['detail']['phase'], 'restored')
                     fixture.assert_66_set_running()
                     fixture.assert_no_emotions()
                     self.assertEqual(fixture.user_files(), files)
-                    self.assertEqual(fixture.update(), 0)
+                    self.assertEqual(fixture.update(), 0, fixture.ctx.stdout.lines()[-1:])
                     fixture.assert_68_installed()
             finally:
                 fixture.doCleanups()
