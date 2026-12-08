@@ -215,3 +215,22 @@ test('official emotions (robotd plays them) are listed after the actions, play_d
   assert.equal(em[2].ready, true);                     // 还没读到名单：照样能点，主程序回话
   assert.ok(!list.some((x) => x.skill === 'play_dead'));
 });
+
+test('the 我的动作 filter: 内置 = factory + walking, 导入 = imported + hand-added, 情绪 = emotions; empty or lone groups fall back to 全部', () => {
+  const emotions = [{ name: 'sad', label: '难过', seconds: 7.5, loaded: true }, { name: 'yes', label: '点头', seconds: 1.4, loaded: true }];
+  const manual_actions = [{ name: 'wave', skill: 'wave', state: 'loaded', buttons: [] }];
+  const list = ac.actionList({ ...pageView, emotions, manual_actions, loaded_skills: ['wave'] });
+  const g = ac.filterCounts(list, 'emotion');
+  assert.deepEqual(g.counts, { all: 11, builtin: 6, imported: 3, emotion: 2 });
+  assert.deepEqual(g.shown.map((f) => f.key), ['all', 'builtin', 'imported', 'emotion']);
+  assert.equal(g.active, 'emotion');
+  assert.deepEqual(list.filter((x) => ac.filterOf(x) === 'imported').map((x) => x.name), ['深蹲', '抖一抖', 'wave']);
+  // 导入的都删了：「导入」不显示，选着它就退回全部
+  const bare = ac.actionList({ ...pageView, actions: [], emotions });
+  const h = ac.filterCounts(bare, 'imported');
+  assert.deepEqual(h.shown.map((f) => f.key), ['all', 'builtin', 'emotion']);
+  assert.equal(h.active, 'all');
+  // 只有内置一类（旧主程序、没导入过）：不显示筛选
+  const only = ac.filterCounts(ac.actionList({ ...pageView, actions: [] }), 'builtin');
+  assert.deepEqual([only.shown, only.active], [[], 'all']);
+});

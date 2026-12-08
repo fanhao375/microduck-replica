@@ -20,10 +20,14 @@
 .ac-note.ok { color: #176B32; background: #EEFAF2; border-color: #B8DCC5; }
 .ac-note.progress { color: #005DA8; background: #EFF7FF; border-color: #B9D9FA; }
 
-.ac-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); gap: 14px; align-items: stretch; }
+/* 两栏一样高、按窗口高度定（56 = 顶栏，--bar-h = 顶栏下的提示条，112 ≈ 页头 + 底边距）：动作再多也不把舞台撑长，
+   列表在自己的框里滚。窗口很矮时最少 460，很高时最多 1000，免得舞台空出一大块。 */
+.ac-grid { --ac-h: clamp(460px, calc(100vh - 56px - var(--bar-h, 0px) - 112px), 1000px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
 
 /* 舞台 */
-.ac-stage { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: 18px; padding: 18px; color: #0E0E0C; overflow: hidden; background: #EDE9DF; }
+.ac-stage { position: relative; display: flex; flex-direction: column; height: var(--ac-h); min-height: 0; border-radius: 18px; padding: 18px;
+  color: #0E0E0C; overflow: hidden auto; background: #EDE9DF; }
 .ac-stage-top h2 { margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ac-stage-top h2 span { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #6B6555; font-weight: 400; }
 .ac-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
@@ -32,8 +36,9 @@
 .ac-tag.key { background: #0E0E0C; color: #FFF; }
 .ac-tag.bad { background: #FFE0DD; color: #B3261E; }
 .ac-stage-acts { margin-top: 12px; }
-.ac-stage-pic { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 200px; padding: 4px 0; }
-.ac-stage-img { width: min(280px, 66%); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(70,45,0,.22)); }
+/* 图跟着剩下的地方缩放：装动作的表单、刚度那一块占地方时图变小，舞台再不够才在里面滚 */
+.ac-stage-pic { flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 180px; padding: 4px 0; container-type: size; }
+.ac-stage-img { width: min(280px, 66%); width: min(340px, 66cqw, 88cqh); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(70,45,0,.22)); }
 .ac-stage-img.ac-none { display: flex; align-items: center; justify-content: center; color: #B8B1A0; filter: none; }
 .ac-stage-img.ac-none svg { width: 45%; }
 .swap0, .swap1 { animation: ac-swap .4s cubic-bezier(.2,.8,.2,1); }
@@ -64,7 +69,8 @@
 .ac-dim { color: #6B6555; }
 
 /* 我的动作 */
-.ac-list { background: #FFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* 跟舞台一样高；表头和筛选不动，下面的 .ac-scroll 自己滚 */
+.ac-list { background: #FFF; border-radius: 18px; padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; height: var(--ac-h); overflow: hidden; }
 .ac-list-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 6px; }
 .ac-list-head h2 { margin: 0; font-size: 16px; }
 .ac-list-head span { font-size: 12px; color: var(--text-2); }
@@ -72,6 +78,19 @@
 .ac-list-sub { margin-top: 10px; border-top: 1px solid #EFEFF4; padding-top: 12px; }
 .ac-list-sub h3 { margin: 0; font-size: 14px; }
 .ac-list-note { padding: 0 4px 4px; font-size: 12px; }
+/* 筛选：全部 / 内置 / 导入 / 情绪，带个数 */
+.ac-filter { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 4px 6px; }
+.ac-filter button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #E3E3E8; background: #FFF;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; transition: background-color .18s ease; }
+.ac-filter button:hover { background: #F2F2F7; }
+.ac-filter button span { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ac-filter button.on { background: #1D1D1F; border-color: #1D1D1F; color: #FFF; }
+.ac-filter button.on span { color: rgba(255,255,255,.72); }
+/* 四周让出 6 px：选中项的蓝框、键盘焦点框不被滚动框切掉 */
+.ac-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; margin: 0 -6px; padding: 6px; }
+.ac-scroll > * { flex: none; }
+/* 只看情绪时「官方情绪」那一行在最上面，不要分隔线 */
+.ac-scroll > .ac-list-sub:first-child { margin-top: 0; border-top: 0; padding-top: 2px; }
 .ac-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 5px 10px; border-radius: 14px; border: 2px solid transparent; background: transparent;
   font: inherit; color: var(--text); cursor: pointer; transition: background-color .18s ease; }
 .ac-item:hover { background: #F2F2F7; }
@@ -111,8 +130,11 @@
 .ac-page button:focus-visible, .ac-page a:focus-visible { outline: 3px solid #8EC5FF; outline-offset: 2px; }
 
 @media (max-width: 900px) {
+  /* 一栏：舞台照内容高（图固定一块地方），列表在下面、还是一个自己滚的框 */
   .ac-grid { grid-template-columns: minmax(0, 1fr); }
-  .ac-stage { min-height: 0; }
+  .ac-stage { min-height: 0; height: auto; overflow: hidden; }
+  .ac-stage-pic { flex: none; height: 250px; }
+  .ac-list { height: clamp(380px, 72vh, 640px); }
   .ac-keycaps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {

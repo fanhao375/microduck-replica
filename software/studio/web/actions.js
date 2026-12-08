@@ -45,6 +45,20 @@ export function padKeysOf(padKeys, skill) {
 }
 const seconds = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.round(v * 10) / 10} 秒` : null);
 
+// 「我的动作」上面的筛选：内置 = 出厂的 5 个 + 走路；导入 = 导入的 + 别处手动加的（跟原来表头「导入 N」的算法一样）；情绪 = 官方情绪。
+export const FILTERS = [
+  { key: 'all', label: '全部' }, { key: 'builtin', label: '内置' }, { key: 'imported', label: '导入' }, { key: 'emotion', label: '情绪' },
+];
+export const filterOf = (item) => (item.kind === 'builtin' || item.kind === 'walk' ? 'builtin' : item.kind === 'emotion' ? 'emotion' : 'imported');
+/** 每一类有几个；只有一类有东西时不显示筛选（全部 = 那一类）。选的那一类空了（比如导入的都删了）就退回全部。 */
+export function filterCounts(items, want) {
+  const counts = { all: items.length, builtin: 0, imported: 0, emotion: 0 };
+  for (const x of items) counts[filterOf(x)] += 1;
+  const shown = FILTERS.filter((f) => f.key === 'all' || counts[f.key] > 0);
+  const active = shown.length > 2 && shown.some((f) => f.key === want) ? want : 'all';
+  return { counts, shown: shown.length > 2 ? shown : [], active };
+}
+
 /** 把模型库的回读整理成「我的动作」列表：出厂的 5 个 + 走路 + 导入的 + 别处手动加的 + 主程序自带的官方情绪。 */
 export function actionList(view) {
   const binds = view?.bindings || [];
@@ -255,6 +269,9 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const [confirm, setConfirm] = useState(null);
   const [doing, setDoing] = useState(false);
   const [swap, setSwap] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const listBox = useRef(null);
+  const lastFilter = useRef('all');
   const mounted = useRef(true);
   const working = useRef(false);
   const fileInput = useRef(null);
@@ -290,6 +307,23 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const items = actionList(view).map((x) => { const k = padKeysOf(padKeys, x.skill); return k ? { ...x, keys: k, keyNames: k.map(specLabel) } : { ...x, keyNames: x.keys.map(keyLabel) }; });
   const item = items.find((x) => x.key === sel) || items[0];
   const pick = (key) => { if (key !== sel) { setSel(key); setEditing(false); setSwap((n) => n + 1); } };
+  const groups = filterCounts(items, filter);
+  const shownItems = groups.active === 'all' ? items : items.filter((x) => filterOf(x) === groups.active);
+
+  // 列表在自己的框里滚：换了筛选从头看；选中的那个在框里就滚到看得见（只滚这个框，不带着整页跳）。
+  // 选中的被筛掉了也不换选中——左边照样显示它。
+  useEffect(() => {
+    const box = listBox.current;
+    if (!box) return;
+    if (lastFilter.current !== groups.active) { lastFilter.current = groups.active; box.scrollTop = 0; }
+    const row = box.querySelector('.ac-item.sel');
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    const top = r.top - box.getBoundingClientRect().top + box.scrollTop - 4;
+    const bottom = top + r.height + 8;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+  }, [groups.active, item?.key, items.length]);
 
   const onOp = async (args, success, after) => {
     if (working.current) return false;
@@ -432,12 +466,19 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
       </section>
 
       <section class="ac-list" aria-label="我的动作">
-        <div class="ac-list-head"><h2>我的动作</h2><span>内置 ${builtinCount} · 导入 ${importCount}${emotionItems.length ? ` · 情绪 ${emotionItems.length}` : ''}</span></div>
-        ${items.filter((x) => x.kind !== 'emotion').map(listItem)}
-        <button class="ac-add" type="button" disabled=${busy || !cap.import} onClick=${() => fileInput.current?.click()}>＋ 导入动作包</button>
-        ${emotionItems.length ? html`<div class="ac-list-head ac-list-sub"><h3>官方情绪</h3><span>主程序自带</span></div>
-          ${view?.emotions_note ? html`<p class="ac-bad ac-list-note" role="status">${view.emotions_note}</p>` : null}
-          ${emotionItems.map(listItem)}` : null}
+        <div class="ac-list-head"><h2>我的动作</h2>${groups.shown.length ? null
+          : html`<span>内置 ${builtinCount} · 导入 ${importCount}${emotionItems.length ? ` · 情绪 ${emotionItems.length}` : ''}</span>`}</div>
+        ${groups.shown.length ? html`<div class="ac-filter" role="group" aria-label="筛选我的动作">
+          ${groups.shown.map((f) => html`<button type="button" class=${f.key === groups.active ? 'on' : ''} aria-pressed=${f.key === groups.active ? 'true' : 'false'}
+            aria-label=${`${f.label}，${groups.counts[f.key]} 个`} onClick=${() => setFilter(f.key)}>${f.label}<span aria-hidden="true">${groups.counts[f.key]}</span></button>`)}
+        </div>` : null}
+        <div class="ac-scroll" ref=${listBox}>
+          ${shownItems.filter((x) => x.kind !== 'emotion').map(listItem)}
+          ${groups.active === 'all' || groups.active === 'imported' ? html`<button class="ac-add" type="button" disabled=${busy || !cap.import} onClick=${() => fileInput.current?.click()}>＋ 导入动作包</button>` : null}
+          ${emotionItems.length && (groups.active === 'all' || groups.active === 'emotion') ? html`<div class="ac-list-head ac-list-sub"><h3>官方情绪</h3><span>主程序自带</span></div>
+            ${view?.emotions_note ? html`<p class="ac-bad ac-list-note" role="status">${view.emotions_note}</p>` : null}
+            ${emotionItems.map(listItem)}` : null}
+        </div>
       </section>
     </div>
 
