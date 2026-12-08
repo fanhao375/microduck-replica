@@ -115,7 +115,8 @@ await wait(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent
 report.actionsRouladeKey = await js(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent`);
 report.actionsEmotions = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item').length`);
 report.actionsEmotionsMissing = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item .ac-pill.bad').length`);
-await shot('actions-page', true);
+// 这时 A / X 已经在上面互换过（前滚翻 = A、捡东西 = X），动作页的键名照按键设置走，所以图上是互换后的样子
+await shot('actions-page-after-ax-swap', true);
 // 手机宽度
 await send('Page.navigate', { url: arg('url') + '#/pad-keys' });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
