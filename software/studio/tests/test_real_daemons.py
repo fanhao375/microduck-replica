@@ -280,11 +280,9 @@ class RealPaddKeys(unittest.TestCase):
             s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             s.settimeout(3)
             s.connect(os.path.join(ROOT, 'run/padd/mapping.sock'))
-            s.sendall(json.dumps(request).encode() + b'
-')
+            s.sendall(json.dumps(request).encode() + b'\n')
             data = b''
-            while not data.endswith(b'
-'):
+            while not data.endswith(b'\n'):
                 data += s.recv(4096)
             s.close()
             return json.loads(data)
