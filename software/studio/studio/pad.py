@@ -418,6 +418,8 @@ class PadOps(DriveMixin):
         self.battery_shutdown = None         # robotd 的 [safety] battery_empty_shutdown：手柄页低电文案照它说（任务 1 附）
         self._attach_said = None             # 旁路 attached 只在换了设备时记一行（审查 O16：滚出去 6 秒再滚回来就是一行）
         self._pad_config = robotd_toml       # padd 读 [netpad]、[pad_imu_head_control] 的文件：padd.service 的 --config（_refresh_files）
+        self._follow_cfg = None              # 那份配置里 [follow] enabled（跟随开关的真实状态；主程序 robotd 读的是同一份）
+        self._chorale_cfg = None             # 那份配置里 [chorale] accept（允许合唱；主程序只在启动时读，改了要重启鸭子）
         self._drive_init(state_dir)
         # 手柄断开 / 连不上时留现场（pad_diaglog.py）：只记录，不改手柄的任何行为
         self.padlog = PadDiagLog(log, state_dir, helper=self.helper, clock=clock,
@@ -573,6 +575,12 @@ class PadOps(DriveMixin):
             return self._bind_op(args, conn, by)
         if op in ("laser_track", "autonomous"):
             return self._mode_toggle_cmd(op, conn, by, target=args.get("on"))
+        if op == "follow":
+            return self._follow_cmd(conn, by, target=args.get("on"))
+        if op == "chorale":
+            return self._chorale_cmd(conn, by, target=args.get("on"))
+        if op == "chorale_accept":
+            return self._chorale_accept_cmd(conn, by, target=args.get("on"))
         if op == "reboot":
             return self._reboot(args, conn, by)
         if op == "drive_mode":
@@ -807,12 +815,17 @@ class PadOps(DriveMixin):
         path = cfg or self.robotd_toml
         imu_head, imu_why = None, None
         config_text = None
+        follow = chorale = None
         try:
             config_text = self.read_text(path)
             data = tomllib.loads(config_text)
             netpad, why = bool((data.get("netpad") or {}).get("enabled", False)), None
             ih = data.get("pad_imu_head_control") or {}
             imu_head = bool(ih.get("enabled", False)) if isinstance(ih, dict) else None
+            fo = data.get("follow")
+            follow = (fo.get("enabled") is True) if isinstance(fo, dict) else (False if fo is None else None)
+            ch = data.get("chorale")
+            chorale = (ch.get("accept") is True) if isinstance(ch, dict) else (False if ch is None else None)
         except FileNotFoundError:
             # 文件不在：robotd 全用默认，[netpad] 默认关（〔UDP〕robotd-params lib.rs:107-121）；
             # [pad_imu_head_control] 默认关（fork robotd-params lib.rs:140-155）
@@ -828,6 +841,8 @@ class PadOps(DriveMixin):
             self._netpad, self._netpad_why, self._limits = netpad, why, limits
             self._inputs, self._pad_config = inputs, path
             self._imu_head, self._imu_head_why = imu_head, imu_why
+            self._follow_cfg = follow
+            self._chorale_cfg = chorale
             self._motion_config_digest = _digest({"padd": texts, "path": path, "config": config_text})
 
     def _files_loop(self):

@@ -80,7 +80,8 @@ VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
          "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
-         "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components")
+         "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components", "follow-set", "chorale-set",
+         "play-set")
 
 EXIT_OK, EXIT_ARGS, EXIT_STATE, EXIT_BUSY, EXIT_FAIL, EXIT_RETAKE = 0, 2, 3, 4, 5, 6
 
@@ -485,7 +486,7 @@ class Op:
         done = {"exit": code, "result": result, **(detail or {})}
         if self.verb == "imu-recalibrate":
             done["reason"] = reason
-        elif self.verb == "robotd-update" and reason is not None:
+        elif self.verb in ("robotd-update", "follow-set", "chorale-set", "play-set") and reason is not None:
             done["reason"] = reason
         self.emit("done", level, reason or result, done)
         if record:                       # 探测用的坏动词（bus-nope）照样回 done，但不覆盖 last-result / oplog
@@ -2179,7 +2180,7 @@ def imu_profile_config(op, argv):
         if (bus.get("protocol") != "feetech" or bus.get("imu_protocol", "auto") not in ("auto", "feetech", "dxl2")
                 or bus.get("imu_profile", "legacy") not in ("legacy", "qinmo")
                 or (data.get("trunk_imu") or {}).get("source", "bus") != "bus"
-                or data.get("feetech_calibration") != CALIB):
+                or (bus.get("feetech_calibration") or data.get("feetech_calibration")) != CALIB):
             raise Stop(EXIT_STATE, "unsupported_config", "类型选择只支持 Feetech 舵机总线的 IMU；当前配置不匹配")
         result.append((path, raw, data))
     return result
@@ -3636,6 +3637,386 @@ def verb_skill_table(op, args):
                      {"converted": converted})
 
 
+# ---------------------------------------------------------------------------
+# 跟随（follow-set）：官方 0.23 的跟随没有开关指令，只认主程序配置里的 [follow] enabled（主程序每秒看一次
+# 配置文件有没有变，改了马上生效）。这里只动这一段：打开 = 在文件末尾加一小段；关掉 = 把这一段整段删掉，
+# 文件回到打开之前逐字节一样（配套驱动「恢复旧的」要求配置没被改过；老版本主程序也不认 [follow] 这一段）。
+# 用户自己写过别的 [follow] 设置（不只 enabled 一项）就不动，让他自己改。
+FOLLOW_LOCK = HELPER_DIR + "/follow.lock"
+FOLLOW_MARK = "# Microduck Studio「跟随」开关写的这一段；在 Studio 里关掉跟随会整段删掉"
+FOLLOW_HEADER_RE = re.compile(r'^\s*\[\s*"?follow"?\s*\]\s*(#.*)?$')
+
+
+def _section_re(section):
+    return re.compile(r'^\s*\[\s*"?' + section + r'"?\s*\]\s*(#.*)?$')
+
+
+def follow_rewrite(text, on):
+    """回改好的文字；本来就是要的样子回 None。[follow] 里只认「玩法」页管的那几项（起初
+    只认 enabled）；别的设置（手写的）一项都在就不动。只改 enabled，「玩法」页设的其它项留着。"""
+    return play_toggle(text, "follow", "enabled", on, FOLLOW_MARK)
+
+
+def verb_follow_set(op, args):
+    check_keys(args, ("by", "on"), "follow-set 的参数")
+    op.by = check_by(args)
+    on = args.get("on")
+    if not isinstance(on, bool):
+        raise Stop(EXIT_ARGS, "bad_args", "on 必须是 true 或 false")
+    if exists(op.ctx, SOFTWARE_MARKER):
+        raise Stop(EXIT_BUSY, "busy", "软件正在更新：等它装完再开关跟随")
+    native_update_conflict(op)
+    if on:
+        # 只有现在跑着的主程序自己报「能跟随」才写：老版本主程序读到 [follow] 这一段会拒绝整份配置、起不来
+        try:
+            bus = op.ctx.rpc("robot.busStatus", {}, 1.0)
+        except RpcError as e:
+            raise Stop(EXIT_STATE, "robotd_unavailable", f"读不到主程序状态，没改：{e}") from e
+        features = bus.get("control_features") if isinstance(bus, dict) else None
+        if not isinstance(features, dict) or features.get("follow") is not True:
+            raise Stop(EXIT_STATE, "follow_unsupported", "现在的主程序不支持跟随：先在设置里装新版配套驱动")
+    op.take_lock("跟随开关", FOLLOW_LOCK)
+    handle, deadline = None, op.ctx.now() + SKILL_TABLE_LOCK_WAIT
+    while handle is None:
+        handle = op.ctx.lock(IMU_CONFIG_DIR + "/robotd.lock")
+        if handle is None:
+            if op.ctx.now() >= deadline:
+                raise Stop(EXIT_BUSY, "busy", "主程序正在改配置，等一下再试")
+            op.ctx.sleep(0.1)
+    try:
+        try:
+            raw = imu_profile_safe_file(op, IMU_CONFIG)
+            new = follow_rewrite(raw.decode("utf-8"), on)
+        except (UnicodeError, ValueError) as e:
+            raise Stop(EXIT_STATE, "bad_config", f"读不了 {IMU_CONFIG}：{type(e).__name__}: {e}") from e
+        if new is not None:
+            st = os.lstat(op.ctx.p(IMU_CONFIG))
+            write_atomic(op.ctx, IMU_CONFIG, new.encode("utf-8"), stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+            op.emit("follow-set", "info", f"跟随{'打开' if on else '关掉'}：{IMU_CONFIG}")
+    finally:
+        op.ctx.unlock(handle)
+    return op.finish(EXIT_OK, "ok", ("跟随已打开" if on else "跟随已关掉") + ("" if new is not None else "（本来就是）"),
+                     {"enabled": on, "changed": new is not None})
+
+
+# ---------------------------------------------------------------------------
+# 允许合唱（chorale-set）：官方 0.23 的合唱要主程序配置里 [chorale] accept = true，主程序只在启动时读这一项（官方
+# robotctl configure 也是改完提示重启 robotd），所以这里只改文件，网页上说「重启鸭子后生效」，不替用户重启主程序
+# （飞特鸭子重启主程序会软下来）。和跟随一样：打开 = 文件末尾加一小段；关掉 = 整段删掉，文件逐字节回到打开之前
+# （配套驱动「恢复旧的」要求配置没被改过）。用户自己写过别的 [chorale] 设置就不动。
+CHORALE_LOCK = HELPER_DIR + "/chorale.lock"
+CHORALE_MARK = "# Microduck Studio「允许合唱」开关写的这一段；在 Studio 里关掉会整段删掉"
+
+
+def chorale_rewrite(text, on):
+    return play_toggle(text, "chorale", "accept", on, CHORALE_MARK)
+
+
+def verb_chorale_set(op, args):
+    check_keys(args, ("by", "on"), "chorale-set 的参数")
+    op.by = check_by(args)
+    on = args.get("on")
+    if not isinstance(on, bool):
+        raise Stop(EXIT_ARGS, "bad_args", "on 必须是 true 或 false")
+    if exists(op.ctx, SOFTWARE_MARKER):
+        raise Stop(EXIT_BUSY, "busy", "软件正在更新：等它装完再开关合唱")
+    native_update_conflict(op)
+    if on:
+        # 只有现在跑着的主程序是带合唱的这一版（control.62 起，报自主模式）才写：老版本配套驱动的蓝牙服务听不见新信标
+        try:
+            bus = op.ctx.rpc("robot.busStatus", {}, 1.0)
+        except RpcError as e:
+            raise Stop(EXIT_STATE, "robotd_unavailable", f"读不到主程序状态，没改：{e}") from e
+        features = bus.get("control_features") if isinstance(bus, dict) else None
+        if not isinstance(features, dict) or features.get("autonomous") is not True:
+            raise Stop(EXIT_STATE, "chorale_unsupported", "现在的配套驱动不支持合唱：先在设置里装新版配套驱动")
+    op.take_lock("合唱开关", CHORALE_LOCK)
+    handle, deadline = None, op.ctx.now() + SKILL_TABLE_LOCK_WAIT
+    while handle is None:
+        handle = op.ctx.lock(IMU_CONFIG_DIR + "/robotd.lock")
+        if handle is None:
+            if op.ctx.now() >= deadline:
+                raise Stop(EXIT_BUSY, "busy", "主程序正在改配置，等一下再试")
+            op.ctx.sleep(0.1)
+    try:
+        try:
+            raw = imu_profile_safe_file(op, IMU_CONFIG)
+            new = chorale_rewrite(raw.decode("utf-8"), on)
+        except (UnicodeError, ValueError) as e:
+            raise Stop(EXIT_STATE, "bad_config", f"读不了 {IMU_CONFIG}：{type(e).__name__}: {e}") from e
+        if new is not None:
+            st = os.lstat(op.ctx.p(IMU_CONFIG))
+            write_atomic(op.ctx, IMU_CONFIG, new.encode("utf-8"), stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+            op.emit("chorale-set", "info", f"允许合唱{'打开' if on else '关掉'}：{IMU_CONFIG}（重启鸭子后生效）")
+    finally:
+        op.ctx.unlock(handle)
+    return op.finish(EXIT_OK, "ok", ("允许合唱已打开" if on else "允许合唱已关掉") + ("，重启鸭子后生效" if new is not None else "（本来就是）"),
+                     {"accept": on, "changed": new is not None})
+
+
+# ---------------------------------------------------------------------------
+# 玩法（play-set）：「玩法」页的设置都落在主程序配置里官方 0.23.2 的几段（[follow] [laser]
+# [autonomous] [chorale] [idle]，加 [audio] 里的 greet 一项）。规矩跟跟随开关一样：
+#   - 只写跟默认不一样的项；一段全回到默认 = 整段删掉（连同标记行和前面那个空行），文件逐字节回到改之前
+#     （配套驱动「恢复旧的」要求配置没被改过）。几段叠在一起时删其中一段，不碰别的段。
+#   - 每段只认下面列出的键；文件里这一段有别的键（手写的）就整段不动，让人自己改。
+#   - [audio] 卡上本来就有（enabled / device / bank）：greet 一项插在 [audio] 标题下一行，上面一行是标记；
+#     删的时候只删这两行。没有标记的 greet（手写的）不动。
+#   - 打开 / 改成非默认要现在跑着的主程序报了对应能力（control_features）；回到默认（删）不挡。
+#   - 默认值 = 官方 0.23.2 的默认，例外是 [idle] enabled：control.66 在飞特上不写就是关（官方是开）。
+PLAY_LOCK = HELPER_DIR + "/play.lock"
+PLAY_MARK = "# Microduck Studio「玩法」页写的这一段；在 Studio 里恢复默认会整段删掉"
+PLAY_LINE_MARK = "# Microduck Studio「玩法」页写的下一行；在 Studio 里恢复默认会删掉"
+OWN_MARKS = (PLAY_MARK, FOLLOW_MARK, CHORALE_MARK)
+# 键：(类型, 默认, 下限 / 可选值, 上限)。范围是「安全范围」，比主程序自己认的窄。
+PLAY_SECTIONS = {
+    "follow": {"feature": "follow", "keys": {
+        "enabled": ("bool", False), "target": ("enum", "any", ("any", "duck", "person")),
+        "walk": ("bool", True), "duck_stop_m": ("float", 0.20, 0.15, 0.60),
+        "person_stop_m": ("float", 0.30, 0.20, 1.00), "vx_max": ("float", 0.2, 0.05, 0.3)}},
+    # stop_m 默认 0.12（control.66 起飞特上不写就是 0.12）；color 只有报了 laser_color 的主程序认
+    "laser": {"feature": "laser_track", "key_features": {"color": "laser_color"}, "keys": {
+        "walk": ("bool", True), "stop_m": ("float", 0.12, 0.10, 0.60), "vx_max": ("float", 0.25, 0.05, 0.3),
+        "color": ("enum", "red", ("red", "green", "any"))}},
+    "autonomous": {"feature": "autonomous", "keys": {"pad_idle_s": ("float", 30.0, 5.0, 300.0)}},
+    "chorale": {"feature": "autonomous", "keys": {"accept": ("bool", False)}},
+    "idle": {"feature": "quiet_defaults", "keys": {"enabled": ("bool", False), "after_s": ("float", 2.0, 1.0, 30.0)}},
+    "audio": {"feature": None, "inline": True, "keys": {"greet": ("bool", True)}},
+    # 摄像头自动曝光的上限（mediad 每秒重读）。快门 1700 行是 control.66 起 IMX219 的默认
+    "camera_ae": {"feature": "camera_ae", "keys": {
+        "max_exposure_lines": ("int", 1700, 600, 1760), "max_digital_gain": ("float", 16.0, 1.0, 64.0)}},
+}
+
+
+def _play_same(kind, a, b):
+    if kind == "float":
+        return abs(float(a) - float(b)) < 1e-9
+    return a == b and type(a) is type(b)
+
+
+def _play_ok(spec, v):
+    kind = spec[0]
+    if kind == "bool":
+        return isinstance(v, bool)
+    if kind == "enum":
+        return isinstance(v, str) and v in spec[2]
+    if kind == "int":
+        return type(v) is int and spec[2] <= v <= spec[3]
+    return (not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(float(v))
+            and spec[2] - 1e-9 <= float(v) <= spec[3] + 1e-9)
+
+
+def play_values(section, values):
+    """页面给的这一段的完整设置 → 校验过、只剩跟默认不一样的项（按上面列的顺序）。缺的项 = 默认。"""
+    keys = PLAY_SECTIONS[section]["keys"]
+    if not isinstance(values, dict):
+        raise Stop(EXIT_ARGS, "bad_args", "values 要是一个对象")
+    extra = set(values) - set(keys)
+    if extra:
+        raise Stop(EXIT_ARGS, "bad_args", f"[{section}] 不认这些设置：{sorted(extra)}")
+    out = {}
+    for key, spec in keys.items():
+        if key not in values:
+            continue
+        v = values[key]
+        if not _play_ok(spec, v):
+            raise Stop(EXIT_ARGS, "bad_args", f"[{section}] {key} 的值不对（{v!r}）")
+        if spec[0] == "float":
+            v = round(float(v), 3)
+        if not _play_same(spec[0], v, spec[1]):
+            out[key] = v
+    return out
+
+
+def _play_text(kind, v):
+    if kind == "bool":
+        return "true" if v else "false"
+    if kind == "enum":
+        return json.dumps(v)
+    if kind == "int":
+        return str(int(v))
+    return repr(round(float(v), 3))
+
+
+def _play_lines(section, values, nl="\n"):
+    keys = PLAY_SECTIONS[section]["keys"]
+    return [f"{k} = {_play_text(keys[k][0], values[k])}{nl}" for k in keys if k in values]
+
+
+def _play_header_index(lines, section):
+    header = _section_re(section)
+    found = [i for i, line in enumerate(lines) if header.match(line.rstrip("\r\n"))]
+    if len(found) != 1:
+        raise Stop(EXIT_STATE, "unsupported_config", f"配置里 [{section}] 的写法认不出来，没改")
+    return found[0]
+
+
+def _play_section_drop(text, section):
+    """删掉 [section] 这一段：前面是自己的标记行就连标记和它前面的一个空行一起删；后面紧跟着的空行 / 下一段的
+    标记不删（那是下一段的）。"""
+    lines = text.splitlines(keepends=True)
+    h = _play_header_index(lines, section)
+    start = h
+    if start > 0 and lines[start - 1].rstrip("\r\n") in OWN_MARKS:
+        start -= 1
+        if start > 0 and not lines[start - 1].strip():
+            start -= 1
+    end = next((j for j in range(h + 1, len(lines)) if ANY_TABLE_HEADER_RE.match(lines[j])), len(lines))
+    if end < len(lines):
+        while end - 1 > h and (not lines[end - 1].strip() or lines[end - 1].rstrip("\r\n") in OWN_MARKS):
+            end -= 1
+    return "".join(lines[:start] + lines[end:])
+
+
+def _play_own_block(text, section):
+    """[section] 是不是「玩法」页 / 跟随 / 合唱开关自己加的那种整段（标题上一行是标记）。"""
+    lines = text.splitlines(keepends=True)
+    header = _section_re(section)
+    for i, line in enumerate(lines):
+        if header.match(line.rstrip("\r\n")):
+            return i > 0 and lines[i - 1].rstrip("\r\n") in OWN_MARKS
+    return False
+
+
+def play_current(text, section):
+    """文件里这一段现在的设置（只含写了的项）。有别的键、或值的类型不对 = 手写的，抛 *_customized。"""
+    data = tomllib.loads(text)
+    keys = PLAY_SECTIONS[section]["keys"]
+    table = data.get(section)
+    if table is None:
+        return {}
+    if not isinstance(table, dict):
+        raise Stop(EXIT_STATE, section + "_customized", f"主程序配置里的 [{section}] 写法认不出来，没改")
+    inline = PLAY_SECTIONS[section].get("inline") and not _play_own_block(text, section)
+    if inline:
+        cur = {k: table[k] for k in keys if k in table}
+    else:
+        extra = set(table) - set(keys)
+        if extra:
+            raise Stop(EXIT_STATE, section + "_customized",
+                       f"主程序配置里的 [{section}] 有「玩法」页不管的设置（{', '.join(sorted(extra))}），没改；请手动改")
+        cur = dict(table)
+    for k, v in cur.items():
+        if not _play_ok(keys[k], v):
+            raise Stop(EXIT_STATE, section + "_customized", f"主程序配置里 [{section}] {k} 的值认不出来（{v!r}），没改")
+    return cur
+
+
+def play_rewrite(text, section, wanted, mark=PLAY_MARK):
+    """把 [section] 改成只写 wanted（已经去掉默认项）。回改好的文字；本来就是这样回 None。"""
+    spec = PLAY_SECTIONS[section]
+    data = tomllib.loads(text)
+    cur = play_current(text, section)
+    if set(cur) == set(wanted) and all(_play_same(spec["keys"][k][0], cur[k], wanted[k]) for k in cur):
+        return None
+    table = data.get(section)
+    if spec.get("inline") and table is not None and not _play_own_block(text, section):
+        new = _play_inline(text, section, wanted)
+        expect = dict(data)
+        expect[section] = {k: v for k, v in table.items() if k not in spec["keys"]}
+        expect[section].update(wanted)
+    else:
+        new = text if table is None else _play_section_drop(text, section)
+        if wanted:
+            base = new if (not new or new.endswith("\n")) else new + "\n"
+            new = base + "\n" + mark + "\n[" + section + "]\n" + "".join(_play_lines(section, wanted))
+        expect = {k: v for k, v in data.items() if k != section}
+        if wanted:
+            expect[section] = dict(wanted)
+    if tomllib.loads(new) != expect:
+        raise Stop(EXIT_STATE, "unsupported_config", "改写后读回来对不上，没改")
+    return new
+
+
+def _play_inline(text, section, wanted):
+    """[audio] 这种卡上本来就有的段：玩法的项一项一行，插在标题下面，上面一行是标记。手写的同名项不动。"""
+    keys = PLAY_SECTIONS[section]["keys"]
+    lines = text.splitlines(keepends=True)
+    h = _play_header_index(lines, section)
+    end = next((j for j in range(h + 1, len(lines)) if ANY_TABLE_HEADER_RE.match(lines[j])), len(lines))
+    drop = set()
+    for key in keys:
+        pattern = re.compile(r'^\s*"?' + key + r'"?\s*=')
+        rows = [j for j in range(h + 1, end) if pattern.match(lines[j])]
+        if not rows:
+            continue
+        j = rows[0]
+        if len(rows) > 1 or lines[j - 1].rstrip("\r\n") != PLAY_LINE_MARK:
+            raise Stop(EXIT_STATE, section + "_customized",
+                       f"主程序配置里的 [{section}] {key} 是手写的，没改；请手动改")
+        drop.update((j - 1, j))
+    nl = "\r\n" if lines[h].endswith("\r\n") else "\n"
+    add = []
+    for row in _play_lines(section, wanted, nl):
+        add += [PLAY_LINE_MARK + nl, row]
+    head = lines[:h + 1]
+    if not head[-1].endswith("\n"):
+        head[-1] += nl
+    rest = [line for j, line in enumerate(lines[h + 1:], start=h + 1) if j not in drop]
+    return "".join(head + add + rest)
+
+
+def play_toggle(text, section, key, on, mark):
+    """跟随 / 允许合唱的老开关：只改一项，同一段里「玩法」页设的别的项留着。"""
+    cur = play_current(text, section)
+    cur[key] = bool(on)
+    return play_rewrite(text, section, play_values(section, cur), mark)
+
+
+def play_effective(section, wanted):
+    keys = PLAY_SECTIONS[section]["keys"]
+    return {k: wanted.get(k, spec[1]) for k, spec in keys.items()}
+
+
+def verb_play_set(op, args):
+    check_keys(args, ("by", "section", "values"), "play-set 的参数")
+    op.by = check_by(args)
+    section = args.get("section")
+    if section not in PLAY_SECTIONS:
+        raise Stop(EXIT_ARGS, "bad_args", f"section 只能是 {sorted(PLAY_SECTIONS)}")
+    wanted = play_values(section, args.get("values"))
+    if exists(op.ctx, SOFTWARE_MARKER):
+        raise Stop(EXIT_BUSY, "busy", "软件正在更新：等它装完再改")
+    native_update_conflict(op)
+    feature = PLAY_SECTIONS[section]["feature"]
+    if wanted and feature:
+        # 只有现在跑着的主程序自己报了这项能力才写非默认值（老主程序读到不认识的段会拒绝整份配置、起不来；
+        # [idle] 在 control.62 及以前不写就是开，写了也说不清）
+        try:
+            bus = op.ctx.rpc("robot.busStatus", {}, 1.0)
+        except RpcError as e:
+            raise Stop(EXIT_STATE, "robotd_unavailable", f"读不到主程序状态，没改：{e}") from e
+        features = bus.get("control_features") if isinstance(bus, dict) else None
+        if not isinstance(features, dict) or features.get(feature) is not True:
+            raise Stop(EXIT_STATE, "play_unsupported", "现在的配套驱动不支持这一项：先在设置里装新版配套驱动")
+        # 一段里单独要更新能力的项（[laser] color 要 laser_color）
+        for key, need in (PLAY_SECTIONS[section].get("key_features") or {}).items():
+            if key in wanted and features.get(need) is not True:
+                raise Stop(EXIT_STATE, "play_unsupported", f"现在的配套驱动不认 [{section}] {key}：先在设置里装新版配套驱动")
+    op.take_lock("玩法设置", PLAY_LOCK)
+    handle, deadline = None, op.ctx.now() + SKILL_TABLE_LOCK_WAIT
+    while handle is None:
+        handle = op.ctx.lock(IMU_CONFIG_DIR + "/robotd.lock")
+        if handle is None:
+            if op.ctx.now() >= deadline:
+                raise Stop(EXIT_BUSY, "busy", "主程序正在改配置，等一下再试")
+            op.ctx.sleep(0.1)
+    try:
+        try:
+            raw = imu_profile_safe_file(op, IMU_CONFIG)
+            new = play_rewrite(raw.decode("utf-8"), section, wanted)
+        except (UnicodeError, ValueError) as e:
+            raise Stop(EXIT_STATE, "bad_config", f"读不了 {IMU_CONFIG}：{type(e).__name__}: {e}") from e
+        if new is not None:
+            st = os.lstat(op.ctx.p(IMU_CONFIG))
+            write_atomic(op.ctx, IMU_CONFIG, new.encode("utf-8"), stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+            op.emit("play-set", "info", f"玩法 [{section}]：{json.dumps(wanted, ensure_ascii=False) if wanted else '恢复默认'}")
+    finally:
+        op.ctx.unlock(handle)
+    return op.finish(EXIT_OK, "ok", ("已保存" if wanted else "已恢复默认") + ("" if new is not None else "（本来就是）"),
+                     {"section": section, "values": play_effective(section, wanted), "changed": new is not None})
+
+
 def verb_ssh_password(op, args):
     check_keys(args, ("by", "on", "password"), "ssh-password 的参数")
     op.by = check_by(args)
@@ -3897,6 +4278,12 @@ def run(argv, ctx):
             return verb_sensors_power(op, args)
         if verb == "pad-diag":
             return verb_pad_diag(op, args)
+        if verb == "follow-set":
+            return verb_follow_set(op, args)
+        if verb == "chorale-set":
+            return verb_chorale_set(op, args)
+        if verb == "play-set":
+            return verb_play_set(op, args)
         return verb_abort(op, args)
     except Stop as s:
         # bad_verb 是 Studio 探测小助手可用性用的：不能把上一次真正的结果覆盖成 bad_verb

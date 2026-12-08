@@ -10,6 +10,7 @@ import { Duck3D } from './duck3d.js';
 import { ServoPage, HandBackButton } from './servo.js';
 import { RuntimeDiagnostics } from './runtime-diagnostics.js';
 import { ImuPage } from './imu.js';
+import { CheckPage } from './check.js';
 import { PadPage, padActivity, padGo } from './pad.js';
 import { BatteryCell } from './battery.js';
 import { BatterySettings } from './settings-battery.js';
@@ -22,6 +23,7 @@ import { WifiCard, WifiSettings, DuckAddresses } from './wifi.js';
 import { TwoStep } from './confirm.js';
 import { ModelsPage } from './models.js';
 import { ActionsPage } from './actions.js';
+import { PlayPage } from './play.js';
 import { CameraPage, TofPage, SensorBandCells } from './sensors.js';
 import { imuDiagnosticCopy, startupStageCopy } from './startup-status.js';
 
@@ -241,7 +243,7 @@ function EStop({ st, live, open }) {
 
 // 自主：按钮上的字只跟最后一帧的 st.autonomous，不跟这一下点击。飞行中加「…」。
 // 灯：关灰、开绿、没帧或连接断了红闪。文案跟页面其它地方一样用简体。
-const AUTO_TIP = '自主模式：无人操控时鸭子自己活动；手柄一碰立即接管';
+const AUTO_TIP = '自主模式：先按 Start 让鸭子站好再打开；无人操控时鸭子自己活动，手柄一碰立即接管，松手默认 30 秒后交回';
 function driverLine(st) {
   const d = st?.driver;
   if (d == null) return '当前操控: 未知';
@@ -834,6 +836,7 @@ function Settings({ st, tune }) {
     <${UpdateSettings} api=${api} csrf=${csrf} />
     <${AiSettings} api=${api} />
     <a class="board microphone-settings-link" href="#/microphone">麦克风：输入选择、语音蓝牙与复读自测 →</a>
+    <a class="board microphone-settings-link" href="#/play">玩法：追激光、跟随、自主、合唱和小习惯的开关与设置 →</a>
     <div class="board" style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
       <span style="font-size:15px;font-weight:600;flex:1">日志和诊断</span>
       <a class="settings-logs" href="#/logs" style="font-size:15px">日志</a>
@@ -888,7 +891,9 @@ function Nav({ route, padInView, onSame }) {
     ${a('#/tof', '/tof', 'ToF')}
     ${a('#/servos', '/servos', '舵机')}
     ${a('#/imu', '/imu', 'IMU')}
+    ${a('#/check', '/check', '体检')}
     ${a('#/actions', '/actions', '动作')}
+    ${a('#/play', '/play', '玩法')}
     ${a('#/logs', '/logs', '日志')}
     <span class="spacer"></span>
     ${a('#/settings', '/settings', '设置')}
@@ -1036,6 +1041,8 @@ function Main({ duck }) {
   else if (route === '/imu') page = html`<${ImuPage} st=${st}
     imu=${imu && st?.imu?.diagnostic ? { ...imu, diagnostic: st.imu.diagnostic } : imu}
     link=${link} live=${live} age=${age} diagnosticElapsed=${now - (st?.imu?.diagnostic ? stAt : imuAt)} pd=${pd} />`;
+  else if (route === '/check') page = html`<${CheckPage} st=${st} link=${link} live=${live} />`;
+  else if (route === '/play') page = html`<${PlayPage} api=${api} link=${link} pd=${pd} />`;
   else page = html`<${Later} what="这一页" />`;
 
   document.title = `${duck?.label || '鸭子'} · Microduck Studio`;

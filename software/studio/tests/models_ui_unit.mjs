@@ -182,3 +182,17 @@ test('key caps show action names and binding asks before replacing', () => {
   assert.equal(ac.keyChoice(pageView, list.find((x) => x.name === '抖一抖'), 'a').valid, false);
   assert.equal(ac.keyChoice(pageView, list.find((x) => x.kind === 'walk'), 'a').valid, false);
 });
+
+test('handstand / hops are only playable on a driver that can run them', () => {
+  const su = (available) => ({ key: 'hop_stable', title: '跳跃', kind: 'hop', how: '按 Start 站好', available,
+    reason: available ? null : '这个主程序要求每个动作模型旁边都有部署合同', spec: { duration: 1.0, unwind_s: 0.3 } });
+  const v = (available) => ({ slots: [], bindings: [], loaded_skills: ['hop_stable'],
+    actions: [{ id: 'h1', name: '跳跃', skill: 'hop_stable', state: 'loaded', buttons: [], params: { duration: 1.0 }, pack: su(available) }] });
+  const on = ac.actionList(v(true)).find((x) => x.key === 'a:h1');
+  assert.equal(on.ready, true);
+  assert.equal(on.pack.key, 'hop_stable');
+  const off = ac.actionList(v(false)).find((x) => x.key === 'a:h1');
+  assert.equal(off.ready, false);
+  assert.match(off.error, /部署合同/);
+  assert.equal(ac.keyChoice(v(false), off, 'rb').valid, false);
+});

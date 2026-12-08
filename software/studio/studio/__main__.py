@@ -195,6 +195,19 @@ def main(argv=None):
         tune = Tune(rd, log, state_dir, root=a.dev_duck_root or "/", duck=duck)
         from .models import BUNDLED_DIR, Models
         models = Models(rd, log, state_dir, tune=tune, root=a.dev_duck_root or "/", bundled=BUNDLED_DIR)
+    # 倒立 / 跳跃（more_motions.py）。台架模式不连主程序，就不开
+    motions = None
+    if not a.bench:
+        from . import pad_combo, more_motions
+        motions = more_motions.MoreMotions(rd, log, models=models, state_dir=state_dir, root=a.dev_duck_root or "/")
+        pad_combo.SKILL_CN.update(more_motions.SKILL_CN)
+        if pad is not None:
+            pad.skill_gate = motions.skill_gate
+    # 「玩法」页（追激光 / 跟随 / 自主 / 合唱的设置，加小习惯开关）。台架模式不连主程序，就不开
+    play = None
+    if not a.bench:
+        from .play import Play
+        play = Play(rd, log, root=a.dev_duck_root or "/")
     from .sensors import Sensors
     sensors = Sensors(log=log, root=a.dev_duck_root or "/", tof_addr=a.tof,
                       camera_signaling_port=a.camera_signaling_port, camera_addr=a.camera_socket)
@@ -202,9 +215,15 @@ def main(argv=None):
     # 开机自动用上摄像头和 ToF：接了才切。台架模式（电脑上调舵机）没有这回事
     sensor_auto = None if a.bench else SensorAuto(log, state_dir, root=a.dev_duck_root or "/",
                                                   tof_probe=sensors.tof if a.tof != "none" else None)
+    # 走路体检：按动作录一段主程序的实时状态、出数。台架模式不连主程序，就不开
+    walkcheck = None
+    if not a.bench:
+        from .walkcheck import WalkCheck
+        walkcheck = WalkCheck(rd, log, state_dir, imu=imu, pad=pad)
     app = build_app(auth=auth, robotd=rd, log=log, web_dir=a.web_dir, duck=duck, names=names, state_dir=state_dir,
                     dev_autologin=a.dev_autologin, servo=servo, imu=imu, pad=pad, onboard=onboard, battery=battery,
-                    tune=tune, net=net, commit=commit, models=models, sensors=sensors, sensor_auto=sensor_auto, ca_cert=ca_cert)
+                    tune=tune, net=net, commit=commit, models=models, sensors=sensors, sensor_auto=sensor_auto, ca_cert=ca_cert,
+                    walkcheck=walkcheck, more_motions=motions, play=play)
     any_host = host in ("0.0.0.0", "")
     log.info(f"网页地址：{scheme}://{'<鸭子 IP>' if any_host else host}:{port}/", cat="系统", dedup=False)
     if tls:

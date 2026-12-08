@@ -376,6 +376,24 @@ def skill_table(by, timeout=30):
     return _call("skill-table", {"by": by}, timeout)
 
 
+def follow_set(by, on, timeout=20):
+    """打开 / 关掉跟随（follow-set）：改主程序配置里的 [follow] enabled，主程序 1 秒内自己读到。回 (ok, result, detail)。
+    打开要现在跑着的主程序报能跟随；关掉是把那一段整段删掉，配置回到打开之前的样子。"""
+    return _call("follow-set", {"by": by, "on": bool(on)}, timeout)
+
+
+def chorale_set(by, on, timeout=20):
+    """打开 / 关掉「允许合唱」（chorale-set）：改主程序配置里的 [chorale] accept。主程序只在启动时读这一项，
+    改完要重启鸭子才生效；关掉是把那一段整段删掉，配置回到打开之前的样子。回 (ok, result, detail)。"""
+    return _call("chorale-set", {"by": by, "on": bool(on)}, timeout)
+
+
+def play_set(by, section, values, timeout=20):
+    """「玩法」页：把主程序配置里 [section] 改成 values（完整的一段设置，跟默认一样的项不写；全是默认 = 整段删掉，
+    文件逐字节回到改之前）。section 是 follow / laser / autonomous / chorale / idle / audio（只管 greet）。回 (ok, result, detail)。"""
+    return _call("play-set", {"by": by, "section": section, "values": values}, timeout)
+
+
 def last_result():
     """读小助手最后一次写下的完整结果（Studio 重启 / 调用超时以后用）。读不到回 None。"""
     try:

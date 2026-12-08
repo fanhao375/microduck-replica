@@ -87,6 +87,7 @@ Microduck 是 Pollen Robotics 的商业产品，硬件**部分开源**：
 | `tools/rufus/` | Rufus 4.15 Windows x64 便携版与同版本源码 | [pbatard/rufus v4.15](https://github.com/pbatard/rufus/releases/tag/v4.15)，2026-10-25 原样下载 | **GPL-3.0-or-later**；许可、源码归档、校验值及来源记录在该目录 |
 | `software/studio/web/vendor/` | Studio 前端库：Preact、htm 3.1.1、three.js 0.160.0 | 各自官方发布 | Preact、three.js **MIT**，htm **Apache-2.0**（许可证在 `web/vendor/licenses/`） |
 | `software/studio/deps/` | Studio 的 Python 依赖（anyio、click、h11、idna、pyserial、sniffio、starlette、typing_extensions、uvicorn、wsproto） | pypi.org 原版 wheel，版本和校验值见 `deps/VERSIONS.txt` | MIT / BSD-3-Clause / PSF-2.0 等，各包许可证在各自的 `*.dist-info` 里 |
+| 升级包里的「跟随」识别模型（随配套驱动装到 `/opt/robot/detector/{duck,person}/current/`） | duck v3、person v1 两个检测模型（.rknn / .onnx） | Hugging Face `pollen-robotics/microduck-duck-detector`、`pollen-robotics/microduck-person-detector`，按提交固定，来源和 sha256 见 `software/studio/deploy/detector-models-NOTICE.txt` | **AGPL-3.0**（person 是 Ultralytics YOLO11 权重；duck 仓库声明 Apache-2.0，但由 Ultralytics YOLO11n 派生，按 AGPL-3.0 对待）；卡上同目录有 `NOTICE.txt` |
 
 > 文档中引用的上游源码片段（注释、常量、寄存器定义）来自 `pollen-robotics/microduck`，
 > 遵循其 **Apache-2.0** 许可证，引用处均已标注文件路径。

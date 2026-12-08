@@ -202,7 +202,8 @@ class StartupObservationsTest(unittest.TestCase):
         self.assertEqual(API_VERSION, 42)
         for build in ("0791fcd-feetech-qinmo-control.45", "0791fcd-feetech-qinmo-control.46",
                       "0791fcd-feetech-qinmo-control.47", "replica-imu-verify-control.48",
-                      "replica-0211-feetech-control.60"):
+                      "replica-0211-feetech-control.60", "replica-0232-feetech-control.61",
+                      "replica-0232-feetech-control.62", "replica-0232-feetech-control.66"):
             self.assertIn(build, KNOWN_BUILDS)
 
 

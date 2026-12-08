@@ -581,6 +581,22 @@ class QinmoProfileTest(ImuRedoTest):
         import tomllib
         self.assertEqual(tomllib.loads(self.w.path(CONFIG).read_text())["policy"], tomllib.loads(raw.decode())["policy"])
 
+    def test_real_card_layout_with_calibration_inside_bus_is_supported(self):
+        # 1104 卡上真实的写法：标定文件路径在 ["bus"] 里，不在最外层
+        raw = ('["bus"]\n"imu_protocol" = "auto"\n"port" = "/dev/ttyS2"\n"protocol" = "feetech"\n'
+               '"feetech_calibration" = "' + H.CALIB + '"\n\n["control"]\n"hz" = 50\n').encode()
+        self.w.path(CONFIG).write_bytes(raw)
+        self.w.path(SAVED).write_bytes(raw)
+        code, detail = self.select()
+        self.assertEqual(code, H.EXIT_OK, detail)
+
+    def test_wrong_calibration_path_inside_bus_is_still_refused(self):
+        raw = b'["bus"]\n"protocol" = "feetech"\n"feetech_calibration" = "/tmp/other.toml"\n'
+        self.w.path(CONFIG).write_bytes(raw)
+        self.w.path(SAVED).write_bytes(raw)
+        self.assertEqual(self.select()[0], H.EXIT_STATE)
+        self.assertEqual(self.w.path(CONFIG).read_bytes(), raw)
+
     def test_lock_active_control_and_readonly_refused_before_mutation(self):
         self.w.locks.add(H.SERVICE_LOCK)
         self.assertEqual(self.select()[0], H.EXIT_BUSY)

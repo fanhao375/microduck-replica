@@ -1,0 +1,53 @@
+/* 「玩法」页（web/play.js）。只用页面已有的颜色变量，亮 / 暗跟着主题走。 */
+.pl-page { display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
+.pl-head h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+.pl-head p { margin: 0 0 4px; color: var(--text-2); font-size: 14px; line-height: 1.6; }
+.pl-dim { color: var(--text-2); font-size: 13px; line-height: 1.5; margin: 4px 0; }
+.pl-bad { color: var(--danger); font-size: 13px; line-height: 1.5; margin: 4px 0; }
+.pl-note { border-radius: 12px; padding: 10px 14px; font-size: 14px; background: var(--board); border: 1px solid var(--board-edge); }
+.pl-note.ok { color: var(--ok); }
+.pl-note.bad { color: var(--danger); }
+.pl-note.warn { color: var(--warn); }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .pl-grid { grid-template-columns: 1fr; } }
+.pl-card { background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--radius-board); padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 10px; }
+.pl-card-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.pl-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.pl-card h3 { margin: 6px 0 0; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.pl-card-head p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.6; }
+.pl-state { font-size: 12px; font-weight: 500; color: var(--text-2); background: var(--line); border-radius: 999px; padding: 2px 8px; }
+.pl-state.on { color: #FFF; background: var(--ok); }
+.pl-badge { font-size: 11px; font-weight: 500; color: var(--ok); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; }
+.pl-badge.warn { color: var(--warn); }
+.pl-switch { flex: none; width: 52px; height: 32px; border-radius: 16px; border: none; background: #D1D1D6; position: relative; cursor: pointer; padding: 0; }
+.pl-switch span { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #FFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .15s; }
+.pl-switch.on { background: var(--ok); }
+.pl-switch.on span { left: 23px; }
+.pl-switch:disabled { opacity: .45; cursor: not-allowed; }
+.pl-switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pl-fields { display: flex; flex-direction: column; gap: 10px; }
+.pl-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.pl-field > span { font-weight: 500; }
+.pl-field input { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid #E3E3E8; border-radius: 8px; max-width: 160px;
+  background: var(--board); color: var(--text); }
+.pl-field em { font-style: normal; color: var(--text-2); font-size: 12px; }
+.pl-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pl-seg button { font: inherit; font-size: 13px; border: 1px solid #E3E3E8; background: var(--board); color: var(--text); border-radius: 8px;
+  padding: 5px 12px; cursor: pointer; }
+.pl-seg button.on { background: var(--blue); border-color: var(--blue); color: #FFF; }
+.pl-seg button:disabled { opacity: .5; cursor: not-allowed; }
+.pl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-btn { border: 1px solid #E3E3E8; background: var(--board); color: var(--text); padding: 0 14px; min-height: 34px; border-radius: 10px;
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.pl-btn.blue { background: var(--blue); border-color: var(--blue); color: #FFF; }
+.pl-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pl-sub { display: flex; gap: 16px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
+.pl-sub p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.pl-habits { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.pl-habits > h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.pl-habits > p { margin: 0; color: var(--text-2); font-size: 14px; }
+.pl-facts { margin: 0; padding: 14px 20px 14px 36px; background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--radius-board);
+  font-size: 13px; line-height: 1.7; color: var(--text-2); }
+.pl-facts strong { color: var(--text); font-weight: 500; }

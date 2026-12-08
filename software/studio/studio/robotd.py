@@ -27,7 +27,8 @@ API_VERSION = 42                     # duck-ipc-proto；不一致只记日志，
 KNOWN_BUILDS = ("1fa8438-feetech-ft6-control.43", "4734cbb-feetech-imu-auto-control.44",
                 "0791fcd-feetech-qinmo-control.45", "0791fcd-feetech-qinmo-control.46",
                 "0791fcd-feetech-qinmo-control.47", "replica-imu-verify-control.48",
-                "replica-0211-feetech-control.60")
+                "replica-0211-feetech-control.60", "replica-0232-feetech-control.61",
+                "replica-0232-feetech-control.62", "replica-0232-feetech-control.66")
 BACKOFF = (0.5, 1.0, 2.0, 5.0)
 STREAM_HZ = 10
 STREAM_LINGER_S = 10.0
@@ -72,6 +73,7 @@ class Robotd:
         self.viewers = 0             # 可见的页面数
         self.telemetry_viewers = 0
         self.force_subscribe = False
+        self.motion_guard = False      # 倒立 / 跳（more_motions.py）装在鸭子上：一直订阅，看着它摔没摔
         self.background_music = False  # 内部动作消费者；不伪装成可见页面
         self.stream_open = False
         self._last_viewer_at = 0.0
@@ -552,9 +554,16 @@ class Robotd:
         if self.paused:
             return False
         state_confirmation = self.legacy_bus is False and self.estop.active and self.estop.sent_at is not None
-        if state_confirmation or self.force_subscribe or self.background_music or self.viewers > 0:
+        if (state_confirmation or self.force_subscribe or self.motion_guard or self.background_music
+                or self.viewers > 0):
             return True
         return time.monotonic() - self._last_viewer_at < STREAM_LINGER_S
+
+    def set_motion_guard(self, on):
+        on = bool(on)
+        if on != self.motion_guard:
+            self.motion_guard = on
+            self._wake_stream.set()
 
     async def _stream_loop(self):
         fails = 0

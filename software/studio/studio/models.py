@@ -137,6 +137,12 @@ class Models:
         self._auto_said = None
         # 改动作表格式要 root（配置归 root），走小助手；测试里换成假的
         self.skill_table = skill_table
+        # more_motions.py 装上的钩子（台架模式和测试里是 None）：装上动作前改参数 / 拒、给动作列表加说明、
+        # 第一次看动作页时把倒立 / 跳的动作包放进库
+        self.action_policy = None
+        self.action_annotate = None
+        self.extra_seed = None
+        self._extra_seeded = False
         self.root = Path(root)
         self.directory = Path(state_dir) / 'models'
         self.catalog = self.directory / 'library.json'
@@ -764,6 +770,9 @@ class Models:
         if not self._bundled_checked:
             self._bundled_checked = True
             await asyncio.to_thread(self._seed_bundled)
+        if self.extra_seed is not None and not self._extra_seeded:
+            self._extra_seeded = True
+            await asyncio.to_thread(self.extra_seed)
         snap = await self._snapshot()
         try:
             catalog, entries, library_error = await asyncio.to_thread(self._read_library, snap)
@@ -1092,7 +1101,7 @@ class Models:
 
     @staticmethod
     def _skill_params(row):
-        keys = ('duration', 'command', 'unwind', 'unwind_s', 'chain', 'action_scale', 'gain_ratio')
+        keys = ('duration', 'command', 'unwind', 'unwind_s', 'chain', 'action_scale', 'gain_ratio', 'feetech_p')
         return {k: row[k] for k in keys if row.get(k) is not None}
 
     def _actions_view(self, entries, snap, refs, config_error):
@@ -1123,7 +1132,8 @@ class Models:
                 'error': (str(change_error or '主程序还没加载这个动作') if state == 'failed' else None),
                 'buttons': bound.get(name, []) if name else [], 'extra_names': [r.get('name') for r in rows[1:]],
                 'installed': entry['installed'], 'can_delete': delete_reason is None, 'reason': delete_reason,
-                'sha12': entry['sha256'][:12], 'path': entry['path'], 'files': entry.get('files') or []})
+                'sha12': entry['sha256'][:12], 'path': entry['path'], 'files': entry.get('files') or [],
+                'pack': self.action_annotate(entry['sha256'], snap) if self.action_annotate is not None else None})
         manual = []
         for row in self._rows(snap.get('skills'), 'skills'):
             name = row.get('name') if isinstance(row, dict) else None
@@ -1166,11 +1176,18 @@ class Models:
         chain = args.get('chain', False)
         if not isinstance(chain, bool):
             raise ModelError('「能否连着做」需要是开或关')
-        return {'name': name, 'duration': number('duration', 0.2, 60.0),
+        spec = {'name': name, 'duration': number('duration', 0.2, 60.0),
                 'command': triple('command'), 'unwind': triple('unwind'),
                 'unwind_s': number('unwind_s', 0.0, 10.0, 0.0), 'chain': chain,
                 'action_scale': number('action_scale', 0.0, 2.0, 1.0, low_open=True),
                 'gain_ratio': number('gain_ratio', 0.2, 2.0, 1.0)}
+        # control.66 起：动作自己的飞特舵机 P，只由 more_motions 的钩子放进来（页面填不了）；0 = 走路模型的 P
+        if 'feetech_p' in args:
+            p = args['feetech_p']
+            if isinstance(p, bool) or not isinstance(p, int) or not 0 <= p <= 32:
+                raise ModelError('舵机 P 需要是 0–32 的整数')
+            spec['feetech_p'] = p
+        return spec
 
     async def _wait_actions(self, present, absent):
         """present：{名字: 模型路径} 必须在配置里且已加载；absent：这些名字两边都必须没有。"""
@@ -1204,6 +1221,8 @@ class Models:
     async def _action_install(self, item, args, snap):
         if item.get('kind') != 'action':
             raise ModelError('这个模型不是「更多动作」，请用上面的「使用此模型」')
+        if self.action_policy is not None:
+            args = self.action_policy(item, args, snap)
         spec = self._action_spec(args)
         policies = snap.get('policies') or {}
         if policies.get('change_error'):

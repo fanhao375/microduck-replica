@@ -12,7 +12,7 @@ import types
 from package import runtime_path, valid_version
 
 NATIVE_MEMBERS=frozenset('studio/deploy/native/'+name for name in ('robotd','manifest.json','padd','mediad','controller-manifest.json'))
-EXECUTABLES=('robotd','padd','mediad')
+EXECUTABLES=('robotd','padd','mediad','autod','mapd','tofd','btd')
 
 def frozen_voice_contract(archive):
     """Read an explicit consumer declaration without importing the audio daemon."""
@@ -61,12 +61,16 @@ def bounded_input(value, label):
         raise ValueError(label+' input must be a bounded regular file')
     return path.read_bytes()
 
-def build(repo, ref, version, output, signing_key, public_key, minisign='minisign', changelog='', zstd='zstd', native_robotd=None, native_padd=None, native_mediad=None):
+def build(repo, ref, version, output, signing_key, public_key, minisign='minisign', changelog='', zstd='zstd', native_robotd=None, native_padd=None, native_mediad=None, native_detectors=None, native_services=None):
     if not valid_version(version): raise ValueError('version must be SemVer')
+    if native_services is not None and native_padd is None:
+        raise ValueError('companion services are only published inside a controller bundle with explicit robotd and padd inputs')
     if native_padd is not None and native_robotd is None:
         raise ValueError('controller bundle requires an explicit matching robotd input')
     if native_mediad is not None and native_padd is None:
         raise ValueError('mediad is only published inside a controller bundle with explicit robotd and padd inputs')
+    if native_detectors is not None and native_padd is None:
+        raise ValueError('detector models are only published inside a controller bundle with explicit robotd and padd inputs')
     revision=subprocess.check_output(['git','-C',str(repo),'rev-parse','--verify',ref+'^{commit}'],text=True).strip()
     frozen=subprocess.check_output(['git','-C',str(repo),'archive','--format=tar',revision,'software/studio','software/duck-echo'])
     contracts=frozen_voice_contract(frozen)
@@ -106,6 +110,30 @@ def build(repo, ref, version, output, signing_key, public_key, minisign='minisig
                 if native_mediad is not None:raise ValueError('frozen controller bundle does not declare mediad')
                 manifest=bundle.bundle_manifest(version,data,padd)
                 bundle.validate_bundle(data,padd,manifest,version)
+            # 冻结模块声明了「跟随」识别模型（DETECTOR_FILES）就必须从 --native-detectors 目录给齐，没声明就不许给；
+            # 每一份的摘要和大小交给冻结模块的 validate_detectors 核对。
+            declared=getattr(bundle,'DETECTOR_FILES',None)
+            if declared:
+                if native_detectors is None:raise ValueError('frozen controller bundle declares detector models: --native-detectors is required')
+                folder=Path(native_detectors)
+                if folder.is_symlink() or not folder.is_dir():raise ValueError('detector input must be a real directory')
+                models={name:bounded_input(folder/name.rsplit('/',1)[-1],name) for name in declared}
+                bundle.validate_detectors(models)
+                native_files.update({'studio/deploy/native/'+name:blob for name,blob in models.items()})
+            elif native_detectors is not None:
+                raise ValueError('frozen controller bundle does not declare detector models')
+            # 冻结模块声明了四个服务（SERVICE_FILES：autod、mapd、tofd、btd）就必须从 --native-services 目录给齐，
+            # 没声明就不许给；每一份的摘要和大小交给冻结模块的 validate_services 核对。
+            services=getattr(bundle,'SERVICE_FILES',None)
+            if services:
+                if native_services is None:raise ValueError('frozen controller bundle declares companion services: --native-services is required')
+                folder=Path(native_services)
+                if folder.is_symlink() or not folder.is_dir():raise ValueError('service input must be a real directory')
+                binaries={name:bounded_input(folder/name.rsplit('/',1)[-1],name) for name in services}
+                bundle.validate_services(binaries)
+                native_files.update({'studio/deploy/native/'+name:blob for name,blob in binaries.items()})
+            elif native_services is not None:
+                raise ValueError('frozen controller bundle does not declare companion services')
             native_files.update({'studio/deploy/native/padd':padd,
                 'studio/deploy/native/controller-manifest.json':(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()})
     output=Path(output); output.mkdir(parents=True,exist_ok=True)
@@ -120,7 +148,8 @@ def build(repo, ref, version, output, signing_key, public_key, minisign='minisig
                     raise ValueError('runtime whitelist contains a non-regular file')
                 if name in files:raise ValueError('duplicate runtime target in frozen source: '+name)
                 data=source.extractfile(item).read(); files[name]=hashlib.sha256(data).hexdigest()
-                if name in NATIVE_MEMBERS: raise ValueError('native payload must only come from the explicit publisher input')
+                if name in NATIVE_MEMBERS or name.startswith(('studio/deploy/native/detector/','studio/deploy/native/service/')):
+                    raise ValueError('native payload must only come from the explicit publisher input')
                 info=tarfile.TarInfo(name); info.size=len(data); info.mode=0o755 if name.endswith('microduck-helper') else 0o644
                 dest.addfile(info,io.BytesIO(data))
         if native_files:
@@ -174,5 +203,7 @@ if __name__=='__main__':
     parser.add_argument('--native-robotd',help='Optional reviewed Qinmo AArch64 ELF; all identities are fixed and verified')
     parser.add_argument('--native-padd',help='Reviewed AArch64 padd companion; requires the matching explicit robotd input')
     parser.add_argument('--native-mediad',help='Reviewed AArch64 mediad companion; required when the frozen controller bundle declares it')
+    parser.add_argument('--native-detectors',help='Directory with the reviewed follow detector models; required when the frozen controller bundle declares them')
+    parser.add_argument('--native-services',help='Directory with the reviewed autod/mapd/tofd/btd binaries; required when the frozen controller bundle declares them')
     args=vars(parser.parse_args())
     print(build(**{key.replace('-','_'):value for key,value in args.items()}))

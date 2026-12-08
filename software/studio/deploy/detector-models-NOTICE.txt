@@ -1,0 +1,38 @@
+「跟随」识别模型的许可说明 / Follow detector model licenses
+这两个模型随「配套驱动更新」（control.66）装到鸭子上；同样的说明装在卡上的
+/opt/robot/detector/duck/current/NOTICE.txt 和 /opt/robot/detector/person/current/NOTICE.txt。
+本文件由 deploy/controller_bundle.py 的 DETECTOR_NOTICES 原样拼成（tests/test_controller_bundle.py 核对两边一致）。
+
+Microduck Studio — 「跟随」识别模型 duck / follow detector model "duck"
+
+License / 许可：AGPL-3.0  (https://www.gnu.org/licenses/agpl-3.0.html)
+模型仓库声明 Apache-2.0，但模型由 Ultralytics YOLO11n（AGPL-3.0）训练 / 派生而来，随本软件分发时按 AGPL-3.0 对待。 / The repository declares Apache-2.0, but the model is derived from Ultralytics YOLO11n (AGPL-3.0); it is distributed here under AGPL-3.0.
+
+Source / 来源：https://huggingface.co/pollen-robotics/microduck-duck-detector/tree/144d567af7b7dd989fc4e40de70b027b380d6f64
+Repository pollen-robotics/microduck-duck-detector, version v3, revision 144d567af7b7dd989fc4e40de70b027b380d6f64
+
+Files / 文件（sha256）：
+  duck_detect.rknn  e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4  3852239 bytes
+    https://huggingface.co/pollen-robotics/microduck-duck-detector/resolve/144d567af7b7dd989fc4e40de70b027b380d6f64/duck_detect.rknn
+  duck_detect.onnx  ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933  10438679 bytes
+    https://huggingface.co/pollen-robotics/microduck-duck-detector/resolve/144d567af7b7dd989fc4e40de70b027b380d6f64/duck_detect.onnx
+
+Installed unmodified by the microduck-replica companion driver bundle (control.66); 「恢复旧配套驱动」时和模型一起删掉。
+
+----------------------------------------------------------------
+
+Microduck Studio — 「跟随」识别模型 person / follow detector model "person"
+
+License / 许可：AGPL-3.0  (https://www.gnu.org/licenses/agpl-3.0.html)
+模型卡原话：The weights are Ultralytics' YOLO11, under AGPL-3.0.
+
+Source / 来源：https://huggingface.co/pollen-robotics/microduck-person-detector/tree/972ea1b4f539ac953719e290fb2b6876e4a49a0c
+Repository pollen-robotics/microduck-person-detector, version v1, revision 972ea1b4f539ac953719e290fb2b6876e4a49a0c
+
+Files / 文件（sha256）：
+  person_detect.rknn  c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e  3877071 bytes
+    https://huggingface.co/pollen-robotics/microduck-person-detector/resolve/972ea1b4f539ac953719e290fb2b6876e4a49a0c/person_detect.rknn
+  person_detect.onnx  d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b  10537259 bytes
+    https://huggingface.co/pollen-robotics/microduck-person-detector/resolve/972ea1b4f539ac953719e290fb2b6876e4a49a0c/person_detect.onnx
+
+Installed unmodified by the microduck-replica companion driver bundle (control.66); 「恢复旧配套驱动」时和模型一起删掉。

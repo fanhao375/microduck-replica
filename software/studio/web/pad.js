@@ -449,7 +449,39 @@ function KeyBindings({ pad, op }) {
             setNote({ ok: !!result?.ok, text: result?.ok ? '指令已发送' : (result?.reason || result?.error || '操作失败') });
           } finally { setSaving(null); }
         }}>${kind === 'laser_track' ? '追激光' : '自主模式'} · ${ms[kind] ? '关闭' : '开启'}</button>`)}
+      ${pad?.motion?.control_features?.follow ? html`<button class="btn-light" data-follow-toggle
+        disabled=${saving !== null || (!ms.follow && !!pad?.motion?.block)}
+        onClick=${async () => {
+          setSaving('follow');
+          try {
+            const result = await op({ op: 'follow', on: !ms.follow }, 20000);
+            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.follow ? '跟随已关闭' : '跟随已开启，主程序 1 秒内生效') : (result?.reason || result?.error || '操作失败') });
+          } finally { setSaving(null); }
+        }}>跟随 · ${ms.follow ? '关闭' : '开启'}</button>` : null}
     </div>
+    ${pad?.motion?.control_features?.chorale ? html`<div class="btns">
+      <button class="btn-light" data-chorale-toggle
+        disabled=${saving !== null || (!ms.chorale && (!!pad?.motion?.block || !ms.chorale_accept))}
+        onClick=${async () => {
+          setSaving('chorale');
+          try {
+            const result = await op({ op: 'chorale', on: !ms.chorale }, 10000);
+            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.chorale ? '合唱已停止' : '在找附近的鸭子，找到就一起唱') : (result?.reason || result?.error || '操作失败') });
+          } finally { setSaving(null); }
+        }}>合唱 · ${ms.chorale ? '停止' : '开始'}</button>
+      <button class="btn-light" data-chorale-accept disabled=${saving !== null}
+        onClick=${async () => {
+          setSaving('chorale_accept');
+          try {
+            const result = await op({ op: 'chorale_accept', on: !ms.chorale_accept }, 20000);
+            const when = pad?.motion?.control_features?.live_play ? '马上生效' : '重启鸭子后生效';   // control.66 起马上生效
+            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.chorale_accept ? `允许合唱已关闭，${when}` : `允许合唱已打开，${when}`) : (result?.reason || result?.error || '操作失败') });
+          } finally { setSaving(null); }
+        }}>允许合唱 · ${ms.chorale_accept ? '关闭' : '打开'}</button>
+    </div>
+    <p class="pd-small-p" data-chorale-help>合唱：每只鸭子都要装这一版配套驱动、打开「允许合唱」${pad?.motion?.control_features?.live_play ? '' : '并重启'}，放在一起（蓝牙够得着）再点开始；恢复旧配套驱动前先关掉「允许合唱」。${ms.chorale && pad?.motion?.chorale_info ? `（${pad.motion.chorale_info.part ? `在唱${({ bass: '低音', tenor: '男高音', alto: '女低音', soprano: '女高音' })[pad.motion.chorale_info.part] || pad.motion.chorale_info.part}部` : '在找附近的鸭子'}${pad.motion.chorale_info.voices ? `，共 ${pad.motion.chorale_info.voices} 只` : ''}）` : ''}</p>` : null}
+    ${pad?.motion?.control_features?.autonomous ? html`<p class="pd-small-p" data-auto-help>自主模式：先按 Start 让鸭子站好再打开；手柄一碰就由手柄接管，松手默认 30 秒后交回；没接 ToF 时只会原地张望、转身，不会往前走。重启鸭子后是关的。</p>` : null}
+    ${pad?.motion?.control_features?.follow ? html`<p class="pd-small-p" data-follow-help>跟随：摄像头看到人或别的鸭子时，头会跟着转，在走路时会走过去。和追激光一样，要先在摄像头页把视频来源设成「摄像头」。开着时重启鸭子也保持开着；要恢复旧配套驱动前先关掉跟随。${ms.follow && pad?.motion?.follow_info?.camera ? `（摄像头：${pad.motion.follow_info.camera}）` : ''}</p>` : null}
     ${!rows.length ? html`<p class="pd-small-p">等待主程序提供可绑定按键。</p>` : null}
     ${rows.map((row) => {
       const cur = typeof row.skill === 'string' ? row.skill : '';

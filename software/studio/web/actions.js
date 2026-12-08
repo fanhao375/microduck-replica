@@ -28,7 +28,9 @@ export const BUILTIN = [
 ];
 // 有渲染缩略图的动作（web/model/stills/）。导入的动作如果用的是这些名字，也用同一张图。
 const STILLS = { roulade: 'roulade', kick_left: 'kick_left', kick_right: 'kick_right', ground_pick: 'ground_pick',
-  sit_toggle: 'sitstand', sitstand: 'sitstand', walk: 'walk', crouch: 'crouch', idle_chest: 'idle_chest' };
+  sit_toggle: 'sitstand', sitstand: 'sitstand', walk: 'walk', crouch: 'crouch', idle_chest: 'idle_chest',
+  // 「更多动作」两个（more_motions.MOTIONS 的 skill 名）：同一套渲染管线出的仿真定格
+  handstand: 'handstand', hop_stable: 'hop_stable' };
 const still = (key) => (STILLS[key] ? new URL(`./model/stills/${STILLS[key]}.webp`, import.meta.url).href : null);
 const keyLabel = (b) => KEYS.find((k) => k.button === b)?.label || b;
 const seconds = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.round(v * 10) / 10} 秒` : null);
@@ -51,9 +53,12 @@ export function actionList(view) {
   out.push({ key: 'walk', kind: 'walk', name: '走路', id: 'walk', skill: null, image: still('walk'), keys: [],
     ready: true, state: 'loaded', duration: '一直走' });
   for (const a of view?.actions || []) {
+    // 倒立 / 跳（more_motions.py）：参数固定，主程序版本不对就用不了
+    const su = a.pack || null;
     out.push({ key: 'a:' + a.id, kind: 'imported', name: a.name, id: a.skill || a.suggest?.name || '还没装', skill: a.skill,
-      action: a, image: still(a.skill || a.suggest?.name), keys: a.buttons || [], ready: a.state === 'loaded',
-      state: a.state, duration: seconds(a.params?.duration ?? a.suggest?.duration), error: a.error });
+      action: a, image: still(a.skill || a.suggest?.name), keys: a.buttons || [], ready: a.state === 'loaded' && (!su || su.available),
+      state: a.state, duration: seconds(a.params?.duration ?? a.suggest?.duration), error: a.error || (su && !su.available ? su.reason : null),
+      pack: su });
   }
   for (const m of view?.manual_actions || []) {
     out.push({ key: 'm:' + m.name, kind: 'manual', name: m.name, id: m.name, skill: m.skill, action: m,
@@ -105,6 +110,80 @@ function Thumb({ item, big }) {
   if (item.image) return html`<img class=${big ? 'ac-stage-img' : 'ac-thumb'} src=${item.image} alt=${big ? `${item.name}的样子` : ''} />`;
   return html`<span class=${big ? 'ac-stage-img ac-none' : 'ac-thumb ac-none'} aria-hidden="true">
     <svg viewBox="0 0 40 40"><path d="M11 24a9 8 0 0 1 18 0z" fill="currentColor" opacity=".55"/><rect x="11" y="24" width="18" height="3" rx="1.5" fill="currentColor" opacity=".8"/></svg></span>`;
+}
+
+/** 倒立 / 跳：不填参数，装上时由 Studio 按训练时的合同登记。 */
+function PackPanel({ item, busy, cap, onOp, onConfirm }) {
+  const a = item.action;
+  const su = item.pack;
+  const sp = su.spec || {};
+  const hop = su.kind === 'hop';
+  return html`<div class="ac-install">
+    <strong>还没装到鸭子上（参数固定）</strong>
+    <p>${hop ? `跳 ${sp.duration} 秒（指令 1, 0, 0），再用 ${sp.unwind_s} 秒收住、头回中，然后接着走路。` : `倒立，最长 ${sp.duration} 秒。`}幅度 1.0。${su.legs_filter_note}。</p>
+    <p>${su.how}</p>
+    ${su.note ? html`<p>${su.note}</p>` : null}
+    ${!su.available ? html`<p class="ac-bad">${su.reason}</p>` : null}
+    <div class="ac-row">
+      <button class="ac-btn blue" type="button" disabled=${busy || !cap.select || !a.installed || !su.available}
+        title=${!su.available ? su.reason : !cap.select ? cap.reason : undefined}
+        onClick=${() => onOp({ op: 'action_install', id: a.id }, `「${item.name}」装上了。`)}>装上</button>
+      <button class="ac-btn danger" type="button" disabled=${busy || !cap.delete || !a.can_delete} title=${a.can_delete ? undefined : a.reason}
+        onClick=${() => onConfirm({ lines: [`删除「${item.name}」？`, '删除后不会再自动放回来。'], label: '删除',
+          args: { op: 'delete', id: a.id }, success: '动作已删除', after: 'reset' })}>删除</button>
+    </div>
+  </div>`;
+}
+
+/** 倒立 / 跳的舵机 P（要 control.66）：默认跟走路一样；装上了再改要先卸力（重新登记）。纯计算部分单独导出好测。 */
+export function kpForm(kp, text) {
+  const walk = Number.isInteger(kp?.walk_p) ? kp.walk_p : null;
+  const raw = String(text ?? '').trim();
+  if (raw === '' || (walk !== null && Number(raw) === walk)) return { ok: true, p: null };
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < (kp?.min ?? 1) || n > (kp?.max ?? 32)) return { ok: false, reason: `要填 ${kp?.min ?? 1}–${kp?.max ?? 32} 的整数，留空 = 跟走路一样` };
+  return { ok: true, p: n };
+}
+
+function PackKp({ item, api, busy, onDone }) {
+  const kp = item.pack.kp;
+  const walk = Number.isInteger(kp.walk_p) ? kp.walk_p : null;
+  const [text, setText] = useState(kp.value == null ? '' : String(kp.value));
+  const [note, setNote] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const parsed = kpForm(kp, text);
+  const same = parsed.ok && parsed.p === (kp.value ?? null);
+  const label = item.pack.kind === 'handstand' ? '倒立刚度 KP' : '这个动作的刚度 KP';
+  const save = async (p) => {
+    setSaving(true); setNote(null);
+    try {
+      const r = await api('/api/more-motions', { op: 'kp', key: item.pack.key, p }, 70000);
+      if (!r.ok) throw new Error(r.error || '没改成');
+      setNote({ kind: 'ok', text: p == null ? '已改回跟走路一样' : `已设成 ${p}` + (item.state === 'loaded' ? '，已重新登记' : '，装上时一起登记') });
+      if (onDone) onDone();
+    } catch (e) {
+      setNote({ kind: 'bad', text: e.message });
+    } finally { setSaving(false); }
+  };
+  return html`<div class="ac-install" data-kp>
+    <strong>${label}</strong>
+    <div class="ac-fields">
+      <label>舵机 P（飞特，${kp.min}–${kp.max}）<input type="number" step="1" min=${kp.min} max=${kp.max} value=${text}
+        placeholder=${walk == null ? '跟走路一样' : `跟走路一样（${walk}）`} aria-label=${label}
+        disabled=${busy || saving || !kp.supported} onInput=${(e) => setText(e.target.value)} /></label>
+    </div>
+    <p>走路模型的 P：${walk == null ? '读不到' : walk}。这个动作开始时写进舵机，做完、叫停、摔倒、卸力时写回走路的 P（只改舵机的 RAM，断电就回出厂值）。${item.state === 'loaded' ? '已经装上的动作改 P 要重新登记，先卸力。' : ''}</p>
+    <p class="ac-dim">${kp.note}。</p>
+    ${!kp.supported ? html`<p class="ac-bad">现在的主程序不能给动作单独设舵机 P，要在「设置 → 配套驱动」装 control.66。</p>` : null}
+    ${!parsed.ok ? html`<p class="ac-bad">${parsed.reason}</p>` : null}
+    ${note ? html`<p class=${note.kind === 'bad' ? 'ac-bad' : ''} role="status">${note.text}</p>` : null}
+    <div class="ac-row">
+      <button class="ac-btn blue" type="button" disabled=${busy || saving || !parsed.ok || same || (!kp.supported && parsed.p != null)}
+        onClick=${() => save(parsed.p)}>${saving ? '正在保存…' : '保存'}</button>
+      <button class="ac-btn" type="button" disabled=${busy || saving || kp.value == null}
+        onClick=${() => { setText(''); save(null); }}>恢复默认</button>
+    </div>
+  </div>`;
 }
 
 function InstallPanel({ item, busy, cap, onOp, onConfirm, onCancel }) {
@@ -245,6 +324,17 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
     }
   };
 
+  const stopPack = async () => {
+    setMessage(null);
+    try {
+      const r = await api('/api/more-motions', { op: 'stop' }, 6000);
+      if (mounted.current) setMessage(r.ok ? { kind: 'ok', text: '已叫停：走路策略关了，鸭子回站姿。再按 Start 接着走。' }
+        : { kind: 'bad', text: r.error || '没停成，按手柄 Start。' });
+    } catch (e) {
+      if (mounted.current) setMessage({ kind: 'bad', text: '没停成，按手柄 Start。' });
+    }
+  };
+
   const tapKey = (button) => {
     if (!listen) {
       const row = (view?.bindings || []).find((b) => b.button === button);
@@ -267,16 +357,19 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
     tags.push({ cls: '', text: item.kind === 'builtin' ? '出厂自带' : item.kind === 'walk' ? '出厂自带' : item.kind === 'manual' ? '别处加的' : '导入' });
     if (item.duration) tags.push({ cls: '', text: item.duration });
     if (item.kind !== 'walk') tags.push(item.keys.length ? { cls: 'key', text: item.keys.map(keyLabel).join('、') + ' 键' } : { cls: 'warn', text: '还没绑键' });
-    if (item.kind === 'imported' && item.state === 'loaded') tags.push({ cls: 'warn', text: '新动作，先架起来试' });
+    if (item.pack) tags.push({ cls: '', text: '参数固定' });
+    if (item.pack && !item.pack.available) tags.push({ cls: 'bad', text: '这个主程序上用不了' });
+    if (item.kind === 'imported' && item.state === 'loaded' && !item.pack) tags.push({ cls: 'warn', text: '新动作，先架起来试' });
     if (item.kind === 'imported' && item.state === 'none') tags.push({ cls: 'warn', text: '还没装到鸭子上' });
     if (item.state === 'failed') tags.push({ cls: 'bad', text: '没加载成功' });
   }
-  const showInstall = item?.kind === 'imported' && (item.state !== 'loaded' || editing);
+  const showInstall = item?.kind === 'imported' && (item.state !== 'loaded' || (editing && !item.pack));
   const builtinCount = items.filter((x) => x.kind === 'builtin' || x.kind === 'walk').length;
   const importCount = items.length - builtinCount;
   const dockSub = item?.kind === 'walk' ? '走路用「手柄」页的摇杆，按 Start 站起来、再按 Start 开始走。'
     : !item?.ready ? (item?.error || '这个动作现在用不了。')
-    : listen ? `现在点下面一个键，就把「${item.name}」放上去。` : '点播放，鸭子就做这个动作（要先按 Start 站好）。';
+    : listen ? `现在点下面一个键，就把「${item.name}」放上去。`
+    : item?.pack ? item.pack.how : '点播放，鸭子就做这个动作（要先按 Start 站好）。';
 
   return html`<section class="ac-page" aria-label="动作" aria-busy=${busy}>
     <header class="ac-head">
@@ -301,21 +394,25 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
           <h2>${item.name}<span>${item.id}</span></h2>
           <div class="ac-tags">${tags.map((t) => html`<span class=${'ac-tag ' + t.cls}>${t.text}</span>`)}</div>
           ${item.kind === 'imported' && item.state !== 'none' && !editing ? html`<div class="ac-row ac-stage-acts">
-            <button class="ac-btn ghost" type="button" disabled=${busy || !cap.select} onClick=${() => setEditing(true)}>改参数</button>
+            ${item.pack ? null : html`<button class="ac-btn ghost" type="button" disabled=${busy || !cap.select} onClick=${() => setEditing(true)}>改参数</button>`}
             <button class="ac-btn ghost" type="button" disabled=${busy || !cap.select} onClick=${() => ask({
               lines: [`把「${item.name}」从鸭子上卸下？`, item.keys.length ? `${item.keys.map(keyLabel).join('、')} 键会恢复出厂的动作。` : '卸下后文件还在，随时可以再装。'],
               label: '卸下', args: { op: 'action_uninstall', id: a.id }, success: `「${item.name}」卸下了` })}>卸下</button>
           </div>` : null}
         </div>
         <div class=${`ac-stage-pic swap${swap % 2}`}><${Thumb} item=${item} big=${true} /></div>
-        ${showInstall ? html`<${InstallPanel} key=${item.key + (editing ? ':e' : '')} item=${item} busy=${busy} cap=${cap} onOp=${onOp} onConfirm=${ask}
+        ${showInstall && item.pack ? html`<${PackPanel} key=${item.key} item=${item} busy=${busy} cap=${cap} onOp=${onOp} onConfirm=${ask} />`
+          : showInstall ? html`<${InstallPanel} key=${item.key + (editing ? ':e' : '')} item=${item} busy=${busy} cap=${cap} onOp=${onOp} onConfirm=${ask}
           onCancel=${item.state === 'loaded' ? () => setEditing(false) : null} />` : html`<div class="ac-dock">
           <button class="ac-play" type="button" aria-label=${`让鸭子做 ${item.name}`} disabled=${!item.ready || !item.skill || doing} onClick=${play}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.4v13.2L17 10z" fill="#FFF"/></svg></button>
           <div class="ac-dock-text"><strong>${doing ? '正在发给鸭子…' : '让鸭子做这个动作'}</strong><span>${dockSub}</span></div>
+          ${item.pack ? html`<button class="ac-btn danger" type="button" onClick=${stopPack}>停止</button>` : null}
           ${item.kind !== 'walk' ? html`<button class=${'ac-btn ghost' + (listen ? ' on' : '')} type="button" disabled=${busy || !cap.select || !item.ready}
             title=${!cap.select ? cap.reason : undefined} onClick=${() => setListen(!listen)}>${listen ? '取消' : '设置按键'}</button>` : null}
-        </div>`}` : html`<p class="ac-dim">正在读动作列表…</p>`}
+        </div>`}
+        ${item.pack?.kp ? html`<${PackKp} key=${item.key + ':kp:' + (item.pack.kp.value ?? '')} item=${item} api=${api} busy=${busy}
+          onDone=${() => { reader.current.invalidate(); load(); }} />` : null}` : html`<p class="ac-dim">正在读动作列表…</p>`}
       </section>
 
       <section class="ac-list" aria-label="我的动作">

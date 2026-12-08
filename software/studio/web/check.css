@@ -1,0 +1,63 @@
+/* 走路体检。卡片、按钮沿用 IMU 页的（imu.css 的 .imu-card）；列表和小标题的 .tune-* 在下面。 */
+.tune-axis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.tune-live { background: #F5F7FA; border-radius: 10px; padding: 10px 12px; margin: 4px 0 10px; }
+.tune-live > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 2px 0; }
+.tune-live > div > span { min-width: 104px; font-size: 13px; color: var(--text-2); }
+.tune-live b { font-size: 15px; }
+.tune-live p { margin: 6px 0 0; }
+.tune-h { margin: 14px 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+.tune-list { list-style: none; margin: 0; padding: 0; }
+.tune-rec { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #F0F0F2; }
+.tune-rec-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.tune-rec-acts { display: flex; gap: 6px; }
+.tune-star { color: #F5B400; }
+.tune-note { font-size: 13px; color: var(--text); background: #F2F2F7; border-radius: 6px; padding: 1px 6px; }
+.check-page { display: flex; flex-direction: column; gap: 12px; }
+.check-page .sv-sub { margin-top: 0; }
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.check-actions .btn-light { height: 38px; padding: 0 18px; font-size: 15px; }
+.check-live { font-size: 15px; font-weight: 600; color: #B25E00; background: #FFF4E5; border-radius: 6px; padding: 2px 8px; }
+.check-acts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-top > div > span:first-child { min-width: 104px; }
+.check-land label { font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+.check-land input { height: 32px; border: 1px solid #D9D9DE; border-radius: 8px; padding: 0 8px; font-size: 14px; }
+.check-land input[type="number"] { width: 76px; }
+.check-land .check-note input { width: 220px; max-width: 60vw; }
+.check-sus { margin: 0 0 6px; padding-left: 22px; font-size: 14px; }
+.check-sus li { margin: 4px 0; }
+.check-sus li span { color: var(--text-2); }
+.check-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
+.check-table th { text-align: right; font-weight: 500; color: var(--text-2); padding: 3px 8px; white-space: nowrap; }
+.check-table td { text-align: right; padding: 4px 8px; border-top: 1px solid #F0F0F2; white-space: nowrap; }
+.check-table th:first-child, .check-table td:first-child { text-align: left; }
+.check-table td.check-hot { color: #B25E00; font-weight: 600; background: #FFF7EC; }
+.check-all { margin: 6px 0; font-size: 14px; }
+.check-all summary { cursor: pointer; color: var(--text-2); }
+.check-cmp { margin-top: 4px; }
+.check-cmp > p { margin: 0 0 2px; }
+.check-sum { font-size: 13px; }
+.check-on { background: #F5F7FA; }
+.check-report, .check-list { overflow-x: auto; }
+.check-group { min-width: 52px; align-self: center; }
+.check-ref p { margin: 4px 0; font-size: 14px; }
+.check-ref-avg b { font-size: 16px; }
+.check-table th[colspan] { text-align: center; }
+.check-gait .check-table { max-width: 560px; }
+.check-gait .check-table td:first-child { white-space: normal; min-width: 7.5em; }
+.check-verdict { margin: 2px 0 6px; padding-left: 22px; font-size: 15px; font-weight: 500; }
+.check-verdict li { margin: 3px 0; }
+.check-gait > p { margin: 0 0 6px; }
+.check-fixed { margin-top: 10px; padding-top: 10px; border-top: 1px solid #F0F0F2; }
+.check-fixed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0; }
+.check-fixed-row label { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.check-fixed-row select, .check-fixed-row input { height: 34px; border: 1px solid #D9D9DE; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #fff; }
+.check-fixed-row input { width: 70px; }
+.check-fixed-row .btn-dark { height: 36px; padding: 0 22px; }
+.check-fixed > p { margin: 2px 0 0; }
+.check-halt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.check-halt { height: 56px; min-width: 140px; padding: 0 28px; border: 0; border-radius: 12px; background: #D92D20; color: #fff;
+  font-size: 22px; font-weight: 700; cursor: pointer; }
+.check-halt:active { background: #B42318; }
+.check-halt-row .num { font-size: 14px; }
+.check-ok { color: #1F7A3A; }
+.check-bad { color: #B42318; }

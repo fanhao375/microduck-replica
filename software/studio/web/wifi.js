@@ -100,7 +100,7 @@ export function openLines(net) {
   return [
     `Windows 电脑：${net.url_host || `${proto}://${host}:8000/`}（开着代理也能打开）`,
     `苹果手机、Mac：${net.url_local || `${proto}://${host}.local:8000/`}`,
-    `安卓手机，或者上面都打不开：去路由器的设备列表找 ${host}，用它的 IP 打开`,
+    `安卓手机，或者上面都打不开：打开手机「设置 → 蓝牙」，列表里的「duck 数字」，那串数字就是鸭子的 IP，在浏览器打开 http://那串数字:8000/；蓝牙里看不到再去路由器的设备列表找 ${host}`,
     '电脑开着 Clash 的 TUN 模式还打不开：在 Clash 里把局域网（192.168.0.0/16）设成直连',
   ];
 }
@@ -232,7 +232,7 @@ function Finding({ net, find, variant }) {
     <b>鸭子正在连「${ssid}」……</b>
     <p>请把这台设备连回「${ssid}」（电脑插着网线的不用管），找到鸭子会自动打开。</p>
     <ul class="wifi-open wifi-find-urls">${find.urls.map((u) => html`<li><a href=${u}>${u}</a>${/\.local[:/]/.test(u) ? '（苹果手机、Mac）' : '（Windows 电脑）'}</li>`)}</ul>
-    <p>找不到时：去路由器设备列表找 ${net.hostname || 'duck-xxxx'} 的 IP。</p>
+    <p>找不到时：打开手机「设置 → 蓝牙」，「duck」后面那串数字就是鸭子的 IP；或者去路由器设备列表找 ${net.hostname || 'duck-xxxx'} 的 IP。</p>
   </div>`;
 }
 

@@ -69,7 +69,8 @@ except (OSError,ValueError,KeyError):
 MODEL_UPLOAD_LIMIT = 64 * 1024 * 1024
 MODEL_OP_LIMIT = 32768
 STATE_HZ = 10
-COMMANDS = {"relax", "autonomous", "servo.open", "servo.close", "servo.op", "servo.ports", "imu.op", "calib.op", "pad.op", "onboard.op", "battery.op", "tune.op", "net.op"}
+COMMANDS = {"relax", "autonomous", "servo.open", "servo.close", "servo.op", "servo.ports", "imu.op", "calib.op", "pad.op", "onboard.op", "battery.op", "tune.op", "net.op",
+            "check.op"}   # check.op：走路体检
 HB_QUIET_S = 5.0         # 页面这么久没发心跳：当作看不见（停推状态、可能退订）
 HB_DEAD_S = 30.0         # 这么久没任何消息：当作半开的连接（手机走出 WiFi），直接关掉
 MUSIC_PONG_TIMEOUT_S = 5.0
@@ -196,7 +197,7 @@ def _bus_give_back(by, servo=None):
 
 def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev_autologin=False, servo=None, imu=None, pad=None,
               onboard=None, battery=None, tune=None, net=None, commit=None, ssh_home=None, models=None, sensors=None, updates=None,
-              sensor_auto=None, ca_cert=None):
+              sensor_auto=None, ca_cert=None, walkcheck=None, more_motions=None, play=None):
     guard = OriginGuard(names=names)
     ai = AiService(state_dir)
     microphone_settings = MicrophoneSettings(state_dir or getattr(auth, 'dir', None))
@@ -910,6 +911,65 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             data.extend(chunk)
         return data
 
+    async def api_more_motions(request):
+        """倒立 / 跳（more_motions.py）：GET 看状态；POST {op:"stop"} 叫停（跟手柄 Start 一样，不排队、更新中也能按）。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录"}, status_code=401, headers=headers)
+        if more_motions is None:
+            return JSONResponse({"ok": False, "error": "这里没有倒立 / 跳（台架模式）"}, status_code=503, headers=headers)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "data": more_motions.view()}, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and body.get("op") == "kp":
+            # 动作的舵机 P：{op:"kp", key, p: 1–32 或 null（跟走路一样）}
+            if updates.installing():
+                return JSONResponse({"ok": False, "error": "软件更新正在进行，请等待完成"}, status_code=409, headers=headers)
+            try:
+                data = await more_motions.set_kp(body.get("key"), body.get("p"), _client_desc(request))
+            except ValueError as e:
+                return JSONResponse({"ok": False, "error": str(e), "code": getattr(e, "code", "kp_failed")},
+                                    status_code=getattr(e, "status", 409), headers=headers)
+            return JSONResponse({"ok": True, "data": data}, headers=headers)
+        if not isinstance(body, dict) or body.get("op") != "stop":
+            return JSONResponse({"ok": False, "error": "不认识的操作"}, status_code=400, headers=headers)
+        result = await more_motions.stop("页面点了「停止」", _client_desc(request))
+        return JSONResponse({"ok": result["ok"], "data": more_motions.view(),
+                             "error": None if result["ok"] else "；".join(result["errors"])},
+                            status_code=200 if result["ok"] else 502, headers=headers)
+
+    async def api_play(request):
+        """「玩法」页（play.py）：GET 看现状；POST {section, values} 交给小助手改主程序配置。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录"}, status_code=401, headers=headers)
+        if play is None:
+            return JSONResponse({"ok": False, "error": "这里没有玩法设置（台架模式）"}, status_code=503, headers=headers)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "data": await play.snapshot()}, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        if updates.installing():
+            return JSONResponse({"ok": False, "error": "软件更新正在进行，请等待完成"}, status_code=409, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return JSONResponse({"ok": False, "error": "不认识的操作"}, status_code=400, headers=headers)
+        try:
+            result = await play.set(body.get("section"), body.get("values"), _client_desc(request))
+        except ValueError as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=getattr(e, "status", 409), headers=headers)
+        return JSONResponse({"ok": True, "data": result["view"], "changed": result["changed"]}, headers=headers)
+
     async def api_models(request):
         refused = model_access(request)
         if refused is not None:
@@ -1283,6 +1343,26 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             except Exception:  # noqa: BLE001
                 pass
 
+        async def run_check_op(cid, args):
+            """走路体检：按动作录一段、出数。"""
+            from .walkcheck import Refused as CheckRefused
+            data, ok, reason = None, True, None
+            if walkcheck is None:
+                ok, reason = False, "这只鸭子没开走路体检"
+            else:
+                try:
+                    data = await walkcheck.handle(args, by)
+                except CheckRefused as e:
+                    ok, reason = False, str(e)
+                except Exception as e:  # noqa: BLE001
+                    ok, reason = False, f"Studio 出错：{type(e).__name__}: {e}"
+                    log.error(f"走路体检出错：{args.get('op')}", cat="体检", raw=f"{type(e).__name__}: {e}", exc=True,
+                              hint="这是 Studio 的问题，导出诊断包发出来")
+            try:
+                await send({"t": "result", "id": cid, "ok": ok, "reason": reason, "data": data})
+            except Exception:  # noqa: BLE001
+                pass
+
         async def run_calib_op(cid, args):
             """上手清单第 3 步：「先看看要写什么」= 小助手 dry_run；「写进主程序」= 校验准备情况后交给小助手写、重启主程序。"""
             from .commit import Refused as CommitRefused
@@ -1575,6 +1655,12 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         cmd_tasks.add(task)
                         update_commands.add(task)
                         task.add_done_callback(update_commands.discard)
+                        task.add_done_callback(cmd_tasks.discard)
+                        continue
+                    if name == "check.op":
+                        # 不进 update_commands：录一段最长 60 秒，不该挡软件更新的空闲检查
+                        task = asyncio.create_task(run_check_op(cid, msg.get("args") or {}))
+                        cmd_tasks.add(task)
                         task.add_done_callback(cmd_tasks.discard)
                         continue
                     if name == "calib.op":
@@ -1989,6 +2075,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         # 随软件带的动作进库后，鸭子卸力停在运动模式时自动装上一次（不用开着页面）
         actions_task = (asyncio.create_task(models.auto_install_loop())
                         if getattr(models, "auto_install_loop", None) is not None else None)
+        # 倒立 / 跳：装在鸭子上时一直看着（只记日志，从不叫停），第一次启动把包放进动作库
+        motions_task = asyncio.create_task(more_motions.loop()) if more_motions is not None else None
         # 升级后自动装蓝牙录音组件（已经装好就什么都不动）
         voice_task = asyncio.create_task(voice_components.auto_loop())
         robotd.start()
@@ -2002,6 +2090,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                  dedup=False)
         yield
         await updates.stop_readiness()
+        if walkcheck is not None:
+            await walkcheck.close()                           # 正在录的那一段照样存下来
         if auto_task is not None:
             auto_task.cancel()
             await asyncio.gather(auto_task, return_exceptions=True)
@@ -2010,6 +2100,9 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         if actions_task is not None:
             actions_task.cancel()
             await asyncio.gather(actions_task, return_exceptions=True)
+        if motions_task is not None:
+            motions_task.cancel()
+            await asyncio.gather(motions_task, return_exceptions=True)
         voice_task.cancel()
         await asyncio.gather(voice_task, return_exceptions=True)
         if tune_task is not None:
@@ -2132,6 +2225,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/camera", api_camera),
         Route("/api/tof", api_tof),
         Route("/api/sensors/power", api_sensor_power, methods=["POST"]),
+        Route("/api/more-motions", api_more_motions, methods=["GET", "POST"]),
+        Route("/api/play", api_play, methods=["GET", "POST"]),
         Route("/api/models", api_models),
         Route("/api/models/op", api_model_op, methods=["POST"]),
         Route("/api/models/import", api_model_import, methods=["POST"]),

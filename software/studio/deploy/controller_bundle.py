@@ -17,50 +17,158 @@ import uuid
 PAYLOAD_SCHEMA='microduck-controller-payload/1'
 SCHEMA='microduck-controller-update/1'
 # journal 的 records 布局：没有 layout 字段 = 第 1 种（2026.12.1 及以前写的：robotd、padd、支撑文件，
-# mediad 不换，只在 service_files 里记原样）；layout=2 = 本版（robotd、padd、mediad、支撑文件）。
+# mediad 不换，只在 service_files 里记原样）；layout=2 = 2026.12.3（control.60：robotd、padd、mediad、支撑文件）；
+# layout=3 = 2026.12.4-rt0232.1 测试包（control.61：再加跟随用的识别模型和摄像头服务的 ONNX Runtime 配置，见 DETECTORS / ORT_DROPIN）；
+# layout=4 = 测试包 2026.12.4-rt0232.2 / .3（control.62）：再加 autod、mapd、tofd、btd 四个服务，见 SERVICE_COMPONENTS；
+# 记录里多 accounts / state_dirs；layout=5 = 本版（control.66）：第 4 种原样在前，再加识别模型目录里的许可说明
+# NOTICE.txt（见 DETECTOR_NOTICES）。
 # schema 不变：老小助手 / 老中控只看 schema 和几个布尔字段判断忙不忙，换 schema 会让它们一直判成忙。
-LAYOUT=2
+LAYOUT=5
 
 # ---------------------------------------------------------------------------
-# 已冻结：新三件（基于官方 daemon 0.21.1：robotd control.60、padd、mediad）的审核身份。
-# 三件都取自源码提交 4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8 的定版产物
-# artifacts/runtime-0211-laser-auto-20261130/arm64-4334c533/（robotd、padd-feetech、mediad，
-# 两次从头独立编译逐字节相同，同目录 SHA256SUMS）；padd-feetech 装到卡上仍叫 padd。
+# 已冻结：七件（基于官方 daemon 0.23.2）的审核身份。robotd control.66 和 mediad 是一对（mediad 认 [laser] color 和
+# [camera_ae]，robotd 只在它旁边才报 laser_color / camera_ae），两件都取自源码提交 898e996f7c5c8bf768b62331be57c27c7536e127
+# （官方仓库分支 own/runtime-0232-public-20261207）的定版产物 artifacts/runtime-0232-public-20261207/arm64-898e996f/；
+# padd、autod、mapd、tofd、btd 五件跟 control.62 逐字节相同，取自源码提交 7eb719bde9520b80b6d58bcd35ba103717db5986
+# （官方仓库分支 own/runtime-0232-auto-20261204）的定版产物 artifacts/runtime-0232-auto-20261204/arm64-7eb719bd/
+# （两个目录都有 SHA256SUMS）；padd-feetech 装到卡上仍叫 padd。
 # 以后出下一版：先把这几项换回占位值（PENDING_SHA256、大小 0、PENDING_SOURCE），打包和安装会明确拒绝
 # （见 pending_pins），直到填成新版的真值；ROBOTD_* 要和 native_update.py 的 REVIEWED_SHA256 /
 # REVIEWED_SIZE / SOURCE 逐字一致（那边还有 deployment-info 的完整输出 DEPLOYMENT_INFO）。
 PENDING_SHA256='0'*64
 PENDING_SOURCE='0'*40
-ROBOTD_SHA256='659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35'
-ROBOTD_SIZE=8493392
-ROBOTD_SOURCE='4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'
-PADD_SHA256='b125c9faab6b0f5784a76a466e7042a33101e2c62c950b51235a6fa254bee7ce'
-PADD_SIZE=4891592
-PADD_SOURCE='4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'
-MEDIAD_SHA256='d0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f'
-MEDIAD_SIZE=12163992
-MEDIAD_SOURCE='4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'
+ROBOTD_SHA256='2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
+ROBOTD_SIZE=8935664
+ROBOTD_SOURCE='898e996f7c5c8bf768b62331be57c27c7536e127'
+PADD_SHA256='78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71'
+PADD_SIZE=5037736
+PADD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+MEDIAD_SHA256='6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b'
+MEDIAD_SIZE=12523784
+MEDIAD_SOURCE='898e996f7c5c8bf768b62331be57c27c7536e127'
+AUTOD_SHA256='b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b'
+AUTOD_SIZE=3811616
+AUTOD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+MAPD_SHA256='6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581'
+MAPD_SIZE=4635984
+MAPD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+TOFD_SHA256='2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f'
+TOFD_SIZE=4349232
+TOFD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+BTD_SHA256='b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993'
+BTD_SIZE=8165544
+BTD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
 # ---------------------------------------------------------------------------
-ROBOTD_BUILD='replica-0211-feetech-control.60'
-ROBOTD_IPC_API=62
+ROBOTD_BUILD='replica-0232-feetech-control.66'
+ROBOTD_IPC_API=73
 LEGACY_ROBOTD_SHA256='725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00'
-PREDECESSOR_PROCEDURE='已完成的 .47 配套驱动请先明确确认“恢复旧配套驱动”，再安装本版；操作说明：docs/native-update-20261104.md'
+PREDECESSOR_PROCEDURE=('已完成的上一版配套驱动（.47、2026.12.3 装的 .60、测试包 2026.12.4-rt0232.1 装的 .61，'
+                       '或测试包 2026.12.4-rt0232.2 / .3 装的 .62）要先点'
+                       '「恢复旧配套驱动」退回原来的驱动，再安装本版；这样本版以后恢复时回到的是鸭子原来的驱动。'
+                       '操作说明：docs/native-update-20261104.md')
 # .48 那一套：公版 1104 镜像出厂就是它，也是 2026.12.1 及以前配套驱动的目标（mediad 当时没换，就是出厂那份）。
 # 已完成的 .48 记录核对现场后归档，直接装本版，不用先退回 .48 之前。
 VECTOR_48={'robotd':'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0',
            'padd':'dc1c7043a108964583fc09a11e3d6f87a25e259c346f7ce9154e77500a0881ec',
            'mediad':'0417c8c2dc5a63dd2e1c2a65d652f31609c232abab95d50e4acbd1faab0f742b'}
+# .60 那一套：2026.12.3 的配套驱动（基于官方 0.21.1，源码提交 4334c533）。已完成的 .60 记录要先恢复
+# （退回装它之前的驱动，公版卡上就是出厂 .48）再装本版；不直接接着装，否则本版恢复时只能回到 .60。
+# 没有记录、磁盘上就是 .60 的卡（例如出厂就带 .60）也能装本版，那时 .60 就是它原来的驱动。
+VECTOR_60={'robotd':'659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35',
+           'padd':'b125c9faab6b0f5784a76a466e7042a33101e2c62c950b51235a6fa254bee7ce',
+           'mediad':'d0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f'}
+# .61 那一套：2026.12.4-rt0232.1 测试包的配套驱动（基于官方 0.23.2，源码提交 2136e50b，第 3 种布局）。和 .60 同样处理：
+# 已完成的 .61 记录要先恢复再装本版（本版恢复时才回得到装 .61 之前的驱动）；没有记录、磁盘上就是 .61 的也能装。
+VECTOR_61={'robotd':'90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc03f53',
+           'padd':'550828c3906be3cd0907d53fb8948806fcf5d4ff46451066a570c61139207f62',
+           'mediad':'ff09fda7a593606ef26705c3263eddf5e9729ea7888ce5ab0d0b8b8e88bd89c3'}
+# .62 那一套：2026.12.4-rt0232.2 / .3 测试包的配套驱动（源码提交 7eb719bd，第 4 种布局）。padd 和四个服务跟本版逐字节相同，
+# robotd、mediad 是老的那一份。跟 .61 同样处理：已完成的 .62 记录要先恢复再装本版；没有记录、磁盘上就是 .62 的也能装。
+VECTOR_62={'robotd':'490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f',
+           'padd':'78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71',
+           'mediad':'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23'}
 # 可以被替换下来的旧程序（robotd 的在 native_update.SUPPORTED_SHA256）：
-# padd 是 20261027 那份（85fc）和 .48 那份（dc1c）；mediad 只有出厂那份（0417）
+# padd 是 20261027 那份（85fc）、.48（dc1c）、.60（b125）、.61（5508）；mediad 是出厂那份（0417）、.60（d0f1）、.61（ff09）、
+# .62（ef03；.62 的 padd 就是本版的，不用列）
 SUPPORTED_PADD_SHA256=('85fc8051df2ce496abf32bbb5eba3c94c44d875365a8f33a2f53f90facba90db',
-                       'dc1c7043a108964583fc09a11e3d6f87a25e259c346f7ce9154e77500a0881ec')
-SUPPORTED_MEDIAD_SHA256=('0417c8c2dc5a63dd2e1c2a65d652f31609c232abab95d50e4acbd1faab0f742b',)
+                       VECTOR_48['padd'],VECTOR_60['padd'],VECTOR_61['padd'])
+SUPPORTED_MEDIAD_SHA256=(VECTOR_48['mediad'],VECTOR_60['mediad'],VECTOR_61['mediad'],VECTOR_62['mediad'])
+# 恢复回去以后自己会写手柄映射运行时文件的 padd（.48、.60、.61）：属于刚核验过的旧 padd 进程就留着
+RUNTIME_WRITING_PADD_SHA256=(VECTOR_48['padd'],VECTOR_60['padd'],VECTOR_61['padd'])
 ROBOTD='/opt/robot/feetech-ft5-r5/robotd'
 PADD='/opt/robot/feetech-ft5-r5/padd'
 MEDIAD='/opt/robot/feetech-ft5-r5/mediad'
 MEDIA_SOCKET='/run/mediad/media.sock'
 MEDIA_GUARD='/etc/systemd/system/mediad.service.d/zzzzzzz-microduck-native-update.conf'
 MEDIA_SIGNALING_PORT=8443
+# ---------------------------------------------------------------------------
+# 「跟随」用的识别模型（本版起随配套驱动一起装、一起恢复）。官方 0.23 的 mediad 按名字去
+# /opt/robot/detector/<名字>/current/ 找 <名字>_detect.rknn（NPU，优先）和 .onnx（CPU 后备），见官方
+# robotd-params 的 DETECTOR_ROOT / DetectorKind::files。公版 1104 卡上只有老布局的 duck v1
+# （/opt/robot/detector/current -> releases/seed-duck-v1），0.23 的 mediad 找不到，也是 v3 之前的输出格式；
+# 那份不动，本版装到新布局的 current 目录里（普通目录，不是符号链接：事务只认真实目录和普通文件）。
+# 跟随默认 target=any，要 duck 和 person 两个模型（person 目标也要跑 duck 模型来排除把鸭子认成人）。
+# 来源：Hugging Face 上 pollen-robotics 的模型仓库，按提交固定；sha256 = Hugging Face LFS 的 oid，下载后逐个核对过。
+# 许可：duck 模型仓库声明 Apache-2.0；person 模型是 Ultralytics YOLO11 COCO 权重裁出来的，AGPL-3.0
+# （模型卡原话：The weights are Ultralytics' YOLO11, under AGPL-3.0）。每个目录里另写一份 .source 记来源和许可。
+DETECTOR_ROOT='/opt/robot/detector'
+DETECTORS=(
+    {'name':'duck','repo':'pollen-robotics/microduck-duck-detector','version':'v3',
+     'revision':'144d567af7b7dd989fc4e40de70b027b380d6f64','license':'apache-2.0',
+     'files':(('duck_detect.rknn','e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4',3852239),
+              ('duck_detect.onnx','ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933',10438679))},
+    {'name':'person','repo':'pollen-robotics/microduck-person-detector','version':'v1',
+     'revision':'972ea1b4f539ac953719e290fb2b6876e4a49a0c','license':'agpl-3.0',
+     'files':(('person_detect.rknn','c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e',3877071),
+              ('person_detect.onnx','d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b',10537259))},
+)
+# 升级包里的位置（studio/deploy/native/detector/<文件名>）→ 卡上的位置、摘要、大小
+DETECTOR_FILES={'detector/'+name:{'path':DETECTOR_ROOT+'/'+row['name']+'/current/'+name,'sha256':digest,'size':size,
+                                  'url':'https://huggingface.co/'+row['repo']+'/resolve/'+row['revision']+'/'+name}
+                for row in DETECTORS for name,digest,size in row['files']}
+def detector_source(row):
+    """写在模型目录里的来源记录：官方 robotctl 只读 repo= / version=，其余行它不管。"""
+    lines=('repo='+row['repo'],'version='+row['version'],'revision='+row['revision'],'license='+row['license'],
+           'url=https://huggingface.co/'+row['repo']+'/tree/'+row['revision'],
+           # 这几个字节从第 3 种布局（control.61）起就固定了：.61 记录里的目标摘要按它算，改了就认不出 .61 的记录
+           'installed_by=microduck-replica controller bundle (control.61)')
+    return ''.join(line+'\n' for line in lines).encode()
+DETECTOR_SOURCES={DETECTOR_ROOT+'/'+row['name']+'/current/.source':detector_source(row) for row in DETECTORS}
+# 许可说明（第 5 种布局起，跟模型放在同一个目录里，随配套驱动装、随恢复删）。上面 .source 的字节为了认得 .61 / .62 的
+# 记录不能改，所以许可写在这个单独的文件里。按发布前的决定：person 模型 AGPL-3.0；duck 模型仓库虽然声明 Apache-2.0，
+# 但它是从 Ultralytics YOLO11n（AGPL-3.0）训出来的，这里也按 AGPL-3.0 对待。
+DETECTOR_LICENSE={'duck':('AGPL-3.0','模型仓库声明 Apache-2.0，但模型由 Ultralytics YOLO11n（AGPL-3.0）训练 / 派生而来，'
+                                      '随本软件分发时按 AGPL-3.0 对待。 / The repository declares Apache-2.0, but the model is '
+                                      'derived from Ultralytics YOLO11n (AGPL-3.0); it is distributed here under AGPL-3.0.'),
+                  'person':('AGPL-3.0',"模型卡原话：The weights are Ultralytics' YOLO11, under AGPL-3.0.")}
+def detector_notice(row):
+    """模型目录里的 NOTICE.txt：许可、来源（Hugging Face 仓库按提交固定）、每个文件的 sha256。"""
+    spdx,why=DETECTOR_LICENSE[row['name']]
+    lines=['Microduck Studio — 「跟随」识别模型 '+row['name']+' / follow detector model "'+row['name']+'"',
+           '',
+           'License / 许可：'+spdx+'  (https://www.gnu.org/licenses/agpl-3.0.html)',
+           why,
+           '',
+           'Source / 来源：https://huggingface.co/'+row['repo']+'/tree/'+row['revision'],
+           'Repository '+row['repo']+', version '+row['version']+', revision '+row['revision'],
+           '',
+           'Files / 文件（sha256）：']
+    for name,digest,size in row['files']:
+        lines+=['  '+name+'  '+digest+'  '+str(size)+' bytes',
+                '    https://huggingface.co/'+row['repo']+'/resolve/'+row['revision']+'/'+name]
+    lines+=['','Installed unmodified by the microduck-replica companion driver bundle (control.66); '
+            '「恢复旧配套驱动」时和模型一起删掉。']
+    return ''.join(line+'\n' for line in lines).encode()
+DETECTOR_NOTICES={DETECTOR_ROOT+'/'+row['name']+'/current/NOTICE.txt':detector_notice(row) for row in DETECTORS}
+# 摄像头服务找 ONNX Runtime（只有 CPU 后备要用；NPU 能用时走 .rknn，不需要它）。官方 0.23 的 mediad.service
+# 自己带 ORT_DYLIB_PATH，公版卡上的 mediad.service 是老版本没有这一行；这里指向卡上主程序 robotd 已经在用的那一份
+# （robotd.service.d/zzzz-r17-0151.conf 的 ORT_DYLIB_PATH）。单独一个覆盖文件：已有的 DROPIN 内容不能改，
+# 否则 .60 / .48 那几套的支撑文件就对不上了。
+ORT_DROPIN_NAME='zzzzzz-microduck-follow-detector.conf'
+ORT_DROPIN='/etc/systemd/system/mediad.service.d/'+ORT_DROPIN_NAME
+ORT_DROPIN_BYTES=(b'[Service]\n# Microduck: ONNX Runtime for the follow detector CPU fallback (same library robotd uses)\n'
+                  b'Environment=ORT_DYLIB_PATH=/opt/robot/feetech-ft5-r5/onnxruntime/libonnxruntime.so.1.28.0\n')
+# ---------------------------------------------------------------------------
 # 本版事务管的原生程序，一项一行。审核身份按 pin 去上面的待冻结块取（运行时现取，不在这里抄一份）。
 # 第二步（autod / mapd / 新 tofd）要用、现在还没实现的字段先占好：
 #   unit / sysusers：要随包装的完整服务单元、sysusers 文件（路径 + 内容），作为支撑文件进 records，
@@ -78,11 +186,71 @@ COMPONENTS=(
      'unit':None,'sysusers':None,'enable':None,'absent_ok':False,'health':'media'},
 )
 MEMBERS=tuple(component['name'] for component in COMPONENTS)
+# ---------------------------------------------------------------------------
+# 第 4 种布局（本版）起随事务装的四个服务（INSTALL-REQUIREMENTS.txt 同目录有每一项的出处）：
+#   autod  自主模式的「大脑」（新服务）：官方单元原样装到 /etc/systemd/system/autod.service，用户来自 sysusers；
+#   mapd   机载地图（新服务）：同上；
+#   tofd   ToF：卡上已有 0.15.1 的单元和 tofd 账户，只加一个覆盖配置把 ExecStart 换成新程序；开不开机启动
+#          归中控的传感器自动设置管（sensors_auto.py：开机扫到传感器才开，扫不到就停、取消开机启动），事务不碰；
+#   btd    蓝牙（合唱要 0.23.2 的 0xC1 信标）：卡上已有 0.15.1 的单元和 btd 账户，只加覆盖配置换 ExecStart、加
+#          After=configd.service；官方 0.15.1 的 /opt/robot/daemon/current/bin/btd 原样不动（官方恢复要核对那份清单）。
+# 新程序都装在 /opt/robot/feetech-ft5-r5/ 下（和 robotd / padd / mediad 一起）。四个服务的覆盖配置都用 DROPIN 这个名字，
+# 进 records，恢复时删掉，卡上原来的单元 / 程序就又生效。
+# 开机自启：autod / mapd 不用 systemctl enable（那是符号链接，records 只认普通文件），而是给 multi-user.target 加一个
+# 覆盖配置 Wants=autod.service mapd.service（WANTS）：一个普通文件，和其他文件一样备份、核对、断电后整体恢复。
+# 官方 postinstall 对每个随版本发的单元都 enable --now（hooks/postinstall），autod 默认自己停着不动（[autonomous] enabled
+# 默认关），mapd 只在自主模式开着时建图（[map] enabled 默认关），所以两个都开机启动。
+FT5='/opt/robot/feetech-ft5-r5/'
+AUTOD,MAPD,TOFD,BTD=FT5+'autod',FT5+'mapd',FT5+'tofd',FT5+'btd'
+SERVICE_CONFIG='/etc/robot/feetech-ft5/robotd.toml'
+# 蓝牙配对：官方 0.23.2 的 btd 默认要求手机先配对；卡上现在的 0.15.1 btd 不用配对。主人还没定，先和现在一样
+# （--insecure-no-pairing：官方标成「开发用」的隐藏开关；它会注册 NoInputNoOutput 默认代理、把适配器设成可配对，
+# RPC 特征要求加密）。改成 False 就是官方默认（要配对，要先在安卓 / iPhone 上试过手机 App）。
+BTD_NO_PAIRING=True
+SERVICE_COMPONENTS=(
+    {'name':'autod','path':AUTOD,'pin':'AUTOD','service':'autod','user':'autod','new_unit':True},
+    {'name':'mapd','path':MAPD,'pin':'MAPD','service':'mapd','user':'mapd','new_unit':True},
+    {'name':'tofd','path':TOFD,'pin':'TOFD','service':'tofd','user':'tofd','new_unit':False},
+    {'name':'btd','path':BTD,'pin':'BTD','service':'btd','user':'btd','new_unit':False},
+)
+SERVICE_MEMBERS=tuple(component['name'] for component in SERVICE_COMPONENTS)
+# 升级包里的位置：studio/deploy/native/service/<名字>
+SERVICE_FILES={'service/'+component['name']:component for component in SERVICE_COMPONENTS}
+NEW_SERVICES=tuple(c['service'] for c in SERVICE_COMPONENTS if c['new_unit'])          # 装好就启动
+OPTIONAL_SERVICES=tuple(c['service'] for c in SERVICE_COMPONENTS if not c['new_unit'])  # 原来在跑才启动（和摄像头一样）
+NEW_ACCOUNTS=NEW_SERVICES                     # sysusers 建的账户和同名组；恢复时只删本事务建的
+NEW_STATE_DIRS=tuple('/var/lib/'+name for name in NEW_SERVICES)   # 单元的 StateDirectory；恢复时只删本事务之前没有的
+SERVICE_SETTLE_S=3.0                          # 新服务起来以后再等这么久看一次：Restart=always 的崩溃循环不能算装好
+
+
+def service_args(component):
+    """这个服务在卡上应有的完整命令行（覆盖配置里的 ExecStart，也是核验进程时比对的参数）。"""
+    if component['name']=='btd':return (component['path'],*(('--insecure-no-pairing',) if BTD_NO_PAIRING else ()))
+    return (component['path'],'--config',SERVICE_CONFIG)
+
+
+def service_dropin_path(component):return '/etc/systemd/system/'+component['service']+'.service.d/'+DROPIN
+
+
+def service_dropin(component):
+    head=b'[Unit]\nAfter=configd.service\n' if component['name']=='btd' else b''
+    return head+('[Service]\nExecStart=\nExecStart='+' '.join(service_args(component))+'\n').encode()
+
+
 SERVICE_USERS={'gamesir-xboxd':'root','duck-echo':'radxa','microduck-studio':'radxa',
-               **{component['service']:component['user'] for component in COMPONENTS if component['service']!='robotd'}}
+               **{component['service']:component['user'] for component in COMPONENTS if component['service']!='robotd'},
+               **{component['service']:component['user'] for component in SERVICE_COMPONENTS}}
+# 核验进程时「磁盘上的程序」在哪（padd / mediad 和四个服务）
+INSTALLED={'padd':PADD,'mediad':MEDIAD,**{component['service']:component['path'] for component in SERVICE_COMPONENTS}}
 STATE='/var/lib/microduck-helper/controller-update'
 JOURNAL=STATE+'/journal.json'
 PREPARED=STATE+'/prepared.json'
+# 出厂标记：镜像出厂时就预装好一整套配套驱动（没有安装记录）的卡上，记下那一套的完整目标向量（路径 → 摘要、权限）。
+# 本版自己只把它当说明（磁盘就是本版目标时照旧是「出厂即最新」，不需要它）；以后的版本在没有记录、磁盘和标记逐字节一致、
+# 标记里的主程序是审核过的前驱（legacy.SUPPORTED_SHA256）时，把这一套当作已知前驱：照常备份、安装，「恢复旧配套驱动」回到它。
+# 没有它，以后的版本只能认出它自己写死的前驱向量，镜像里预装的这一套的识别模型 / 说明 / 覆盖配置一变就会被当成未知文件拒绝。
+FACTORY=STATE+'/factory.json'
+FACTORY_SCHEMA='microduck-controller-factory/1'
 PUBLIC_STATE='/var/lib/microduck-controller-update'
 COMPAT=PUBLIC_STATE+'/compatibility.json'
 VOICE_GUARD='/usr/local/lib/microduck-controller-update/voice-guard.py'
@@ -95,11 +263,179 @@ UNITS={
  '/etc/systemd/system/mediad.service.d/'+DROPIN:
      b'[Service]\nRestrictAddressFamilies=\nRestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK\n',
 }
+# autod / mapd 的官方单元和 sysusers 文件，逐字节照 arm64-7eb719bd/systemd/（SHA256SUMS.extra 里的摘要）。
+# ExecStart 指向官方发布目录，由上面的 service_dropin 覆盖成 /opt/robot/feetech-ft5-r5/ 下的程序。
+AUTOD_UNIT_BYTES=r'''# autod — the autonomous brain, as an intent client.
+#
+# Install to /etc/systemd/system/autod.service. docs/design/autonomous.md is the design.
+#
+# Shipped and enabled on every robot, and idle on almost all of them: autonomy is
+# `[autonomous] enabled` in robotd.toml, off by default, and `autod` checks it itself and parks when
+# it is off. No unit in this release is started or stopped by a setting — a condition-skipped unit
+# reads as "stopped", which is a lie about a unit that is fine — and `robotctl configure` restarts
+# this one when the switch changes.
+#
+# Switched on, it stands the robot up at boot with no pad (once per boot — see RuntimeDirectory
+# below), and drives it whenever the pad is not.
+
+[Unit]
+Description=Robot autonomous brain
+Documentation=file:///opt/robot/daemon/current/docs/design/autonomous.md
+
+# `After`, not `Requires` and not `Wants`, for padd's reasons (see padd.service): robotd is where the
+# intents go, and a stopped robotd must stay stopped. A socket that is not there yet makes `autod`
+# exit, and systemd retries in five seconds.
+After=robotd.service tofd.service local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/opt/robot/daemon/current/bin/autod
+
+# Unprivileged, like padd, and for the same reason: an ordinary intent client, with no access a
+# pad or the app does not have. Its one group reaches robotd's and tofd's 0660 sockets. The user
+# comes from sysusers.d/autod.conf, installed alongside.
+User=autod
+Group=autod
+SupplementaryGroups=robot
+
+Restart=always
+RestartSec=5s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+
+# `autod` logs at `warn` when it stands the robot up, when the pad takes over and lets go, and when
+# the policy stops driving; at `info` every state change of the brain, which is the line to read to
+# know what the duck thinks it is doing.
+Environment=RUST_LOG=info
+StandardOutput=journal
+StandardError=journal
+
+# /run/autod/: identity.json for `robotctl health`, removed with the unit like every daemon's.
+RuntimeDirectory=autod
+
+# /var/lib/autod/started: the boot (the kernel's boot_id) on which the robot was stood up. Compared
+# against the running boot's id, so a crash, an update or a `configure` restart of this unit does not
+# stand back up a robot somebody stopped — and the next boot does. Not /run: that directory has to go
+# with the unit, or a stopped autod would leave an identity behind claiming to be running.
+StateDirectory=autod
+
+[Install]
+WantedBy=multi-user.target
+'''.encode()
+MAPD_UNIT_BYTES=r'''# The onboard map: where the robot is in its home (docs/design/mapping-design.md).
+#
+# A client of robotd and tofd like any other, and its own process for the reason tofd is: a
+# mapping bug, a slow relocalization search or a corrupt map file must never reach the control
+# loop. Nothing depends on this unit; the robot walks without it.
+[Unit]
+Description=Robot onboard map
+Documentation=file:///opt/robot/daemon/current/docs/architecture.md
+After=local-fs.target
+# No ordering on robotd or tofd: both feeds reconnect on their own, which is also what carries
+# the map through an update restarting them.
+
+[Service]
+Type=exec
+ExecStart=/opt/robot/daemon/current/bin/mapd
+User=mapd
+Group=mapd
+# robot — to subscribe to robot.state and tof.frame, and to hand the map socket to the same group
+SupplementaryGroups=robot
+Restart=always
+RestartSec=5s
+# Background work: a relocalization search is a second or two of one core, and it must lose every
+# argument about the CPU to the control loop.
+Nice=10
+# The map lives here, across updates and rollbacks — it is the robot's, not the release's.
+StateDirectory=mapd
+# Traversable, not listable, by others; the map file itself is handed to `robot`, so the people who
+# may read the map over the socket may also copy the file to look at why a robot stayed lost.
+StateDirectoryMode=0751
+RuntimeDirectory=mapd
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+
+Environment=RUST_LOG=info
+StandardOutput=journal
+StandardError=journal
+# Long enough to write the map on the way out.
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target
+'''.encode()
+AUTOD_SYSUSERS_BYTES=r'''# Creates the `autod` system user and group.
+#
+# Install to /usr/lib/sysusers.d/autod.conf; systemd-sysusers creates them at boot, or run
+# `systemd-sysusers` once by hand.
+#
+# `autod` is an ordinary intent client, like padd: what it may do comes entirely from the `robot`
+# group granted in autod.service, which reaches robotd's and tofd's sockets and nothing else.
+#
+# autod.service will fail to start if this user does not exist.
+u autod - "Robot autonomous brain" - -
+'''.encode()
+MAPD_SYSUSERS_BYTES=r'''# Creates the `mapd` system user and group.
+#
+# Install to /usr/lib/sysusers.d/mapd.conf; systemd-sysusers creates them at boot, or run
+# `systemd-sysusers` once by hand.
+#
+# `mapd` needs nothing privileged: it reads two sockets as a member of `robot` (granted in
+# mapd.service) and writes its own state directory. mapd.service will fail to start if this user
+# does not exist.
+u mapd - "Robot onboard map" - -
+'''.encode()
+NEW_UNITS={'/etc/systemd/system/autod.service':AUTOD_UNIT_BYTES,'/etc/systemd/system/mapd.service':MAPD_UNIT_BYTES,
+           '/usr/lib/sysusers.d/autod.conf':AUTOD_SYSUSERS_BYTES,'/usr/lib/sysusers.d/mapd.conf':MAPD_SYSUSERS_BYTES}
+SYSUSERS=('/usr/lib/sysusers.d/autod.conf','/usr/lib/sysusers.d/mapd.conf')
+WANTS='/etc/systemd/system/multi-user.target.d/'+DROPIN
+WANTS_BYTES=(b'[Unit]\n# Microduck: start the duck-on-its-own brain and the onboard map at boot (removed with the companion drivers)\n'
+             b'Wants=autod.service mapd.service\n')
 VOICE_FILES=('duck-echo/pad_mapping.py','duck-echo/duck_echo.py')
 PHASES=frozenset(('prepared','guarding','replacing','verifying','restoring','completed','restored','recovery_required'))
 RESTORE_IMMUTABLE=('schema','bundle_schema','transaction_id','mode','target_robotd','target_padd',
     'old_sha256','target_sha256','records','files','service_files','targets','services','controllers',
-    'original_services','original_process','padd_args','profile_sha256','protected','layout')
+    'original_services','original_process','padd_args','profile_sha256','protected','layout','accounts','state_dirs',
+    'factory_origin')
+
+
+def factory_marker(version,targets,robotd_build=None):
+    """出厂标记的内容（镜像构建时写进 FACTORY，属主 root、0644）：targets 是卡上这一套的目标向量（targets() 的格式）。
+    内容固定、不带时间，同一套同一版本出来的字节相同。"""
+    rows={path:{'sha256':row['sha256'],'mode':row['mode']} for path,row in sorted(targets.items())}
+    value={'schema':FACTORY_SCHEMA,'installed_by':'image','version':version,'robotd_build':robotd_build or ROBOTD_BUILD,
+           'robotd':rows[ROBOTD]['sha256'],'padd':rows[PADD]['sha256'],'mediad':rows[MEDIAD]['sha256'],'targets':rows}
+    return (json.dumps(value,ensure_ascii=False,indent=1,sort_keys=True)+'\n').encode()
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -115,7 +451,7 @@ def pin(component):
 def pending_pins():
     """待冻结块里还是占位值的常量名；不为空时不能打包，也不能当成审核过的组件安装。"""
     names=[]
-    for component in COMPONENTS:
+    for component in (*COMPONENTS,*SERVICE_COMPONENTS):
         digest,size,source=pin(component)
         for suffix,value,placeholder in (('_SHA256',digest,PENDING_SHA256),('_SIZE',size,0),('_SOURCE',source,PENDING_SOURCE)):
             if value==placeholder:names.append(component['pin']+suffix)
@@ -125,13 +461,69 @@ def pending_pins():
 def vectors():
     """认得的配套驱动目标：目标 robotd 摘要 → 那一套的布局和 padd / mediad 目标。
 
-    本版目标之外是以前发布过的（第 1 种布局，mediad 不在其中）。direct：已完成的那一套核对现场后
-    归档、直接装本版；.47 仍按老规矩先「恢复旧配套驱动」。以后出新版时，把本版这一行搬进来
-    （layout=2，mediad 写当时的目标），本版换成新目标即可。
+    本版目标之外是以前发布过的。direct：已完成的那一套核对现场后归档、直接装本版（.48）；
+    .47、.60、.61、.62 按老规矩先「恢复旧配套驱动」再装，这样本版以后恢复时回到的是装它们之前的驱动。
+    services：第 4 种布局起那一套四个服务程序的目标（卡上路径 → 摘要）。
+    以后出新版时，把本版这一行搬进来（layout 写本版的 5，mediad / services 写本版的目标），本版换成新目标即可。
     """
     return {LEGACY_ROBOTD_SHA256:{'label':'.47','layout':1,'padd':VECTOR_48['padd'],'mediad':None,'direct':False},
             VECTOR_48['robotd']:{'label':'.48','layout':1,'padd':VECTOR_48['padd'],'mediad':None,'direct':True},
-            ROBOTD_SHA256:{'label':'本版','layout':LAYOUT,'padd':PADD_SHA256,'mediad':MEDIAD_SHA256,'direct':False}}
+            VECTOR_60['robotd']:{'label':'.60','layout':2,'padd':VECTOR_60['padd'],'mediad':VECTOR_60['mediad'],'direct':False},
+            VECTOR_61['robotd']:{'label':'.61','layout':3,'padd':VECTOR_61['padd'],'mediad':VECTOR_61['mediad'],'direct':False},
+            VECTOR_62['robotd']:{'label':'.62','layout':4,'padd':VECTOR_62['padd'],'mediad':VECTOR_62['mediad'],'direct':False,
+                                 'services':{component['path']:pin(component)[0] for component in SERVICE_COMPONENTS}},
+            ROBOTD_SHA256:{'label':'本版','layout':LAYOUT,'padd':PADD_SHA256,'mediad':MEDIAD_SHA256,'direct':False,
+                           'services':{component['path']:pin(component)[0] for component in SERVICE_COMPONENTS}}}
+
+
+def detector_manifest():
+    """升级包清单里「跟随」模型那一段：全部来自上面固定的表，不看字节（字节由 validate_detectors 核对）。"""
+    return {name:{'path':row['path'],'sha256':row['sha256'],'size':row['size'],'url':row['url']}
+            for name,row in DETECTOR_FILES.items()}
+
+
+def validate_detectors(files):
+    """files：包里的模型（键是 detector/<文件名>）→ 字节。必须正好是表里的那几份，一个字节都不能差。"""
+    if not isinstance(files,dict) or set(files)!=set(DETECTOR_FILES):
+        raise ValueError('follow detector models are not the frozen reviewed set')
+    for name,row in DETECTOR_FILES.items():
+        data=files[name]
+        if (not isinstance(data,bytes) or not re.fullmatch('[0-9a-f]{64}',row['sha256'])
+                or type(row['size']) is not int or not 0<row['size']<=32*1024*1024
+                or (sha(data),len(data))!=(row['sha256'],row['size'])):
+            raise ValueError('follow detector model is not the frozen reviewed file: '+name)
+
+
+def services_manifest():
+    """升级包清单里四个服务那一段：全部来自待冻结块（字节由 validate_services 核对）。"""
+    return {component['name']:{'sha256':pin(component)[0],'size':pin(component)[1],'source_revision':pin(component)[2],
+                               'path':component['path']} for component in SERVICE_COMPONENTS}
+
+
+def elf(data):
+    return (isinstance(data,bytes) and len(data)>=64 and data[:7]==b'\x7fELF\x02\x01\x01'
+            and data[16:18] in (b'\x02\x00',b'\x03\x00') and data[18:20]==b'\xb7\x00')
+
+
+def validate_services(files):
+    """files：包里的四个服务（键是 service/<名字>）→ 字节。必须正好是待冻结块里的那四份 AArch64 ELF。"""
+    pending=pending_pins()
+    if pending:raise ValueError('待冻结常量还是占位值，不能打包或安装：'+'、'.join(pending))
+    if not isinstance(files,dict) or set(files)!=set(SERVICE_FILES):
+        raise ValueError('companion services are not the frozen reviewed set')
+    for name,component in SERVICE_FILES.items():
+        digest,size,source=pin(component);data=files[name]
+        if (not isinstance(digest,str) or not re.fullmatch('[0-9a-f]{64}',digest)
+                or not isinstance(source,str) or not re.fullmatch('[0-9a-f]{40}',source)
+                or type(size) is not int or not 64<=size<=32*1024*1024
+                or not elf(data) or (sha(data),len(data))!=(digest,size)):
+            raise ValueError('companion service is not the frozen reviewed file: '+name)
+
+
+def bundle_units():
+    """清单里 units 那一段的内容：本版随事务装的所有固定文本文件（覆盖配置、单元、sysusers）。"""
+    return {**UNITS,ORT_DROPIN:ORT_DROPIN_BYTES,**NEW_UNITS,
+            **{service_dropin_path(component):service_dropin(component) for component in SERVICE_COMPONENTS},WANTS:WANTS_BYTES}
 
 
 def bundle_manifest(version,robotd_bytes,padd_bytes,mediad_bytes):
@@ -144,7 +536,9 @@ def bundle_manifest(version,robotd_bytes,padd_bytes,mediad_bytes):
                     'supported_installed_sha256':list(SUPPORTED_PADD_SHA256)},
             'mediad':{'sha256':sha(mediad_bytes),'size':len(mediad_bytes),'source_revision':MEDIAD_SOURCE,
                       'supported_installed_sha256':list(SUPPORTED_MEDIAD_SHA256)}},
-        'units':{path:{'sha256':sha(body),'mode':0o644} for path,body in UNITS.items()},
+        'units':{path:{'sha256':sha(body),'mode':0o644} for path,body in bundle_units().items()},
+        'detectors':detector_manifest(),
+        'services':services_manifest(),
         'voice_contract':{'padd_mapping':1}}
 
 
@@ -152,8 +546,6 @@ def validate_bundle(robotd_bytes,padd_bytes,manifest,version,mediad_bytes):
     pending=pending_pins()
     if pending:
         raise ValueError('待冻结常量还是占位值，新三件还没审核冻结，不能打包或安装：'+'、'.join(pending))
-    def elf(data):return (isinstance(data,bytes) and len(data)>=64 and data[:7]==b'\x7fELF\x02\x01\x01'
-        and data[16:18] in (b'\x02\x00',b'\x03\x00') and data[18:20]==b'\xb7\x00')
     supplied={'robotd':robotd_bytes,'padd':padd_bytes,'mediad':mediad_bytes}
     for component in COMPONENTS:
         digest,size,source=pin(component);data=supplied[component['name']]
@@ -191,12 +583,16 @@ def mapping_status(path):
 def media_hello(path):
     """有界的真实摄像头服务探测：只发一次 hello（和中控摄像头页同一套），不要画面、不开视频。
 
-    回来的 api_version 是正整数才算在线，返回这个整数；其他情况抛错。
+    params 带 api_version：协议里 HelloParams 要求它（robotd 不带就拒绝）。现有各版 mediad 的 media.sock
+    只认 method、不解析 hello 的 params（出厂 0.15.1、.60 的 0.21.1、本版 0.23.2 都实测过，带不带都回答），
+    带上是为了以后哪一版按协议严格解析也不出错。接口号不一致不算错（和中控一样）：
+    回来的 api_version 是正整数就算在线，返回这个整数；其他情况抛错。
     """
     deadline=time.monotonic()+.8
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as connection:
         connection.settimeout(.8);connection.connect(path)
-        connection.sendall(b'{"jsonrpc":"2.0","id":1,"method":"hello","params":{}}\n')
+        connection.sendall(json.dumps({'jsonrpc':'2.0','id':1,'method':'hello','params':{'api_version':ROBOTD_IPC_API}},
+                                      separators=(',',':')).encode()+b'\n')
         data=bytearray()
         while b'\n' not in data:
             remaining=deadline-time.monotonic()
@@ -259,14 +655,28 @@ if __name__=='__main__':raise SystemExit(guard() if len(sys.argv)==1 else 1)
 
 COMPAT_BYTES=b'{"schema":"microduck-controller-compat/1","required":true}\n'
 SERVICES=('padd','gamesir-xboxd','duck-echo','microduck-studio','mediad')
+# 第 4 种布局的记录多记四个服务的状态；事务期间也一起停掉（第 1–3 种布局的记录照旧只有上面五个）
+SERVICES4=SERVICES+tuple(component['service'] for component in SERVICE_COMPONENTS)
+def services_of(layout):return SERVICES4 if layout>=4 else SERVICES
 RUNTIME='/run/padd/mapping-state.json'
 PROFILE='/var/lib/padd/mappings.json'
 PAD_SETTINGS='/etc/robot/feetech-ft5/pad-settings.json'
+PREPARED_STUDIO_DROPIN='99-stock1104-software-preparation.conf'
+PREPARED_ASSETS='/usr/local/lib/microduck-stock1104-online/'
+# 允许是符号链接的服务覆盖配置 → 链接最终指到的文件必须在这个目录下（每一级都是 root 的真实目录 / 普通文件）
+SYMLINK_OVERRIDES={'/etc/systemd/system/microduck-studio.service.d/'+PREPARED_STUDIO_DROPIN:PREPARED_ASSETS}
 KNOWN_OVERRIDES={
     # zzzz-replica-netpad.conf：公版 1104 镜像出厂就有（UDP 手柄要一个 IPv4 套接字）
     'padd':{'zzzz-r17-0151.conf','zzzz-replica-padd.conf','zzzz-replica-netpad.conf'},
-    'microduck-studio':{'10-image.conf','90-software-update.conf'},
-    'duck-echo':set(),'mediad':{'40-microduck-camera-demand.conf','50-microduck-camera-network.conf'}}
+    # 99-stock1104-software-preparation.conf：准备工具 prepare-stock-1104-online.pyz 在每张开通在线更新的 1104 卡上留下的
+    # （公开 Latest 镜像也带），是指向 /usr/local/lib/microduck-stock1104-online/active/microduck-studio.conf 的符号链接，
+    # 让网页经它的 launch.py 启动（非原版软件时 launch.py 直接 exec run.py）。2026-12-07 用 rt0232.4 在这样的卡上离线跑安装事务，
+    # 在这里被拒「存在未审核的服务覆盖：microduck-studio」。它按链接记（见 service_snapshot），事务从不改它。
+    'microduck-studio':{'10-image.conf','90-software-update.conf',PREPARED_STUDIO_DROPIN},
+    'duck-echo':set(),'mediad':{'40-microduck-camera-demand.conf','50-microduck-camera-network.conf'},
+    # 本版起也核对：公版 1104 卡上 btd / tofd 都没有覆盖配置；60-local-vl53l5cx.conf 是维护备份（microduck-maintenance）
+    # 恢复时会写的 ToF 参数，本版的覆盖配置排在它后面、ExecStart 以本版为准
+    'btd':set(),'tofd':{'60-local-vl53l5cx.conf'}}
 PUBLIC=('active','phase','transaction_id','available','running_verified','reason','mode',
         'bundle_schema','bundle_current','components','restorable')
 
@@ -317,25 +727,60 @@ class BundleTransaction:
             # Both signed formats coexist. A v2 pair cannot hide a broken v1
             # robotd member from the publisher/helper's exact legacy verifier.
             self.legacy.validate_payload(members['robotd'],json.loads(self.read(base+'manifest.json',8192)),self.release.rsplit('/',1)[-1])
-            return {**{component['path']:members[component['name']] for component in COMPONENTS},**self.support()}
+            # 跟随用的识别模型：按固定表逐个核对摘要和大小（模块本身已经过签名套件校验）
+            models={name:self.read(base+name,32*1024*1024) for name in DETECTOR_FILES}
+            validate_detectors(models)
+            # 四个服务：按待冻结块逐个核对
+            services={name:self.read(base+name,32*1024*1024) for name in SERVICE_FILES}
+            validate_services(services)
+            # 写入顺序就是这个字典的顺序：先全部程序，再单元 / 覆盖配置，再模型，开机自启（WANTS）最后。
+            # 断电在任何一步：覆盖配置在 = 它指的程序已经整份在；WANTS 在 = 两个新服务要的东西全在。
+            support=self.support();wants=support.pop(WANTS,None)
+            files={**{component['path']:members[component['name']] for component in COMPONENTS},
+                   **{SERVICE_FILES[name]['path']:data for name,data in services.items()},**support,
+                   **{DETECTOR_FILES[name]['path']:data for name,data in models.items()}}
+            if wants is not None:files[WANTS]=wants
+            return files
         except (OSError,ValueError,TypeError,KeyError):
             self.refuse('伴随升级包缺件或不属于已审核组件，不能退回单独 robotd 安装','controller_payload_invalid')
 
     @staticmethod
-    def support():
-        """随事务装上的支撑文件（服务覆盖配置、语音启动门、兼容标记）：路径 → 内容。"""
-        return {**UNITS,VOICE_GUARD:VOICE_GUARD_PROGRAM,COMPAT:COMPAT_BYTES}
+    def support(layout=LAYOUT):
+        """随事务装上的、内容固定的支撑文件（服务覆盖配置、语音启动门、兼容标记；第 3 种布局起还有
+        摄像头服务的 ONNX Runtime 覆盖配置和模型目录里的来源记录）：路径 → 内容。模型本身不在这里（见 payload）。"""
+        files={**UNITS,VOICE_GUARD:VOICE_GUARD_PROGRAM,COMPAT:COMPAT_BYTES}
+        if layout>=3:files.update({ORT_DROPIN:ORT_DROPIN_BYTES,**DETECTOR_SOURCES})
+        if layout>=4:
+            files.update({**NEW_UNITS,**{service_dropin_path(c):service_dropin(c) for c in SERVICE_COMPONENTS},WANTS:WANTS_BYTES})
+        if layout>=5:files.update(DETECTOR_NOTICES)
+        return files
+
+    @staticmethod
+    def model_paths(layout=LAYOUT):
+        """第 3 种布局起随事务装的识别模型：卡上的路径 → 摘要。"""
+        return {row['path']:row['sha256'] for row in DETECTOR_FILES.values()} if layout>=3 else {}
 
     def paths(self,layout=LAYOUT):
         if layout==1:return (ROBOTD,PADD,*UNITS,VOICE_GUARD,COMPAT)
-        return (*(component['path'] for component in COMPONENTS),*UNITS,VOICE_GUARD,COMPAT)
+        if layout==2:return (ROBOTD,PADD,MEDIAD,*UNITS,VOICE_GUARD,COMPAT)
+        # 第 3 种布局：第 2 种的顺序原样不动（mediad 还在第 3 位），新加的接在后面
+        third=(ROBOTD,PADD,MEDIAD,*UNITS,VOICE_GUARD,COMPAT,ORT_DROPIN,*BundleTransaction.model_paths(3),*DETECTOR_SOURCES)
+        if layout==3:return third
+        # 第 4 种布局：第 3 种原样在前，四个服务程序、单元 / sysusers、覆盖配置、开机自启接在后面
+        fourth=(*third,*(c['path'] for c in SERVICE_COMPONENTS),*NEW_UNITS,
+                *(service_dropin_path(c) for c in SERVICE_COMPONENTS),WANTS)
+        if layout==4:return fourth
+        # 第 5 种布局：第 4 种原样在前，识别模型的许可说明接在最后
+        return (*fourth,*DETECTOR_NOTICES)
 
     def targets(self,robotd=None):
         vector=vectors()[ROBOTD_SHA256 if robotd is None else robotd]
         binaries={ROBOTD:ROBOTD_SHA256 if robotd is None else robotd,PADD:vector['padd']}
         if vector['layout']>=2:binaries[MEDIAD]=vector['mediad']
+        if vector['layout']>=4:binaries.update(vector['services'])
         return {**{p:{'sha256':digest,'mode':0o755} for p,digest in binaries.items()},
-                **{p:{'sha256':sha(b),'mode':0o644} for p,b in self.support().items()}}
+                **{p:{'sha256':sha(b),'mode':0o644} for p,b in self.support(vector['layout']).items()},
+                **{p:{'sha256':digest,'mode':0o644} for p,digest in self.model_paths(vector['layout']).items()}}
 
     def layout(self,m):return m.get('layout',1)
 
@@ -345,7 +790,7 @@ class BundleTransaction:
 
     def media_preimage(self,m):
         """恢复后 mediad 应有的摘要：第 2 种布局看 records 里的原样；第 1 种布局从没换过。"""
-        if self.layout(m)>=2:return m['records'][list(self.paths(2)).index(MEDIAD)]['sha256']
+        if self.layout(m)>=2:return m['records'][list(self.paths(self.layout(m))).index(MEDIAD)]['sha256']
         return VECTOR_48['mediad']
 
     def direct(self,m):
@@ -382,7 +827,7 @@ class BundleTransaction:
             if committed['transaction_id']==prepared['transaction_id']:
                 immutable=('schema','bundle_schema','mode','target_robotd','target_padd','old_sha256','target_sha256',
                     'records','files','service_files','targets','services','controllers','original_services','original_process',
-                    'padd_args','profile_sha256','protected','layout')
+                    'padd_args','profile_sha256','protected','layout','accounts','state_dirs','factory_origin')
                 if any(committed.get(k)!=prepared.get(k) for k in immutable):self.refuse('准备记录与已发布记录不属于同一事务','controller_tampered')
                 return committed
             # 已完成的 .48 记录在新准备记录之前已经归档（legacy_terminal 核对过归档一致），可以被新事务接替
@@ -409,7 +854,7 @@ class BundleTransaction:
             if (m.get('schema')!=SCHEMA or m.get('phase') not in PHASES
                     or type(m.get('active')) is not bool or not re.fullmatch('[0-9a-f]{32}',m.get('transaction_id',''))
                     or m.get('mode')!='motion' or [r['path'] for r in m['records']]!=list(self.paths(layout))
-                    or set(m['services'])!=set(SERVICES) or any(s not in ('active','inactive','failed','absent') for s in m['services'].values())
+                    or set(m['services'])!=set(services_of(layout)) or any(s not in ('active','inactive','failed','absent') for s in m['services'].values())
                     or m.get('target_padd')!=vector['padd']
                     or type(m.get('restore_pending')) is not bool or type(m.get('cleanup_pending')) is not bool
                     or type(m.get('running_verified')) is not bool or m.get('bundle_schema')!=PAYLOAD_SCHEMA
@@ -432,9 +877,24 @@ class BundleTransaction:
             if layout==1:allowed.add(MEDIAD)
             if (not isinstance(m['service_files'],list) or len(m['service_files'])>16
                     or len({r['path'] for r in m['service_files']})!=len(m['service_files'])
-                    or any(r['path'] not in allowed for r in m['service_files'])):raise ValueError('service paths changed')
+                    or any(r['path'] not in allowed for r in m['service_files'])
+                    or any(('link' in r or 'resolved' in r) and (r['path'] not in SYMLINK_OVERRIDES or not isinstance(r.get('link'),str)
+                           or not isinstance(r.get('resolved'),str) or not r['resolved'].startswith(SYMLINK_OVERRIDES[r['path']]))
+                           for r in m['service_files'])):raise ValueError('service paths changed')
             if 'media_at_restore' in m and m['media_at_restore'] not in ('active','inactive','failed','absent'):
                 raise ValueError('invalid media restore state')
+            if layout>=4:
+                # 本事务之前这两个账户 / 状态目录在不在（在的恢复时不动，不在的恢复时删掉）
+                if (not isinstance(m.get('accounts'),dict) or set(m['accounts'])!=set(NEW_ACCOUNTS)
+                        or any(type(v) is not bool for v in m['accounts'].values())
+                        or not isinstance(m.get('state_dirs'),dict) or set(m['state_dirs'])!=set(NEW_STATE_DIRS)
+                        or any(type(v) is not bool for v in m['state_dirs'].values())):raise ValueError('invalid account record')
+                restore_states=m.get('services_at_restore')
+                if restore_states is not None and (not isinstance(restore_states,dict)
+                        or set(restore_states)!=set(OPTIONAL_SERVICES)
+                        or any(s not in ('active','inactive','failed','absent') for s in restore_states.values())):
+                    raise ValueError('invalid service restore state')
+            elif any(key in m for key in ('accounts','state_dirs','services_at_restore')):raise ValueError('layout field mismatch')
             runtime=m.get('runtime_owned')
             if runtime is not None and (set(runtime)!={'pid','sha256'} or type(runtime['pid']) is not int or runtime['pid']<=0
                     or not re.fullmatch('[0-9a-f]{64}',runtime['sha256'])):raise ValueError('invalid runtime ownership')
@@ -448,14 +908,20 @@ class BundleTransaction:
                 elif any(row.get(key) is not None for key in ('sha256','mode','uid','gid')):
                     raise ValueError('invalid absent preimage')
             if m['records'][0]['sha256'] not in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256):raise ValueError('unknown old robotd')
-            if m['records'][1]['sha256'] not in SUPPORTED_PADD_SHA256:raise ValueError('unknown old padd')
+            factory=self.recorded_factory(m)
+            if m['records'][1]['sha256'] not in (*SUPPORTED_PADD_SHA256,*((factory['padd'],) if factory else ())):
+                raise ValueError('unknown old padd')
             if layout==1:
                 if any(row['existed'] for row in m['records'][2:]):raise ValueError('owned path preimage was not empty')
             else:
                 media=m['records'][2]
-                if not media['existed'] or media['sha256'] not in SUPPORTED_MEDIAD_SHA256:raise ValueError('unknown old mediad')
+                if not media['existed'] or media['sha256'] not in (*SUPPORTED_MEDIAD_SHA256,*((factory['mediad'],) if factory else ())):
+                    raise ValueError('unknown old mediad')
                 # 支撑文件原来不存在，或者和目标逐字节相同（.48 出厂卡上已经装好了）
-                if any(row['existed'] and row['sha256']!=m['targets'][row['path']]['sha256'] for row in m['records'][3:]):
+                # 出厂标记接替的前驱：也可以是标记里那一套的字节（镜像预装的旧版识别模型 / 说明 / 覆盖配置）
+                if any(row['existed'] and row['sha256']!=m['targets'][row['path']]['sha256']
+                       and not (factory and row['sha256']==factory['targets'].get(row['path'],{}).get('sha256'))
+                       for row in m['records'][3:]):
                     raise ValueError('owned path preimage was foreign')
             if m['target_robotd']!=ROBOTD_SHA256:self.legacy_terminal(m,prepared)
             elif 'restore_origin_sha256' in m or 'restore_updater_sha256' in m:self.owned_restore_origin(m)
@@ -511,8 +977,9 @@ class BundleTransaction:
 
     @staticmethod
     def restore_updaters():
-        """会给恢复打标记的更新器：本版，以及 2026.12.1 及以前那版（它在标记里写的是 control.48 的摘要）。"""
-        return (ROBOTD_SHA256,VECTOR_48['robotd'])
+        """会给恢复打标记的更新器（标记里写的是它那一版的目标 robotd 摘要）：本版、2026.12.4-rt0232.2 / .3（control.62）、
+        2026.12.4-rt0232.1（control.61）、2026.12.3（control.60）、2026.12.1 及以前（control.48）。"""
+        return (ROBOTD_SHA256,VECTOR_62['robotd'],VECTOR_61['robotd'],VECTOR_60['robotd'],VECTOR_48['robotd'])
 
     def retire(self,m):
         """以 restored 结束（主动恢复、安装失败自动退回、recover 之后退回）：记录归档进本事务目录，再删掉 journal。
@@ -536,14 +1003,23 @@ class BundleTransaction:
             self.base.sync_dir(directory)
         else:self.write(path,raw,0o600)
         # 摄像头按用户恢复这一刻的样子恢复：装完以后用户关了 / 开了摄像头，恢复不替他改回去
+        extra={'services_at_restore':{unit:self.loose_state(unit) for unit in OPTIONAL_SERVICES}} if self.layout(m)>=4 else {}
         self.save(m,'restoring',active=True,running_verified=False,
             restore_origin_sha256=sha(raw),restore_updater_sha256=ROBOTD_SHA256,
-            media_at_restore=self.state('mediad'))
+            media_at_restore=self.state('mediad'),**extra)
 
     def media_wanted(self,m):
         """恢复以后 mediad 要不要起：用户主动恢复看恢复那一刻，安装失败自动退回看安装前。"""
         state=m.get('media_at_restore',m['services']['mediad'])
         return state=='active'
+
+    def optional_wanted(self,m,unit):
+        """ToF / 蓝牙恢复以后要不要起。ToF 和摄像头一样（中控的传感器开关会开关它）：主动恢复看恢复那一刻，
+        安装失败自动退回看安装前。蓝牙没有开关、平时一直开着：装之前开着的，恢复后一定开（恢复那一刻新 btd
+        可能正在崩溃循环，那不代表用户不要蓝牙）；装之前关着、恢复那一刻开着的也开。"""
+        at_restore=(m.get('services_at_restore') or {}).get(unit)
+        if unit=='btd':return m['services'][unit]=='active' or at_restore=='active'
+        return (at_restore or m['services'][unit])=='active'
 
     def archive_legacy(self,m):
         raw=self.read(JOURNAL,65536)
@@ -561,8 +1037,61 @@ class BundleTransaction:
                 ('active','running'),('inactive','dead'),('failed','failed')):return value['ActiveState']
         self.refuse('服务状态未知或仍在过渡：'+unit)
 
+    def loose_state(self,unit):
+        """和 state 一样，但正在重启 / 过渡中的（崩溃循环的蓝牙之类）算 failed，不拒绝：只用来记「恢复后要不要起」。"""
+        try:return self.state(unit)
+        except self.h.Stop:return 'failed'
+
+    def running_now(self,unit):
+        """现在是不是稳稳地在跑（不拒绝过渡状态）：核对状态时，没在跑的服务只核对磁盘上的程序。"""
+        value=self.unit(unit)
+        return (value.get('LoadState'),value.get('ActiveState'),value.get('SubState'))==('loaded','active','running')
+
     def properties(self,unit):
         return self.h.show(self.op,unit,['User','Group','SupplementaryGroups','StateDirectory','RestrictAddressFamilies','FragmentPath','DropInPaths'])
+
+    def service_snapshot(self,path):
+        """服务安装文件的原样：普通文件同 snapshot；SYMLINK_OVERRIDES 里的那一个可以是符号链接，记链接本身（文字、属主）
+        和它最终指到的文件（必须在允许的目录下、沿途每一级都是 root 的真实目录、本身是普通文件）的摘要。事务从不写它，
+        前后两份逐项相等 = 没变（unchanged 的核对）。"""
+        full=self.ctx.p(path)
+        if path not in SYMLINK_OVERRIDES or not os.path.islink(full):return self.snapshot(path)
+        info=os.lstat(full)
+        if self.ctx.check_owner and info.st_uid!=0:self.refuse('服务覆盖链接属主不是 root：'+path)
+        link=os.readlink(full)
+        root=os.path.realpath(self.ctx.p('/'))
+        resolved='/'+os.path.relpath(os.path.realpath(full),root).replace(os.sep,'/')
+        if resolved.startswith('/..') or not resolved.startswith(SYMLINK_OVERRIDES[path]):
+            self.refuse('服务覆盖链接指向允许的目录以外：'+path)
+        return {'path':path,'existed':True,'sha256':sha(self.read(resolved)),'mode':None,'uid':info.st_uid,'gid':info.st_gid,
+                'link':link,'resolved':resolved}
+
+    def factory_valid(self,value):
+        """出厂标记的格式，而且标记里的主程序是审核过的前驱（不是本版自己：本版磁盘上就是自己的目标时走「出厂即最新」）。"""
+        targets=value.get('targets') if isinstance(value,dict) else None
+        return bool(isinstance(targets,dict) and value.get('schema')==FACTORY_SCHEMA and 0<len(targets)<=128
+            and all(isinstance(p,str) and p.startswith('/') and isinstance(r,dict) and set(r)=={'sha256','mode'}
+                    and isinstance(r['sha256'],str) and re.fullmatch('[0-9a-f]{64}',r['sha256']) and type(r['mode']) is int
+                    and 0<=r['mode']<=0o777 for p,r in targets.items())
+            and all(targets.get(path,{}).get('sha256')==value.get(name) for path,name in ((ROBOTD,'robotd'),(PADD,'padd'),(MEDIAD,'mediad')))
+            and value['robotd'] in self.legacy.SUPPORTED_SHA256)
+
+    def factory_origin(self):
+        """没有记录时：卡上有出厂标记、格式对、磁盘上逐字节就是标记里那一套 → 返回标记内容（当作已知前驱）；否则 None
+        （照原来的严格规则处理，标记不能放宽任何别的东西）。"""
+        if not self.present(FACTORY):return None
+        try:
+            value=json.loads(self.read(FACTORY,65536))
+            if not self.factory_valid(value) or not self.vector_current({'targets':value['targets']}):return None
+            return value
+        except (OSError,ValueError,TypeError,AttributeError):return None
+
+    def recorded_factory(self,m):
+        """记录里接替的出厂前驱（准备时核对过、原样存进记录）：再核一次格式，并且就是记录里备份的那一份主程序。"""
+        factory=m.get('factory_origin')
+        if factory is None:return None
+        if not self.factory_valid(factory) or m['records'][0]['sha256']!=factory['robotd']:raise ValueError('invalid factory origin')
+        return factory
 
     def configuration(self):
         self.base.config()
@@ -576,25 +1105,28 @@ class BundleTransaction:
                     {'AF_UNIX','AF_INET','AF_INET6'},{'AF_UNIX','AF_INET','AF_INET6','AF_NETLINK'}):
                 self.refuse('媒体地址族策略不是已审核前驱，不能覆盖自定义沙箱')
             # mediad 本身现在是事务替换的组件（进 records 一起备份、替换、恢复），不再记进 service_files
-            if unit=='mediad' and sha(self.read(MEDIAD)) not in SUPPORTED_MEDIAD_SHA256:
+            factory=getattr(self,'factory',None)
+            if unit=='mediad' and sha(self.read(MEDIAD)) not in (*SUPPORTED_MEDIAD_SHA256,*((factory['mediad'],) if factory else ())):
                 self.refuse('媒体磁盘程序不是已审核前驱')
             if fragment not in tuple(parent+'/'+unit+'.service' for parent in ('/etc/systemd/system','/lib/systemd/system','/usr/lib/systemd/system')):
                 self.refuse('不支持自定义服务安装路径：'+unit)
-            rows.append(self.snapshot(fragment))
+            rows.append(self.service_snapshot(fragment))
             for path in props.get('DropInPaths','').split():
                 prefix='/etc/systemd/system/'+unit+'.service.d/'
-                if not path.startswith(prefix) or path[len(prefix):] not in names|{DROPIN,'zzzzzzz-microduck-native-update.conf'}:
+                # 本事务自己装的覆盖文件（DROPIN；摄像头服务的 ORT_DROPIN）进 records，不记进 service_files
+                owned={DROPIN,'zzzzzzz-microduck-native-update.conf'}|({ORT_DROPIN_NAME} if unit=='mediad' else set())
+                if not path.startswith(prefix) or path[len(prefix):] not in names|owned:
                     self.refuse('存在未审核的服务覆盖：'+unit)
-                if not path.endswith('/'+DROPIN) and not path.endswith('/zzzzzzz-microduck-native-update.conf'):
+                if path[len(prefix):] not in owned:
                     if path.endswith('/50-microduck-camera-network.conf') and self.read(path)!=UNITS['/etc/systemd/system/mediad.service.d/'+DROPIN]:
                         self.refuse('媒体网络配置不是已审核兼容修复')
-                    rows.append(self.snapshot(path))
+                    rows.append(self.service_snapshot(path))
         return rows
 
     def unchanged(self,m):
         self.base.unchanged(m)
         for row in m.get('service_files',[]):
-            if self.snapshot(row['path'])!=row:self.refuse('服务安装文件已被外部改变，保留现场','controller_user_files_changed')
+            if self.service_snapshot(row['path'])!=row:self.refuse('服务安装文件已被外部改变，保留现场','controller_user_files_changed')
 
     def gid(self):
         text=self.read('/etc/group',65536).decode()
@@ -657,8 +1189,11 @@ class BundleTransaction:
 
     def cleanup_runtime(self,m,pad=None):
         if not self.present(RUNTIME):return
-        if pad is not None and m['records'][1]['sha256']==VECTOR_48['padd']:
-            # 恢复回去的 .48 padd 自己也写映射运行时：属于刚核验过的这个旧 padd 进程就留着，不删
+        # 出厂标记接替的前驱的 padd（镜像预装的那一份）也可能自己写映射运行时：同样只认刚核验过的那个进程写的
+        factory=self.recorded_factory(m)
+        writing=(*RUNTIME_WRITING_PADD_SHA256,*((factory['padd'],) if factory else ()))
+        if pad is not None and m['records'][1]['sha256'] in writing:
+            # 恢复回去的 .48 / .60 padd 自己也写映射运行时：属于刚核验过的这个旧 padd 进程就留着，不删
             try:
                 if self.runtime(int(pad['unit']['MainPID'])) is not None:return
             except (self.h.Stop,ValueError,OSError):pass
@@ -674,9 +1209,9 @@ class BundleTransaction:
         if owned is None or self.runtime(owned['pid'])!=owned:self.refuse('保留非本事务产生的映射运行时元数据')
         self.h.remove(self.ctx,RUNTIME);self.base.sync_dir('/run/padd')
 
-    def process(self,unit,expected=None,args=None,groups=False):
+    def process(self,unit,expected=None,args=None,groups=False,old_only=False):
         # mediad 的摘要由调用方给：安装核验给目标摘要，恢复核验给 records 里的原样；不给就只核对进程本身
-        installed_path=MEDIAD if unit=='mediad' else PADD
+        installed_path=INSTALLED.get(unit,PADD)
         before=self.unit(unit)
         if self.state(unit)!='active':self.refuse('服务未稳定运行：'+unit)
         pid=before.get('MainPID','')
@@ -686,6 +1221,11 @@ class BundleTransaction:
         with open(self.ctx.p(base+'/cmdline'),'rb') as source:actual=source.read(8193).rstrip(b'\0').split(b'\0')
         if args is not None and actual!=[s.encode() for s in args]:self.refuse('实际进程参数已改变：'+unit)
         if unit=='mediad' and (not actual or actual[0]!=MEDIAD.encode()):self.refuse('实际媒体程序路径不属于已审核安装')
+        if unit in SERVICE_USERS and unit in INSTALLED and unit not in ('padd','mediad'):
+            # 四个服务：装好后核对的是新程序（expected 给了）；恢复后核对的是不再跑新程序（老单元原来的程序）
+            new=INSTALLED[unit].encode()
+            if expected is not None and (not actual or actual[0]!=new):self.refuse('实际服务程序路径不属于已审核安装：'+unit)
+            if expected is None and old_only and actual and actual[0]==new:self.refuse('恢复后服务仍在运行新程序：'+unit)
         if unit=='duck-echo':
             allowed=('/opt/microduck/software/current/duck-echo/duck_echo.py',self.release+'/duck-echo/duck_echo.py')
             if (len(actual)<3 or actual[0]!=b'/usr/bin/python3' or actual[1] not in [a.encode() for a in allowed]
@@ -773,7 +1313,7 @@ class BundleTransaction:
 
     def stop_services(self,m):
         errors=[]
-        for unit in SERVICES:
+        for unit in services_of(self.layout(m)):
             try:
                 rc=self.ctx.run(['systemctl','stop',unit],timeout=20)[0]
                 state=self.state(unit)
@@ -796,14 +1336,42 @@ class BundleTransaction:
                     and (not self.ctx.check_owner or current['uid']==0))
             if not old_ok and not new_ok:self.refuse('升级组件已被外部改变：'+row['path'],'controller_tampered')
 
-    def protected_unchanged(self,m):
+    def protected_unchanged(self,m,adopt=False):
+        """软件升级器记的 native 进程基线（/run/microduck-updater/protected-services.json）还是本事务认得的那份。
+
+        认：本事务记下的（protected / protected_next，恢复中还有恢复起点里的 protected_next）；重启后文件没了（lost）；
+        以及重启后被软件升级重新写过、而且写的正是现在在跑的 robotd / padd（rewritten，见 rewritten_after_reboot）。
+        2026-12-05 duck-3369：装完配套驱动 → 重启 → 网页软件更新（升级器每次更新前都按「现在」重写这个文件）→ 点「恢复
+        旧配套驱动」被拒「基线被外部改变」，因为原来只认「文件没了 + 换了开机」。同一次开机里文件变了、或者写的不是现在
+        在跑的进程，照旧拒绝。
+
+        adopt=True（只在恢复动手之前的核对里用）：认了重写过的基线，就把它记成本事务的 protected_next / baseline_boot_id，
+        后面停掉服务以后再核对时它就是「本事务认得的那份」（那时进程已经停了，没法再跟现在在跑的比）。"""
         current=json.loads(self.read(self.legacy.PROTECTED,65536)) if self.present(self.legacy.PROTECTED) else None
-        lost=current is None and self.ctx.boot_id()!=m.get('baseline_boot_id',m['original_process']['boot_id'])
+        boot=self.ctx.boot_id()
+        rebooted=bool(boot) and boot!=m.get('baseline_boot_id',m['original_process']['boot_id'])
+        lost=current is None and rebooted
         allowed=[m.get('protected'),m.get('protected_next')]
         if m.get('target_robotd') in vectors() and m.get('restore_updater_sha256') in self.restore_updaters():
             allowed.append(self.owned_restore_origin(m).get('protected_next'))
-        if current not in allowed and not lost:
-            self.refuse('软件升级器的 native 进程基线被外部改变，保留现场')
+        if current in allowed or lost:return
+        if rebooted and self.rewritten_after_reboot(current):
+            if adopt and not self.present(PREPARED):
+                self.save(m,m['phase'],protected_next=current,baseline_boot_id=boot)
+            return
+        self.refuse('软件升级器的 native 进程基线被外部改变，保留现场')
+
+    def rewritten_after_reboot(self,current):
+        """基线文件写的是不是「现在在跑的 robotd / padd」：键只有这两个，每个都和 systemctl show 现在的进程代次
+        （LoadState / ActiveState / SubState / MainPID / InvocationID / ExecMainStartTimestampMonotonic）逐项相同，
+        而且都稳稳在跑（active / running，有 MainPID 和 InvocationID）。升级器写的就是这六项（software/updater/health.py identities）。"""
+        if not isinstance(current,dict) or set(current)!={'robotd','padd'}:return False
+        for unit in ('robotd','padd'):
+            live=self.unit(unit)
+            if (current[unit]!=live or (live.get('ActiveState'),live.get('SubState'))!=('active','running')
+                    or not str(live.get('MainPID','')).isdigit() or int(live['MainPID'])<=0 or not live.get('InvocationID')):
+                return False
+        return True
 
     def install_bytes(self,path,data,mode,uid=0,gid=0):
         self.directory(os.path.dirname(path))
@@ -818,23 +1386,52 @@ class BundleTransaction:
 
     def robot_verify(self,m,expected,mode):
         if self.ctx.run(['systemctl','start','robotd'],timeout=20)[0]:self.refuse('主程序启动失败')
+        args=self.legacy.ARGS+(['--commissioning'] if mode=='commissioning' else [])
+        ipc=self.legacy.IPC_API if expected==ROBOTD_SHA256 else self.legacy.PREDECESSOR_IPC_API.get(expected)
+        if ipc is None:self.refuse('主程序摘要没有已审核的 IPC 版本')
         deadline=self.ctx.now()+40
         while True:
             try:
-                identity=self.base.process(expected,self.legacy.ARGS+(['--commissioning'] if mode=='commissioning' else []))
-                ipc=self.legacy.IPC_API if expected==ROBOTD_SHA256 else self.legacy.PREDECESSOR_IPC_API.get(expected)
-                if self.ctx.rpc('hello').get('api_version')!=ipc:self.refuse('主程序 IPC 不匹配')
+                identity=self.base.process(expected,args)
+                # hello 必须带 api_version（官方 0.15 起的 HelloParams 要求它），见 native_update.robot_hello
+                if self.legacy.robot_hello(self.ctx,ipc).get('api_version')!=ipc:self.refuse('主程序 IPC 不匹配')
                 if expected==ROBOTD_SHA256:
                     rc,out,_=self.ctx.run([ROBOTD,'deployment-info'])
                     if rc or json.loads(out)!=self.legacy.DEPLOYMENT_INFO:self.refuse('主程序构建元数据不匹配')
                 if self.base.gate()!=mode:self.refuse('主程序模式不匹配')
+                # 新装的主程序在运动模式下要真的带得起模型：2026-12-05 control.62 起来了、hello / 构建 / 模式都对，
+                # 却在日志里写「policy unavailable; holding the pose」，安装照样报 controller_installed。
+                if expected==ROBOTD_SHA256 and mode=='motion':self.policy_health()
                 self.unchanged(m)
-                if self.base.process(expected,self.legacy.ARGS+(['--commissioning'] if mode=='commissioning' else []))!=identity:
+                if self.base.process(expected,args)!=identity:
                     self.refuse('核验期间主程序进程代次改变')
                 return identity
-            except (self.h.Stop,self.h.RpcError,OSError,ValueError):
-                if self.ctx.now()>=deadline:raise
+            except (self.h.Stop,self.h.RpcError,OSError,ValueError) as error:
+                if self.ctx.now()>=deadline:
+                    # 带上是哪一份主程序、哪个模式：安装核验和自动退回核验的失败原因要分得清
+                    which='新主程序' if expected==ROBOTD_SHA256 else '原来的主程序 '+expected[:12]
+                    raise self.h.Stop(self.h.EXIT_STATE,'controller_refused',
+                                      which+'（'+('标定模式' if mode=='commissioning' else '运动模式')+'）40 秒内没核验通过：'
+                                      +str(error)) from error
                 self.ctx.sleep(.5)
+
+    def policy_health(self):
+        """新主程序（运动模式）带起了走路模型、没有报错。看 robot.health（robotd 带不起整套模型时报 unhealthy，原因以
+        「policy unavailable」开头，main.rs RobotState::health）和 robot.policies（[policy] 开着、walk 槽有模型、
+        没有 error：error 是这个槽想用的模型没加载、退回了默认的那个）。过不了就是安装失败，自动退回原来的驱动。"""
+        health=self.ctx.rpc('robot.health')
+        reason=health.get('reason') if isinstance(health,dict) else None
+        if isinstance(reason,str) and reason.startswith('policy unavailable'):
+            self.refuse('新主程序带不起模型（robot.health：'+reason[:160]+'）')
+        policies=self.ctx.rpc('robot.policies')
+        if not isinstance(policies,dict) or policies.get('enabled') is not True:
+            self.refuse('新主程序的模型没有开（robot.policies enabled 不是 true）')
+        slots=policies.get('slots') if isinstance(policies.get('slots'),list) else []
+        walk=next((row for row in slots if isinstance(row,dict) and row.get('slot')=='walk'),None)
+        if walk is None or not isinstance(walk.get('path'),str) or not walk['path']:
+            self.refuse('新主程序没有加载走路模型（robot.policies 里 walk 槽是空的）')
+        if walk.get('error'):
+            self.refuse('新主程序的走路模型没加载（robot.policies walk：'+str(walk['error'])[:160]+'）')
 
     def normal_robot(self,m,expected):
         self.robot_verify(m,expected,'commissioning')
@@ -875,6 +1472,7 @@ class BundleTransaction:
             if self.layout(m)>=2:
                 # 本版换了 mediad：真的能应答 hello，信令端口也真的在听，才算装好
                 media_hello(self.ctx.p(MEDIA_SOCKET));media_signaling(MEDIA_SIGNALING_PORT)
+        if self.layout(m)>=4:self.services_health(m,live)
         # Padd itself is the authoritative capability source. Read its bounded
         # public state, without a token, and bind it to the verified live PID.
         owned=self.runtime(int(pad['unit']['MainPID']))
@@ -890,6 +1488,26 @@ class BundleTransaction:
         self.profile()
         return pad
 
+    def services_health(self,m,live):
+        """四个服务：磁盘上是本版程序；在跑的（安装时：两个新服务一定要跑，ToF / 蓝牙原来在跑的要跑）跑的就是它，
+        参数、账户都对。ToF 没接传感器时 tofd 自己隔一会儿重试、进程照样在跑，不算坏。"""
+        for component in SERVICE_COMPONENTS:
+            unit,digest=component['service'],m['targets'][component['path']]['sha256']
+            if sha(self.read(component['path']))!=digest:self.refuse('服务程序已改变：'+unit)
+            running=self.running_now(unit) if live else (unit in NEW_SERVICES or m['services'][unit]=='active')
+            if running:self.process(unit,digest,list(service_args(component)))
+        if not live:
+            for name in NEW_ACCOUNTS:self.uid(name)
+
+    def settled(self,m,wanted):
+        """四个服务起来以后隔 SERVICE_SETTLE_S 再看一次：还在跑、还是同一个进程，才算装好（Restart=always 的崩溃循环
+        第一次核验时可能刚好在跑）。"""
+        units=[c['service'] for c in SERVICE_COMPONENTS if wanted.get(c['service'])]
+        before={unit:self.unit(unit) for unit in units}
+        self.ctx.sleep(SERVICE_SETTLE_S)
+        for unit in units:
+            if not self.running_now(unit) or self.unit(unit)!=before[unit]:self.refuse('服务启动后没有稳定运行：'+unit)
+
     def start_services(self,m,target,exclude=()):
         self.write(self.legacy.RESTORE_PERMIT,m['transaction_id'].encode(),0o600)
         deadline=self.ctx.now()+70
@@ -901,6 +1519,11 @@ class BundleTransaction:
                     self.ctx.sleep(.5)
         wanted={unit:state=='active' for unit,state in m['services'].items()}
         if not target:wanted['mediad']=self.media_wanted(m)
+        if self.layout(m)>=4:
+            # 装：两个新服务一定起；ToF / 蓝牙原来在跑才起。恢复：两个新服务已经删了，ToF / 蓝牙按 optional_wanted
+            # 恢复时：装之前就在跑的（出厂标记接替的前驱本来就带着这两个服务）照样起来，原来没有的不起
+            wanted.update({unit:bool(target) or m['services'][unit]=='active' for unit in NEW_SERVICES})
+            if not target:wanted.update({unit:self.optional_wanted(m,unit) for unit in OPTIONAL_SERVICES})
         for unit,start in wanted.items():
             if start and unit not in exclude:
                 if self.ctx.run(['systemctl','start',unit],timeout=20)[0]:self.refuse('恢复服务失败：'+unit)
@@ -912,12 +1535,24 @@ class BundleTransaction:
                 pad=self.process('padd',m['records'][1]['sha256'],m['padd_args'])
                 # 恢复：要起的 mediad 按原样摘要核验进程
                 if wanted['mediad']:self.process('mediad',self.media_preimage(m))
+                # ToF / 蓝牙：跑的是卡上原来的程序（覆盖配置已删），不再是本版放在 feetech-ft5-r5 下的那份
+                # 装之前覆盖配置就在的（前驱本来就让它跑 feetech-ft5-r5 下那份，恢复回去的就是那份），不要求「不是新程序」
+                for component in SERVICE_COMPONENTS if self.layout(m)>=4 else ():
+                    unit=component['service']
+                    if unit in OPTIONAL_SERVICES and wanted[unit]:
+                        self.process(unit,old_only=not self.preexisted(m,service_dropin_path(component)))
             studio=self.legacy.json_socket(self.ctx.p('/run/microduck-studio/update.sock'),{'op':'readiness'})
             if type(studio.get('ready')) is not bool:self.refuse('新网页内部状态接口尚未就绪')
             if 'duck-echo' not in exclude:
                 self.voice_health()
             return pad
-        return wait(healthy)
+        pad=wait(healthy)
+        if target and self.layout(m)>=4:self.settled(m,wanted)
+        return pad
+
+    def preexisted(self,m,path):
+        """这个受控路径在装之前就在（records 里的原样）。"""
+        return any(row['path']==path and row['existed'] for row in m['records'])
 
     def voice_health(self):
         voice=self.legacy.json_socket(self.ctx.p('/run/duck-echo/control.sock'),{'method':'status'})
@@ -950,9 +1585,69 @@ class BundleTransaction:
             except Exception:errors.append(label)
         return errors
 
+    def accounts(self):
+        """本事务之前两个新账户在不在。"""
+        names=[line.split(':',1)[0] for line in self.read('/etc/passwd',262144).decode().splitlines()]
+        return {name:name in names for name in NEW_ACCOUNTS}
+
+    def create_accounts(self):
+        """让 systemd-sysusers 按刚装的两份 sysusers 文件建账户（开机时 systemd-sysusers.service 也会建，这里不等重启）。"""
+        if self.ctx.run(['systemd-sysusers',*SYSUSERS],timeout=30)[0]:self.refuse('服务账户没建好')
+        for name in NEW_ACCOUNTS:self.uid(name)
+
+    def remove_accounts(self,m):
+        """恢复：删掉本事务建的账户和同名组（原来就有的不动）。可重复执行：已经没了就跳过。"""
+        for name in NEW_ACCOUNTS:
+            if m['accounts'][name]:continue
+            users=[line.split(':',1)[0] for line in self.read('/etc/passwd',262144).decode().splitlines()]
+            if name in users and self.ctx.run(['userdel',name],timeout=30)[0]:self.refuse('服务账户没删掉：'+name)
+            groups=[line.split(':',1)[0] for line in self.read('/etc/group',262144).decode().splitlines()]
+            if name in groups and self.ctx.run(['groupdel',name],timeout=30)[0]:self.refuse('服务组没删掉：'+name)
+        if any(not m['accounts'][name] and present for name,present in self.accounts().items()):
+            self.refuse('服务账户恢复回读不一致')
+
+    def remove_state_dirs(self,m):
+        """恢复：删掉本事务之后才出现的状态目录（/var/lib/autod、/var/lib/mapd，里面是开机标记和地图）。"""
+        import shutil
+        for path in NEW_STATE_DIRS:
+            if m['state_dirs'][path] or not os.path.lexists(self.ctx.p(path)):continue
+            if os.path.islink(self.ctx.p(path)) or not os.path.isdir(self.ctx.p(path)):self.h.remove(self.ctx,path)
+            else:shutil.rmtree(self.ctx.p(path))
+            self.base.sync_dir(os.path.dirname(path))
+
+    def remove_empty_dropin_dirs(self):
+        """恢复：四个服务和 multi-user.target 的覆盖配置目录空了就删掉（别人放了东西的不动）。"""
+        for path in (*(service_dropin_path(c) for c in SERVICE_COMPONENTS),WANTS):
+            folder=os.path.dirname(path)
+            try:os.rmdir(self.ctx.p(folder))
+            except OSError:continue
+            self.base.sync_dir(os.path.dirname(folder))
+
+    def restore_failure(self,error,install_error=None):
+        """恢复失败时记进 journal 的原因：先写恢复卡在哪一步、为什么（不会被截掉），安装失败自动退回的再接上安装失败的原因。
+        2026-12-05 duck-3369：安装和自动退回都卡在同一个 hello 上，记下的只有一句 hello 错误，看不出是退回也失败了。"""
+        text='恢复失败（'+getattr(self,'restore_step','开始前')+'）：'+str(error)
+        if install_error is not None:text+='｜安装失败原因：'+str(install_error)
+        return text[:300]
+
+    def restore_precheck(self,m):
+        """恢复动手之前的全部纯核对（不停服务、不写保护）。过不了就原样拒绝，鸭子和网页照常跑。"""
+        self.unchanged(m)
+        self.protected_unchanged(m)
+        self.owned(m)
+        self.profile()
+
+    def adopt_rewritten_baseline(self,m):
+        """恢复 / 重新恢复之前：进程基线是「重启后软件升级按现在在跑的 robotd / padd 重写的」，就记进本事务
+        （protected_unchanged adopt）。只记不拒：别的情况交给后面的核对照常判。"""
+        try:self.protected_unchanged(m,adopt=True)
+        except (self.h.Stop,OSError,ValueError,TypeError,KeyError,AttributeError):pass
+
     def restore(self,m):
+        self.restore_step='保护并停下服务'
         if self.protect(m):self.refuse('保护或停止失败，保留恢复状态','controller_recovery_required')
-        self.owned(m);self.save(m,'restoring')
+        self.restore_step='核对现场';self.owned(m);self.save(m,'restoring')
+        self.restore_step='写回原来的文件'
         # Keep the release-external legacy guard until the previous native
         # vector is actually running. A reboot cannot open old voice halfway.
         last={VOICE_GUARD,COMPAT,'/etc/systemd/system/duck-echo.service.d/'+DROPIN}
@@ -963,13 +1658,22 @@ class BundleTransaction:
             elif self.present(row['path']):
                 self.h.remove(self.ctx,row['path']);self.base.sync_dir(os.path.dirname(row['path']))
         profile=self.profile()
-        for index,row in enumerate(m['records']):
+        # 开机自启（WANTS）第一个撤：撤到一半断电，下次开机也不会去拉起已经删了程序的新服务
+        order=sorted(range(len(m['records'])),key=lambda index:m['records'][index]['path']!=WANTS)
+        for index in order:
+            row=m['records'][index]
             if row['path'] not in last:restore_row(index,row)
         if self.ctx.run(['systemctl','daemon-reload'])[0]:self.refuse('恢复服务配置失败')
+        if self.layout(m)>=4:
+            self.restore_step='删掉新服务的账户和状态目录'
+            self.remove_state_dirs(m);self.remove_accounts(m);self.remove_empty_dropin_dirs()
+        self.restore_step='核验原来的主程序'
         robot=self.normal_robot(m,m['records'][0]['sha256'])
+        self.restore_step='重启并核验手柄 / 摄像头 / 网页等服务'
         pad=self.start_services(m,False,exclude=('duck-echo',))
         self.cleanup_runtime(m,pad)
         if self.profile()!=profile:self.refuse('恢复期间手柄持久配置改变，未覆盖配置')
+        self.restore_step='恢复语音服务'
         for index,row in enumerate(m['records']):
             if row['path'] in last:restore_row(index,row)
         if self.ctx.run(['systemctl','daemon-reload'])[0]:self.refuse('恢复旧语音配置失败')
@@ -980,7 +1684,11 @@ class BundleTransaction:
             except (self.h.Stop,OSError,ValueError,TypeError):
                 if self.ctx.now()>=deadline:raise
                 self.ctx.sleep(.5)
+        self.restore_step='回读核对'
         if any(self.snapshot(row['path'])!=row for row in m['records']):self.refuse('旧组件向量恢复回读不一致')
+        if self.layout(m)>=4 and any(not m['state_dirs'][path] and os.path.lexists(self.ctx.p(path)) for path in NEW_STATE_DIRS):
+            self.refuse('服务状态目录恢复回读不一致')
+        self.restore_step='提交恢复记录'
         self.complete(m,'restored',robot,pad)
 
     def prepare(self,payload,previous_bundle=None):
@@ -993,16 +1701,23 @@ class BundleTransaction:
         self.base.readiness();self.base.config();self.base.resources();self.gate()
         args=self.base.args()
         if args!=self.legacy.ARGS:self.refuse('伴随升级仅支持已完成标定的运动模式')
+        # 没有记录、镜像出厂预装的那一套（出厂标记和磁盘逐字节一致）：当作已知前驱
+        factory=self.factory=self.factory_origin() if previous_bundle is None else None
         robot_hash=sha(self.read(ROBOTD));pad_hash=sha(self.read(PADD))
-        if robot_hash not in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256) or pad_hash not in SUPPORTED_PADD_SHA256:
+        if (robot_hash not in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256)
+                or pad_hash not in (*SUPPORTED_PADD_SHA256,*((factory['padd'],) if factory else ()))):
             self.refuse('当前 native 组件不属于已审核前驱版本')
         robot=self.base.process(robot_hash,args);pad_args=self.pad_arguments();pad=self.process('padd',pad_hash,pad_args)
         service_files=self.configuration()
         media_hash=sha(self.read(MEDIAD))
-        # 支撑文件：不存在，或者和本版目标逐字节相同（.48 出厂卡上已经装好了）都可以；别的内容不覆盖
-        for path,body in self.support().items():
-            if self.present(path) and self.read(path)!=body:self.refuse('受控配置路径已被占用，不能覆盖未知文件')
-        states={unit:self.state(unit) for unit in SERVICES}
+        # 支撑文件和识别模型：不存在，或者和本版目标逐字节相同（.48 出厂卡上已经装好了）都可以；别的内容不覆盖
+        targets=self.targets()
+        for path in (*self.support(),*self.model_paths()):
+            current=sha(self.read(path)) if self.present(path) else None
+            if (current is not None and current!=targets[path]['sha256']
+                    and not (factory and current==factory['targets'].get(path,{}).get('sha256'))):
+                self.refuse('受控配置路径已被占用，不能覆盖未知文件：'+path)
+        states={unit:self.state(unit) for unit in services_of(LAYOUT)}
         if any(states[unit]!='active' for unit in ('padd','duck-echo','microduck-studio')):self.refuse('配套控制服务必须稳定运行')
         for unit,state in states.items():
             if state=='active':self.process(unit,media_hash if unit=='mediad' else None)
@@ -1024,6 +1739,8 @@ class BundleTransaction:
            'services':states,'controllers':{u:states[u]=='active' for u in self.legacy.CONTROLLERS},
            'original_services':{u:self.unit(u) for u,s in states.items() if s=='active'},'original_process':robot,
            'padd_args':pad_args,'profile_sha256':profile,'protected':protected,'running_verified':False}
+        if LAYOUT>=4:m.update(accounts=self.accounts(),state_dirs={path:self.present(path) for path in NEW_STATE_DIRS})
+        if factory:m['factory_origin']=factory
         if previous_bundle and previous_bundle['target_robotd']!=ROBOTD_SHA256:self.archive_legacy(previous_bundle)
         self.save(m,'prepared');return m
 
@@ -1069,7 +1786,10 @@ class BundleTransaction:
         try:
             robot_hash=sha(self.read(ROBOTD));pad_hash=sha(self.read(PADD))
             self.base.process(robot_hash,self.base.args());pad_args=self.pad_arguments();self.process('padd',pad_hash,pad_args)
-            supported=robot_hash in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256) and pad_hash in (*SUPPORTED_PADD_SHA256,PADD_SHA256)
+            # 出厂标记接替的前驱（没有记录时）：它的 padd 也算已审核（以后的版本里 padd 换了，这一套照样能装）
+            factory=self.factory_origin() if m is None else None
+            supported=(robot_hash in (*self.legacy.SUPPORTED_SHA256,ROBOTD_SHA256)
+                       and pad_hash in (*SUPPORTED_PADD_SHA256,PADD_SHA256,*((factory['padd'],) if factory else ())))
             restorable=bool(m and m['phase']=='completed' and not active and self.vector_current(m))
             # 摄像头按「现在」在不在跑核对：装完以后用户关了摄像头 / 拔了，不能因此判成不可恢复或不是最新
             if restorable:self.target_health(m,live=True)
@@ -1117,12 +1837,22 @@ class BundleTransaction:
                     self.owned(m)
                     if any(self.snapshot(row['path'])!=row for row in m['records']):self.refuse('未发布准备记录的旧组件已改变')
                     self.unpublished_readiness(m);self.gate()
+                # 重启后被软件升级重写过的进程基线，趁 robotd / padd 还在跑时认下来（停了就没法跟现在的进程比了）
+                self.adopt_rewritten_baseline(m)
                 if action=='restore':
                     self.base.readiness();self.gate();self.unchanged(m)
-                    if m['phase']=='completed':self.begin_restore(m)
+                    if m['phase']=='completed':
+                        # 先核对、后动手：会拒绝的核对（软件升级器的进程基线、组件和支撑文件、用户文件、手柄配置）全部在
+                        # 停任何服务、写任何保护之前做完。2026-12-05 duck-3369：「恢复旧配套驱动」先保护并停掉了 robotd、
+                        # padd、mediad、autod、mapd、tofd、btd、语音和网页，然后才在核对里被拒，鸭子和网页都停在那里。
+                        # 这些核对只读文件和进程状态，停服务不改变它们的结果，所以提前做不会让本来能过的恢复过不了。
+                        # 已经在恢复中 / 要人处理的记录（保护已经在）照旧：先保护，动手以后的核对和断电安全不变。
+                        self.restore_precheck(m)
+                        self.begin_restore(m)
                 try:self.restore(m)
                 except Exception as error:
-                    self.protect(m);self.save(m,'recovery_required',active=True,reason=str(error)[:300]);return self.op.finish(5,'controller_recovery_required',detail={k:m.get(k) for k in PUBLIC if k in m})
+                    self.protect(m);self.save(m,'recovery_required',active=True,reason=self.restore_failure(error))
+                    return self.op.finish(5,'controller_recovery_required',reason=m['reason'],detail={k:m.get(k) for k in PUBLIC if k in m})
                 self.retire_quietly(m)
                 return self.op.finish(0,'controller_restored',detail={k:m.get(k) for k in PUBLIC if k in m})
             if m:
@@ -1152,6 +1882,7 @@ class BundleTransaction:
                 for path,data in payload.items():self.install_bytes(path,data,m['targets'][path]['mode'])
                 if self.ctx.run(['systemctl','daemon-reload'])[0]:self.refuse('配套服务配置未加载')
                 if not self.vector_current(m):self.refuse('组件向量回读不一致')
+                if self.layout(m)>=4:self.create_accounts()
                 self.save(m,'verifying');robot=self.normal_robot(m,ROBOTD_SHA256);pad=self.start_services(m,True)
                 if self.profile()!=m['profile_sha256']:self.refuse('升级期间手柄配置改变，未覆盖配置')
                 self.complete(m,'completed',robot,pad)
@@ -1162,7 +1893,9 @@ class BundleTransaction:
                     # 安装失败已整体退回：和主动恢复一样归档并删记录，软件退回老版本时老代码看到的是「没有记录」
                     self.retire_quietly(m)
                 except Exception as restore_error:
-                    self.protect(m);self.save(m,'recovery_required',active=True,reason=str(restore_error)[:300])
+                    self.protect(m);self.save(m,'recovery_required',active=True,reason=self.restore_failure(restore_error,error))
+                    # 退回也失败：网页上要看到「退回也失败了」，不能只看到安装失败的那一句
+                    return self.op.finish(5,'controller_failed',reason=m['reason'],detail={k:m.get(k) for k in PUBLIC if k in m})
                 return self.op.finish(5,'controller_failed',reason=str(error)[:300],detail={k:m.get(k) for k in PUBLIC if k in m})
         finally:self.unlock_all(locks)
 

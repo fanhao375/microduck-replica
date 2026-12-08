@@ -577,7 +577,10 @@ class FakeRobotd:
         if method == "robot.health":
             return self._health_with_battery(), None
         if method == "robot.busStatus":
-            return self._bus_with_battery(), None
+            bus = self._bus_with_battery()
+            if isinstance(getattr(self, "control_features", None), dict):   # fake.set control_features（复刻主程序自己报的能力）
+                bus = dict(bus, control_features=self.control_features)
+            return bus, None
         if method == "robot.policies":
             if self.mode != "motion" or self._motion_error():
                 return None, {"code": -32603, "message": "robotd is in commissioning mode"}
@@ -680,6 +683,8 @@ class FakeRobotd:
                         self.errors[m] = e
             if "roller_models" in params:
                 self.roller_models = bool(params["roller_models"])
+            if "control_features" in params:
+                self.control_features = params["control_features"] if isinstance(params["control_features"], dict) else None
             if "battery" in params:
                 self.set_battery(params["battery"] if isinstance(params["battery"], dict) else None)
             fake_tune.fake_set(self, params)           # 调参卡用的键（startup、servo_parameters、walk_profile……）
@@ -687,6 +692,17 @@ class FakeRobotd:
                 # 模拟 robotd 重启（Studio 会重新 hello、重读标定）：先回话再断，别把这条控制连接也掐了
                 asyncio.get_running_loop().call_later(0.05, self.restart, float(params["restart"]))
             return {"posture": self.posture, "pad": self.pad, "calib": self.calib_mode}, None
+        # 追激光 / 自主模式的开关（玩法页 e2e）：照真 robotd 只回 accepted，状态在 robot.mode 里。
+        # 实时状态里故意不带 laser 那一块（duck-3369 上页面就是因为只看它而一直显示「关着」）
+        if method in ("robot.laserTrack", "robot.autonomous"):
+            on = (params or {}).get("active")
+            if not isinstance(on, bool):
+                return None, {"code": -32602, "message": "missing field `active`"}
+            setattr(self, "laser_on" if method == "robot.laserTrack" else "autonomous_on", on)
+            return {"accepted": True}, None
+        if method == "robot.mode":
+            return {"mode": (self.policies or {}).get("mode", "walk"), "laser": getattr(self, "laser_on", False),
+                    "autonomous": getattr(self, "autonomous_on", False), "theremin": False, "flashlight": False}, None
         if method == "robot.rebootMotors":
             # fork（handover 版）main.rs:6050-6056 从不拒；主循环先全身卸力再重启，之后软着（main.rs:2731-2758）。这里当卸力演
             if self._relax_at is None and not (self.posture == "limp" or self.bus.get("torque_state") == "off"):

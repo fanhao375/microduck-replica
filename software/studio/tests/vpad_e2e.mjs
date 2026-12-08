@@ -383,10 +383,56 @@ for (const width of [320, 375, 1366]) {
     return {width: innerWidth, scroll: document.documentElement.scrollWidth,
       stopVisible: stop.left >= 0 && stop.right <= innerWidth,
       autoDisabled: document.querySelector('.auto-btn').disabled,
+      hasFollow: !!document.querySelector('[data-follow-toggle]'),
+      hasChorale: !!document.querySelector('[data-chorale-toggle]'),
       choices: [...select.options].map(o => o.value)};
   })()`));
   await shot(`bindings-${width}.png`, 'full');
 }
+
+// 复刻 control.61 报「能跟随」：追激光旁边出现「跟随」开关和一句说明；不报就没有
+await fakeSet({ control_features: { laser_track: true, follow: true, autonomous: false } });
+await open(375, 900, false);
+await js(`(() => {
+  const panel = [...document.querySelectorAll('details')].find(e => e.querySelector('summary')?.textContent.includes('按键绑定与功能开关'));
+  if (!panel) throw new Error('Missing binding settings');
+  panel.open = true;
+})()`);
+await waitFor(`!!document.querySelector('[data-follow-toggle]')`, '跟随开关出现', 15000);
+out.follow = await js(`(() => ({
+  button: document.querySelector('[data-follow-toggle]').textContent.trim(),
+  disabled: document.querySelector('[data-follow-toggle]').disabled,
+  help: document.querySelector('[data-follow-help]')?.textContent || '',
+  scroll: document.documentElement.scrollWidth, width: innerWidth}))()`);
+await shot('bindings-follow-375.png', 'full');
+
+// 复刻 control.62 还报「自主模式」：合唱两个按钮、合唱一句说明、自主模式一句说明都出现
+await fakeSet({ control_features: { laser_track: true, follow: true, autonomous: true } });
+await open(375, 900, false);
+await js(`(() => {
+  const panel = [...document.querySelectorAll('details')].find(e => e.querySelector('summary')?.textContent.includes('按键绑定与功能开关'));
+  if (!panel) throw new Error('Missing binding settings');
+  panel.open = true;
+})()`);
+await waitFor(`!!document.querySelector('[data-chorale-toggle]')`, '合唱开关出现', 15000);
+out.chorale = await js(`(() => ({
+  toggle: document.querySelector('[data-chorale-toggle]').textContent.trim(),
+  toggleDisabled: document.querySelector('[data-chorale-toggle]').disabled,
+  accept: document.querySelector('[data-chorale-accept]').textContent.trim(),
+  acceptDisabled: document.querySelector('[data-chorale-accept]').disabled,
+  help: document.querySelector('[data-chorale-help]')?.textContent || '',
+  autoHelp: document.querySelector('[data-auto-help]')?.textContent || '',
+  autoTitle: document.querySelector('.auto-btn')?.title || '',
+  scroll: document.documentElement.scrollWidth, width: innerWidth}))()`);
+await shot('bindings-chorale-375.png', 'full');
+await open(1366, 900, false);
+await js(`(() => {
+  const panel = [...document.querySelectorAll('details')].find(e => e.querySelector('summary')?.textContent.includes('按键绑定与功能开关'));
+  if (panel) panel.open = true;
+})()`);
+await waitFor(`!!document.querySelector('[data-chorale-toggle]')`, '合唱开关出现（桌面）', 15000);
+await shot('bindings-chorale-1366.png', 'full');
+await fakeSet({ control_features: null });
 
 process.stdout.write(JSON.stringify(out));
 ws.close();

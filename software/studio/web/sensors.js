@@ -1,5 +1,6 @@
 import { html, useState, useEffect, useRef } from './vendor/preact-htm.module.js';
 import { CameraLink } from './camera-link.js';
+import { CameraAeSettings } from './play.js';
 
 if (typeof document !== 'undefined' && !document.getElementById('sensors-css')) {
   const sheet = document.createElement('link');
@@ -336,6 +337,7 @@ export function CameraPage({ api }) {
     <div class="board sensor-board sensor-metrics"><div><span>实际画面</span><b class="camera-size">${connection.state === 'playing' ? `${connection.width} × ${connection.height}` : '—'}</b></div>
       <div><span>接收情况</span><b class="camera-received">${connection.state === 'playing' ? `画面正在更新${connection.frames != null ? ` · ${connection.frames} 帧` : ''}` : '等待有效画面'}</b></div></div>
     ${connection.error ? html`<p class="sensor-error" role="alert">${connection.error}</p>` : null}
+    <${CameraAeSettings} api=${api} />
   </section>`;
 }
 

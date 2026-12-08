@@ -107,7 +107,7 @@ export function UpdateSettings({api,csrf}){
     <hr />
     <div data-native-updates style="scroll-margin-top:72px">
       <h3>② ${native?.bundle_schema?'配套驱动更新':'主程序更新（可选）'}</h3>
-      <p>${native?.bundle_schema?'「追激光」要用新版配套驱动（主程序 robotd、手柄 padd、摄像头 mediad，基于官方 0.21.1）。不装也照常能用，只是追激光用不了。第一步只更新网页 / 语音；这里单独安装配套驱动，装完可以在这里恢复旧的。新驱动还没有在真鸭子上验证过。':'用于 Qinmo 手动类型选择；现有板卡可继续用自动识别。'}仅支持已知的 20261027 和 20261104 出厂基线，其他版本请维护者核对。</p>
+      <p>${native?.bundle_schema?'「追激光」「跟随」「自主模式」「合唱」要用新版配套驱动（主程序 robotd、手柄 padd、摄像头 mediad，加上自主 autod、地图 mapd、ToF tofd、蓝牙 btd，基于官方 0.23.2；跟随用的人 / 鸭子识别模型约 29 MB 一起装）。不装也照常能用，只是这几项用不了。第一步只更新网页 / 语音；这里单独安装配套驱动，装完可以在这里恢复旧的（开着跟随、允许合唱时先在手柄页关掉）。已经装过 2026.12.3 或测试包 2026.12.4-rt0232.1 那版驱动的，先点「恢复旧配套驱动」再装本版。新驱动还没有在真鸭子上验证过。':'用于 Qinmo 手动类型选择；现有板卡可继续用自动识别。'}仅支持已知的 20261027 和 20261104 出厂基线，其他版本请维护者核对。</p>
       <p role="status" data-native-phase=${native?.phase||'unavailable'}>${nativeMessage(native)}</p>
       <p>实际运行：<strong data-native-identity>${native?.supported?'已核验':'未核验'}</strong>${native?.mode?` · ${native.mode==='motion'?'控制模式':native.mode==='commissioning'?'标定模式':native.mode}`:''}</p>
       ${native?.installed_sha256||native?.transaction_id?html`<details><summary>诊断信息</summary>${native?.installed_sha256?html`<p>robotd SHA256：${native.installed_sha256}</p>`:null}${native?.components?.padd?html`<p>padd SHA256：${native.components.padd.installed_sha256||'未核验'}</p>`:null}${native?.transaction_id?html`<p>事务：${native.transaction_id}</p>`:null}</details>`:null}

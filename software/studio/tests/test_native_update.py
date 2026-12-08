@@ -32,11 +32,16 @@ OLD, PREVIOUS, STARTUP, PUBLISHED, NEW = (elf(b'old'), elf(b'previous-reviewed')
 CONTROL48 = elf(b'control48')
 SHA = lambda data: hashlib.sha256(data).hexdigest()
 CONTROL48_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
+# control.60：2026.12.3 的配套驱动 robotd（官方 0.21.1，接口 62），本版起是可以被替换 / 恢复回去的旧程序
+CONTROL60_SHA256 = '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35'
+# control.61：2026.12.4-rt0232.1 测试包的配套驱动 robotd（官方 0.23.2，接口 73），本版起同样是旧程序
+CONTROL61_SHA256 = '90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc03f53'
+CONTROL62_SHA256 = '490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f'
 PREDECESSOR_SHA256 = ('edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16',
                       'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063',
                       '3dbbf1723c0315afc15fd9f28787c0cfc194622a67802adcd1f5aa397ea47422',
                       '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00',
-                      CONTROL48_SHA256)
+                      CONTROL48_SHA256, CONTROL60_SHA256, CONTROL61_SHA256, CONTROL62_SHA256)
 DEPLOYMENT48 = {'build': 'replica-imu-verify-control.48', 'model_api': 2, 'official_version': '0.15.1'}
 # 本版 deployment-info 的测试替身：比老版多字段，official_version 是 0.21.1（真值待冻结，测试不依赖它）
 DEPLOYMENT60 = {'build': 'replica-0211-feetech-control.60', 'model_api': 2, 'official_version': '0.21.1',
@@ -56,16 +61,22 @@ class NativeReleaseTest(unittest.TestCase):
             if path.exists(): return path.read_bytes()
         self.skipTest('reviewed local release input not present')
 
-    def test_target_identity_is_frozen_control60(self):
-        self.assertEqual(N.BUILD, 'replica-0211-feetech-control.60')
-        self.assertEqual(N.IPC_API, 62)
+    def test_target_identity_is_frozen_control66(self):
+        self.assertEqual(N.BUILD, 'replica-0232-feetech-control.66')
+        self.assertEqual(N.IPC_API, 73)
         self.assertEqual((N.REVIEWED_SHA256, N.REVIEWED_SIZE, N.SOURCE),
-                         ('659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35', 8493392,
-                          '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8'))
+                         ('2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c', 8935664,
+                          '898e996f7c5c8bf768b62331be57c27c7536e127'))
         self.assertEqual(N.DEPLOYMENT_INFO, {
-            'api_version': 62, 'build': 'replica-0211-feetech-control.60', 'experimental': True,
-            'identity': {'built_at': None, 'revision': '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8', 'version': '0.21.1'},
-            'model_api': 2, 'official_version': '0.21.1', 'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'})
+            'api_version': 73, 'build': 'replica-0232-feetech-control.66', 'experimental': True,
+            'identity': {'built_at': None, 'revision': '898e996f7c5c8bf768b62331be57c27c7536e127', 'version': '0.23.2'},
+            'model_api': 2, 'official_version': '0.23.2', 'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'})
+        # 定版产物目录里实跑 deployment-info 的输出就是它
+        for root in ('F:/', '/mnt/f/'):
+            info = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0232-public-20261207/arm64-898e996f/deployment-info.json')
+            if info.exists():
+                self.assertEqual(json.loads(info.read_text(encoding='utf-8')), N.DEPLOYMENT_INFO)
+                break
         self.assertEqual(N.pending_pins(), [])
         self.assertNotIn(N.REVIEWED_SHA256, N.SUPPORTED_SHA256)
         # 以后出下一版时先换回占位值：明确列为未冻结
@@ -75,9 +86,9 @@ class NativeReleaseTest(unittest.TestCase):
 
     def frozen_robotd(self):
         for root in ('F:/', '/mnt/f/'):
-            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0211-laser-auto-20261130/arm64-4334c533/robotd')
+            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/runtime-0232-public-20261207/arm64-898e996f/robotd')
             if path.exists(): return path.read_bytes()
-        self.skipTest('frozen 0211 release artifact not present')
+        self.skipTest('frozen 0232 auto release artifact not present')
 
     def test_actual_frozen_robotd_is_accepted_with_exact_manifest(self):
         data = self.frozen_robotd()
@@ -85,20 +96,24 @@ class NativeReleaseTest(unittest.TestCase):
         manifest = N.native_manifest('2026.12.2', data)
         self.assertEqual(manifest, {
             'schema': 'microduck-native-payload/1', 'architecture': 'aarch64', 'software_version': '2026.12.2',
-            'source_revision': '4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8', 'build': 'replica-0211-feetech-control.60',
-            'official_version': '0.21.1', 'model_api': 2, 'ipc_api': 62, 'size': 8493392,
-            'sha256': '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35',
+            'source_revision': '898e996f7c5c8bf768b62331be57c27c7536e127', 'build': 'replica-0232-feetech-control.66',
+            'official_version': '0.23.2', 'model_api': 2, 'ipc_api': 73, 'size': 8935664,
+            'sha256': '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c',
             'supported_installed_sha256': list(PREDECESSOR_SHA256)})
         N.validate_payload(data, manifest, '2026.12.2')
-        for field, value in (('ipc_api', 43), ('official_version', '0.15.1'), ('build', 'replica-imu-verify-control.48')):
+        for field, value in (('ipc_api', 43), ('ipc_api', 62), ('official_version', '0.21.1'), ('build', 'replica-0211-feetech-control.60'),
+                             ('build', 'replica-0232-feetech-control.61'), ('build', 'replica-0232-feetech-control.62')):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 N.validate_payload(data, {**manifest, field: value}, '2026.12.2')
         with self.assertRaises(ValueError):
             N.validate_payload(data[:-1] + bytes([data[-1] ^ 1]), manifest, '2026.12.2')
 
-    def test_supported_predecessors_now_include_control48(self):
+    def test_supported_predecessors_now_include_control48_control60_and_control61(self):
         self.assertEqual(N.SUPPORTED_SHA256, PREDECESSOR_SHA256)
         self.assertEqual(N.LEGACY_CONTROL48_SHA256, CONTROL48_SHA256)
+        self.assertEqual(N.LEGACY_CONTROL60_SHA256, CONTROL60_SHA256)
+        self.assertEqual(N.LEGACY_CONTROL61_SHA256, CONTROL61_SHA256)
+        self.assertEqual(N.LEGACY_CONTROL62_SHA256, CONTROL62_SHA256)
         self.assertEqual((N.LEGACY_OLD_SHA256, N.LEGACY_TARGET_SHA256), PREDECESSOR_SHA256[:2])
 
     def test_known_predecessor_contracts_and_journal_pairs_are_exact(self):
@@ -107,7 +122,8 @@ class NativeReleaseTest(unittest.TestCase):
         self.assertEqual(N.LEGACY_STARTUP_SHA256, startup)
         published=PREDECESSOR_SHA256[3]
         self.assertEqual(N.LEGACY_PUBLISHED_SHA256,published)
-        self.assertEqual(N.PREDECESSOR_IPC_API, {baseline: 40, previous: 40, startup: 41,published:42,CONTROL48_SHA256:43})
+        self.assertEqual(N.PREDECESSOR_IPC_API, {baseline: 40, previous: 40, startup: 41,published:42,CONTROL48_SHA256:43,
+                                                 CONTROL60_SHA256:62, CONTROL61_SHA256:73, CONTROL62_SHA256:73})
         self.assertEqual(N.LEGACY_TRANSACTIONS, {(baseline, previous): '.45',
                                                (baseline, startup): '.46', (previous, startup): '.46',
                                                **{(old,published):'.47' for old in (baseline,previous,startup)},
@@ -135,7 +151,7 @@ class NativeReleaseTest(unittest.TestCase):
                                  DEPLOYMENT_INFO=DEPLOYMENT60):
             manifest = N.native_manifest('2026.10.30', data)
             N.validate_payload(data, manifest, '2026.10.30')
-            self.assertEqual((manifest['official_version'], manifest['model_api'], manifest['ipc_api']), ('0.21.1', 2, 62))
+            self.assertEqual((manifest['official_version'], manifest['model_api'], manifest['ipc_api']), ('0.21.1', 2, 73))
             for field, value in (('schema', 'foreign'), ('ipc_api', 43), ('ipc_api', 42), ('model_api', 3),
                                  ('source_revision', 'a' * 40), ('build', 'foreign'), ('official_version', '0.15.1'),
                                  ('supported_installed_sha256', []), ('unexpected', True)):
@@ -169,6 +185,8 @@ class NativeWorld(RedoWorld):
         self.hello_apis = {OLD: 40, PREVIOUS: 40, STARTUP: 41, PUBLISHED: 42, CONTROL48: 43, NEW: 62}
         self.deployment_info = dict(DEPLOYMENT60)
         self.hello_seen = []
+        self.hello_params = []      # 每次 hello 发出的 api_version（旧版代码不带时记 None）
+        self.lenient_hello = False
         self.units['duck-echo'] = 'active'
         self.exec_override = ' '.join(ARGS)
         self.path(TARGET).parent.mkdir(parents=True)
@@ -248,6 +266,14 @@ class NativeCtx(CalibCtx):
     def boot_id(self):return self.w.boot
 
     def rpc(self, method, params=None, timeout=1.0):
+        if method == 'hello':
+            # 和真 robotd 一样（官方 0.15 起 HelloParams {api_version: u32}，deny_unknown_fields）：不带 api_version
+            # 就拒绝，错误原文照真机。以前的假 robotd 不看 params，2026-12-05 真机上安装和自动退回都卡在这里。
+            # lenient_hello 只给原样冻结的旧版代码（tests/fixtures/controller_bundle_*.py）造旧记录用。
+            ok = isinstance(params, dict) and set(params) == {'api_version'} and type(params['api_version']) is int
+            if not ok and not self.w.lenient_hello:
+                raise H.RpcError("hello：{'code': -32602, 'message': 'missing field `api_version`'}")
+            self.w.hello_params.append(params['api_version'] if ok else None)
         result = super().rpc(method, params, timeout)
         if method == 'hello':
             running = self.w.path('/proc/' + str(self.w.pid) + '/exe').read_bytes()
@@ -757,7 +783,7 @@ class NativeTest(unittest.TestCase):
             loaded, pinned = H.load_native_update(self.op)
             self.assertEqual(pinned,self.release)
             # 测试替身改过 N 的审核身份；装载的是磁盘上真正的模块（待冻结块原样）
-            self.assertEqual((loaded.BUILD,loaded.IPC_API),('replica-0211-feetech-control.60',62))
+            self.assertEqual((loaded.BUILD,loaded.IPC_API),('replica-0232-feetech-control.66',73))
             module.write_bytes(b'raise RuntimeError("must never execute")')
             with self.assertRaises(H.Stop) as error: H.load_native_update(self.op)
             self.assertEqual(error.exception.result,'native_untrusted_release')
@@ -1351,6 +1377,41 @@ def partial_restore_test(mode):
 
 for _mode in ('activating','nonzero','timeout'):
     setattr(NativeTest,'test_partial_restore_'+_mode+'_failure_leaves_guard_and_stopped_services',partial_restore_test(_mode))
+
+
+# 1104 卡上真实的 robotd.toml：标定文件路径写在 ["bus"] 里（主程序也从 bus.feetech_calibration 读），不在最外层
+REAL_CARD_CONFIG = ('["bus"]\n"imu_protocol" = "auto"\n"port" = "/dev/ttyS2"\n"protocol" = "feetech"\n'
+                    '"feetech_calibration" = "' + H.CALIB + '"\n\n["control"]\n"hz" = 50\n').encode()
+
+
+def _write_user_configs(self, raw):
+    for path in N.USER_FILES[:2]:
+        self.w.path(path).write_bytes(raw)
+
+
+def _real_card_layout_passes_the_config_check(self):
+    """安装前的配置检查要认真卡的写法。"""
+    _write_user_configs(self, REAL_CARD_CONFIG)
+    N.Transaction(H, self.op, self.release).config()
+
+
+def _top_level_layout_still_passes_the_config_check(self):
+    _write_user_configs(self, ('feetech_calibration = "' + H.CALIB + '"\n[bus]\nprotocol = "feetech"\n').encode())
+    N.Transaction(H, self.op, self.release).config()
+
+
+def _wrong_path_wrong_protocol_or_missing_path_is_refused(self):
+    for raw in (b'["bus"]\n"protocol" = "feetech"\n"feetech_calibration" = "/tmp/other.toml"\n',
+                ('["bus"]\n"protocol" = "dxl2"\n"feetech_calibration" = "' + H.CALIB + '"\n').encode(),
+                b'["bus"]\n"protocol" = "feetech"\n'):
+        _write_user_configs(self, raw)
+        with self.assertRaises(H.Stop):
+            N.Transaction(H, self.op, self.release).config()
+
+
+NativeTest.test_real_card_layout_passes_the_config_check = _real_card_layout_passes_the_config_check
+NativeTest.test_top_level_layout_still_passes_the_config_check = _top_level_layout_still_passes_the_config_check
+NativeTest.test_wrong_path_wrong_protocol_or_missing_path_is_refused = _wrong_path_wrong_protocol_or_missing_path_is_refused
 
 
 if __name__=='__main__':unittest.main()

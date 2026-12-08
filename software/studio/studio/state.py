@@ -241,11 +241,17 @@ def servo_orphan_view(servo):
 
 
 def control_features(rd):
-    """追激光 / 自主模式能不能用。
+    """追激光 / 自主模式 / 跟随 / 合唱能不能用。
 
-    官方 v0.23 主程序（legacy_bus is False）：按接口版本判断，IPC52 起有追激光、IPC60 起有自主模式（不变）。
+    官方 v0.23 主程序（legacy_bus is False）：按接口版本判断，IPC52 起有追激光、IPC60 起有自主模式（不变）；
+    跟随在官方主程序上没有开关接口（只能改它自己的配置文件），Studio 不管，一律当没有。
     复刻主程序（legacy_bus is True，走 busStatus）：接口版本号和官方不是一回事，按 busStatus 自己上报的
-    control_features 判断；没有这个字段（control.48 及以前）两项都没有。还没探测完（None）也都当没有。
+    control_features 判断；没有这个字段（control.48 及以前）都没有；control.60 只报追激光，control.61 起还报跟随，
+    control.62 起还报自主模式。
+    合唱：复刻主程序没有单独上报这一项。合唱要 0.23.2 的蓝牙服务 btd（0xC1 信标，老 btd 听不见），而 btd 0.23.2 和第一版
+    报自主模式的主程序（control.62）是同一次配套驱动更新一起装上的，所以按「报了自主模式」判断；官方主程序一律当没有
+    （「允许合唱」改的是复刻主程序的配置文件）。
+    还没探测完（None）也都当没有。
     """
     hello = getattr(getattr(rd, "hello", None), "value", None)
     version = hello.get("api_version") if isinstance(hello, dict) else None
@@ -253,13 +259,18 @@ def control_features(rd):
     legacy_bus = getattr(rd, "legacy_bus", None)
     if legacy_bus is False:
         return {"autonomous": bool(known and version >= 60),
-                "laser_track": bool(known and version >= 52)}
+                "laser_track": bool(known and version >= 52),
+                "follow": False, "chorale": False, "live_play": False}
     bus = getattr(getattr(rd, "bus", None), "value", None)
     reported = bus.get("control_features") if legacy_bus is True and known and isinstance(bus, dict) else None
     if not isinstance(reported, dict):
         reported = {}
     return {"autonomous": reported.get("autonomous") is True,
-            "laser_track": reported.get("laser_track") is True}
+            "laser_track": reported.get("laser_track") is True,
+            "follow": reported.get("follow") is True,
+            "chorale": reported.get("autonomous") is True,
+            # control.66：[chorale] accept / [idle] 主程序每秒重读（不用重启）
+            "live_play": reported.get("live_play") is True}
 
 
 def autonomy_of(present, st, supported=False):

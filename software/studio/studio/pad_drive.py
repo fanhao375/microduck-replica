@@ -160,6 +160,10 @@ def plain_refusal(reason):
         return "这只鸭子没装走路的策略：没有可切的"
     if "requires stationary home" in low:
         return "要站好不动（回到站姿、没在做技能）才能切"
+    if "not opted in to singing" in low:
+        return "这只鸭子还没允许合唱：先点「允许合唱 · 打开」（control.66 起马上生效，更早的要再重启鸭子）"
+    if "is not on this robot" in low and "piece" in low:
+        return f"这只鸭子没有这首曲子（原文：{r}）"
     return f"主程序没接受：{r}" if r else "主程序没接受（没说原因）"
 
 
@@ -1235,6 +1239,148 @@ class DriveMixin:
             self._last_cmd = {"what": what, "by": by, "ok": True, "reason": note or ("已开启" if target else "已关闭"), "at": self.clock()}
         return {"accepted": True, "reason": note, "did": kind, "active": target}
 
+    # ================= 跟随（官方 0.23 的 [follow]：没有开关指令，开关就是主程序配置里的 enabled） =================
+
+    def _follow_active(self):
+        """跟随开没开：看主程序配置里的 [follow] enabled（读不出来当关）。主程序自己每秒看一次这份配置。"""
+        return getattr(self, "_follow_cfg", None) is True
+
+    def _follow_info(self):
+        """主程序报的跟随现场（只在开着时有）：摄像头那边一句话、在跟谁。没有就 None。"""
+        st = (self._robot or {}).get("state")
+        fo = st.get("follow") if isinstance(st, dict) else None
+        if not isinstance(fo, dict):
+            return None
+        return {"camera": fo.get("camera") if isinstance(fo.get("camera"), str) else None,
+                "target": fo.get("target") if isinstance(fo.get("target"), str) else None}
+
+    def _follow_cmd(self, conn, by, target=None):
+        """开 / 关跟随：交给小助手改配置（follow-set）。关掉不挡（只删配置里那一段），打开跟追激光同样的前提。"""
+        now = self.clock()
+        with self._lk:
+            if target is not None and not isinstance(target, bool):
+                raise Refused("开关状态必须是 true 或 false")
+            target = not self._follow_active() if target is None else target
+            if target:
+                base = self._base_block(now)
+                if base:
+                    raise Refused(base)
+                if self.motion_studio.session is not None:
+                    raise Refused("动作录制或播放会话中，请先结束会话再切换模式")
+                if not ((self._robot or {}).get("control_features") or {}).get("follow"):
+                    raise Refused("当前主程序不支持跟随：先在「设置 → 配套驱动更新」装新版配套驱动")
+            if self._cmd_busy:
+                raise Refused("上一个指令还没回话，等一下")
+            self._cmd_busy = True
+        what = f"跟随：{'开启' if target else '关闭'}"
+        try:
+            with log_cmd(self.log, what, "microduck-helper follow-set", who=by, args={"on": target}) as t:
+                ok, result, detail = self.helper.follow_set(by, target)
+                if not ok:
+                    reason = (detail or {}).get("reason") if isinstance(detail, dict) else None
+                    if result == "bad_verb":
+                        reason = "小助手版本太旧，不认跟随开关：先把软件更新到带跟随的版本"
+                    t.fail(f"没改成：{result}", raw=detail, hint=reason)
+                    raise Refused(reason or f"没改成（{result}）")
+        except Refused as e:
+            with self._lk:
+                self._last_cmd = {"what": what, "by": by, "ok": False, "reason": str(e), "at": self.clock()}
+            raise
+        finally:
+            with self._lk:
+                self._cmd_busy = False
+        with self._lk:
+            self._follow_cfg = target
+            self._last_cmd = {"what": what, "by": by, "ok": True,
+                              "reason": "已开启（主程序 1 秒内生效）" if target else "已关闭", "at": self.clock()}
+        return {"accepted": True, "did": "follow", "active": target}
+
+    # ================= 合唱（官方 0.23 的 robot.chorale；允许合唱 = 主程序配置里的 [chorale] accept） =================
+
+    def _chorale_info(self):
+        """主程序报的合唱现场（只在开着时有）：在不在找别的鸭子、唱哪个声部、几只一起唱。没有就 None。"""
+        st = (self._robot or {}).get("state")
+        ch = st.get("chorale") if isinstance(st, dict) else None
+        if not isinstance(ch, dict):
+            return None
+        voices = ch.get("voices")
+        return {"listening": ch.get("listening") is True, "joining": ch.get("joining") is True,
+                "part": ch.get("part") if isinstance(ch.get("part"), str) else None,
+                "voices": voices if isinstance(voices, int) and not isinstance(voices, bool) else None}
+
+    def _chorale_active(self):
+        info = self._chorale_info()
+        return bool(info and (info["listening"] or info["joining"] or info["part"]))
+
+    def _chorale_cmd(self, conn, by, target=None):
+        """开始 / 停止合唱：robot.chorale {active}。开始跟追激光同样的前提；停止不挡。"""
+        now = self.clock()
+        with self._lk:
+            if target is not None and not isinstance(target, bool):
+                raise Refused("开关状态必须是 true 或 false")
+            target = not self._chorale_active() if target is None else target
+            if target:
+                base = self._base_block(now)
+                if base:
+                    raise Refused(base)
+                if self.motion_studio.session is not None:
+                    raise Refused("动作录制或播放会话中，请先结束会话再合唱")
+                if not ((self._robot or {}).get("control_features") or {}).get("chorale"):
+                    raise Refused("当前配套驱动不支持合唱：先在「设置 → 配套驱动更新」装新版配套驱动")
+            if self._cmd_busy:
+                raise Refused("上一个指令还没回话，等一下")
+            self._cmd_busy = True
+            pose = self._posture()
+        what = f"合唱：{'开始' if target else '停止'}"
+        try:
+            r = self._call(what, "robot.chorale", {"active": target}, by, {"posture": pose})
+        except Refused as e:
+            with self._lk:
+                self._last_cmd = {"what": what, "by": by, "ok": False, "reason": str(e), "at": self.clock()}
+            raise
+        finally:
+            with self._lk:
+                self._cmd_busy = False
+        with self._lk:
+            self._last_cmd = {"what": what, "by": by, "ok": True,
+                              "reason": "在找附近的鸭子" if target else "已停止", "at": self.clock()}
+        return {"accepted": True, "did": "chorale", "active": target}
+
+    def _chorale_accept_cmd(self, conn, by, target=None):
+        """允许合唱：交给小助手改配置（chorale-set）。主程序只在启动时读 [chorale] accept，所以改完要重启鸭子。"""
+        with self._lk:
+            if target is not None and not isinstance(target, bool):
+                raise Refused("开关状态必须是 true 或 false")
+            target = not (getattr(self, "_chorale_cfg", None) is True) if target is None else target
+            if target and not ((self._robot or {}).get("control_features") or {}).get("chorale"):
+                raise Refused("当前配套驱动不支持合唱：先在「设置 → 配套驱动更新」装新版配套驱动")
+            if self._cmd_busy:
+                raise Refused("上一个指令还没回话，等一下")
+            self._cmd_busy = True
+        what = f"允许合唱：{'打开' if target else '关闭'}"
+        try:
+            with log_cmd(self.log, what, "microduck-helper chorale-set", who=by, args={"on": target}) as t:
+                ok, result, detail = self.helper.chorale_set(by, target)
+                if not ok:
+                    reason = (detail or {}).get("reason") if isinstance(detail, dict) else None
+                    if result == "bad_verb":
+                        reason = "小助手版本太旧，不认合唱开关：先把软件更新到带合唱的版本"
+                    t.fail(f"没改成：{result}", raw=detail, hint=reason)
+                    raise Refused(reason or f"没改成（{result}）")
+        except Refused as e:
+            with self._lk:
+                self._last_cmd = {"what": what, "by": by, "ok": False, "reason": str(e), "at": self.clock()}
+            raise
+        finally:
+            with self._lk:
+                self._cmd_busy = False
+        with self._lk:
+            self._chorale_cfg = target
+            live = ((self._robot or {}).get("control_features") or {}).get("live_play") is True
+            self._last_cmd = {"what": what, "by": by, "ok": True, "reason": "马上生效" if live else "重启鸭子后生效",
+                              "at": self.clock()}
+        return {"accepted": True, "did": "chorale_accept", "active": target}
+
     def _bind_op(self, args, conn, by):
         button = args.get("button")
         if button not in BIND_KEYS:
@@ -1720,8 +1866,12 @@ class DriveMixin:
         elif homed is False:
             need_drive = "它还在回站姿，等一秒"
         skills = []
+        gate = getattr(self, "skill_gate", None)
         for name in [n for n in (known or []) if n != "sit_toggle"]:
             why = self._skill_why(name, need_drive, known, pol)
+            if why is None and gate is not None:
+                # 倒立 / 跳（more_motions.py）开始前的姿态判定：跳要零速站正、倒立要已经倒过来
+                why = gate(name)
             skills.append({"name": name, "label": C.SKILL_CN.get(name, name), "ok": why is None, "why": why})
         skills_why = None if known is not None else "读不到这只鸭子有哪些技能（robot.policies 只在运动模式下问）"
         # 声音（叫一声不动关节，卸力后也能叫：main.rs:4300-4307）
@@ -1779,7 +1929,12 @@ class DriveMixin:
                 "buttons": buttons, "start": start, "reboot": reboot, "drive_mode": drive_mode,
                 "keys": self._key_rows(buttons, sitting, skills, skills_why, known, need_drive, pol, base=base),
                 "mode_states": {"laser_track": self._mode_toggle_active("laser_track"),
-                                "autonomous": self._mode_toggle_active("autonomous")},
+                                "autonomous": self._mode_toggle_active("autonomous"),
+                                "follow": self._follow_active(),
+                                "chorale": self._chorale_active(),
+                                "chorale_accept": getattr(self, "_chorale_cfg", None) is True},
+                "follow_info": self._follow_info(),
+                "chorale_info": self._chorale_info(),
                 "control_features": (self._robot or {}).get("control_features") or {},
                 "bind_choices": self._bind_choices(known),
                 "triggers": triggers, "driving": pose in DRIVING,
