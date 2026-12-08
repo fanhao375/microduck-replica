@@ -162943,11 +162943,11 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-07T17:06:04.131Z",
+  "checked_at_utc": "2026-12-08T08:07:13Z",
   "latest_review": {
-    "previous_substantive_review_utc": "2026-12-07T16:02:33.051Z",
-    "source_snapshot_utc": "2026-12-07T17:06:04.131Z",
-    "source_snapshot_jst": "2026-12-08T02:06:04.131000+09:00",
+    "previous_substantive_review_utc": "2026-12-07T17:06:04.131Z",
+    "source_snapshot_utc": "2026-12-08T08:07:13Z",
+    "source_snapshot_jst": "2026-12-08T17:07:13+09:00",
     "default_branch_changes": false,
     "changed_default_heads": {},
     "new_stable_release": false,
@@ -162960,11 +162960,7 @@
     "main_model_api": 3,
     "new_pull_requests": {},
     "newly_tracked_existing_pull_requests": {},
-    "updated_pull_requests": {
-      "pollen-robotics/microduck": [
-        370
-      ]
-    },
+    "updated_pull_requests": {},
     "previous_tracked_prs_merged": false,
     "merged_previously_tracked_pull_requests": {},
     "merged_previously_tracked_pr_target_branch": "main",
@@ -162995,7 +162991,7 @@
     "official_os_pull_requests_changed": false,
     "official_os_development_channels_changed": false,
     "local_migration_record_changed": false,
-    "replica_public_software_changed": false,
+    "replica_public_software_changed": true,
     "runtime_code_changed_by_heartbeat": false,
     "tests_executed_by_tracker": false,
     "robot_connected": false,
@@ -163004,230 +163000,53 @@
     "substantive_update_detected": true,
     "active_development_tag_count": 46,
     "retired_development_tag_count": 66,
-    "notes": "All5default/formal sources and all46active/66retired/112unique tags/releases,13HFenv/model endpoints/blog3 unchanged. OnlypendingPR3700a4→83174 mergesknownmain7e:10commits/10files/+102-17 fromoldfork; fourfilePR+153-18 remains. ThreePRfiles byteequal, robotd/main only2nonlinuxdeadcodeattrs; stoplogic+3tests unchanged. Newexactsourceworkflow47869533782action_required/0jobs/0checks; synthetic9e9treefc07=head noCI. Old0e8macOSclaims/837Octapproval/old0a4no-CI/earlieraction_required keepoldSHA/time. No acceptedmain,devpackage,autod/navigation/newstopfeature/physicalbound or ownintegration. Allown1104continuoussoftware/optionaldriver/0.18.2candidate/prod/test/canonicalGit/Windowsexport/ARM/card/fullrelease/image/hardware records preserved. Docs only.",
+    "notes": "Correction ofcurrent comparison: own12.8/control.66 published2026-12-08T05:14:37Z, tagactual8c2, runtime898e/7eb both descendofficial65. Sevenprogram/fourdetector declarations,play/nativeupdater source checked without execution. Namedfollow/basicautonomous/chorale alreadyintegrated; greenlaser/camera/UI/diagnostics ownextensions. Detector remainsoldv3/threadedRKNN path, notPR668fastpath; independentautodv2/Navette notequated. DeploymentInfo literalmodel_api2 differs fromrobot.modelApi source3; recordinterfaces separately, no compatibility or mouth-shape acceptance asserted. 1104 imageassetsrefreshed05:18:26Z preloading12.8/control66;factorytagf215/baseSHAunchanged. Fourtinyattachments/metadata checked, no image/package/model/signaturepayload download or trackertests. Source/prod/test/Git/Windows/ARM/card/fullrelease/hardware scopes andindependent0182migrationgate unchanged. Allofficialsources/formal/releases284PRs/46active66retired112tags/13HF/blog3 unchanged.",
     "unique_tracked_development_tag_count": 112,
     "newly_observed_merged_pull_requests": {},
-    "new_runtime_capability_scope": "Only existing pendingPR370 syncs knownmain and has a new exact-source CI action_required gate; stop code/tests unchanged. No new main/formal/development package capability.",
+    "new_runtime_capability_scope": "Own published0.23.2-based companion nowincludesbasic autonomous/follow/chorale; official stable still0.23.2, independent NPU/autodv2/Navette prototypes remain separate. Native protocol/model semantics and physicalacceptance not implied bybaseversion.",
     "development_package_source_changed": false,
     "new_development_package_inclusions": {},
     "prototype_source_changed_since_last_review": false,
     "official_os_pull_request_review_changed": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-07T17:09:50.306011Z",
-      "all_prs_compared": 840,
-      "baseline_tracked_prs_checked": 284,
-      "new_pull_requests": {},
-      "updated_pull_requests": {
-        "pollen-robotics/microduck": [
-          370
-        ]
-      },
-      "previously_tracked_prs_merged": [],
-      "default_branches_and_formal_releases_unchanged": true,
-      "development_tags_and_release_metadata_unchanged": true,
-      "active_development_tags": 46,
-      "retired_development_tags": 66,
-      "unique_development_tags": 112,
+      "verified_at_utc": "2026-12-08T08:12:11.043474Z",
+      "heartbeat_utc": "2026-12-08T08:07:13.000Z",
+      "all_PR_snapshots_unchanged": 840,
+      "recorded_PR_sources_and_merge_states_unchanged": 284,
+      "default_formal_releases_unchanged": true,
+      "development_tags_unchanged": [
+        46,
+        66,
+        112
+      ],
       "HF_endpoints_unchanged": 13,
-      "official_OS_main_and_channels_unchanged": true,
+      "PR370_CI_gate_unchanged": {
+        "run": 47869533782,
+        "conclusion": "action_required",
+        "jobs": 0,
+        "checks": 0
+      },
       "blog_articles": 3,
-      "blog_latest_date": "2026-10-23",
-      "scope": "Only existing pendingPR370 fork head moved; source/main-sync and current CI approval gate audited separately. No accepted main/release/model/prototype or own implementation change; old retired tags remain absent without repeated failures."
+      "blog_latest": "2026-10-23",
+      "tracked_doc_bytes_and_dates_unchanged": true,
+      "worktree_clean": true,
+      "commit_created": false,
+      "source_test_build_or_runtime_executed": false
     },
     "development_release_availability_changed": false,
-    "pending_pr_source_changed": true,
+    "pending_pr_source_changed": false,
     "upstream_CI_approval_pending": true,
-    "final_default_and_formal_source_verification": {
-      "checked_at_utc": "2026-12-07T17:12:24.521061Z",
-      "repositories": [
-        {
-          "repository": "pollen-robotics/microduck",
-          "default_branch": "main",
-          "actual_sha": "7e967daa14c9047863789364c41c684237f9e910",
-          "latest_formal_tag": "daemon-v0.23.2",
-          "latest_formal_id": 467855129,
-          "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
-        },
-        {
-          "repository": "pollen-robotics/microduck_rl",
-          "default_branch": "develop",
-          "actual_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
-          "latest_formal_tag": null,
-          "latest_formal_id": null,
-          "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
-        },
-        {
-          "repository": "pollen-robotics/elec_RPI_Robot_HAT",
-          "default_branch": "main",
-          "actual_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
-          "latest_formal_tag": null,
-          "latest_formal_id": null,
-          "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
-        },
-        {
-          "repository": "pollen-robotics/microduck_emotions",
-          "default_branch": "main",
-          "actual_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
-          "latest_formal_tag": null,
-          "latest_formal_id": null,
-          "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
-        },
-        {
-          "repository": "pollen-robotics/microduck_yocto",
-          "default_branch": "main",
-          "actual_sha": "bbb4b1dba33a0f27833651c08a0b22497c0757bd",
-          "latest_formal_tag": "microduck-os-v1.4.2",
-          "latest_formal_id": 444143385,
-          "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
-        }
-      ]
-    },
-    "final_relevant_source_verification": {
-      "checked_at_utc": "2026-12-07T17:12:27.028748Z",
-      "pull_requests": [
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 370,
-          "state": "open",
-          "draft": false,
-          "head_sha": "83174e12a63001528468f5097005bd2e80a11a61",
-          "merged": false,
-          "merge_commit_sha": "9e9f7a761fad699ad2a3c748435fec0b260531f5"
-        },
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 659,
-          "state": "closed",
-          "draft": false,
-          "head_sha": "7ea73231ded66baf5bbdde41259f223468e85f41",
-          "merged": true,
-          "merge_commit_sha": "6c254d0f282b14462edf2ccc29b1935174251e03"
-        },
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 661,
-          "state": "closed",
-          "draft": false,
-          "head_sha": "f3dfc88457ddd665c11d92a10a23141eb0d86a01",
-          "merged": true,
-          "merge_commit_sha": "2566b5ca9a0b9f836e18e4e7d2457399a46dd958"
-        },
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 668,
-          "state": "open",
-          "draft": true,
-          "head_sha": "fbbf076e417483f35fe5ff371a91cfde2c143201",
-          "merged": false,
-          "merge_commit_sha": "a21e70047dc61cea1b99b7b003465e9acdfb8340"
-        },
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 669,
-          "state": "closed",
-          "draft": false,
-          "head_sha": "ae38a431c01d6ef0f1bdc04171b45f7b99fb3c28",
-          "merged": true,
-          "merge_commit_sha": "9792b10110f5e19cb8f6afed79a944da163c36bd"
-        },
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 670,
-          "state": "closed",
-          "draft": false,
-          "head_sha": "79921e5e51e39dc886bd4b9c8a3a0479f18f0e64",
-          "merged": true,
-          "merge_commit_sha": "7e967daa14c9047863789364c41c684237f9e910"
-        },
-        {
-          "repository": "pollen-robotics/microduck_yocto",
-          "number": 172,
-          "state": "open",
-          "draft": true,
-          "head_sha": "bdb646e4e17fa4622030e38079f5b48b00b16db7",
-          "merged": false,
-          "merge_commit_sha": "3defb9d9b452c5f6796cd376ca1eac289ffb4cbc"
-        }
-      ],
-      "development_releases": [
-        {
-          "tag": "daemon-dev-main",
-          "actual_sha": "7e967daa14c9047863789364c41c684237f9e910",
-          "release_id": 472517217,
-          "asset_count": 16
-        },
-        {
-          "tag": "daemon-dev-rga-detect",
-          "actual_sha": "fbbf076e417483f35fe5ff371a91cfde2c143201",
-          "release_id": 472395507,
-          "asset_count": 16
-        }
-      ],
-      "HF_metadata_checks": [
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-policies/refs",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/apirrone/microduck-footstepnet",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/apirrone/microduck-footsteps",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-person-detector/refs",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/RemiFabre/microduck-static-grasp",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/refs",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-person-detector/revision/v1?blobs=true",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/v3?blobs=true",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/npu-split-head?blobs=true",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
-          "same_fixed_source_or_env": true
-        },
-        {
-          "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
-          "same_fixed_source_or_env": true
-        }
-      ],
-      "scope": "Final relevant sources/state, tiny env and model metadata only; no package/model/image payloads or test execution. Earlier retirement404/source200 evidence keeps its original timestamp."
-    },
-    "final_pending_pr_CI_verification": {
-      "checked_at_utc": "2026-12-07T17:13:54.541512Z",
-      "source_sha": "83174e12a63001528468f5097005bd2e80a11a61",
-      "run_id": 47869533782,
-      "run_status": "completed",
-      "run_conclusion": "action_required",
-      "jobs": 0,
-      "check_runs": 0,
-      "scope": "Current upstream approval gate unchanged; no tracker approval/test/build, no executed test pass/failure established."
+    "review_scope": "Manual currentsoftware comparison; corrects stale replica12.3/0.21.1 baseline with published12.8/control.66 and refreshed1104 asset. All officialsources/PRs/tags/HF checked unchanged inthissame cache.",
+    "replica_public_image_changed": true,
+    "final_own_public_source_verification": {
+      "checked_at_utc": "2026-12-08T08:16:45.274829Z",
+      "software_release_id": 473266957,
+      "software_tag_object_sha": "da5b7f8dca504c82a2665fe071b6de57b80d691d",
+      "software_actual_sha": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
+      "image_release_id": 433776261,
+      "image_factory_tag_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+      "formal_upstream_tag": "daemon-v0.23.2",
+      "scope": "Final source/asset metadata and fixed refs unchanged; no package/image/signature payload validation."
     }
   },
   "replica_migration": {
@@ -163882,107 +163701,242 @@
     }
   },
   "replica_public_software": {
-    "recorded_on": "2026-12-02",
-    "checked_at_utc": "2026-12-01T15:38:12.934161Z",
-    "release_tag": "microduck-software-v2026.12.3",
-    "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3",
-    "release_id": 464961583,
-    "release_name": "2026.12.3 正式软件 · 追激光，可选的新版配套驱动",
-    "published_at_utc": "2026-12-01T15:15:19Z",
-    "published_at_jst": "2026-12-02T00:15:19+09:00",
-    "release_updated_at_utc": "2026-12-01T15:15:19Z",
+    "recorded_on": "2026-12-08",
+    "checked_at_utc": "2026-12-08T08:10:54.860923Z",
+    "release_tag": "microduck-software-v2026.12.8",
+    "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.8",
+    "release_id": 473266957,
+    "release_name": "2026.12.8 正式软件 · 新版配套驱动（官方 0.23.2）：自主、跟随、合唱，玩法页，倒立和跳跃",
+    "published_at_utc": "2026-12-08T05:14:37Z",
+    "published_at_jst": "2026-12-08T14:14:37+09:00",
+    "release_updated_at_utc": "2026-12-08T05:14:37Z",
     "draft": false,
     "prerelease": false,
-    "tag_object_sha": "31565da521982347a426169d9a86cd1bc7b81efc",
-    "tag_actual_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
-    "source_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
-    "source_committed_at_utc": "2026-12-01T14:58:18Z",
-    "source_committed_at_jst": "2026-12-01T23:58:18+09:00",
-    "software_version": "2026.12.3",
-    "classification": "Published replica Studio software and separately optional controller bundle, not official daemon0.23.1 or a newly verified image/robot.",
-    "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/9b4accc967e1d7b90bee81684221356a2c105801",
-    "release_notes_sha256": "8dea2e71532befcdd436919d044cde98af9eef4182ee97a4dbaa0da427399e6c",
+    "tag_object_sha": "da5b7f8dca504c82a2665fe071b6de57b80d691d",
+    "tag_actual_sha": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
+    "source_sha": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
+    "software_version": "2026.12.8",
+    "classification": "Published1104-line Studio software plus separately installed0.23.2-based Feetech companion control.66; corrects older12.3 comparison. Not byte-identical official release or physical acceptance.",
+    "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
     "asset_inventory": [
       {
-        "id": 817961706,
-        "name": "2026.12.3.software-update.tar",
-        "size": 17858560,
-        "digest": "sha256:bce49c08912523a64c5dfcdecf06379208937ae6c0889012a58dcc8503e6e6a8",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.3/2026.12.3.software-update.tar"
+        "id": 848862158,
+        "name": "2026.12.8.software-update.tar",
+        "size": 50821120,
+        "digest": "sha256:3ac4caa8fac6ec2357f61167eca3e24938f14e8ccd8c52f4f8a7dce96c0f0b0c",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.8/2026.12.8.software-update.tar"
       },
       {
-        "id": 817961708,
+        "id": 848862157,
         "name": "SHA256SUMS.txt",
         "size": 96,
-        "digest": "sha256:53549a5ede3c499e2d4b2f9f2a0ce63c3011c4d8d6c1fbce2454fe2aa568ca24",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.3/SHA256SUMS.txt"
+        "digest": "sha256:ee43a917f7b720ae48703f502a00bdeb6d3155259d49ea65b5b97d5b028055f7",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.8/SHA256SUMS.txt"
       }
     ],
     "metadata_attachment_verification": [
       {
-        "asset_id": 817961708,
+        "release_id": 473266957,
+        "asset_id": 848862157,
         "name": "SHA256SUMS.txt",
+        "raw_file": "software-SHA256SUMS.txt",
         "size": 96,
-        "sha256": "53549a5ede3c499e2d4b2f9f2a0ce63c3011c4d8d6c1fbce2454fe2aa568ca24",
-        "content": "bce49c08912523a64c5dfcdecf06379208937ae6c0889012a58dcc8503e6e6a8  2026.12.3.software-update.tar\n",
+        "sha256": "ee43a917f7b720ae48703f502a00bdeb6d3155259d49ea65b5b97d5b028055f7",
+        "content": "3ac4caa8fac6ec2357f61167eca3e24938f14e8ccd8c52f4f8a7dce96c0f0b0c  2026.12.8.software-update.tar\n",
         "bytes_match_github_metadata": true
       }
     ],
     "actual_source_review": {
-      "previous_formal_tag": "microduck-software-v2026.12.2",
-      "previous_formal_actual_sha": "de248c5053bdfccf18682007f7933de5290e0293",
-      "compare_to_previous_formal_url": "https://github.com/fanhao375/microduck-replica/compare/de248c5053bdfccf18682007f7933de5290e0293...9b4accc967e1d7b90bee81684221356a2c105801",
-      "commit_count": 2,
-      "changed_file_count": 33,
-      "production_bundle_commit_sha": "af607f1a04f4a9e62ce5c4dd1d5f2ca601bad515",
-      "final_settings_text_commit_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
-      "bundle_source_url": "https://github.com/fanhao375/microduck-replica/blob/9b4accc967e1d7b90bee81684221356a2c105801/software/studio/deploy/controller_bundle.py",
-      "bundle_source_raw_sha256": "be12e492682504b867a7879acbf9827c6b61ad803fe01422d79c02f59d7208df",
-      "native_update_source_url": "https://github.com/fanhao375/microduck-replica/blob/9b4accc967e1d7b90bee81684221356a2c105801/software/studio/deploy/native_update.py",
-      "native_update_raw_sha256": "dfd9dfc4c7ffcd21bdf1861c9913d21c08670f6c8c0a4069514158ddc0fdda07",
+      "source_tree_sha": "122b94dc058b56806475f1096175679dcafbce20",
+      "fixed_text_source_proofs": [
+        {
+          "path": "software/studio/deploy/controller_bundle.py",
+          "byte_length": 132679,
+          "Git_blob": "715355d6bb8b3270b3a346311c169771a0d5da30",
+          "sha256": "ae4304146db40de96518037644909d49f949ab2e8fa27f50ecf9084f93a0e507",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/deploy/controller_bundle.py"
+        },
+        {
+          "path": "software/studio/deploy/native_update.py",
+          "byte_length": 50675,
+          "Git_blob": "b7c63e032a12fa6176265f2d5bf1a1bd9ef80e15",
+          "sha256": "874fca9cf50d86ca5b5c1c9f8f3beacb311a6cef9f10cc16a2808b4b00c196ae",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/deploy/native_update.py"
+        },
+        {
+          "path": "software/studio/deps/h11/_version.py",
+          "byte_length": 686,
+          "Git_blob": "4c8911305680c1083b2da9b87ece12bc36f3a9e1",
+          "sha256": "2d5c93762651cc8204bfbf54c8e81b339894ac9525944ce5096689118058d737",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/deps/h11/_version.py"
+        },
+        {
+          "path": "software/studio/deps/sniffio/_version.py",
+          "byte_length": 89,
+          "Git_blob": "0495d10545c9fd515ed51e890309d2b66e2c30bb",
+          "sha256": "8957ace71c2c1de4734037b105a021cb1fed68db76b9c7c0ec2580a38403b7a4",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/deps/sniffio/_version.py"
+        },
+        {
+          "path": "software/studio/studio/play.py",
+          "byte_length": 11967,
+          "Git_blob": "5190dcfd1ae2b813cef51b79bcb450e843292ce5",
+          "sha256": "bd6f7d02848ee48e7452cbae5dee3efd3e23ab31b3cb5df2666998e5337ae480",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/studio/play.py"
+        },
+        {
+          "path": "software/studio/tests/test_helper_play.py",
+          "byte_length": 14178,
+          "Git_blob": "89b57a6ace0d648f244db73e29221c42365f9607",
+          "sha256": "ee0c69960ce0408674a52f08ca51149884a0ad53b8ef0a95b00b8ada4bfbac5f",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/tests/test_helper_play.py"
+        },
+        {
+          "path": "software/studio/tests/test_play.py",
+          "byte_length": 8745,
+          "Git_blob": "0c1cfb5fa43b16dddf27271cc2e4ef7e706e08ad",
+          "sha256": "42805d69e09179dec217e786d789057cf6481175d5a4f35f05ad20f8818e36f1",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/tests/test_play.py"
+        },
+        {
+          "path": "software/studio/web/play.js",
+          "byte_length": 22805,
+          "Git_blob": "fd4a37a058487608c329ab7af2081f7a3c25a6d1",
+          "sha256": "3d82e3a2b26a3e439025938defb052d3040233832aeb5ecf3a94ba01182eedf1",
+          "fixed_url": "https://github.com/fanhao375/microduck-replica/blob/8c2c77171982b9fe9448f81e3e6d9f8b9d94b014/software/studio/web/play.js"
+        }
+      ],
       "frozen_component_vector": {
-        "ROBOTD_SHA256": "659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35",
-        "ROBOTD_SIZE": 8493392,
-        "ROBOTD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-        "PADD_SHA256": "b125c9faab6b0f5784a76a466e7042a33101e2c62c950b51235a6fa254bee7ce",
-        "PADD_SIZE": 4891592,
-        "PADD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-        "MEDIAD_SHA256": "d0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f",
-        "MEDIAD_SIZE": 12163992,
-        "MEDIAD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-        "ROBOTD_BUILD": "replica-0211-feetech-control.60",
-        "ROBOTD_IPC_API": 62
+        "ROBOTD": {
+          "source_sha": "898e996f7c5c8bf768b62331be57c27c7536e127",
+          "sha256": "2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c",
+          "size": 8935664
+        },
+        "PADD": {
+          "source_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "sha256": "78b8e4ae63420e76a63c39e99955cffbe5350526a4e0c741f41997f4b0128e71",
+          "size": 5037736
+        },
+        "MEDIAD": {
+          "source_sha": "898e996f7c5c8bf768b62331be57c27c7536e127",
+          "sha256": "6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b",
+          "size": 12523784
+        },
+        "AUTOD": {
+          "source_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "sha256": "b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b",
+          "size": 3811616
+        },
+        "MAPD": {
+          "source_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "sha256": "6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581",
+          "size": 4635984
+        },
+        "TOFD": {
+          "source_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "sha256": "2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f",
+          "size": 4349232
+        },
+        "BTD": {
+          "source_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "sha256": "b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993",
+          "size": 8165544
+        }
       },
       "deployment_info_literal": {
-        "api_version": 62,
-        "build": "replica-0211-feetech-control.60",
+        "api_version": 73,
+        "build": "replica-0232-feetech-control.66",
         "experimental": true,
         "identity": {
           "built_at": null,
-          "revision": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-          "version": "0.21.1"
+          "revision": "898e996f7c5c8bf768b62331be57c27c7536e127",
+          "version": "0.23.2"
         },
         "model_api": 2,
-        "official_version": "0.21.1",
+        "official_version": "0.23.2",
         "source_revision": "931ce978f2efb27c157b7a583ee402793131a0d2"
       },
-      "runtime_commit_exists_verified_read_only": true,
-      "production_runtime_source_sha": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-      "source_vs_payload_scope": "33 Git files differ from12.2; release author separately reports13 installed payload files changed/added. These counts are different scopes. No payload unpacked.",
-      "laser_classifier_comparison": {
-        "runtime_source_sha": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
-        "file": "mediad/src/laser.rs",
-        "raw_sha256": "8421576d839c94cb1116bbaa698dae29ee0eb8369442a889993859f704d23edc",
-        "scope": "Read actual runtime4334 source: score Y+2(V-128)-(U-128), peak and second-pass pixel accumulation. Distinct from main635 core/red-ring criterion; no port or runtime test performed."
-      }
+      "official_0232_base_sha": "65d691407d802aa4b2725310d7a79003706d5ccd",
+      "runtime_committed_source_proofs": {
+        "898e996f7c5c8bf768b62331be57c27c7536e127": {
+          "sha": "898e996f7c5c8bf768b62331be57c27c7536e127",
+          "tree": "1b0f2b73cbe38b66da8e76816af8755b00734aeb",
+          "committed_at": "2026-12-07T11:19:51+09:00",
+          "subject": "robotd: replica identity 0232 control.66 (public line, everything of selfuse control.65 but live IMU trim)",
+          "official_0232_is_ancestor": true,
+          "verification": "Readonly committed Git object and ancestry, no tests/build or raw archive/package validation."
+        },
+        "7eb719bde9520b80b6d58bcd35ba103717db5986": {
+          "sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+          "tree": "40a04eb397e78dcdefb935b31a72939117058497",
+          "committed_at": "2026-12-04T18:47:38+09:00",
+          "subject": "robotd: Feetech autonomy on; replica identity 0232 control.62",
+          "official_0232_is_ancestor": true,
+          "verification": "Readonly committed Git object and ancestry, no tests/build or raw archive/package validation."
+        }
+      },
+      "native_update_and_companion_pins_agree": true,
+      "models_declared": [
+        {
+          "name": "duck",
+          "repo": "pollen-robotics/microduck-duck-detector",
+          "version": "v3",
+          "revision": "144d567af7b7dd989fc4e40de70b027b380d6f64",
+          "license": "apache-2.0",
+          "files": [
+            [
+              "duck_detect.rknn",
+              "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+              3852239
+            ],
+            [
+              "duck_detect.onnx",
+              "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+              10438679
+            ]
+          ]
+        },
+        {
+          "name": "person",
+          "repo": "pollen-robotics/microduck-person-detector",
+          "version": "v1",
+          "revision": "972ea1b4f539ac953719e290fb2b6876e4a49a0c",
+          "license": "agpl-3.0",
+          "files": [
+            [
+              "person_detect.rknn",
+              "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
+              3877071
+            ],
+            [
+              "person_detect.onnx",
+              "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b",
+              10537259
+            ]
+          ]
+        }
+      ],
+      "runtime_contract_scope": "Four fixed detector payload declarations; native API73 custom extension. Frozen deployment-info reports model_api2, current robot.modelApi source constant3; distinct interfaces, neither alone establishes arbitrary model/shape/hardware compatibility. No model bytes fetched.",
+      "detector_pipeline_scope": "Readonly actual898e mediad/detect.rs remains thread-based old RKNN/ORT path; vision-gst absent from committedtree. Existing NPU model support is not the new PR668 RGA-to-NPU fast path."
     },
-    "installation_contract": "Software install and optional companion install are separate actions. Laser requires camera and trio; no bundle install inferred. Install requires calibrated/control phase/policy off/torque disabled. Recorded safeguards include verify/recovery and refusing restore after changed protected configuration; not exercised by tracker. Autonomous stays disabled. Old27-to12.1 online update rejection needs12.2 prerequisite; original unprepared1104 cards still need prior preparation.",
+    "installation_contract": "Existing cards install Studio software and optional companion separately. Only companion enables these controls. Release says freshly refreshed1104 image preinstallscontrol.66, without olddriver restore record. No card connected or installation executed by tracker.",
+    "published_capabilities": [
+      "basic autonomous mode",
+      "duck/person follow",
+      "chorale",
+      "red/green/both laser tracking",
+      "camera exposure limit control",
+      "play page",
+      "handstand/jump actions",
+      "body-motion diagnostics",
+      "Bluetooth name with IP",
+      "Bluetooth microphone refinements"
+    ],
     "reported_verification": {
-      "source": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3",
+      "source": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.8",
       "author_report_only": true,
-      "claims": "1867robotd tests; original1104 emulated system configuration/calibration/startup/IMU/pad/camera service checks; two clean builds byte-identical; mocked software transaction/rollback/power-interruption tests including original1104 systemd fixtures.",
-      "source_scope": "Published12.3 notes/source pins; no tracker rerun and no old0182 test relabeling.",
-      "hardware_limit": "New companion install/restore, stand/walk/recovery/pad/calibration, hardware-encoded video and laser itself not verified on a real duck."
+      "claims": "Source/payload correspondence, package signatures/checksums,447files (24new/32changed/391same),7programs/4detectors, emulated1104 Studio andcontrol.66 identity reported. Tracker independently read fixedsource/tinyrecord metadata only; did not execute those validations.",
+      "hardware_limit": "Release explicitly lacks comprehensive real-duck driver install/restore,stand/walk/recovery/gamepad/calibration,autonomous/follow/chorale/greenlaser/action tests and physicalboot of newimage."
     },
     "independent_0182_acceptance_changed": false,
     "hardware_acceptance": false,
@@ -163992,15 +163946,15 @@
     "archive_unpacked": false,
     "tests_executed_by_tracker": false,
     "impact": {
-      "HD1910": "Optional new companion trio based on official0.21.1/custom control.60/API62; original control remains unless separately installed. New trio not accepted on a physical robot.",
-      "camera": "Laser needs a working camera; new mediad is bundled, actual hardware encoding/video/calibration not accepted. No existing preview inspected.",
-      "ToF": "No new range/cliff acceptance inferred from this software publication.",
-      "model_management": "Optional companion install requires policy off/torque disabled/calibration and exact frozen hashes; no automatic model replacement.",
-      "training": "No new training run, HD1910 learned policy or weights acceptance established.",
-      "motion": "Laser interface available only with optional trio; autonomous disabled, control/stand/walk/install/restore still lack robot validation. Independent0182 native/companion directories and15-to18 migration gates unchanged.",
-      "sound": "Retains software12.1 Bluetooth microphone functionality per release lineage; this delta supplies no official638RK809 ceiling integration or acoustic acceptance."
+      "HD1910": "Published own0.23.2-based control.66 with Feetech board/actuator adaptations; no new independent robot acceptance.",
+      "camera": "Named duckv3/personv1 follow detectors supplied; camera brightness/laser changes. Old RKNN detector thread still used; official RGA/NPU668 split-head experimental chain not included.",
+      "ToF": "tofd now included; release states no forward autonomous walk without ToF. Not proof of ranging/global edge safety on hardware.",
+      "model_management": "Four fixed detector payload declarations; native API73 custom extension. Frozen deployment-info reports model_api2, current robot.modelApi source constant3; distinct interfaces, neither alone establishes arbitrary model/shape/hardware compatibility. No model bytes fetched.",
+      "training": "No new HD1910 training run established by this software publication; action packages supplied, hardware outcomes unverified.",
+      "motion": "Published basic autonomous/follow/chorale and handstand/jump routes; not independent autod-v2/Navette development branches, not physical acceptance.",
+      "sound": "Chorale and Bluetooth microphone refinements in own Studio; author says not comprehensively verified on hardware."
     },
-    "priority": "Record actual published source and optional installation boundary; physical adoption remains gated.",
+    "priority": "Use12.8/control.66 for current comparison; retain runtime/model/native/hardware distinctions.",
     "history": [
       {
         "recorded_on": "2026-10-31",
@@ -164863,6 +164817,127 @@
         "heartbeat_verification": "Read actual formal/main source,release andsmallchecksums; observed existing CI metadata only. No package/model/image/program download,signature execution,tests,build,install,service,robot or live-page operation.",
         "release_notes_sha256": "e8e2406cf153285bbb19aed28698e6a6316f352626febf24f7a144f27d68069c",
         "version_date_scope": "Version name23; actual publication is2026-11-21UTC/2026-11-22AsiaTokyo,not an inferred November23 release date."
+      },
+      {
+        "recorded_on": "2026-12-02",
+        "checked_at_utc": "2026-12-01T15:38:12.934161Z",
+        "release_tag": "microduck-software-v2026.12.3",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3",
+        "release_id": 464961583,
+        "release_name": "2026.12.3 正式软件 · 追激光，可选的新版配套驱动",
+        "published_at_utc": "2026-12-01T15:15:19Z",
+        "published_at_jst": "2026-12-02T00:15:19+09:00",
+        "release_updated_at_utc": "2026-12-01T15:15:19Z",
+        "draft": false,
+        "prerelease": false,
+        "tag_object_sha": "31565da521982347a426169d9a86cd1bc7b81efc",
+        "tag_actual_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
+        "source_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
+        "source_committed_at_utc": "2026-12-01T14:58:18Z",
+        "source_committed_at_jst": "2026-12-01T23:58:18+09:00",
+        "software_version": "2026.12.3",
+        "classification": "Published replica Studio software and separately optional controller bundle, not official daemon0.23.1 or a newly verified image/robot.",
+        "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/9b4accc967e1d7b90bee81684221356a2c105801",
+        "release_notes_sha256": "8dea2e71532befcdd436919d044cde98af9eef4182ee97a4dbaa0da427399e6c",
+        "asset_inventory": [
+          {
+            "id": 817961706,
+            "name": "2026.12.3.software-update.tar",
+            "size": 17858560,
+            "digest": "sha256:bce49c08912523a64c5dfcdecf06379208937ae6c0889012a58dcc8503e6e6a8",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.3/2026.12.3.software-update.tar"
+          },
+          {
+            "id": 817961708,
+            "name": "SHA256SUMS.txt",
+            "size": 96,
+            "digest": "sha256:53549a5ede3c499e2d4b2f9f2a0ce63c3011c4d8d6c1fbce2454fe2aa568ca24",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.3/SHA256SUMS.txt"
+          }
+        ],
+        "metadata_attachment_verification": [
+          {
+            "asset_id": 817961708,
+            "name": "SHA256SUMS.txt",
+            "size": 96,
+            "sha256": "53549a5ede3c499e2d4b2f9f2a0ce63c3011c4d8d6c1fbce2454fe2aa568ca24",
+            "content": "bce49c08912523a64c5dfcdecf06379208937ae6c0889012a58dcc8503e6e6a8  2026.12.3.software-update.tar\n",
+            "bytes_match_github_metadata": true
+          }
+        ],
+        "actual_source_review": {
+          "previous_formal_tag": "microduck-software-v2026.12.2",
+          "previous_formal_actual_sha": "de248c5053bdfccf18682007f7933de5290e0293",
+          "compare_to_previous_formal_url": "https://github.com/fanhao375/microduck-replica/compare/de248c5053bdfccf18682007f7933de5290e0293...9b4accc967e1d7b90bee81684221356a2c105801",
+          "commit_count": 2,
+          "changed_file_count": 33,
+          "production_bundle_commit_sha": "af607f1a04f4a9e62ce5c4dd1d5f2ca601bad515",
+          "final_settings_text_commit_sha": "9b4accc967e1d7b90bee81684221356a2c105801",
+          "bundle_source_url": "https://github.com/fanhao375/microduck-replica/blob/9b4accc967e1d7b90bee81684221356a2c105801/software/studio/deploy/controller_bundle.py",
+          "bundle_source_raw_sha256": "be12e492682504b867a7879acbf9827c6b61ad803fe01422d79c02f59d7208df",
+          "native_update_source_url": "https://github.com/fanhao375/microduck-replica/blob/9b4accc967e1d7b90bee81684221356a2c105801/software/studio/deploy/native_update.py",
+          "native_update_raw_sha256": "dfd9dfc4c7ffcd21bdf1861c9913d21c08670f6c8c0a4069514158ddc0fdda07",
+          "frozen_component_vector": {
+            "ROBOTD_SHA256": "659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35",
+            "ROBOTD_SIZE": 8493392,
+            "ROBOTD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+            "PADD_SHA256": "b125c9faab6b0f5784a76a466e7042a33101e2c62c950b51235a6fa254bee7ce",
+            "PADD_SIZE": 4891592,
+            "PADD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+            "MEDIAD_SHA256": "d0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f",
+            "MEDIAD_SIZE": 12163992,
+            "MEDIAD_SOURCE": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+            "ROBOTD_BUILD": "replica-0211-feetech-control.60",
+            "ROBOTD_IPC_API": 62
+          },
+          "deployment_info_literal": {
+            "api_version": 62,
+            "build": "replica-0211-feetech-control.60",
+            "experimental": true,
+            "identity": {
+              "built_at": null,
+              "revision": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+              "version": "0.21.1"
+            },
+            "model_api": 2,
+            "official_version": "0.21.1",
+            "source_revision": "931ce978f2efb27c157b7a583ee402793131a0d2"
+          },
+          "runtime_commit_exists_verified_read_only": true,
+          "production_runtime_source_sha": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+          "source_vs_payload_scope": "33 Git files differ from12.2; release author separately reports13 installed payload files changed/added. These counts are different scopes. No payload unpacked.",
+          "laser_classifier_comparison": {
+            "runtime_source_sha": "4334c5332c5bdfa77a4e8642c4c89d8cb4d86fd8",
+            "file": "mediad/src/laser.rs",
+            "raw_sha256": "8421576d839c94cb1116bbaa698dae29ee0eb8369442a889993859f704d23edc",
+            "scope": "Read actual runtime4334 source: score Y+2(V-128)-(U-128), peak and second-pass pixel accumulation. Distinct from main635 core/red-ring criterion; no port or runtime test performed."
+          }
+        },
+        "installation_contract": "Software install and optional companion install are separate actions. Laser requires camera and trio; no bundle install inferred. Install requires calibrated/control phase/policy off/torque disabled. Recorded safeguards include verify/recovery and refusing restore after changed protected configuration; not exercised by tracker. Autonomous stays disabled. Old27-to12.1 online update rejection needs12.2 prerequisite; original unprepared1104 cards still need prior preparation.",
+        "reported_verification": {
+          "source": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3",
+          "author_report_only": true,
+          "claims": "1867robotd tests; original1104 emulated system configuration/calibration/startup/IMU/pad/camera service checks; two clean builds byte-identical; mocked software transaction/rollback/power-interruption tests including original1104 systemd fixtures.",
+          "source_scope": "Published12.3 notes/source pins; no tracker rerun and no old0182 test relabeling.",
+          "hardware_limit": "New companion install/restore, stand/walk/recovery/pad/calibration, hardware-encoded video and laser itself not verified on a real duck."
+        },
+        "independent_0182_acceptance_changed": false,
+        "hardware_acceptance": false,
+        "deployed_by_heartbeat": false,
+        "package_bytes_downloaded": false,
+        "package_signature_verified_by_tracker": false,
+        "archive_unpacked": false,
+        "tests_executed_by_tracker": false,
+        "impact": {
+          "HD1910": "Optional new companion trio based on official0.21.1/custom control.60/API62; original control remains unless separately installed. New trio not accepted on a physical robot.",
+          "camera": "Laser needs a working camera; new mediad is bundled, actual hardware encoding/video/calibration not accepted. No existing preview inspected.",
+          "ToF": "No new range/cliff acceptance inferred from this software publication.",
+          "model_management": "Optional companion install requires policy off/torque disabled/calibration and exact frozen hashes; no automatic model replacement.",
+          "training": "No new training run, HD1910 learned policy or weights acceptance established.",
+          "motion": "Laser interface available only with optional trio; autonomous disabled, control/stand/walk/install/restore still lack robot validation. Independent0182 native/companion directories and15-to18 migration gates unchanged.",
+          "sound": "Retains software12.1 Bluetooth microphone functionality per release lineage; this delta supplies no official638RK809 ceiling integration or acoustic acceptance."
+        },
+        "priority": "Record actual published source and optional installation boundary; physical adoption remains gated."
       }
     ]
   },
@@ -181074,389 +181149,459 @@
         ],
         "scope": "Final relevant sources/state, tiny env and model metadata only; no package/model/image payloads or test execution. Earlier retirement404/source200 evidence keeps its original timestamp."
       }
+    },
+    {
+      "previous_substantive_review_utc": "2026-12-07T16:02:33.051Z",
+      "source_snapshot_utc": "2026-12-07T17:06:04.131Z",
+      "source_snapshot_jst": "2026-12-08T02:06:04.131000+09:00",
+      "default_branch_changes": false,
+      "changed_default_heads": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.23.2",
+      "stable_release_actual_sha": "65d691407d802aa4b2725310d7a79003706d5ccd",
+      "stable_api_version": 72,
+      "stable_model_api": 3,
+      "main_sha": "7e967daa14c9047863789364c41c684237f9e910",
+      "main_api_version": 72,
+      "main_model_api": 3,
+      "new_pull_requests": {},
+      "newly_tracked_existing_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck": [
+          370
+        ]
+      },
+      "previous_tracked_prs_merged": false,
+      "merged_previously_tracked_pull_requests": {},
+      "merged_previously_tracked_pr_target_branch": "main",
+      "autod_branch_merges_separate_from_main": {
+        "changed_this_review": false,
+        "actual_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "merged_prs": [],
+        "included_in_main": false,
+        "included_in_formal_release": false,
+        "observed_artifact_source_sha": "af5678fdc13c9828121cfb4a4380e65f297c9a05",
+        "artifact_contains_pr666": true,
+        "artifact_contains_pr667": true,
+        "artifact_and_branch_observed_at_utc": "2026-12-06T03:36:20.919332Z"
+      },
+      "new_development_releases": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "new_runtime_capabilities": false,
+      "new_development_capabilities": false,
+      "new_formal_capabilities": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "public_model_metadata_scope": "13 endpoints unchanged:9model metadata/refs and4OS development envs. Experimental npu-split-head remains82529; no v4; no payload downloaded.",
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_pull_requests_changed": false,
+      "official_os_development_channels_changed": false,
+      "local_migration_record_changed": false,
+      "replica_public_software_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "active_development_tag_count": 46,
+      "retired_development_tag_count": 66,
+      "notes": "All5default/formal sources and all46active/66retired/112unique tags/releases,13HFenv/model endpoints/blog3 unchanged. OnlypendingPR3700a4→83174 mergesknownmain7e:10commits/10files/+102-17 fromoldfork; fourfilePR+153-18 remains. ThreePRfiles byteequal, robotd/main only2nonlinuxdeadcodeattrs; stoplogic+3tests unchanged. Newexactsourceworkflow47869533782action_required/0jobs/0checks; synthetic9e9treefc07=head noCI. Old0e8macOSclaims/837Octapproval/old0a4no-CI/earlieraction_required keepoldSHA/time. No acceptedmain,devpackage,autod/navigation/newstopfeature/physicalbound or ownintegration. Allown1104continuoussoftware/optionaldriver/0.18.2candidate/prod/test/canonicalGit/Windowsexport/ARM/card/fullrelease/image/hardware records preserved. Docs only.",
+      "unique_tracked_development_tag_count": 112,
+      "newly_observed_merged_pull_requests": {},
+      "new_runtime_capability_scope": "Only existing pendingPR370 syncs knownmain and has a new exact-source CI action_required gate; stop code/tests unchanged. No new main/formal/development package capability.",
+      "development_package_source_changed": false,
+      "new_development_package_inclusions": {},
+      "prototype_source_changed_since_last_review": false,
+      "official_os_pull_request_review_changed": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-07T17:09:50.306011Z",
+        "all_prs_compared": 840,
+        "baseline_tracked_prs_checked": 284,
+        "new_pull_requests": {},
+        "updated_pull_requests": {
+          "pollen-robotics/microduck": [
+            370
+          ]
+        },
+        "previously_tracked_prs_merged": [],
+        "default_branches_and_formal_releases_unchanged": true,
+        "development_tags_and_release_metadata_unchanged": true,
+        "active_development_tags": 46,
+        "retired_development_tags": 66,
+        "unique_development_tags": 112,
+        "HF_endpoints_unchanged": 13,
+        "official_OS_main_and_channels_unchanged": true,
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "scope": "Only existing pendingPR370 fork head moved; source/main-sync and current CI approval gate audited separately. No accepted main/release/model/prototype or own implementation change; old retired tags remain absent without repeated failures."
+      },
+      "development_release_availability_changed": false,
+      "pending_pr_source_changed": true,
+      "upstream_CI_approval_pending": true,
+      "final_default_and_formal_source_verification": {
+        "checked_at_utc": "2026-12-07T17:12:24.521061Z",
+        "repositories": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "actual_sha": "7e967daa14c9047863789364c41c684237f9e910",
+            "latest_formal_tag": "daemon-v0.23.2",
+            "latest_formal_id": 467855129,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "actual_sha": "29fe1f1a50ba2f05f196c3979da8b42622413d21",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "actual_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "actual_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "latest_formal_tag": null,
+            "latest_formal_id": null,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "actual_sha": "bbb4b1dba33a0f27833651c08a0b22497c0757bd",
+            "latest_formal_tag": "microduck-os-v1.4.2",
+            "latest_formal_id": 444143385,
+            "scope": "Final default/formal check only; prototype PR/tag observations remain separately timestamped and frozen."
+          }
+        ]
+      },
+      "final_relevant_source_verification": {
+        "checked_at_utc": "2026-12-07T17:12:27.028748Z",
+        "pull_requests": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 370,
+            "state": "open",
+            "draft": false,
+            "head_sha": "83174e12a63001528468f5097005bd2e80a11a61",
+            "merged": false,
+            "merge_commit_sha": "9e9f7a761fad699ad2a3c748435fec0b260531f5"
+          },
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 659,
+            "state": "closed",
+            "draft": false,
+            "head_sha": "7ea73231ded66baf5bbdde41259f223468e85f41",
+            "merged": true,
+            "merge_commit_sha": "6c254d0f282b14462edf2ccc29b1935174251e03"
+          },
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 661,
+            "state": "closed",
+            "draft": false,
+            "head_sha": "f3dfc88457ddd665c11d92a10a23141eb0d86a01",
+            "merged": true,
+            "merge_commit_sha": "2566b5ca9a0b9f836e18e4e7d2457399a46dd958"
+          },
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 668,
+            "state": "open",
+            "draft": true,
+            "head_sha": "fbbf076e417483f35fe5ff371a91cfde2c143201",
+            "merged": false,
+            "merge_commit_sha": "a21e70047dc61cea1b99b7b003465e9acdfb8340"
+          },
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 669,
+            "state": "closed",
+            "draft": false,
+            "head_sha": "ae38a431c01d6ef0f1bdc04171b45f7b99fb3c28",
+            "merged": true,
+            "merge_commit_sha": "9792b10110f5e19cb8f6afed79a944da163c36bd"
+          },
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 670,
+            "state": "closed",
+            "draft": false,
+            "head_sha": "79921e5e51e39dc886bd4b9c8a3a0479f18f0e64",
+            "merged": true,
+            "merge_commit_sha": "7e967daa14c9047863789364c41c684237f9e910"
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "number": 172,
+            "state": "open",
+            "draft": true,
+            "head_sha": "bdb646e4e17fa4622030e38079f5b48b00b16db7",
+            "merged": false,
+            "merge_commit_sha": "3defb9d9b452c5f6796cd376ca1eac289ffb4cbc"
+          }
+        ],
+        "development_releases": [
+          {
+            "tag": "daemon-dev-main",
+            "actual_sha": "7e967daa14c9047863789364c41c684237f9e910",
+            "release_id": 472517217,
+            "asset_count": 16
+          },
+          {
+            "tag": "daemon-dev-rga-detect",
+            "actual_sha": "fbbf076e417483f35fe5ff371a91cfde2c143201",
+            "release_id": 472395507,
+            "asset_count": 16
+          }
+        ],
+        "HF_metadata_checks": [
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-policies/refs",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/apirrone/microduck-footstepnet",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/apirrone/microduck-footsteps",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-person-detector/refs",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/RemiFabre/microduck-static-grasp",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/refs",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-person-detector/revision/v1?blobs=true",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/v3?blobs=true",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/api/models/pollen-robotics/microduck-duck-detector/revision/npu-split-head?blobs=true",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+            "same_fixed_source_or_env": true
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+            "same_fixed_source_or_env": true
+          }
+        ],
+        "scope": "Final relevant sources/state, tiny env and model metadata only; no package/model/image payloads or test execution. Earlier retirement404/source200 evidence keeps its original timestamp."
+      },
+      "final_pending_pr_CI_verification": {
+        "checked_at_utc": "2026-12-07T17:13:54.541512Z",
+        "source_sha": "83174e12a63001528468f5097005bd2e80a11a61",
+        "run_id": 47869533782,
+        "run_status": "completed",
+        "run_conclusion": "action_required",
+        "jobs": 0,
+        "check_runs": 0,
+        "scope": "Current upstream approval gate unchanged; no tracker approval/test/build, no executed test pass/failure established."
+      }
     }
   ],
   "replica_public_image": {
-    "recorded_on": "2026-11-22",
-    "checked_at_utc": "2026-11-21T19:18:30Z",
-    "classification": "Fixed1104 formal image attachments refreshed again,preloaded formal23; same factory tag/native family,not native0182 upgrade.",
+    "recorded_on": "2026-12-08",
+    "checked_at_utc": "2026-12-08T08:10:54.860923Z",
     "release_tag": "microduck-replica-image-20261104",
     "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
     "release_id": 433776261,
-    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.11.23",
+    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.12.8",
     "published_at_utc": "2026-11-04T10:57:46Z",
-    "release_updated_at_utc": "2026-11-21T19:10:38Z",
-    "release_updated_at_tokyo": "2026-11-22T04:10:38+09:00",
+    "release_updated_at_utc": "2026-12-08T05:18:26Z",
+    "release_updated_at_tokyo": "2026-12-08T14:18:26+09:00",
     "draft": false,
     "prerelease": false,
     "github_latest": true,
+    "classification": "Existing1104 formal image attachment refreshed topreload12.8/control.66; originalfactory base andfixedtag distinct fromcurrentsoftware/runtime/artifact.",
     "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
-    "tag_scope": "Unchanged factory-basef215tag; current softwarefd782d8 and CIbuilder2437995 identify distinct sources,asset digest identifies delivered bytes.",
-    "native_source_sha": "eecac1878136d3188370a5f6460b7d0521cf845d",
-    "runtime_family": "0.15.1",
-    "robotd_build": "replica-imu-verify-control.48",
-    "robotd_api": 43,
-    "native_scope": "Inherited base metadata and committed builder controller-hash checks; tracker did not inspect new image bytes or certify native files.",
+    "tag_scope": "Fresh API ref still factorytagf215; delivered image identified bycurrentassetdigest/buildrecord, software source8c2 and runtime898e/7eb distinct.",
+    "runtime_family": "0.23.2-based Feetech customization",
+    "robotd_build": "replica-0232-feetech-control.66",
+    "robotd_api": 73,
+    "native_scope": "Preinstalledcontrol.66 declared byrelease notes andfixedsoftware source; no image bytes or native files independently opened/executed.",
     "asset_inventory": [
       {
+        "id": 848873008,
         "name": "1104-build.json",
-        "size": 714,
-        "digest": "sha256:4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
-        "asset_id": 776585426,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426"
+        "size": 713,
+        "digest": "sha256:63320bd825afe5aefc344e4c883a771ce541f244e0020a1a0dfb371af431bc24",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
       },
       {
+        "id": 776053818,
         "name": "factory-1104-source.xz",
         "size": 755670732,
         "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-        "asset_id": 776053818,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-1104-source.xz"
       },
       {
+        "id": 776053761,
         "name": "factory-records.zip",
         "size": 23476,
         "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
-        "asset_id": 776053761,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-records.zip"
       },
       {
+        "id": 709113574,
         "name": "microduck-replica-20261104-licenses.txt",
         "size": 13349,
         "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
-        "asset_id": 709113574,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-licenses.txt"
       },
       {
+        "id": 709113579,
         "name": "microduck-replica-20261104-models.txt",
         "size": 7477,
         "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
-        "asset_id": 709113579,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-models.txt"
       },
       {
+        "id": 709113646,
         "name": "microduck-replica-20261104-third-party.txt",
         "size": 4931,
         "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
-        "asset_id": 709113646,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
       },
       {
+        "id": 848863423,
         "name": "microduck-replica-20261104.img.xz",
-        "size": 834096316,
-        "digest": "sha256:0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
-        "asset_id": 776584129,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129"
+        "size": 794152784,
+        "digest": "sha256:82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
       },
       {
+        "id": 848872842,
         "name": "microduck-replica-20261104.img.xz.sha256",
         "size": 100,
-        "digest": "sha256:66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
-        "asset_id": 776585369,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585369"
+        "digest": "sha256:d8fa66bee9b2f0e41abda18b542429237a817f1baa27c07bdd0b663a6b59a1cd",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
       },
       {
+        "id": 848873196,
         "name": "SHA256SUMS.txt",
         "size": 783,
-        "digest": "sha256:4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
-        "asset_id": 776585489,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585489"
+        "digest": "sha256:6c3108d7c3176d72b5bf0cac3eb7615257a52b3ff511d8a52597167947da134b",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       }
     ],
     "package": {
       "name": "microduck-replica-20261104.img.xz",
-      "size": 834096316,
-      "sha256": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
-      "asset_id": 776584129,
-      "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129",
-      "verification": "Current1104-build.json plus observedCI44939002857; no tracker binary rehash."
+      "size": 794152784,
+      "sha256": "82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4",
+      "asset_id": 848863423,
+      "verification": "Tiny1104-build.json/checksums↔APIasset metadata only; no image payload rehash."
     },
     "matching_software": {
-      "tag": "microduck-software-v2026.11.23",
-      "url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.23",
-      "prerelease": false,
-      "tag_actual_sha": "fd782d8d75957bef6f0f95e2fc8fad23c3473733",
-      "asset_count": 2
+      "tag": "microduck-software-v2026.12.8",
+      "tag_actual_sha": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
+      "software_package_sha256": "3ac4caa8fac6ec2357f61167eca3e24938f14e8ccd8c52f4f8a7dce96c0f0b0c"
     },
     "build_record": {
       "schema": 1,
       "base_version": "1104",
-      "software_version": "2026.11.23",
-      "source_revision": "fd782d8d75957bef6f0f95e2fc8fad23c3473733",
+      "software_version": "2026.12.8",
+      "source_revision": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
       "base_sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-      "package_sha256": "02ba93add4dff646cf5c7cfcaf32889dfda8da51996effbe300e0bae9723089e",
+      "package_sha256": "3ac4caa8fac6ec2357f61167eca3e24938f14e8ccd8c52f4f8a7dce96c0f0b0c",
       "prepare_sha256": "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07",
-      "image_sha256": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
-      "image_bytes": 834096316,
-      "verified_runtime_files": 391,
+      "image_sha256": "82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4",
+      "image_bytes": 794152784,
+      "verified_runtime_files": 447,
       "compressed_image_readback": true,
       "ext4_checked": true,
       "arm_studio_http": true,
       "stale_browser_revalidation": true,
       "hardware_boot_verified": false
     },
-    "build_record_scope": "714-byte public record verified against GitHub asset digest. source_revision names formal softwarefd782d8. Reports391files,compressed readback,ext4,ARM Studio HTTP/cache checks and hardware_boot_verified=false; tracker did not download image.",
+    "build_record_scope": "Current tinybuildrecord rawbytes/API digest checked;447files,readback,ext4,emulatedARMStudio are author/build-record claims, not new tracker tests. hardware_boot_verified=false.",
     "metadata_attachment_verification": [
       {
-        "asset_id": 776585426,
+        "release_id": 433776261,
+        "asset_id": 848873008,
         "name": "1104-build.json",
-        "size": 714,
-        "sha256": "4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
-        "content": "{\n  \"schema\": 1,\n  \"base_version\": \"1104\",\n  \"software_version\": \"2026.11.23\",\n  \"source_revision\": \"fd782d8d75957bef6f0f95e2fc8fad23c3473733\",\n  \"base_sha256\": \"f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78\",\n  \"package_sha256\": \"02ba93add4dff646cf5c7cfcaf32889dfda8da51996effbe300e0bae9723089e\",\n  \"prepare_sha256\": \"41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07\",\n  \"image_sha256\": \"0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4\",\n  \"image_bytes\": 834096316,\n  \"verified_runtime_files\": 391,\n  \"compressed_image_readback\": true,\n  \"ext4_checked\": true,\n  \"arm_studio_http\": true,\n  \"stale_browser_revalidation\": true,\n  \"hardware_boot_verified\": false\n}\n",
+        "raw_file": "image-1104-build.json",
+        "size": 713,
+        "sha256": "63320bd825afe5aefc344e4c883a771ce541f244e0020a1a0dfb371af431bc24",
+        "content": "{\n  \"schema\": 1,\n  \"base_version\": \"1104\",\n  \"software_version\": \"2026.12.8\",\n  \"source_revision\": \"8c2c77171982b9fe9448f81e3e6d9f8b9d94b014\",\n  \"base_sha256\": \"f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78\",\n  \"package_sha256\": \"3ac4caa8fac6ec2357f61167eca3e24938f14e8ccd8c52f4f8a7dce96c0f0b0c\",\n  \"prepare_sha256\": \"41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07\",\n  \"image_sha256\": \"82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4\",\n  \"image_bytes\": 794152784,\n  \"verified_runtime_files\": 447,\n  \"compressed_image_readback\": true,\n  \"ext4_checked\": true,\n  \"arm_studio_http\": true,\n  \"stale_browser_revalidation\": true,\n  \"hardware_boot_verified\": false\n}\n",
         "bytes_match_github_metadata": true
       },
       {
-        "asset_id": 776585489,
+        "release_id": 433776261,
+        "asset_id": 848873196,
         "name": "SHA256SUMS.txt",
+        "raw_file": "image-SHA256SUMS.txt",
         "size": 783,
-        "sha256": "4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
-        "content": "4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0  1104-build.json\nf9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78  factory-1104-source.xz\ne9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a  factory-records.zip\nc9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c  microduck-replica-20261104-licenses.txt\n539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d  microduck-replica-20261104-models.txt\n42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b  microduck-replica-20261104-third-party.txt\n0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4  microduck-replica-20261104.img.xz\n66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693  microduck-replica-20261104.img.xz.sha256\n",
+        "sha256": "6c3108d7c3176d72b5bf0cac3eb7615257a52b3ff511d8a52597167947da134b",
+        "content": "63320bd825afe5aefc344e4c883a771ce541f244e0020a1a0dfb371af431bc24  1104-build.json\nf9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78  factory-1104-source.xz\ne9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a  factory-records.zip\nc9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c  microduck-replica-20261104-licenses.txt\n539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d  microduck-replica-20261104-models.txt\n42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b  microduck-replica-20261104-third-party.txt\n82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4  microduck-replica-20261104.img.xz\nd8fa66bee9b2f0e41abda18b542429237a817f1baa27c07bdd0b663a6b59a1cd  microduck-replica-20261104.img.xz.sha256\n",
         "bytes_match_github_metadata": true
       },
       {
-        "asset_id": 776585369,
+        "release_id": 433776261,
+        "asset_id": 848872842,
         "name": "microduck-replica-20261104.img.xz.sha256",
+        "raw_file": "image-microduck-replica-20261104.img.xz.sha256",
         "size": 100,
-        "sha256": "66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
-        "content": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4  microduck-replica-20261104.img.xz\n",
+        "sha256": "d8fa66bee9b2f0e41abda18b542429237a817f1baa27c07bdd0b663a6b59a1cd",
+        "content": "82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4  microduck-replica-20261104.img.xz\n",
         "bytes_match_github_metadata": true
       }
     ],
-    "metadata_crosschecks": {
-      "checksum_entries_match_current_asset_metadata": 8,
-      "image_checksum_matches_metadata_and_build_record": true,
-      "unchanged_previous_asset_metadata_count": 5,
-      "unchanged_previous_asset_names": [
-        "factory-1104-source.xz",
-        "factory-records.zip",
-        "microduck-replica-20261104-licenses.txt",
-        "microduck-replica-20261104-models.txt",
-        "microduck-replica-20261104-third-party.txt"
-      ],
-      "factory_archive_scope": "Originalbase/reportarchive/3license-modeltexts metadata unchanged.12-member byte verification remains prior16:30UTC evidence,not a new archive download/retest."
-    },
-    "factory_base_archive": {
-      "name": "factory-1104-source.xz",
-      "size": 755670732,
-      "sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-      "same_original_image_digest": true
-    },
-    "factory_records_archive": {
-      "name": "factory-records.zip",
-      "size": 23476,
-      "sha256": "e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
-      "members": [
-        {
-          "name": "microduck-replica-20261104-licenses.txt",
-          "size": 13349,
-          "sha256": "c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
-        },
-        {
-          "name": "microduck-replica-20261104-manifest.txt",
-          "size": 9734,
-          "sha256": "47935e29ef69e29024ca9171b40e97e75d765272f253e8b6d01ceadef5d4c2b4"
-        },
-        {
-          "name": "microduck-replica-20261104-models.txt",
-          "size": 7477,
-          "sha256": "539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
-        },
-        {
-          "name": "microduck-replica-20261104-software-components.json",
-          "size": 1671,
-          "sha256": "caa5cf32701de1a9185a1873f62afd55d67d71c6fd07ed580cfd66cb8a688e81"
-        },
-        {
-          "name": "microduck-replica-20261104-third-party.txt",
-          "size": 4931,
-          "sha256": "42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
-        },
-        {
-          "name": "microduck-replica-20261104-verification.json",
-          "size": 3293,
-          "sha256": "82d153834404444ae7745909a76fd3119897ee39af18b82041fa330852c029bb"
-        },
-        {
-          "name": "microduck-replica-20261104.img.xz.sha256",
-          "size": 100,
-          "sha256": "0f9e72fb6a5e1b297994679c919c3c31a4da517b182c83eb51b9fd5510288dcf"
-        },
-        {
-          "name": "README.txt",
-          "size": 1178,
-          "sha256": "7f08b0ef024ff8f4dc09d2fb9f5a97ec00c776dd2d01ba8d84ec47cb8808c0e1"
-        },
-        {
-          "name": "runtime-provenance.json",
-          "size": 1687,
-          "sha256": "e8a186255f7b6eb0280c9f61c40560dc445a45768004eabf249cc42abdad9492"
-        },
-        {
-          "name": "SHA256SUMS.txt",
-          "size": 1202,
-          "sha256": "a63e5e2c6013592cda5345c1501ca6b5fc876e8189e3fd79836ce734a5e99b74"
-        },
-        {
-          "name": "update-summary.txt",
-          "size": 4239,
-          "sha256": "df8fed785b2de40684f591e38c90ee89a0eb78af75731ee52130410602c6989b"
-        },
-        {
-          "name": "validation-report.json",
-          "size": 4048,
-          "sha256": "b9ab24e097a5e9d95bc6fbb0f182aeb79445439172311f970bc1e7dd881b1582"
-        }
-      ],
-      "scope": "All12 report/checksum/license members exactly match original asset name,size,digest. Historical factory verification is not refreshed-image regression."
-    },
-    "builder_source": {
-      "sha": "24379951746c351c0e2d0f133c51d94d56459375",
-      "url": "https://github.com/fanhao375/microduck-replica/blob/24379951746c351c0e2d0f133c51d94d56459375/software/image/refresh1104/build.py",
-      "smoke_url": "https://github.com/fanhao375/microduck-replica/blob/24379951746c351c0e2d0f133c51d94d56459375/software/image/refresh1104/smoke.py",
-      "scope": "CI44939002857 checks out github.sha2437995 for both jobs; actual build and promotion steps succeeded. Recipe blobs identical to archived7a0. Software revisionfd782d8 remains distinct from builder revision.",
-      "contract": "Pins factory base/preparation/public key,verifies signatures,applies update using original ARM engine in offline QEMU,retains rollback,checks391-file tree,controller hashes,clean identity/commissioning. Decompresses compressed output independently and runs ARM Studio in private network/overlay; no physical boot."
-    },
-    "refresh_ci_observation": {
-      "id": 44939002857,
-      "url": "https://github.com/fanhao375/microduck-replica/actions/runs/44939002857",
-      "head_sha": "24379951746c351c0e2d0f133c51d94d56459375",
-      "event": "workflow_dispatch",
-      "created_at_utc": "2026-11-21T19:05:03Z",
-      "updated_at_utc": "2026-11-21T19:10:42Z",
-      "conclusion": "success",
-      "jobs": [
-        {
-          "id": 136951850606,
-          "name": "build",
-          "conclusion": "success",
-          "started_at_utc": "2026-11-21T19:05:06Z",
-          "completed_at_utc": "2026-11-21T19:09:31Z",
-          "steps": [
-            {
-              "name": "Set up job",
-              "conclusion": "success"
-            },
-            {
-              "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
-              "conclusion": "success"
-            },
-            {
-              "name": "Test release promotion and interrupted swaps",
-              "conclusion": "success"
-            },
-            {
-              "name": "Select the newest published stable software",
-              "conclusion": "success"
-            },
-            {
-              "name": "Install Linux image tools",
-              "conclusion": "success"
-            },
-            {
-              "name": "Download original factory image and signed inputs",
-              "conclusion": "success"
-            },
-            {
-              "name": "Build and verify the offline factory image",
-              "conclusion": "success"
-            },
-            {
-              "name": "Match outputs to the public software package",
-              "conclusion": "success"
-            },
-            {
-              "name": "Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
-              "conclusion": "success"
-            },
-            {
-              "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
-              "conclusion": "success"
-            },
-            {
-              "name": "Complete job",
-              "conclusion": "success"
-            }
-          ]
-        },
-        {
-          "id": 136953101377,
-          "name": "publish",
-          "conclusion": "success",
-          "started_at_utc": "2026-11-21T19:09:33Z",
-          "completed_at_utc": "2026-11-21T19:10:41Z",
-          "steps": [
-            {
-              "name": "Set up job",
-              "conclusion": "success"
-            },
-            {
-              "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
-              "conclusion": "success"
-            },
-            {
-              "name": "Run actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
-              "conclusion": "success"
-            },
-            {
-              "name": "Promote verified files to the fixed 1104 release",
-              "conclusion": "success"
-            },
-            {
-              "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
-              "conclusion": "success"
-            },
-            {
-              "name": "Complete job",
-              "conclusion": "success"
-            }
-          ]
-        }
-      ],
-      "artifacts": [
-        {
-          "id": 14721091573,
-          "name": "verified-factory-44939002857-1",
-          "size_in_bytes": 834097604,
-          "digest": "sha256:511445bb5e7b8eeb26991d1f9049e89dce2e0268c7baec81ffdfde370539dde9",
-          "expired": false
-        }
-      ],
-      "scope": "Actual build and publish jobs/steps all succeeded,unlike earlier44922228079no-op. Pinned checkout2437995 ran offline builder,checked output/package and promoted artifact byID. CI metadata/code/report evidence,not tracker rerun,image rehash or hardware acceptance.",
-      "artifact_digest_scope": "511445bb... is Actions archive-container digest,not the .img.xz digest0daa11e5..."
-    },
-    "hardware_acceptance": {
-      "new_card_boot": false,
-      "real_hotspot_recovery": false,
-      "direction_motion": false,
-      "gait_or_getup_fix": false
-    },
+    "hardware_acceptance": false,
     "verification": {
-      "tag_and_commit_checked": true,
-      "release_assets_name_size_digest_match_previous": false,
-      "package_downloaded_or_rehashed_by_tracker": false,
-      "tests_executed_by_tracker": false,
-      "image_built_or_published_by_tracker": false,
-      "independent_0182_acceptance_changed": false
-    },
-    "fixed_sources": {
-      "factory_base_commit": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
-      "software_source": "https://github.com/fanhao375/microduck-replica/commit/fd782d8d75957bef6f0f95e2fc8fad23c3473733",
-      "builder_source": "https://github.com/fanhao375/microduck-replica/commit/24379951746c351c0e2d0f133c51d94d56459375",
-      "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
-      "latest_release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
-      "build_record_asset_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426",
-      "factory_records_asset_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+      "image_bytes_downloaded": false,
+      "signature_verified_by_tracker": false,
+      "project_tests_run": false,
+      "robot_connected": false,
+      "service_or_preview_accessed": false
     },
     "impact": {
-      "HD1910": "High calibration impact: preserve saved per-servo centers/directions when skipping/confirming onboarding. Only new explicit successful calibration events recenter selected joints. IMU-only import preserves all joints,motion_enabled and existing mode; no native runtime/0182 deployment or physical acceptance.",
-      "camera": "No capture,ISP,calibration or existing preview availability verification.",
-      "ToF": "No sensor sampling,geometry or avoidance change.",
-      "model_management": "No new policy/model contract or weights in15-file software delta. Quaternion/source validation does not establish ownership or physical mounting correctness.",
-      "training": "No training implementation or new weights. RL92 remains independent unmerged draft.",
-      "motion": "Software prevents accidental center overwrite and changes commit-mode contract; does not validate gait,get-up,real servo behavior or original-card dependency compatibility.",
-      "sound": "No new sound assets,voice implementation or acoustic acceptance in this delta."
+      "HD1910": "Published own0.23.2-based control.66 with Feetech board/actuator adaptations; no new independent robot acceptance.",
+      "camera": "Named duckv3/personv1 follow detectors supplied; camera brightness/laser changes. Old RKNN detector thread still used; official RGA/NPU668 split-head experimental chain not included.",
+      "ToF": "tofd now included; release states no forward autonomous walk without ToF. Not proof of ranging/global edge safety on hardware.",
+      "model_management": "Four fixed detector payload declarations; native API73 custom extension. Frozen deployment-info reports model_api2, current robot.modelApi source constant3; distinct interfaces, neither alone establishes arbitrary model/shape/hardware compatibility. No model bytes fetched.",
+      "training": "No new HD1910 training run established by this software publication; action packages supplied, hardware outcomes unverified.",
+      "motion": "Published basic autonomous/follow/chorale and handstand/jump routes; not independent autod-v2/Navette development branches, not physical acceptance.",
+      "sound": "Chorale and Bluetooth microphone refinements in own Studio; author says not comprehensively verified on hardware."
     },
-    "priority": "High for same-name image digest/software/helper provenance; original factory and prior22verification histories retained.",
-    "current_latest_download_record": "#/replica_github_latest",
+    "priority": "Publisheddownload nowcontains12.8/control.66; does not alterexistingcards or historicalfactory verification.",
     "history": [
       {
         "recorded_on": "2026-11-07",
@@ -181956,174 +182101,475 @@
         },
         "priority": "High for replaced same-name image provenance and historical acceptance boundaries.",
         "current_latest_download_record": "#/replica_github_latest"
+      },
+      {
+        "recorded_on": "2026-11-22",
+        "checked_at_utc": "2026-11-21T19:18:30Z",
+        "classification": "Fixed1104 formal image attachments refreshed again,preloaded formal23; same factory tag/native family,not native0182 upgrade.",
+        "release_tag": "microduck-replica-image-20261104",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+        "release_id": 433776261,
+        "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.11.23",
+        "published_at_utc": "2026-11-04T10:57:46Z",
+        "release_updated_at_utc": "2026-11-21T19:10:38Z",
+        "release_updated_at_tokyo": "2026-11-22T04:10:38+09:00",
+        "draft": false,
+        "prerelease": false,
+        "github_latest": true,
+        "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+        "tag_scope": "Unchanged factory-basef215tag; current softwarefd782d8 and CIbuilder2437995 identify distinct sources,asset digest identifies delivered bytes.",
+        "native_source_sha": "eecac1878136d3188370a5f6460b7d0521cf845d",
+        "runtime_family": "0.15.1",
+        "robotd_build": "replica-imu-verify-control.48",
+        "robotd_api": 43,
+        "native_scope": "Inherited base metadata and committed builder controller-hash checks; tracker did not inspect new image bytes or certify native files.",
+        "asset_inventory": [
+          {
+            "name": "1104-build.json",
+            "size": 714,
+            "digest": "sha256:4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
+            "asset_id": 776585426,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426"
+          },
+          {
+            "name": "factory-1104-source.xz",
+            "size": 755670732,
+            "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+            "asset_id": 776053818,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
+          },
+          {
+            "name": "factory-records.zip",
+            "size": 23476,
+            "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+            "asset_id": 776053761,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+          },
+          {
+            "name": "microduck-replica-20261104-licenses.txt",
+            "size": 13349,
+            "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
+            "asset_id": 709113574,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
+          },
+          {
+            "name": "microduck-replica-20261104-models.txt",
+            "size": 7477,
+            "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
+            "asset_id": 709113579,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
+          },
+          {
+            "name": "microduck-replica-20261104-third-party.txt",
+            "size": 4931,
+            "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
+            "asset_id": 709113646,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
+          },
+          {
+            "name": "microduck-replica-20261104.img.xz",
+            "size": 834096316,
+            "digest": "sha256:0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
+            "asset_id": 776584129,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129"
+          },
+          {
+            "name": "microduck-replica-20261104.img.xz.sha256",
+            "size": 100,
+            "digest": "sha256:66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
+            "asset_id": 776585369,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585369"
+          },
+          {
+            "name": "SHA256SUMS.txt",
+            "size": 783,
+            "digest": "sha256:4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
+            "asset_id": 776585489,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585489"
+          }
+        ],
+        "package": {
+          "name": "microduck-replica-20261104.img.xz",
+          "size": 834096316,
+          "sha256": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
+          "asset_id": 776584129,
+          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129",
+          "verification": "Current1104-build.json plus observedCI44939002857; no tracker binary rehash."
+        },
+        "matching_software": {
+          "tag": "microduck-software-v2026.11.23",
+          "url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.11.23",
+          "prerelease": false,
+          "tag_actual_sha": "fd782d8d75957bef6f0f95e2fc8fad23c3473733",
+          "asset_count": 2
+        },
+        "build_record": {
+          "schema": 1,
+          "base_version": "1104",
+          "software_version": "2026.11.23",
+          "source_revision": "fd782d8d75957bef6f0f95e2fc8fad23c3473733",
+          "base_sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+          "package_sha256": "02ba93add4dff646cf5c7cfcaf32889dfda8da51996effbe300e0bae9723089e",
+          "prepare_sha256": "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07",
+          "image_sha256": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
+          "image_bytes": 834096316,
+          "verified_runtime_files": 391,
+          "compressed_image_readback": true,
+          "ext4_checked": true,
+          "arm_studio_http": true,
+          "stale_browser_revalidation": true,
+          "hardware_boot_verified": false
+        },
+        "build_record_scope": "714-byte public record verified against GitHub asset digest. source_revision names formal softwarefd782d8. Reports391files,compressed readback,ext4,ARM Studio HTTP/cache checks and hardware_boot_verified=false; tracker did not download image.",
+        "metadata_attachment_verification": [
+          {
+            "asset_id": 776585426,
+            "name": "1104-build.json",
+            "size": 714,
+            "sha256": "4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
+            "content": "{\n  \"schema\": 1,\n  \"base_version\": \"1104\",\n  \"software_version\": \"2026.11.23\",\n  \"source_revision\": \"fd782d8d75957bef6f0f95e2fc8fad23c3473733\",\n  \"base_sha256\": \"f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78\",\n  \"package_sha256\": \"02ba93add4dff646cf5c7cfcaf32889dfda8da51996effbe300e0bae9723089e\",\n  \"prepare_sha256\": \"41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07\",\n  \"image_sha256\": \"0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4\",\n  \"image_bytes\": 834096316,\n  \"verified_runtime_files\": 391,\n  \"compressed_image_readback\": true,\n  \"ext4_checked\": true,\n  \"arm_studio_http\": true,\n  \"stale_browser_revalidation\": true,\n  \"hardware_boot_verified\": false\n}\n",
+            "bytes_match_github_metadata": true
+          },
+          {
+            "asset_id": 776585489,
+            "name": "SHA256SUMS.txt",
+            "size": 783,
+            "sha256": "4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
+            "content": "4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0  1104-build.json\nf9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78  factory-1104-source.xz\ne9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a  factory-records.zip\nc9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c  microduck-replica-20261104-licenses.txt\n539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d  microduck-replica-20261104-models.txt\n42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b  microduck-replica-20261104-third-party.txt\n0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4  microduck-replica-20261104.img.xz\n66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693  microduck-replica-20261104.img.xz.sha256\n",
+            "bytes_match_github_metadata": true
+          },
+          {
+            "asset_id": 776585369,
+            "name": "microduck-replica-20261104.img.xz.sha256",
+            "size": 100,
+            "sha256": "66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
+            "content": "0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4  microduck-replica-20261104.img.xz\n",
+            "bytes_match_github_metadata": true
+          }
+        ],
+        "metadata_crosschecks": {
+          "checksum_entries_match_current_asset_metadata": 8,
+          "image_checksum_matches_metadata_and_build_record": true,
+          "unchanged_previous_asset_metadata_count": 5,
+          "unchanged_previous_asset_names": [
+            "factory-1104-source.xz",
+            "factory-records.zip",
+            "microduck-replica-20261104-licenses.txt",
+            "microduck-replica-20261104-models.txt",
+            "microduck-replica-20261104-third-party.txt"
+          ],
+          "factory_archive_scope": "Originalbase/reportarchive/3license-modeltexts metadata unchanged.12-member byte verification remains prior16:30UTC evidence,not a new archive download/retest."
+        },
+        "factory_base_archive": {
+          "name": "factory-1104-source.xz",
+          "size": 755670732,
+          "sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+          "same_original_image_digest": true
+        },
+        "factory_records_archive": {
+          "name": "factory-records.zip",
+          "size": 23476,
+          "sha256": "e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+          "members": [
+            {
+              "name": "microduck-replica-20261104-licenses.txt",
+              "size": 13349,
+              "sha256": "c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
+            },
+            {
+              "name": "microduck-replica-20261104-manifest.txt",
+              "size": 9734,
+              "sha256": "47935e29ef69e29024ca9171b40e97e75d765272f253e8b6d01ceadef5d4c2b4"
+            },
+            {
+              "name": "microduck-replica-20261104-models.txt",
+              "size": 7477,
+              "sha256": "539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
+            },
+            {
+              "name": "microduck-replica-20261104-software-components.json",
+              "size": 1671,
+              "sha256": "caa5cf32701de1a9185a1873f62afd55d67d71c6fd07ed580cfd66cb8a688e81"
+            },
+            {
+              "name": "microduck-replica-20261104-third-party.txt",
+              "size": 4931,
+              "sha256": "42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
+            },
+            {
+              "name": "microduck-replica-20261104-verification.json",
+              "size": 3293,
+              "sha256": "82d153834404444ae7745909a76fd3119897ee39af18b82041fa330852c029bb"
+            },
+            {
+              "name": "microduck-replica-20261104.img.xz.sha256",
+              "size": 100,
+              "sha256": "0f9e72fb6a5e1b297994679c919c3c31a4da517b182c83eb51b9fd5510288dcf"
+            },
+            {
+              "name": "README.txt",
+              "size": 1178,
+              "sha256": "7f08b0ef024ff8f4dc09d2fb9f5a97ec00c776dd2d01ba8d84ec47cb8808c0e1"
+            },
+            {
+              "name": "runtime-provenance.json",
+              "size": 1687,
+              "sha256": "e8a186255f7b6eb0280c9f61c40560dc445a45768004eabf249cc42abdad9492"
+            },
+            {
+              "name": "SHA256SUMS.txt",
+              "size": 1202,
+              "sha256": "a63e5e2c6013592cda5345c1501ca6b5fc876e8189e3fd79836ce734a5e99b74"
+            },
+            {
+              "name": "update-summary.txt",
+              "size": 4239,
+              "sha256": "df8fed785b2de40684f591e38c90ee89a0eb78af75731ee52130410602c6989b"
+            },
+            {
+              "name": "validation-report.json",
+              "size": 4048,
+              "sha256": "b9ab24e097a5e9d95bc6fbb0f182aeb79445439172311f970bc1e7dd881b1582"
+            }
+          ],
+          "scope": "All12 report/checksum/license members exactly match original asset name,size,digest. Historical factory verification is not refreshed-image regression."
+        },
+        "builder_source": {
+          "sha": "24379951746c351c0e2d0f133c51d94d56459375",
+          "url": "https://github.com/fanhao375/microduck-replica/blob/24379951746c351c0e2d0f133c51d94d56459375/software/image/refresh1104/build.py",
+          "smoke_url": "https://github.com/fanhao375/microduck-replica/blob/24379951746c351c0e2d0f133c51d94d56459375/software/image/refresh1104/smoke.py",
+          "scope": "CI44939002857 checks out github.sha2437995 for both jobs; actual build and promotion steps succeeded. Recipe blobs identical to archived7a0. Software revisionfd782d8 remains distinct from builder revision.",
+          "contract": "Pins factory base/preparation/public key,verifies signatures,applies update using original ARM engine in offline QEMU,retains rollback,checks391-file tree,controller hashes,clean identity/commissioning. Decompresses compressed output independently and runs ARM Studio in private network/overlay; no physical boot."
+        },
+        "refresh_ci_observation": {
+          "id": 44939002857,
+          "url": "https://github.com/fanhao375/microduck-replica/actions/runs/44939002857",
+          "head_sha": "24379951746c351c0e2d0f133c51d94d56459375",
+          "event": "workflow_dispatch",
+          "created_at_utc": "2026-11-21T19:05:03Z",
+          "updated_at_utc": "2026-11-21T19:10:42Z",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "id": 136951850606,
+              "name": "build",
+              "conclusion": "success",
+              "started_at_utc": "2026-11-21T19:05:06Z",
+              "completed_at_utc": "2026-11-21T19:09:31Z",
+              "steps": [
+                {
+                  "name": "Set up job",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Test release promotion and interrupted swaps",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Select the newest published stable software",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Install Linux image tools",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Download original factory image and signed inputs",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Build and verify the offline factory image",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Match outputs to the public software package",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Complete job",
+                  "conclusion": "success"
+                }
+              ]
+            },
+            {
+              "id": 136953101377,
+              "name": "publish",
+              "conclusion": "success",
+              "started_at_utc": "2026-11-21T19:09:33Z",
+              "completed_at_utc": "2026-11-21T19:10:41Z",
+              "steps": [
+                {
+                  "name": "Set up job",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Run actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Promote verified files to the fixed 1104 release",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Complete job",
+                  "conclusion": "success"
+                }
+              ]
+            }
+          ],
+          "artifacts": [
+            {
+              "id": 14721091573,
+              "name": "verified-factory-44939002857-1",
+              "size_in_bytes": 834097604,
+              "digest": "sha256:511445bb5e7b8eeb26991d1f9049e89dce2e0268c7baec81ffdfde370539dde9",
+              "expired": false
+            }
+          ],
+          "scope": "Actual build and publish jobs/steps all succeeded,unlike earlier44922228079no-op. Pinned checkout2437995 ran offline builder,checked output/package and promoted artifact byID. CI metadata/code/report evidence,not tracker rerun,image rehash or hardware acceptance.",
+          "artifact_digest_scope": "511445bb... is Actions archive-container digest,not the .img.xz digest0daa11e5..."
+        },
+        "hardware_acceptance": {
+          "new_card_boot": false,
+          "real_hotspot_recovery": false,
+          "direction_motion": false,
+          "gait_or_getup_fix": false
+        },
+        "verification": {
+          "tag_and_commit_checked": true,
+          "release_assets_name_size_digest_match_previous": false,
+          "package_downloaded_or_rehashed_by_tracker": false,
+          "tests_executed_by_tracker": false,
+          "image_built_or_published_by_tracker": false,
+          "independent_0182_acceptance_changed": false
+        },
+        "fixed_sources": {
+          "factory_base_commit": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
+          "software_source": "https://github.com/fanhao375/microduck-replica/commit/fd782d8d75957bef6f0f95e2fc8fad23c3473733",
+          "builder_source": "https://github.com/fanhao375/microduck-replica/commit/24379951746c351c0e2d0f133c51d94d56459375",
+          "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
+          "latest_release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
+          "build_record_asset_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426",
+          "factory_records_asset_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+        },
+        "impact": {
+          "HD1910": "High calibration impact: preserve saved per-servo centers/directions when skipping/confirming onboarding. Only new explicit successful calibration events recenter selected joints. IMU-only import preserves all joints,motion_enabled and existing mode; no native runtime/0182 deployment or physical acceptance.",
+          "camera": "No capture,ISP,calibration or existing preview availability verification.",
+          "ToF": "No sensor sampling,geometry or avoidance change.",
+          "model_management": "No new policy/model contract or weights in15-file software delta. Quaternion/source validation does not establish ownership or physical mounting correctness.",
+          "training": "No training implementation or new weights. RL92 remains independent unmerged draft.",
+          "motion": "Software prevents accidental center overwrite and changes commit-mode contract; does not validate gait,get-up,real servo behavior or original-card dependency compatibility.",
+          "sound": "No new sound assets,voice implementation or acoustic acceptance in this delta."
+        },
+        "priority": "High for same-name image digest/software/helper provenance; original factory and prior22verification histories retained.",
+        "current_latest_download_record": "#/replica_github_latest"
       }
     ]
   },
   "replica_github_latest": {
-    "observed_at_utc": "2026-11-21T19:18:30Z",
-    "observed_at_tokyo": "2026-11-22T04:18:30+09:00",
+    "observed_at_utc": "2026-12-08T08:10:54.860923Z",
+    "observed_at_tokyo": "2026-12-08T17:10:54.860923+09:00",
     "switch_time_utc": null,
     "release_tag": "microduck-replica-image-20261104",
     "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
     "release_id": 433776261,
-    "tag_object_sha": "f215b658a4f24b669cf664b6381a559c61472009",
     "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
     "published_at_utc": "2026-11-04T10:57:46Z",
-    "release_updated_at_utc": "2026-11-21T19:10:38Z",
-    "release_updated_at_tokyo": "2026-11-22T04:10:38+09:00",
+    "release_updated_at_utc": "2026-12-08T05:18:26Z",
     "prerelease": false,
     "draft": false,
     "asset_inventory": [
       {
+        "id": 848873008,
         "name": "1104-build.json",
-        "size": 714,
-        "digest": "sha256:4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
-        "asset_id": 776585426,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426"
+        "size": 713,
+        "digest": "sha256:63320bd825afe5aefc344e4c883a771ce541f244e0020a1a0dfb371af431bc24",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
       },
       {
+        "id": 776053818,
         "name": "factory-1104-source.xz",
         "size": 755670732,
         "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-        "asset_id": 776053818,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-1104-source.xz"
       },
       {
+        "id": 776053761,
         "name": "factory-records.zip",
         "size": 23476,
         "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
-        "asset_id": 776053761,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-records.zip"
       },
       {
+        "id": 709113574,
         "name": "microduck-replica-20261104-licenses.txt",
         "size": 13349,
         "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
-        "asset_id": 709113574,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-licenses.txt"
       },
       {
+        "id": 709113579,
         "name": "microduck-replica-20261104-models.txt",
         "size": 7477,
         "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
-        "asset_id": 709113579,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-models.txt"
       },
       {
+        "id": 709113646,
         "name": "microduck-replica-20261104-third-party.txt",
         "size": 4931,
         "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
-        "asset_id": 709113646,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
       },
       {
+        "id": 848863423,
         "name": "microduck-replica-20261104.img.xz",
-        "size": 834096316,
-        "digest": "sha256:0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
-        "asset_id": 776584129,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129"
+        "size": 794152784,
+        "digest": "sha256:82101cdbf6bb25e508c92717b4a77fbc25208cf3e9fd785efb853ec4258594c4",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
       },
       {
+        "id": 848872842,
         "name": "microduck-replica-20261104.img.xz.sha256",
         "size": 100,
-        "digest": "sha256:66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
-        "asset_id": 776585369,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585369"
+        "digest": "sha256:d8fa66bee9b2f0e41abda18b542429237a817f1baa27c07bdd0b663a6b59a1cd",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
       },
       {
+        "id": 848873196,
         "name": "SHA256SUMS.txt",
         "size": 783,
-        "digest": "sha256:4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
-        "asset_id": 776585489,
-        "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585489"
+        "digest": "sha256:6c3108d7c3176d72b5bf0cac3eb7615257a52b3ff511d8a52597167947da134b",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       }
     ],
-    "asset_inventory_unchanged": false,
-    "image_rebuilt": true,
-    "previous_observation": {
-      "observed_at_utc": "2026-11-21T16:30:00Z",
-      "observed_at_tokyo": "2026-11-22T01:30:00+09:00",
-      "switch_time_utc": null,
-      "release_tag": "microduck-replica-image-20261104",
-      "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
-      "release_id": 433776261,
-      "tag_object_sha": "f215b658a4f24b669cf664b6381a559c61472009",
-      "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
-      "published_at_utc": "2026-11-04T10:57:46Z",
-      "release_updated_at_utc": "2026-11-21T16:00:33Z",
-      "release_updated_at_tokyo": "2026-11-22T01:00:33+09:00",
-      "prerelease": false,
-      "draft": false,
-      "asset_inventory": [
-        {
-          "name": "microduck-replica-20261104-licenses.txt",
-          "size": 13349,
-          "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
-          "asset_id": 709113574,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
-        },
-        {
-          "name": "microduck-replica-20261104-models.txt",
-          "size": 7477,
-          "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
-          "asset_id": 709113579,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
-        },
-        {
-          "name": "microduck-replica-20261104-third-party.txt",
-          "size": 4931,
-          "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
-          "asset_id": 709113646,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
-        },
-        {
-          "name": "factory-records.zip",
-          "size": 23476,
-          "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
-          "asset_id": 776053761,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
-        },
-        {
-          "name": "factory-1104-source.xz",
-          "size": 755670732,
-          "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-          "asset_id": 776053818,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
-        },
-        {
-          "name": "microduck-replica-20261104.img.xz",
-          "size": 834340632,
-          "digest": "sha256:5951f101bb70aa7508d599d02cca60261eaad068576c91a2da4ea4369d93877c",
-          "asset_id": 776074554,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776074554"
-        },
-        {
-          "name": "microduck-replica-20261104.img.xz.sha256",
-          "size": 100,
-          "digest": "sha256:25290fe554ccda5e04bcdf8a6a93fb913fdc44897a0fffe7de7c7ea8fd0deb28",
-          "asset_id": 776082282,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082282"
-        },
-        {
-          "name": "1104-build.json",
-          "size": 714,
-          "digest": "sha256:7d532cda406cd257d588df075269c99c38a5395dfcc3d24929283ed706563785",
-          "asset_id": 776082427,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082427"
-        },
-        {
-          "name": "SHA256SUMS.txt",
-          "size": 783,
-          "digest": "sha256:bdbc335c83506d92d7a7b1790fff4b25f06c5ba146b2080574742fd89964714f",
-          "asset_id": 776082684,
-          "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082684"
-        }
-      ],
-      "asset_inventory_unchanged": false,
-      "image_rebuilt": true,
-      "previous_observation": {
-        "observed_at_utc": "2026-11-20T06:51:15Z",
-        "observed_at_tokyo": "2026-11-20T15:51:15+09:00",
+    "preloaded_software": "2026.12.8",
+    "declared_preinstalled_companion": "replica-0232-feetech-control.66",
+    "scope": "GitHub latest tag remains1104; assets andpreloadedsoftware refreshed. Software update alone does not installcompanion onexistingcards; no device verification.",
+    "history": [
+      {
+        "observed_at_utc": "2026-11-21T19:18:30Z",
+        "observed_at_tokyo": "2026-11-22T04:18:30+09:00",
         "switch_time_utc": null,
         "release_tag": "microduck-replica-image-20261104",
         "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
@@ -182131,147 +182577,333 @@
         "tag_object_sha": "f215b658a4f24b669cf664b6381a559c61472009",
         "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
         "published_at_utc": "2026-11-04T10:57:46Z",
-        "release_updated_at_utc": "2026-11-20T06:25:36Z",
-        "release_updated_at_tokyo": "2026-11-20T15:25:36+09:00",
+        "release_updated_at_utc": "2026-11-21T19:10:38Z",
+        "release_updated_at_tokyo": "2026-11-22T04:10:38+09:00",
         "prerelease": false,
         "draft": false,
         "asset_inventory": [
           {
-            "name": "microduck-replica-20261104-licenses.txt",
-            "size": 13349,
-            "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
+            "name": "1104-build.json",
+            "size": 714,
+            "digest": "sha256:4f824dcab15e286d817f7a1c083db9291ad26d245e81f7b7a28e97bb450f11c0",
+            "asset_id": 776585426,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585426"
           },
           {
-            "name": "microduck-replica-20261104-manifest.txt",
-            "size": 9734,
-            "digest": "sha256:47935e29ef69e29024ca9171b40e97e75d765272f253e8b6d01ceadef5d4c2b4"
+            "name": "factory-1104-source.xz",
+            "size": 755670732,
+            "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+            "asset_id": 776053818,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
+          },
+          {
+            "name": "factory-records.zip",
+            "size": 23476,
+            "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+            "asset_id": 776053761,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
+          },
+          {
+            "name": "microduck-replica-20261104-licenses.txt",
+            "size": 13349,
+            "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
+            "asset_id": 709113574,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
           },
           {
             "name": "microduck-replica-20261104-models.txt",
             "size": 7477,
-            "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
-          },
-          {
-            "name": "microduck-replica-20261104-software-components.json",
-            "size": 1671,
-            "digest": "sha256:caa5cf32701de1a9185a1873f62afd55d67d71c6fd07ed580cfd66cb8a688e81"
+            "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
+            "asset_id": 709113579,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
           },
           {
             "name": "microduck-replica-20261104-third-party.txt",
             "size": 4931,
-            "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
-          },
-          {
-            "name": "microduck-replica-20261104-verification.json",
-            "size": 3293,
-            "digest": "sha256:82d153834404444ae7745909a76fd3119897ee39af18b82041fa330852c029bb"
+            "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
+            "asset_id": 709113646,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
           },
           {
             "name": "microduck-replica-20261104.img.xz",
-            "size": 755670732,
-            "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78"
+            "size": 834096316,
+            "digest": "sha256:0daa11e5c377b12971da08ea0b70b8a5445f2fbeb613fc406aa7a455424e32d4",
+            "asset_id": 776584129,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776584129"
           },
           {
             "name": "microduck-replica-20261104.img.xz.sha256",
             "size": 100,
-            "digest": "sha256:0f9e72fb6a5e1b297994679c919c3c31a4da517b182c83eb51b9fd5510288dcf"
-          },
-          {
-            "name": "README.txt",
-            "size": 1178,
-            "digest": "sha256:7f08b0ef024ff8f4dc09d2fb9f5a97ec00c776dd2d01ba8d84ec47cb8808c0e1"
-          },
-          {
-            "name": "runtime-provenance.json",
-            "size": 1687,
-            "digest": "sha256:e8a186255f7b6eb0280c9f61c40560dc445a45768004eabf249cc42abdad9492"
+            "digest": "sha256:66de247f8687e10d94d0b8674bd1ee56453b0b85069676fbe8afc7aa0d202693",
+            "asset_id": 776585369,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585369"
           },
           {
             "name": "SHA256SUMS.txt",
-            "size": 1202,
-            "digest": "sha256:a63e5e2c6013592cda5345c1501ca6b5fc876e8189e3fd79836ce734a5e99b74"
-          },
-          {
-            "name": "update-summary.txt",
-            "size": 4239,
-            "digest": "sha256:df8fed785b2de40684f591e38c90ee89a0eb78af75731ee52130410602c6989b"
-          },
-          {
-            "name": "validation-report.json",
-            "size": 4048,
-            "digest": "sha256:b9ab24e097a5e9d95bc6fbb0f182aeb79445439172311f970bc1e7dd881b1582"
+            "size": 783,
+            "digest": "sha256:4eb6db70f7463cea4c85480600de5c16fd612f09c0accf7a49809894963e05a3",
+            "asset_id": 776585489,
+            "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776585489"
           }
         ],
-        "asset_inventory_unchanged": true,
-        "image_rebuilt": false,
+        "asset_inventory_unchanged": false,
+        "image_rebuilt": true,
         "previous_observation": {
-          "observed_at_utc": "2026-11-07T11:54:30.502120+00:00",
-          "observed_at_tokyo": "2026-11-07T20:54:30.502120+09:00",
+          "observed_at_utc": "2026-11-21T16:30:00Z",
+          "observed_at_tokyo": "2026-11-22T01:30:00+09:00",
           "switch_time_utc": null,
-          "release_tag": "microduck-replica-image-20261027",
-          "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027",
-          "release_id": 425090056,
-          "tag_object_sha": "4e814132bcbc48d730ce280b1b0edc283761cfa4",
-          "tag_actual_sha": "e382f0741d7dfe4e972605e2843474df7219cade",
-          "published_at_utc": "2026-10-27T06:48:08Z",
+          "release_tag": "microduck-replica-image-20261104",
+          "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+          "release_id": 433776261,
+          "tag_object_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+          "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+          "published_at_utc": "2026-11-04T10:57:46Z",
+          "release_updated_at_utc": "2026-11-21T16:00:33Z",
+          "release_updated_at_tokyo": "2026-11-22T01:00:33+09:00",
           "prerelease": false,
+          "draft": false,
           "asset_inventory": [
             {
-              "name": "microduck-replica-20261027-licenses.txt",
+              "name": "microduck-replica-20261104-licenses.txt",
               "size": 13349,
-              "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
+              "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
+              "asset_id": 709113574,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113574"
             },
             {
-              "name": "microduck-replica-20261027-manifest.txt",
-              "size": 9734,
-              "digest": "sha256:50609044b6cf0bf92e519717b4cbee33f2c4ddb95204ccd0572d3a763275c3af"
-            },
-            {
-              "name": "microduck-replica-20261027-models.txt",
+              "name": "microduck-replica-20261104-models.txt",
               "size": 7477,
-              "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
+              "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
+              "asset_id": 709113579,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113579"
             },
             {
-              "name": "microduck-replica-20261027-third-party.txt",
+              "name": "microduck-replica-20261104-third-party.txt",
               "size": 4931,
-              "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
+              "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
+              "asset_id": 709113646,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/709113646"
             },
             {
-              "name": "microduck-replica-20261027-voice.txt",
-              "size": 345,
-              "digest": "sha256:fb0e9dd923163e556fb177982707f385994e7bf5dfe0a803158b4d8f74626bbc"
+              "name": "factory-records.zip",
+              "size": 23476,
+              "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+              "asset_id": 776053761,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053761"
             },
             {
-              "name": "microduck-replica-20261027.img.xz",
-              "size": 741604104,
-              "digest": "sha256:91ab5550e0f409d634722718a638d6e9615412b779b5d26c0af5c777056d0194"
+              "name": "factory-1104-source.xz",
+              "size": 755670732,
+              "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+              "asset_id": 776053818,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776053818"
             },
             {
-              "name": "microduck-replica-20261027.img.xz.sha256",
+              "name": "microduck-replica-20261104.img.xz",
+              "size": 834340632,
+              "digest": "sha256:5951f101bb70aa7508d599d02cca60261eaad068576c91a2da4ea4369d93877c",
+              "asset_id": 776074554,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776074554"
+            },
+            {
+              "name": "microduck-replica-20261104.img.xz.sha256",
               "size": 100,
-              "digest": "sha256:5665833142b39dec04a1c9181bb8f0558abfa9802a21041c5c458170f3941c27"
+              "digest": "sha256:25290fe554ccda5e04bcdf8a6a93fb913fdc44897a0fffe7de7c7ea8fd0deb28",
+              "asset_id": 776082282,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082282"
             },
             {
-              "name": "README.txt",
-              "size": 1159,
-              "digest": "sha256:cd15233d0696ed4df7250c08c6ecfeac9c0c38e721d9d45c2974380227a04a3f"
+              "name": "1104-build.json",
+              "size": 714,
+              "digest": "sha256:7d532cda406cd257d588df075269c99c38a5395dfcc3d24929283ed706563785",
+              "asset_id": 776082427,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082427"
+            },
+            {
+              "name": "SHA256SUMS.txt",
+              "size": 783,
+              "digest": "sha256:bdbc335c83506d92d7a7b1790fff4b25f06c5ba146b2080574742fd89964714f",
+              "asset_id": 776082684,
+              "asset_api_url": "https://api.github.com/repos/fanhao375/microduck-replica/releases/assets/776082684"
             }
           ],
+          "asset_inventory_unchanged": false,
+          "image_rebuilt": true,
           "previous_observation": {
-            "observed_at_utc": "2026-11-07T07:56:16.725610+00:00",
+            "observed_at_utc": "2026-11-20T06:51:15Z",
+            "observed_at_tokyo": "2026-11-20T15:51:15+09:00",
+            "switch_time_utc": null,
             "release_tag": "microduck-replica-image-20261104",
             "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
-            "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009"
+            "release_id": 433776261,
+            "tag_object_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+            "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+            "published_at_utc": "2026-11-04T10:57:46Z",
+            "release_updated_at_utc": "2026-11-20T06:25:36Z",
+            "release_updated_at_tokyo": "2026-11-20T15:25:36+09:00",
+            "prerelease": false,
+            "draft": false,
+            "asset_inventory": [
+              {
+                "name": "microduck-replica-20261104-licenses.txt",
+                "size": 13349,
+                "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
+              },
+              {
+                "name": "microduck-replica-20261104-manifest.txt",
+                "size": 9734,
+                "digest": "sha256:47935e29ef69e29024ca9171b40e97e75d765272f253e8b6d01ceadef5d4c2b4"
+              },
+              {
+                "name": "microduck-replica-20261104-models.txt",
+                "size": 7477,
+                "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
+              },
+              {
+                "name": "microduck-replica-20261104-software-components.json",
+                "size": 1671,
+                "digest": "sha256:caa5cf32701de1a9185a1873f62afd55d67d71c6fd07ed580cfd66cb8a688e81"
+              },
+              {
+                "name": "microduck-replica-20261104-third-party.txt",
+                "size": 4931,
+                "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
+              },
+              {
+                "name": "microduck-replica-20261104-verification.json",
+                "size": 3293,
+                "digest": "sha256:82d153834404444ae7745909a76fd3119897ee39af18b82041fa330852c029bb"
+              },
+              {
+                "name": "microduck-replica-20261104.img.xz",
+                "size": 755670732,
+                "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78"
+              },
+              {
+                "name": "microduck-replica-20261104.img.xz.sha256",
+                "size": 100,
+                "digest": "sha256:0f9e72fb6a5e1b297994679c919c3c31a4da517b182c83eb51b9fd5510288dcf"
+              },
+              {
+                "name": "README.txt",
+                "size": 1178,
+                "digest": "sha256:7f08b0ef024ff8f4dc09d2fb9f5a97ec00c776dd2d01ba8d84ec47cb8808c0e1"
+              },
+              {
+                "name": "runtime-provenance.json",
+                "size": 1687,
+                "digest": "sha256:e8a186255f7b6eb0280c9f61c40560dc445a45768004eabf249cc42abdad9492"
+              },
+              {
+                "name": "SHA256SUMS.txt",
+                "size": 1202,
+                "digest": "sha256:a63e5e2c6013592cda5345c1501ca6b5fc876e8189e3fd79836ce734a5e99b74"
+              },
+              {
+                "name": "update-summary.txt",
+                "size": 4239,
+                "digest": "sha256:df8fed785b2de40684f591e38c90ee89a0eb78af75731ee52130410602c6989b"
+              },
+              {
+                "name": "validation-report.json",
+                "size": 4048,
+                "digest": "sha256:b9ab24e097a5e9d95bc6fbb0f182aeb79445439172311f970bc1e7dd881b1582"
+              }
+            ],
+            "asset_inventory_unchanged": true,
+            "image_rebuilt": false,
+            "previous_observation": {
+              "observed_at_utc": "2026-11-07T11:54:30.502120+00:00",
+              "observed_at_tokyo": "2026-11-07T20:54:30.502120+09:00",
+              "switch_time_utc": null,
+              "release_tag": "microduck-replica-image-20261027",
+              "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027",
+              "release_id": 425090056,
+              "tag_object_sha": "4e814132bcbc48d730ce280b1b0edc283761cfa4",
+              "tag_actual_sha": "e382f0741d7dfe4e972605e2843474df7219cade",
+              "published_at_utc": "2026-10-27T06:48:08Z",
+              "prerelease": false,
+              "asset_inventory": [
+                {
+                  "name": "microduck-replica-20261027-licenses.txt",
+                  "size": 13349,
+                  "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c"
+                },
+                {
+                  "name": "microduck-replica-20261027-manifest.txt",
+                  "size": 9734,
+                  "digest": "sha256:50609044b6cf0bf92e519717b4cbee33f2c4ddb95204ccd0572d3a763275c3af"
+                },
+                {
+                  "name": "microduck-replica-20261027-models.txt",
+                  "size": 7477,
+                  "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d"
+                },
+                {
+                  "name": "microduck-replica-20261027-third-party.txt",
+                  "size": 4931,
+                  "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b"
+                },
+                {
+                  "name": "microduck-replica-20261027-voice.txt",
+                  "size": 345,
+                  "digest": "sha256:fb0e9dd923163e556fb177982707f385994e7bf5dfe0a803158b4d8f74626bbc"
+                },
+                {
+                  "name": "microduck-replica-20261027.img.xz",
+                  "size": 741604104,
+                  "digest": "sha256:91ab5550e0f409d634722718a638d6e9615412b779b5d26c0af5c777056d0194"
+                },
+                {
+                  "name": "microduck-replica-20261027.img.xz.sha256",
+                  "size": 100,
+                  "digest": "sha256:5665833142b39dec04a1c9181bb8f0558abfa9802a21041c5c458170f3941c27"
+                },
+                {
+                  "name": "README.txt",
+                  "size": 1159,
+                  "digest": "sha256:cd15233d0696ed4df7250c08c6ecfeac9c0c38e721d9d45c2974380227a04a3f"
+                }
+              ],
+              "previous_observation": {
+                "observed_at_utc": "2026-11-07T07:56:16.725610+00:00",
+                "release_tag": "microduck-replica-image-20261104",
+                "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+                "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009"
+              },
+              "sources": {
+                "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/425090056",
+                "latest_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
+                "public_download_entry": "https://github.com/fanhao375/microduck-replica/releases/latest",
+                "public_redirect_confirmed_at_utc": "2026-11-07T11:54:51Z",
+                "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/e382f0741d7dfe4e972605e2843474df7219cade"
+              },
+              "impact": "Default download navigation now selects the already published October 27 image. The two formal image releases, November 4 companion prerelease, and their recorded validation scopes remain available.",
+              "priority": "High for download navigation."
+            },
+            "sources": {
+              "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
+              "latest_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
+              "public_download_entry": "https://github.com/fanhao375/microduck-replica/releases/latest",
+              "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
+              "navigation_commit": "https://github.com/fanhao375/microduck-replica/commit/4e86bf8992ab91a35ff14b2b8a801a8e7a020d97"
+            },
+            "time_scope": "updated_at is API release metadata time, not proof of the exact Latest switch time.",
+            "impact": "Latest now selects the existing November4 Radxa ZERO3W image. Its13assets and source are unchanged; no new image build, deployment or hardware acceptance.",
+            "priority": "High for current image provenance and board-specific download navigation."
           },
           "sources": {
-            "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/425090056",
+            "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
             "latest_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
             "public_download_entry": "https://github.com/fanhao375/microduck-replica/releases/latest",
-            "public_redirect_confirmed_at_utc": "2026-11-07T11:54:51Z",
-            "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/e382f0741d7dfe4e972605e2843474df7219cade"
+            "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
+            "navigation_commit": "https://github.com/fanhao375/microduck-replica/commit/4e86bf8992ab91a35ff14b2b8a801a8e7a020d97"
           },
-          "impact": "Default download navigation now selects the already published October 27 image. The two formal image releases, November 4 companion prerelease, and their recorded validation scopes remain available.",
-          "priority": "High for download navigation."
+          "time_scope": "updated_at is raw release metadata time, not exact image build/upload time. Same fixed tag no longer identifies image bytes; use asset IDs and SHA256 plus software/build record.",
+          "impact": "Latest tag/id/base source unchanged; current same-name image now preloads formal22 and has a new digest. Old image/reports retained as factory archives. Hardware/native0182 acceptance unchanged.",
+          "priority": "High for current image provenance and board-specific download navigation.",
+          "pointer_changed_since_previous_check": false,
+          "current_image_details": "#/replica_public_image"
         },
         "sources": {
           "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
@@ -182280,35 +182912,13 @@
           "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
           "navigation_commit": "https://github.com/fanhao375/microduck-replica/commit/4e86bf8992ab91a35ff14b2b8a801a8e7a020d97"
         },
-        "time_scope": "updated_at is API release metadata time, not proof of the exact Latest switch time.",
-        "impact": "Latest now selects the existing November4 Radxa ZERO3W image. Its13assets and source are unchanged; no new image build, deployment or hardware acceptance.",
-        "priority": "High for current image provenance and board-specific download navigation."
-      },
-      "sources": {
-        "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
-        "latest_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
-        "public_download_entry": "https://github.com/fanhao375/microduck-replica/releases/latest",
-        "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
-        "navigation_commit": "https://github.com/fanhao375/microduck-replica/commit/4e86bf8992ab91a35ff14b2b8a801a8e7a020d97"
-      },
-      "time_scope": "updated_at is raw release metadata time, not exact image build/upload time. Same fixed tag no longer identifies image bytes; use asset IDs and SHA256 plus software/build record.",
-      "impact": "Latest tag/id/base source unchanged; current same-name image now preloads formal22 and has a new digest. Old image/reports retained as factory archives. Hardware/native0182 acceptance unchanged.",
-      "priority": "High for current image provenance and board-specific download navigation.",
-      "pointer_changed_since_previous_check": false,
-      "current_image_details": "#/replica_public_image"
-    },
-    "sources": {
-      "release_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/433776261",
-      "latest_api": "https://api.github.com/repos/fanhao375/microduck-replica/releases/latest",
-      "public_download_entry": "https://github.com/fanhao375/microduck-replica/releases/latest",
-      "fixed_source": "https://github.com/fanhao375/microduck-replica/commit/f215b658a4f24b669cf664b6381a559c61472009",
-      "navigation_commit": "https://github.com/fanhao375/microduck-replica/commit/4e86bf8992ab91a35ff14b2b8a801a8e7a020d97"
-    },
-    "time_scope": "updated_at is raw release metadata time, not exact image build/upload time. Same fixed tag no longer identifies image bytes; use asset IDs and SHA256 plus software/build record.",
-    "impact": "Same Latest tag/id/factory base;4currentattachments changed to preloadformal23,5factory/license/modeltexts unchanged. Build/publish CI succeeded,physical/native0182 acceptance unchanged.",
-    "priority": "High for current image provenance and board-specific download navigation.",
-    "pointer_changed_since_previous_check": false,
-    "current_image_details": "#/replica_public_image"
+        "time_scope": "updated_at is raw release metadata time, not exact image build/upload time. Same fixed tag no longer identifies image bytes; use asset IDs and SHA256 plus software/build record.",
+        "impact": "Same Latest tag/id/factory base;4currentattachments changed to preloadformal23,5factory/license/modeltexts unchanged. Build/publish CI succeeded,physical/native0182 acceptance unchanged.",
+        "priority": "High for current image provenance and board-specific download navigation.",
+        "pointer_changed_since_previous_check": false,
+        "current_image_details": "#/replica_public_image"
+      }
+    ]
   },
   "replica_main_integrations": {
     "recorded_on": "2026-11-22",
