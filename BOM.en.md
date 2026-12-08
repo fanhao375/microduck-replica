@@ -1,4 +1,6 @@
-# Bill of Materials
+# Early bill of materials estimates (historical reference)
+
+> **For the current Feetech build, use the [2026-11-02 assembly BOM](BOM/README.md) and its Excel download (synced on 2026-12-07; 33 printed and 23 purchased items).** The upstream estimates and prices below are historical references; use the assembly list for current parts, quantities and purchase options.
 
 > **Use the [CAD repository](https://github.com/fanhao375/microduck-replica-cad#装配-bom) for physical print files, materials and quantities.** MJCF reference counts and geometry estimates here describe the upstream model, not the latest Feetech print BOM.
 

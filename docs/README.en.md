@@ -10,7 +10,7 @@ Find resources by task. Start with first use and assembly; detailed investigatio
 |---|---|
 | [First-use guide](上手指南/README.md) | Flashing, Wi-Fi setup, calibration, gamepad setup and the PDF guide |
 | [CAD and print files](https://github.com/fanhao375/microduck-replica-cad) | Separate Feetech HD-1910 and XL330 models and print projects |
-| [BOM shopping list](../BOM/README.md) | Online preview and Excel download for the 2026-10-23 Feetech list |
+| [BOM shopping list](../BOM/README.md) | 2026-11-02 Feetech list, synced on Dec 7: 33 printed and 23 purchased items; online preview and Excel download |
 | [Assembly videos](../README.en.md#-assembly-videos) | Bilibili episodes grouped by subassembly |
 
 ## Software and training
