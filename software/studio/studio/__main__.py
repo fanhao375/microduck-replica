@@ -208,6 +208,11 @@ def main(argv=None):
     if not a.bench:
         from .play import Play
         play = Play(rd, log, root=a.dev_duck_root or "/")
+    # 「手柄 → 按键设置」（padd 按卡上的 pad-keys.json 走；手柄上按的「跟随」等开关由这里执行）
+    pad_keys = None
+    if not a.bench:
+        from .pad_keys import PadKeys
+        pad_keys = PadKeys(rd, log, play=play, root=a.dev_duck_root or "/")
     from .sensors import Sensors
     sensors = Sensors(log=log, root=a.dev_duck_root or "/", tof_addr=a.tof,
                       camera_signaling_port=a.camera_signaling_port, camera_addr=a.camera_socket)
@@ -223,7 +228,7 @@ def main(argv=None):
     app = build_app(auth=auth, robotd=rd, log=log, web_dir=a.web_dir, duck=duck, names=names, state_dir=state_dir,
                     dev_autologin=a.dev_autologin, servo=servo, imu=imu, pad=pad, onboard=onboard, battery=battery,
                     tune=tune, net=net, commit=commit, models=models, sensors=sensors, sensor_auto=sensor_auto, ca_cert=ca_cert,
-                    walkcheck=walkcheck, more_motions=motions, play=play)
+                    walkcheck=walkcheck, more_motions=motions, play=play, pad_keys=pad_keys)
     any_host = host in ("0.0.0.0", "")
     log.info(f"网页地址：{scheme}://{'<鸭子 IP>' if any_host else host}:{port}/", cat="系统", dedup=False)
     if tls:

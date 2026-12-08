@@ -10,7 +10,7 @@ harness 每起一组程序跑一次本文件，用环境变量告诉它现在跑
   MICRODUCK_REAL_ROOT    chroot 的根（主机上的路径；套接字都在它下面的 /run 里）
   REAL_ROBOTD_SHA        正在跑的 robotd 的 sha256；REAL_ROBOTD_API 它真正的接口号；REAL_MODE commissioning / motion
   REAL_ROBOTD_LABEL      名字（control.48、control.49 …），只用于输出
-  REAL_PADD              1 = padd 在跑（/run/padd/mapping.sock）
+  REAL_PADD              1 = padd 在跑（/run/padd/mapping.sock）；REAL_PADD_KEYS 1 = 它是带按键设置的 padd（control.68 起）
   REAL_MEDIA_API         mediad 在跑时它的接口号（/run/mediad/media.sock）
 
 覆盖什么、不覆盖什么（也写在 harness 里）：没有舵机，robotd 停在 waiting_for_bus，所以「门」(gate) 只能核到
@@ -222,6 +222,79 @@ class RealPadd(unittest.TestCase):
         self.assertEqual(state.get('version'), 1)
         self.assertIs(type(state.get('pid')), int)
         self.assertIs(type(state.get('output_blocked')), bool)
+
+
+@unittest.skipUnless(ROOT and os.environ.get('REAL_PADD_KEYS') == '1', 'needs the padd with key settings (control.68)')
+class RealPaddKeys(unittest.TestCase):
+    """control.68 的 padd：按键设置文件（卡上 /etc/robot/feetech-ft5/pad-keys.json，这里是 overlay 里的那份）真的按规则读：
+    没有文件 = 以前的手柄；Start / Select 写进文件 = 整份不认、用默认、回执写明原因；合法的文件 1 秒内用上；删掉回到默认。
+    按键测试的租约走映射套接字。Studio 的 pad_keys.view() 读同一份回执。"""
+    def setUp(self):
+        self.file = Path(ROOT, 'etc/robot/feetech-ft5/pad-keys.json')
+        self.state = Path(ROOT, 'run/padd/pad-keys.json')
+        self.addCleanup(lambda: self.file.unlink(missing_ok=True))
+
+    def wait_state(self, want, timeout=8.0):
+        end = time.monotonic() + timeout
+        last = None
+        while time.monotonic() < end:
+            try:
+                last = json.loads(self.state.read_text(encoding='utf-8'))
+                if want(last):
+                    return last
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.2)
+        self.fail('padd 的按键设置回执没变成想要的样子：%r' % (last,))
+
+    def test_key_settings_file_rules_and_read_back(self):
+        from studio import pad_keys as K
+        self.file.unlink(missing_ok=True)
+        st = self.wait_state(lambda s: s.get('source') == 'legacy')
+        report('pad-keys read-back (no file)', st)
+        self.assertEqual(st['schema'], K.STATE_SCHEMA)
+        self.assertEqual(st['config']['keys']['dl'], 'do:handstand')
+        self.assertEqual(st['config']['keys']['south'], 'do:ground_pick')
+        self.assertEqual(st['config'], K.factory())          # 镜像上的 robotd.toml 没写 [pad]：和出厂设置一样
+        bad = K.factory(); bad['modifiers'] = ['lb']; bad['keys']['lb+select'] = 'sys:reboot'
+        self.file.write_text(json.dumps(bad), encoding='utf-8')
+        st = self.wait_state(lambda s: s.get('source') == 'fallback')
+        report('pad-keys read-back (Select in a combo)', st)
+        self.assertIn('锁定', st['error'])
+        self.assertEqual(st['config'], K.factory())
+        good = K.factory(); good['modifiers'] = ['lb']; good['keys']['lb+south'] = 'toggle:laser_track'
+        good['sticks']['ry'] = {'use': 'head_pitch', 'invert': True, 'scale': 0.5, 'deadzone': 0.2}
+        self.file.write_text(json.dumps(good), encoding='utf-8')
+        st = self.wait_state(lambda s: s.get('source') == 'file')
+        self.assertEqual(st['config'], K.validate(good))
+        self.assertIsNone(st['error'])
+        view = K.PadKeys(None, None, helper=object(), root=ROOT).view()
+        self.assertTrue(view['supported'])
+        self.assertEqual(view['effective']['config'], st['config'])
+        self.file.unlink()
+        self.wait_state(lambda s: s.get('source') == 'legacy')
+
+    def test_key_test_lease_on_the_mapping_socket(self):
+        import socket
+        def call(request):
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(3)
+            s.connect(os.path.join(ROOT, 'run/padd/mapping.sock'))
+            s.sendall(json.dumps(request).encode() + b'
+')
+            data = b''
+            while not data.endswith(b'
+'):
+                data += s.recv(4096)
+            s.close()
+            return json.loads(data)
+        r = call({'op': 'key_test', 'on': True})
+        report('key_test on', r)
+        self.assertEqual((r['ok'], r['key_test'], r['lease_s']), (True, True, 3))
+        self.assertIs(call({'op': 'key_test', 'on': 'yes'})['ok'], False)
+        self.assertEqual(call({'op': 'key_test', 'on': False})['key_test'], False)
+        # 别的映射请求照旧（安装器的健康检查）
+        self.assertIs(C.mapping_status(os.path.join(ROOT, 'run/padd/mapping.sock')).get('ok'), True)
 
 
 @unittest.skipUnless(ROOT and os.environ.get('REAL_MEDIA_API'), 'needs a real mediad started by the harness')

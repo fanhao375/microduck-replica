@@ -236,38 +236,23 @@ class VpadE2E(unittest.TestCase):
         self.assertTrue(any(p["vx"] > 0.15 for p in moves(self.recs("back_again"))), "回到手柄页以后摇杆不管用了（V5 open）")
 
     def test_binding_controls_and_emergency_button_fit_mobile_and_desktop(self):
+        """按键绑定 / 按键表搬进「按键设置」（#/pad-keys），手柄页只留入口；急停照样在屏幕上。"""
         for layout in self.out['binding_layouts']:
             with self.subTest(width=layout['width']):
                 self.assertLessEqual(layout['scroll'], layout['width'])
                 self.assertTrue(layout['stopVisible'])
                 self.assertTrue(layout['autoDisabled'], 'legacy daemon lacks autonomous RPC')
-                self.assertIn('yes', layout['choices'])
-                self.assertNotIn('autonomous', layout['choices'])
-                self.assertNotIn('laser_track', layout['choices'])
-                self.assertFalse(layout['hasFollow'], 'no follow switch unless the driver reports it')
-                self.assertFalse(layout['hasChorale'], 'no chorale controls unless the driver reports autonomy')
+                self.assertEqual(layout['entry'], '#/pad-keys')
+                self.assertEqual(layout['oldPanels'], [])
+                self.assertFalse(layout['hasFollow'])
+                self.assertFalse(layout['hasChorale'])
 
-    def test_follow_switch_appears_only_when_driver_reports_it(self):
-        follow = self.out['follow']
-        self.assertEqual(follow['button'], '跟随 · 开启')
-        self.assertIn('摄像头', follow['help'])
-        self.assertIn('视频来源', follow['help'])
-        self.assertLessEqual(follow['scroll'], follow['width'])
-
-    def test_chorale_and_autonomy_notes_appear_with_control62(self):
-        chorale = self.out['chorale']
-        self.assertEqual(chorale['toggle'], '合唱 · 开始')
-        self.assertEqual(chorale['accept'], '允许合唱 · 打开')
-        # 还没允许合唱（配置里没有 [chorale] accept）：开始按钮灰着，允许按钮能点
-        self.assertTrue(chorale['toggleDisabled'])
-        self.assertFalse(chorale['acceptDisabled'])
-        self.assertIn('每只鸭子都要装这一版配套驱动', chorale['help'])
-        self.assertIn('蓝牙', chorale['help'])
-        self.assertIn('Start', chorale['autoHelp'])
-        self.assertIn('ToF', chorale['autoHelp'])
-        self.assertIn('30 秒', chorale['autoHelp'])
-        self.assertIn('Start', chorale['autoTitle'])
-        self.assertLessEqual(chorale['scroll'], chorale['width'])
+    def test_switches_moved_to_the_play_page(self):
+        """跟随 / 合唱 / 允许合唱的开关不在手柄页了（「玩法」页有，test_play_e2e 测），新驱动报了能力也一样。"""
+        moved = self.out['moved']
+        self.assertFalse(moved['hasFollow'])
+        self.assertFalse(moved['hasChorale'])
+        self.assertIn('Start', moved['autoTitle'])
 
     def test_mirror_sends_nothing(self):
         """V16：实体手柄连着，图上点的、拖的、按的都不发。"""

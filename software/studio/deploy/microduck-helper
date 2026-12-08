@@ -81,7 +81,7 @@ VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
          "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components", "follow-set", "chorale-set",
-         "play-set")
+         "play-set", "pad-keys-set")
 
 EXIT_OK, EXIT_ARGS, EXIT_STATE, EXIT_BUSY, EXIT_FAIL, EXIT_RETAKE = 0, 2, 3, 4, 5, 6
 
@@ -486,7 +486,7 @@ class Op:
         done = {"exit": code, "result": result, **(detail or {})}
         if self.verb == "imu-recalibrate":
             done["reason"] = reason
-        elif self.verb in ("robotd-update", "follow-set", "chorale-set", "play-set") and reason is not None:
+        elif self.verb in ("robotd-update", "follow-set", "chorale-set", "play-set", "pad-keys-set") and reason is not None:
             done["reason"] = reason
         self.emit("done", level, reason or result, done)
         if record:                       # 探测用的坏动词（bus-nope）照样回 done，但不覆盖 last-result / oplog
@@ -4017,6 +4017,72 @@ def verb_play_set(op, args):
                      {"section": section, "values": play_effective(section, wanted), "changed": new is not None})
 
 
+# ---------------------------------------------------------------------------
+# 手柄按键设置（pad-keys-set，2026.12.9 起）：Studio「手柄 → 按键设置」存的设置写进
+# /etc/robot/feetech-ft5/pad-keys.json（跟 pad-settings.json 同一个目录，root:root 0644，padd 只读）。padd（配套驱动 control.68 起）
+# 每秒看一次，改了马上生效；文件坏了 padd 用默认的。完整的规则在 Studio 的 pad_keys.py 和 padd 的 keymap.rs 里各校一遍；
+# 这里只看大小、格式，以及**锁死的两个键**（Start / Select，还有 Home）不出现在任何地方——那是主人的硬规矩。
+# config = null：删掉这个文件（回到「没有设置」= 以前的手柄）。不碰主程序配置，配套驱动「恢复旧的」不看这个文件。
+PAD_KEYS_FILE = IMU_CONFIG_DIR + "/pad-keys.json"
+PAD_KEYS_LOCK = HELPER_DIR + "/pad-keys.lock"
+PAD_KEYS_SCHEMA = "microduck-pad-keys/1"
+PAD_KEYS_LOCKED = ("start", "select", "home")
+
+
+def pad_keys_bytes(config):
+    if not isinstance(config, dict) or config.get("schema") != PAD_KEYS_SCHEMA:
+        raise Stop(EXIT_ARGS, "bad_args", f"config 要是 {PAD_KEYS_SCHEMA} 的按键设置，或 null")
+    if set(config) - {"schema", "modifiers", "keys", "sticks"}:
+        raise Stop(EXIT_ARGS, "bad_args", "按键设置里有不认识的项")
+    keys, modifiers, sticks = config.get("keys"), config.get("modifiers", []), config.get("sticks")
+    if not isinstance(keys, dict) or not isinstance(modifiers, list) or not isinstance(sticks, dict):
+        raise Stop(EXIT_ARGS, "bad_args", "按键设置的 keys / modifiers / sticks 写法不对")
+    names = [p for spec in keys for p in str(spec).split("+")] + [str(m) for m in modifiers]
+    if any(n in PAD_KEYS_LOCKED for n in names):
+        raise Stop(EXIT_ARGS, "locked_key", "Start / Select 是锁定的键，不能出现在按键设置里")
+    if not all(isinstance(v, str) for v in keys.values()):
+        raise Stop(EXIT_ARGS, "bad_args", "按键设置里的功能要写成文字")
+    data = (json.dumps(config, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+    if len(data) > 64 * 1024:
+        raise Stop(EXIT_ARGS, "bad_args", "按键设置太大")
+    return data
+
+
+def verb_pad_keys_set(op, args):
+    check_keys(args, ("by", "config"), "pad-keys-set 的参数")
+    op.by = check_by(args)
+    config = args.get("config")
+    data = None if config is None else pad_keys_bytes(config)
+    if exists(op.ctx, SOFTWARE_MARKER):
+        raise Stop(EXIT_BUSY, "busy", "软件正在更新：等它装完再改按键")
+    native_update_conflict(op)
+    op.take_lock("手柄按键设置", PAD_KEYS_LOCK)
+    # 目录要是 root 的、不能被别人写（同主程序配置的检查）；文件本身不能是符号链接
+    imu_profile_safe_file(op, IMU_CONFIG)
+    path = op.ctx.p(PAD_KEYS_FILE)
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        st = None
+    if st is not None and not stat.S_ISREG(st.st_mode):
+        raise Stop(EXIT_STATE, "unsafe_config", f"{PAD_KEYS_FILE} 不是普通文件，没改")
+    if data is None:
+        changed = st is not None
+        if changed:
+            os.unlink(path)
+            op.ctx.fsync_dir(IMU_CONFIG_DIR)
+            op.emit("pad-keys-set", "info", f"删掉了 {PAD_KEYS_FILE}（手柄回到以前的按键）")
+    else:
+        with open(path, "rb") if st is not None else open(os.devnull, "rb") as f:
+            old = f.read(64 * 1024 + 1) if st is not None else None
+        changed = old != data
+        if changed:
+            write_atomic(op.ctx, PAD_KEYS_FILE, data, 0o644, 0, 0)
+            op.emit("pad-keys-set", "info", f"按键设置写进 {PAD_KEYS_FILE}")
+    return op.finish(EXIT_OK, "ok", ("已保存" if data is not None else "已删掉") + ("" if changed else "（本来就是）"),
+                     {"changed": changed, "path": PAD_KEYS_FILE})
+
+
 def verb_ssh_password(op, args):
     check_keys(args, ("by", "on", "password"), "ssh-password 的参数")
     op.by = check_by(args)
@@ -4284,6 +4350,8 @@ def run(argv, ctx):
             return verb_chorale_set(op, args)
         if verb == "play-set":
             return verb_play_set(op, args)
+        if verb == "pad-keys-set":
+            return verb_pad_keys_set(op, args)
         return verb_abort(op, args)
     except Stop as s:
         # bad_verb 是 Studio 探测小助手可用性用的：不能把上一次真正的结果覆盖成 bad_verb

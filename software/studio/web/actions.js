@@ -33,6 +33,16 @@ const STILLS = { roulade: 'roulade', kick_left: 'kick_left', kick_right: 'kick_r
   handstand: 'handstand', hop_stable: 'hop_stable' };
 const still = (key) => (STILLS[key] ? new URL(`./model/stills/${STILLS[key]}.webp`, import.meta.url).href : null);
 const keyLabel = (b) => KEYS.find((k) => k.button === b)?.label || b;
+// 键在「手柄 → 按键设置」里（padd 的 pad-keys.json），这里只显示。键名照按键设置页
+const PK_CN = { south: 'A', east: 'B', west: 'X', north: 'Y', lb: 'LB', rb: 'RB', du: '十字上', dd: '十字下', dl: '十字左', dr: '十字右',
+  l3: 'L3', r3: 'R3', lt: 'LT', rt: 'RT' };
+export const specLabel = (spec) => String(spec).split('+').map((p) => PK_CN[p] || p).join('+');
+/** 按键设置里放着这个动作的键（没读到按键设置 → null，退回模型库的 [pad] 绑定）。 */
+export function padKeysOf(padKeys, skill) {
+  const keys = padKeys?.config?.keys;
+  if (!keys || !skill) return null;
+  return Object.entries(keys).filter(([, f]) => f === 'do:' + skill).map(([s]) => s);
+}
 const seconds = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.round(v * 10) / 10} 秒` : null);
 
 /** 把模型库的回读整理成「我的动作」列表：出厂的 5 个 + 走路 + 导入的 + 别处手动加的。 */
@@ -231,7 +241,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const [view, setView] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [sel, setSel] = useState('b:roulade');
-  const [listen, setListen] = useState(false);
+  const [padKeys, setPadKeys] = useState(null);   // 手柄按键设置的现状（padd 在用的那一份）
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState('');
   const [message, setMessage] = useState(null);
@@ -252,6 +262,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
       if (!r) return;
       if (!r.ok || !r.data) throw new Error(r.error || '读不到动作列表。');
       if (mounted.current) { setView(r.data); setLoadError(''); }
+      api('/api/pad-keys').then((k) => { if (mounted.current) setPadKeys(k?.ok && k.data?.supported ? k.data.effective : null); }).catch(() => {});
     } catch (e) {
       if (mounted.current) setLoadError(e.message || '连接失败，请刷新重试。');
     }
@@ -268,7 +279,8 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const cap0 = operationAvailability(view);
   const cap = loadError ? { ...cap0, select: false, delete: false, import: false, reason: loadError } : cap0;
   const busy = Boolean(pending);
-  const items = actionList(view);
+  // 键：按键设置读得到就用它（padd 实际在用的），读不到退回模型库报的 [pad] 绑定
+  const items = actionList(view).map((x) => { const k = padKeysOf(padKeys, x.skill); return k ? { ...x, keys: k, keyNames: k.map(specLabel) } : { ...x, keyNames: x.keys.map(keyLabel) }; });
   const item = items.find((x) => x.key === sel) || items[0];
   const pick = (key) => { if (key !== sel) { setSel(key); setEditing(false); setSwap((n) => n + 1); } };
 
@@ -335,28 +347,12 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
     }
   };
 
-  const tapKey = (button) => {
-    if (!listen) {
-      const row = (view?.bindings || []).find((b) => b.button === button);
-      const hit = items.find((x) => x.skill && x.skill === row?.skill);
-      if (hit) pick(hit.key);
-      return;
-    }
-    const c = keyChoice(view, item, button);
-    if (!c.valid) { setMessage({ kind: 'bad', text: c.reason }); return; }
-    setListen(false);
-    if (c.already) { setMessage({ kind: 'ok', text: `${keyLabel(button)} 本来就是「${item.name}」。` }); return; }
-    const success = `${keyLabel(button)} 键现在做「${item.name}」`;
-    if (c.confirm) ask({ lines: c.confirm, label: '换', args: c.args, success });
-    else onOp(c.args, success);
-  };
-
   const a = item?.action;
   const tags = [];
   if (item) {
     tags.push({ cls: '', text: item.kind === 'builtin' ? '出厂自带' : item.kind === 'walk' ? '出厂自带' : item.kind === 'manual' ? '别处加的' : '导入' });
     if (item.duration) tags.push({ cls: '', text: item.duration });
-    if (item.kind !== 'walk') tags.push(item.keys.length ? { cls: 'key', text: item.keys.map(keyLabel).join('、') + ' 键' } : { cls: 'warn', text: '还没绑键' });
+    if (item.kind !== 'walk') tags.push(item.keys.length ? { cls: 'key', text: item.keyNames.join('、') + ' 键' } : { cls: 'warn', text: '还没绑键' });
     if (item.pack) tags.push({ cls: '', text: '参数固定' });
     if (item.pack && !item.pack.available) tags.push({ cls: 'bad', text: '这个主程序上用不了' });
     if (item.kind === 'imported' && item.state === 'loaded' && !item.pack) tags.push({ cls: 'warn', text: '新动作，先架起来试' });
@@ -368,7 +364,6 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const importCount = items.length - builtinCount;
   const dockSub = item?.kind === 'walk' ? '走路用「手柄」页的摇杆，按 Start 站起来、再按 Start 开始走。'
     : !item?.ready ? (item?.error || '这个动作现在用不了。')
-    : listen ? `现在点下面一个键，就把「${item.name}」放上去。`
     : item?.pack ? item.pack.how : '点播放，鸭子就做这个动作（要先按 Start 站好）。';
 
   return html`<section class="ac-page" aria-label="动作" aria-busy=${busy}>
@@ -396,7 +391,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
           ${item.kind === 'imported' && item.state !== 'none' && !editing ? html`<div class="ac-row ac-stage-acts">
             ${item.pack ? null : html`<button class="ac-btn ghost" type="button" disabled=${busy || !cap.select} onClick=${() => setEditing(true)}>改参数</button>`}
             <button class="ac-btn ghost" type="button" disabled=${busy || !cap.select} onClick=${() => ask({
-              lines: [`把「${item.name}」从鸭子上卸下？`, item.keys.length ? `${item.keys.map(keyLabel).join('、')} 键会恢复出厂的动作。` : '卸下后文件还在，随时可以再装。'],
+              lines: [`把「${item.name}」从鸭子上卸下？`, '卸下后文件还在，随时可以再装。' + (item.keys.length ? `（${item.keyNames.join('、')} 键在按键设置里还放着它，卸下后按了主程序会说没有这个动作）` : '')],
               label: '卸下', args: { op: 'action_uninstall', id: a.id }, success: `「${item.name}」卸下了` })}>卸下</button>
           </div>` : null}
         </div>
@@ -408,8 +403,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.4v13.2L17 10z" fill="#FFF"/></svg></button>
           <div class="ac-dock-text"><strong>${doing ? '正在发给鸭子…' : '让鸭子做这个动作'}</strong><span>${dockSub}</span></div>
           ${item.pack ? html`<button class="ac-btn danger" type="button" onClick=${stopPack}>停止</button>` : null}
-          ${item.kind !== 'walk' ? html`<button class=${'ac-btn ghost' + (listen ? ' on' : '')} type="button" disabled=${busy || !cap.select || !item.ready}
-            title=${!cap.select ? cap.reason : undefined} onClick=${() => setListen(!listen)}>${listen ? '取消' : '设置按键'}</button>` : null}
+          ${item.kind !== 'walk' ? html`<a class="ac-btn ghost" href="#/pad-keys" aria-label=${`在按键设置里给「${item.name}」放键`}>设置按键</a>` : null}
         </div>`}
         ${item.pack?.kp ? html`<${PackKp} key=${item.key + ':kp:' + (item.pack.kp.value ?? '')} item=${item} api=${api} busy=${busy}
           onDone=${() => { reader.current.invalidate(); load(); }} />` : null}` : html`<p class="ac-dim">正在读动作列表…</p>`}
@@ -424,20 +418,16 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
           ${x.kind === 'walk' ? html`<span class="ac-pill">摇杆</span>`
             : x.state === 'none' ? html`<span class="ac-pill warn">没装</span>`
             : x.state === 'failed' || x.state === 'missing' ? html`<span class="ac-pill bad">用不了</span>`
-            : x.keys.length ? x.keys.map((k) => html`<span class="ac-cap">${keyLabel(k)}</span>`)
+            : x.keys.length ? x.keyNames.map((k) => html`<span class="ac-cap">${k}</span>`)
             : html`<span class="ac-pill warn">没绑键</span>`}
         </button>`)}
         <button class="ac-add" type="button" disabled=${busy || !cap.import} onClick=${() => fileInput.current?.click()}>＋ 导入动作包</button>
       </section>
     </div>
 
-    <section class="ac-keys" aria-label="手柄按键">
-      <div class="ac-keys-head"><div><h2>手柄按键</h2>
-        <p>${listen ? `点一个键，把「${item?.name}」放上去。` : '五个动作键。点「设置按键」再点一个键，就把上面选中的动作绑上去。走路还是用摇杆。'}</p></div>
-        <button class="ac-btn" type="button" disabled=${busy || !cap.select} onClick=${() => ask({ lines: ['五个键恢复出厂的动作？', '装上的动作不会被卸下。'],
-          label: '恢复默认按键', args: { op: 'reset_bindings' }, success: '五个键恢复出厂了' })}>恢复默认按键</button></div>
-      <div class="ac-keycaps">${KEYS.map((k) => html`<button type="button" class=${'ac-keycap' + (listen ? ' listen' : '')} aria-label=${`${k.label} 键：${keyName(view, k.button)}`}
-        disabled=${busy} onClick=${() => tapKey(k.button)}><span class="cap">${k.label}</span><span class="what">${keyName(view, k.button)}</span></button>`)}</div>
+    <section class="ac-more ac-keys-link" aria-label="手柄按键">
+      <div><h2>手柄按键</h2><p>哪个键做哪个动作、组合键、摇杆，都在「手柄 → 按键设置」里改（这里不再单独改）。${padKeys ? '' : '（现在读不到按键设置：下面的键是主程序配置 [pad] 里的。）'}</p></div>
+      <a class="ac-btn" href="#/pad-keys">打开按键设置</a>
     </section>
 
     <section class="ac-more">

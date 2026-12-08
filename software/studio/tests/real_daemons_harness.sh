@@ -15,7 +15,8 @@
 #                       mediad <label> <api> <path|image>   (a label containing "green": a mediad that accepts
 #                                                             media.laser's `color`, control.66 on)
 #                     "image" = the copy already on the 1104 image. A robotd line naming a padd label runs that
-#                     padd next to the robotd in motion mode and probes its mapping socket.
+#                     padd next to the robotd in motion mode and probes its mapping socket (a padd label containing
+#                     "keys": the padd that reads pad-keys.json (control.68 on) — its key settings are exercised too).
 #
 # What is real: the programs, their IPC sockets, the request bytes (sent by the installer's own functions),
 # `robotd deployment-info` (run inside the image with the helper's minimal environment).
@@ -178,7 +179,8 @@ while read -r kind label api source padd <&3; do
       chroot "$R" $ENVI RUST_LOG=info $D/padd --socket /run/robotd.sock --config /etc/robot/feetech-ft5/robotd.toml \
         --max-head 2.5 --input-settings /etc/robot/feetech-ft5/pad-settings.json > "$OV/padd-$label.log" 2>&1 &
       PD=$!
-      if wait_for /run/padd/mapping.sock 90; then echo "padd $padd mapping.sock up"; sleep 4; PADD_ENV=REAL_PADD=1
+      KEYS=0; case "$padd" in *keys*) KEYS=1;; esac      # a padd label with "keys" = the padd with key settings (control.68 on)
+      if wait_for /run/padd/mapping.sock 90; then echo "padd $padd mapping.sock up"; sleep 4; PADD_ENV="REAL_PADD=1 REAL_PADD_KEYS=$KEYS"
       else echo "NO padd mapping.sock within 90 s"; FAILED=$((FAILED+1)); fi
     fi
     run_tests REAL_ROBOTD_LABEL="$label" REAL_ROBOTD_SHA="$sha" REAL_ROBOTD_API="$api" REAL_MODE=motion $PADD_ENV

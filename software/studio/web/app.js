@@ -24,6 +24,7 @@ import { TwoStep } from './confirm.js';
 import { ModelsPage } from './models.js';
 import { ActionsPage } from './actions.js';
 import { PlayPage } from './play.js';
+import { PadKeysPage } from './pad-keys.js';
 import { CameraPage, TofPage, SensorBandCells } from './sensors.js';
 import { imuDiagnosticCopy, startupStageCopy } from './startup-status.js';
 
@@ -871,7 +872,7 @@ const OVERVIEW = (r) => r === '/' || r === '/pad';
 function navCur(route, padInView) {
   return (r) => {
     if (r === '/settings') return route === r || route.startsWith(r+'/') ? 'page' : undefined;
-    if (r === '/pad') return OVERVIEW(route) && padInView ? 'page' : undefined;
+    if (r === '/pad') return (OVERVIEW(route) && padInView) || route === '/pad-keys' ? 'page' : undefined;
     if (r === '/') return OVERVIEW(route) && !padInView ? 'page' : undefined;
     // 走路和站立模型（原来的「模型」页）从动作页进去，侧栏照样亮「动作」
     if (r === '/actions') return route === '/actions' || route === '/models' ? 'page' : undefined;
@@ -1043,6 +1044,7 @@ function Main({ duck }) {
     link=${link} live=${live} age=${age} diagnosticElapsed=${now - (st?.imu?.diagnostic ? stAt : imuAt)} pd=${pd} />`;
   else if (route === '/check') page = html`<${CheckPage} st=${st} link=${link} live=${live} />`;
   else if (route === '/play') page = html`<${PlayPage} api=${api} link=${link} pd=${pd} />`;
+  else if (route === '/pad-keys') page = html`<${PadKeysPage} api=${api} link=${link} pd=${pd} />`;
   else page = html`<${Later} what="这一页" />`;
 
   document.title = `${duck?.label || '鸭子'} · Microduck Studio`;

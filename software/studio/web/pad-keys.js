@@ -1,0 +1,241 @@
+// 「手柄 → 按键设置」（#/pad-keys）：像游戏的按键设置——左边一行一个功能（走路 / 动作 / 开关 / 系统），写着现在是哪个键、
+// 跟出厂不一样的标「改过」，点「改」再按手柄上的键（或者从下拉里挑）；右边是手柄图，每个键拉一条线写它现在做什么，选中哪一行就描黄哪个键。
+// 下面：修饰键（LB / RB / LT / RT，按住它再按别的键 = 组合键）、四个摇杆轴、恢复默认 / 导出 / 导入、按键测试。
+//
+// 谁说了算：鸭子上的 padd（配套驱动 control.68 起）按卡上的 /etc/robot/feetech-ft5/pad-keys.json 走，网页关着手柄也照这个来；
+// 这一页只改那个文件（/api/pad-keys → 小助手），每改一处马上存、padd 1 秒内用上。两边都校验（规则跟 padd 的 keymap.rs、
+// Studio 的 pad_keys.py 一样，纯函数 validate 在下面，tests/pad_keys_ui_unit.mjs 直接测）。
+// Start（进 / 出模型接管）和 Select（卸力 / 按住关机）锁死：不能改、不能进组合键。
+// 「改」和「按键测试」的时候页面每秒在 padd 那边续一次「按键测试」：按什么键鸭子都不动（Select 照样卸力），手柄放下 3 秒自己恢复。
+import { html, useState, useEffect, useRef, useCallback } from './vendor/preact-htm.module.js';
+import { GamepadSvg, kindOf } from './pad.js';
+import { actionList } from './actions.js';
+import { SCHEMA, KEYS, MODIFIER_KEYS, AXES, STICK_USES, KEY_CN, STICK_CN, AXIS_CN, TOGGLE_CN, LOCKED, factory, specCn, functionLabel,
+  validate, specOf, assign, captureStep, pressedOf, wouldDo, functionRows, calloutsOf, clone } from './pad-keys-logic.js';
+
+const NUM = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+
+export function PadKeysPage({ api, link, pd }) {
+  const [view, setView] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [names, setNames] = useState({});
+  const [actions, setActions] = useState([]);
+  const [sel, setSel] = useState(null);           // 选中的行（功能 id 或 'stick:lx' / 'lock:start'）
+  const [edit, setEdit] = useState(null);         // {f, spec?(按到的), conflict?}
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const capture = useRef({});
+  const fileInput = useRef(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api('/api/pad-keys');
+      if (r.ok) { setView(r.data); setLoadError(null); } else setLoadError(r.error || '读不到按键设置');
+    } catch { setLoadError('连不上鸭子'); }
+  }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 3000);
+    (async () => {
+      try {
+        const r = await api('/api/models');
+        if (r.ok && r.data) {
+          const list = actionList(r.data).filter((x) => x.skill && x.kind !== 'walk');
+          setActions(list.map((x) => ({ skill: x.skill, name: x.name })));
+          setNames(Object.fromEntries(list.map((x) => [x.skill, x.name])));
+        }
+      } catch { /* 动作名读不到就用技能名 */ }
+    })();
+    return () => clearInterval(t);
+  }, []);
+
+  // 有人在看：让后端打开 padd 旁路（实时按键）。按键测试 / 改键时每秒续一次 padd 的「按键测试」
+  useEffect(() => {
+    const watch = () => link.cmd('pad.op', { op: 'watch' }, 3000);
+    watch();
+    const t = setInterval(watch, 2000);
+    return () => clearInterval(t);
+  }, []);
+  const holdTest = testing || !!edit;
+  useEffect(() => {
+    if (!holdTest) return undefined;
+    const renew = () => api('/api/pad-keys', { op: 'test', on: true }, 3000).catch(() => {});
+    renew();
+    const t = setInterval(renew, 1000);
+    return () => { clearInterval(t); api('/api/pad-keys', { op: 'test', on: false }, 3000).catch(() => {}); };
+  }, [holdTest]);
+
+  const supported = !!view?.supported;
+  const fileCfg = view?.file?.config;
+  const cfg = fileCfg || view?.effective?.config || factory();
+  const fac = view?.factory || factory();
+  const live = pd?.live || {};
+  const pressed = pressedOf(live);
+
+  const save = async (next, ok) => {
+    try { validate(next, names); } catch (e) { setMsg({ kind: 'bad', text: e.message }); return false; }
+    setBusy(true);
+    try {
+      const r = await api('/api/pad-keys', { op: 'save', config: next }, 15000);
+      if (r.ok) { setView(r.data); setMsg({ kind: 'ok', text: (ok || '已保存') + (r.applied ? '，手柄已经按新的走了' : '，等手柄服务读到（1 秒内）') }); return true; }
+      setMsg({ kind: 'bad', text: r.error || '没存成' });
+    } catch { setMsg({ kind: 'bad', text: '连不上鸭子，没存成' }); } finally { setBusy(false); }
+    return false;
+  };
+
+  // 「改」：按手柄上的键（实时按键 10 次 / 秒）
+  useEffect(() => {
+    if (!edit || edit.spec) { capture.current = {}; return; }
+    const got = captureStep(capture.current, pressed, cfg.modifiers || []);
+    if (got) choose(got.spec);
+  });
+  const choose = (spec) => {
+    if (!edit) return;
+    if (spec && !KEYS.includes(spec.split('+').slice(-1)[0])) { setMsg({ kind: 'bad', text: `${specCn(spec)} 不能设置` }); return; }
+    const other = spec ? cfg.keys[spec] : null;
+    if (other && other !== edit.f) setEdit({ ...edit, spec, conflict: other });
+    else { const next = assign(cfg, edit.f, spec); setEdit(null); save(next, `「${functionLabel(edit.f, names)}」→ ${spec ? specCn(spec) : '不用'}`); }
+  };
+  const resolve = (swap) => {
+    const next = assign(cfg, edit.f, edit.spec, swap);
+    const text = `「${functionLabel(edit.f, names)}」→ ${specCn(edit.spec)}` + (swap ? `，「${functionLabel(edit.conflict, names)}」换到 ${specOf(cfg, edit.f) ? specCn(specOf(cfg, edit.f)) : '不用'}` : `，「${functionLabel(edit.conflict, names)}」改成不用`);
+    setEdit(null); save(next, text);
+  };
+
+  const toggleModifier = (m) => {
+    const mods = cfg.modifiers || [];
+    if (mods.includes(m)) {
+      const used = Object.keys(cfg.keys).filter((s) => s.startsWith(m + '+'));
+      if (used.length) { setMsg({ kind: 'bad', text: `${KEY_CN[m]} 还有组合键在用（${used.map(specCn).join('、')}），先把它们改掉` }); return; }
+      save({ ...clone(cfg), modifiers: mods.filter((x) => x !== m) }, `${KEY_CN[m]} 不再是修饰键`);
+    } else {
+      const own = cfg.keys[m];
+      save({ ...clone(cfg), modifiers: [...mods, m] }, `${KEY_CN[m]} 设成修饰键` + (own ? `（按住它再按别的键是组合；没组合时它照旧「${functionLabel(own, names)}」）` : ''));
+    }
+  };
+  const setStick = (a, patch) => {
+    const next = clone(cfg);
+    next.sticks[a] = { ...next.sticks[a], ...patch };
+    save(next, `${AXIS_CN[a]} 已改`);
+  };
+  const exportFile = () => {
+    const blob = new Blob([JSON.stringify(cfg, null, 1) + '\n'], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pad-keys-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const importFile = async (file) => {
+    if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { setMsg({ kind: 'bad', text: '这个文件不是按键设置（读不出 JSON）' }); return; }
+    if (data && typeof data === 'object' && data.config && data.schema === undefined) data = data.config;
+    await save(data, `导入了 ${file.name}`);
+  };
+  const [armReset, setArmReset] = useState(false);
+  const resetDefault = async () => {
+    if (!armReset) { setArmReset(true); setTimeout(() => setArmReset(false), 4000); return; }
+    setArmReset(false);
+    setBusy(true);
+    try {
+      const r = await api('/api/pad-keys', { op: 'default' }, 15000);
+      if (r.ok) { setView(r.data); setMsg({ kind: 'ok', text: '已恢复出厂按键' }); } else setMsg({ kind: 'bad', text: r.error || '没恢复成' });
+    } finally { setBusy(false); }
+  };
+
+  const rows = functionRows(cfg, actions);
+  const groups = ['走路', '动作', '开关', '系统'];
+  const selSpec = sel && !sel.startsWith('stick:') && !sel.startsWith('lock:') ? specOf(cfg, sel) : null;
+  const hi = sel?.startsWith('stick:') ? [sel.slice(6)[0] === 'l' ? 'ls' : 'rs'] : sel?.startsWith('lock:') ? [sel.slice(5)] : selSpec ? selSpec.split('+') : [];
+  const kind = live.device?.kind || pd?.status?.active?.kind || 'xbox';
+  const src = view?.effective?.source;
+  const diff = (f) => (specOf(cfg, f) || null) !== (specOf(fac, f) || null);
+  const testLines = testing ? wouldDo(cfg, pressed, live.axes || {}, names) : [];
+  const dis = busy || !supported;
+
+  const row = (r) => {
+    const spec = specOf(cfg, r.id);
+    const editing = edit?.f === r.id;
+    return html`<div class=${'pk-row' + (sel === r.id ? ' sel' : '') + (spec && spec.split('+').some((k) => pressed.has(k)) && testing ? ' live' : '')} key=${r.id}>
+      <button type="button" class="pk-row-main" onClick=${() => setSel(r.id)} aria-pressed=${sel === r.id ? 'true' : 'false'}>
+        <span class="pk-name">${r.label}${r.kind === 'hold' ? html`<em>按住</em>` : r.kind === 'level' ? html`<em>按着</em>` : null}</span>
+        <span class=${'pk-cap' + (spec ? '' : ' none')}>${spec ? specCn(spec) : '不用'}</span>
+        ${diff(r.id) ? html`<span class="pk-mark" title=${`出厂是 ${specOf(fac, r.id) ? specCn(specOf(fac, r.id)) : '不用'}`}>改过</span>` : html`<span class="pk-mark-sp"></span>`}
+      </button>
+      <button type="button" class="pk-btn" disabled=${dis} onClick=${() => { setSel(r.id); setEdit(editing ? null : { f: r.id }); setMsg(null); }}>${editing ? '取消' : '改'}</button>
+      ${editing ? html`<div class="pk-edit" role="group" aria-label=${`改「${r.label}」的键`}>
+        ${edit.conflict ? html`<p><b>${specCn(edit.spec)}</b> 现在是「${functionLabel(edit.conflict, names)}」。</p>
+          <div class="pk-acts"><button type="button" class="pk-btn blue" onClick=${() => resolve(true)}>互换（「${functionLabel(edit.conflict, names)}」换到 ${spec ? specCn(spec) : '不用'}）</button>
+            <button type="button" class="pk-btn" onClick=${() => resolve(false)}>直接换（它改成不用）</button>
+            <button type="button" class="pk-btn" onClick=${() => setEdit(null)}>取消</button></div>`
+        : html`<p class="pk-listen">按手柄上的键${(cfg.modifiers || []).length ? '（按住修饰键再按别的键 = 组合）' : ''}…… 鸭子这时不会动。</p>
+          <div class="pk-acts"><label>或者选：<select aria-label="选一个键" onChange=${(e) => e.target.value && choose(e.target.value === '-' ? null : e.target.value)}>
+            <option value="">—</option>
+            <option value="-">不用</option>
+            ${KEYS.map((k) => html`<option value=${k}>${KEY_CN[k]}${cfg.keys[k] && cfg.keys[k] !== r.id ? `（现在：${functionLabel(cfg.keys[k], names)}）` : ''}</option>`)}
+            ${r.kind === 'press' ? (cfg.modifiers || []).flatMap((m) => KEYS.filter((k) => k !== m).map((k) => html`<option value=${`${m}+${k}`}>${specCn(`${m}+${k}`)}${cfg.keys[`${m}+${k}`] ? `（现在：${functionLabel(cfg.keys[`${m}+${k}`], names)}）` : ''}</option>`)) : null}
+          </select></label></div>`}
+      </div>` : null}
+    </div>`;
+  };
+
+  return html`<section class="pk-page" aria-label="手柄按键设置" aria-busy=${busy}>
+    <header class="pk-head">
+      <div><h1>手柄按键设置</h1>
+        <p>每个功能放在哪个键上。改了马上存进鸭子、手柄 1 秒内就按新的来；网页关着也一样。Start 和 Select 锁定不能改。</p></div>
+      <div class="pk-acts">
+        <a class="pk-btn" href="#/pad">← 回手柄</a>
+        <button type="button" class=${'pk-btn' + (testing ? ' on' : '')} disabled=${!supported} onClick=${() => setTesting(!testing)}>${testing ? '结束按键测试' : '按键测试'}</button>
+      </div>
+    </header>
+    ${loadError ? html`<div class="pk-note bad" role="alert">${loadError}</div>` : null}
+    ${view && !supported ? html`<div class="pk-note warn" role="status">${view.why}</div>` : null}
+    ${src === 'fallback' ? html`<div class="pk-note bad" role="alert">卡上的按键设置文件有问题，手柄现在按默认的走：${view.effective.error}</div>` : null}
+    ${view?.file?.error && src !== 'fallback' ? html`<div class="pk-note bad" role="alert">卡上的按键设置文件认不出来：${view.file.error}</div>` : null}
+    ${src === 'legacy' ? html`<div class="pk-note" role="status">还没有自己的按键设置：手柄现在跟以前一样（A / X / LB / RB / 十字下跟主程序配置里的 [pad] 走）。改任何一处就存成自己的设置。</div>` : null}
+    ${view?.last_toggle ? html`<div class=${'pk-note ' + (view.last_toggle.ok ? 'ok' : 'bad')} role="status">刚才手柄上按的开关：${TOGGLE_CN[view.last_toggle.toggle]}${view.last_toggle.on == null ? '' : view.last_toggle.on ? ' → 开' : ' → 关'}${view.last_toggle.ok ? '' : `，没成：${view.last_toggle.why}`}</div>` : null}
+    ${msg ? html`<div class=${'pk-note ' + msg.kind} role=${msg.kind === 'bad' ? 'alert' : 'status'}>${msg.text}</div>` : null}
+    ${testing ? html`<div class="pk-note test" role="status"><b>按键测试中：</b>按手柄上的任何键，这里显示它会做什么，鸭子不动（Select 照样能卸力）。
+      ${testLines.length ? html`<ul>${testLines.map((t) => html`<li>${t}</li>`)}</ul>` : html`<span class="pk-dim">（现在什么都没按）</span>`}
+      ${live.state !== 'attached' ? html`<span class="pk-dim">还没看到实体手柄的按键（${live.why || live.state || '等手柄'}）。</span>` : null}</div>` : null}
+
+    <div class="pk-grid">
+      <section class="pk-list" aria-label="功能">
+        ${groups.map((g) => html`<div class="pk-group"><h2>${g}</h2>${rows.filter((r) => r.group === g).map(row)}</div>`)}
+        <div class="pk-group"><h2>锁定的键</h2>
+          ${LOCKED.map((l) => html`<div class=${'pk-row locked' + (sel === 'lock:' + l.key ? ' sel' : '')}><button type="button" class="pk-row-main" onClick=${() => setSel('lock:' + l.key)}>
+            <span class="pk-name">${l.does}</span><span class="pk-cap">${l.label}</span><span class="pk-mark lock">锁定</span></button></div>`)}
+        </div>
+      </section>
+      <section class="pk-side" aria-label="手柄图">
+        <div class="pd-page pk-diagram"><${GamepadSvg} kind=${kind} live=${live} callouts=${calloutsOf(cfg, names)} hi=${hi} /></div>
+        <p class="pk-dim">图是${kindOf(kind).label}的样子；黑的是现在按着的键，黄框是左边选中的那一行。</p>
+        <div class="pk-box"><h2>修饰键</h2>
+          <p class="pk-dim">设成修饰键的键：按住它再按别的键 = 组合键（组合只能放按一下就做的功能）。有组合在用时，它自己的功能改成「松开、而且中间没按组合」才做；没组合用它就跟原来一样按下就做。</p>
+          <div class="pk-acts">${MODIFIER_KEYS.map((m) => html`<label class="pk-check"><input type="checkbox" disabled=${dis} checked=${(cfg.modifiers || []).includes(m)} onChange=${() => toggleModifier(m)} />${KEY_CN[m]}</label>`)}</div>
+          ${Object.keys(cfg.keys).some((s) => s.includes('+')) ? html`<ul class="pk-combos">${Object.entries(cfg.keys).filter(([s]) => s.includes('+')).map(([s, f]) => html`<li><span class="pk-cap">${specCn(s)}</span>${functionLabel(f, names)}</li>`)}</ul>` : null}
+        </div>
+        <div class="pk-box"><h2>摇杆</h2>
+          <p class="pk-dim">每个轴管什么（至少要有一个管「走路前后」）。反向、最大速度只管走路时；头模式 / 身体模式照旧。</p>
+          <table class="pk-sticks"><thead><tr><th>轴</th><th>管什么</th><th>反向</th><th>最大速度</th><th>死区</th></tr></thead><tbody>
+          ${AXES.map((a) => { const s = cfg.sticks[a]; return html`<tr class=${sel === 'stick:' + a ? 'sel' : ''} onClick=${() => setSel('stick:' + a)}>
+            <td>${AXIS_CN[a]}${Math.abs(live.axes?.[a] ?? 0) >= 0.1 ? html` <b class="pk-live">${(live.axes[a]).toFixed(2)}</b>` : null}</td>
+            <td><select aria-label=${`${AXIS_CN[a]} 管什么`} disabled=${dis} value=${s.use} onChange=${(e) => setStick(a, { use: e.target.value })}>${STICK_USES.map((u) => html`<option value=${u}>${STICK_CN[u]}</option>`)}</select></td>
+            <td><input type="checkbox" aria-label=${`${AXIS_CN[a]} 反向`} disabled=${dis} checked=${s.invert} onChange=${(e) => setStick(a, { invert: e.target.checked })} /></td>
+            <td><input type="number" aria-label=${`${AXIS_CN[a]} 最大速度`} disabled=${dis} min="0.1" max="1" step="0.1" value=${NUM(s.scale, 1)} onChange=${(e) => setStick(a, { scale: Number(e.target.value) })} /></td>
+            <td><input type="number" aria-label=${`${AXIS_CN[a]} 死区`} disabled=${dis} min="0" max="0.5" step="0.05" value=${NUM(s.deadzone, 0.1)} onChange=${(e) => setStick(a, { deadzone: Number(e.target.value) })} /></td></tr>`; })}
+          </tbody></table>
+        </div>
+      </section>
+    </div>
+    <footer class="pk-foot">
+      <button type="button" class="pk-btn" disabled=${dis} onClick=${resetDefault}>${armReset ? '再点一次：全部恢复出厂' : '恢复默认'}</button>
+      <button type="button" class="pk-btn" disabled=${!view} onClick=${exportFile}>导出</button>
+      <button type="button" class="pk-btn" disabled=${dis} onClick=${() => fileInput.current?.click()}>导入</button>
+      <input ref=${fileInput} type="file" accept=".json,application/json" hidden aria-label="选择按键设置文件" onChange=${(e) => { importFile(e.target.files[0]); e.target.value = ''; }} />
+      <span class="pk-dim">导出的 JSON 拿到另一只鸭子的这一页「导入」就是同一套按键。</span>
+    </footer>
+  </section>`;
+}

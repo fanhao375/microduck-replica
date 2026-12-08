@@ -394,6 +394,12 @@ def play_set(by, section, values, timeout=20):
     return _call("play-set", {"by": by, "section": section, "values": values}, timeout)
 
 
+def pad_keys_set(by, config, timeout=20):
+    """手柄按键设置（2026.12.9 起）：把 config（microduck-pad-keys/1）写进 /etc/robot/feetech-ft5/pad-keys.json；
+    config = None 删掉这个文件（回到以前的按键）。padd 每秒看一次，马上生效。回 (ok, result, detail)。"""
+    return _call("pad-keys-set", {"by": by, "config": config}, timeout)
+
+
 def last_result():
     """读小助手最后一次写下的完整结果（Studio 重启 / 调用超时以后用）。读不到回 None。"""
     try:

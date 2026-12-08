@@ -143,7 +143,7 @@ const KINDS = {
     how: ['照说明书进配对状态（灯一般会快闪）。', '有模式开关的（安卓 / iOS / Switch / X-input），先选 Switch 或 X-input：安卓模式常常认不准键。'],
   },
 };
-const kindOf = (k) => KINDS[k] || KINDS.generic;
+export const kindOf = (k) => KINDS[k] || KINDS.generic;
 
 // 按键作用：照鸭子上 fork 的 padd（审查三 附 1）。role 是位置：south = 右边四个键最下面那个。
 // does = 实体手柄；web = 网页手柄图上按的跟实体不一样的地方（没写就是一样）；off = 网页图上这颗键灰着的原因
@@ -215,7 +215,9 @@ const SH_Y = 26, SH_H = 24, TR_Y = -10, TR_H = 28;
 
 // ctl：网页手柄控制器（useVpad 给的）。有它，图上的键就能按（跟实体手柄干一样的活）；没有就只是示意图。
 // 镜像（实体手柄连着）时 live 是实体手柄的按键，图只跟着它显示；不镜像时 live 是网页上按着的。
-function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
+// callouts（「按键设置」页）：{角色: {text, mark}}——给了就把图左右加宽，每个键往外拉一条线写上它现在做什么（不画默认的小字）；
+// hi：要描黄的键（选中的那一行用到的键）
+export function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView, callouts, hi }) {
   const k = kindOf(kind);
   const L = LAYOUT[k.layout] || LAYOUT.xbox;
   const b = live?.buttons || {};
@@ -230,7 +232,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
     const skill = DEFAULT_BIND[ROLE_BIND[role]];
     return SKILL_CN[skill] || skill || '';
   };
-  const noteAt = (text, [x, y, anchor = 'middle'], extra) => mappingView ? null : html`<text class=${cx('pd-key-note', extra)} x=${x} y=${y} text-anchor=${anchor} aria-hidden="true">${text}</text>`;
+  const noteAt = (text, [x, y, anchor = 'middle'], extra) => mappingView || callouts ? null : html`<text class=${cx('pd-key-note', extra)} x=${x} y=${y} text-anchor=${anchor} aria-hidden="true">${text}</text>`;
   // 能按的键：role=button + aria-label（键名 + 作用），按下 / 松开交给 ctl；不能按的加 pd-key-off，<title> 写原因（鼠标放上去就看到）
   const act = (r) => {
     if (learn) return { info: { ok: true, does: '学习这个输入' }, say: `学习 ${k.names[r] || r}`, props: {
@@ -251,7 +253,8 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
   const tip = (a) => (a.info ? html`<title>${a.say}</title>` : null);
   // 镜像时图在显示实体手柄：不画成灰的（只是网页上按了不收，title 里写着）
   const offc = (a) => a.info && !a.info.ok && !ctl.mirror && 'pd-key-off';
-  const cls = (r, a, extra) => cx('pd-key', on(r) && 'pd-on', was(r) && 'pd-seen', r === 'select' && 'pd-estop',
+  const lit = (r) => !!(hi && hi.includes(r));
+  const cls = (r, a, extra) => cx('pd-key', on(r) && 'pd-on', was(r) && 'pd-seen', lit(r) && 'pd-hi', r === 'select' && 'pd-estop',
     a.info && 'pd-press', offc(a), extra);
   const scale = (e) => (e.currentTarget.ownerSVGElement || e.currentTarget).getBoundingClientRect().width / 400;
   const stick = (r, [x0, y0], x, y, press) => {
@@ -263,7 +266,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
       onPointerDown: (e) => ctl.stickDown(side, e, scale(e) * STICK_TRAVEL, false), onPointerMove: (e) => ctl.stickMove(side, e),
       onPointerUp: (e) => ctl.stickUp(side, e), onPointerCancel: (e) => ctl.stickUp(side, e),
       onLostPointerCapture: (e) => ctl.stickUp(side, e) } : {};
-    return html`<g class=${cx('pd-stick', on(press) && 'pd-on', was(r) && 'pd-seen', a.info && 'pd-press', offc(a))} ...${sp}>
+    return html`<g class=${cx('pd-stick', on(press) && 'pd-on', was(r) && 'pd-seen', (lit(r) || lit(press)) && 'pd-hi', a.info && 'pd-press', offc(a))} ...${sp}>
       <circle class="pd-stick-base" cx=${x0} cy=${y0} r="27"></circle>
       <circle class="pd-stick-cap" cx=${x0 + clamp(x || 0, -1, 1) * t} cy=${y0 + clamp(y || 0, -1, 1) * t} r="17"></circle>
       <text x=${x0} y=${y0 + 44} class="pd-cap">${r === 'ls' ? 'L' : 'R'}</text>
@@ -291,7 +294,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
     const pressed = on(r) || v > 0.5;
     const a = act(r);
     // 字：没按满时是黑字带白边（一半黑一半白的底上都看得清），按满了换白字
-    return html`<g class=${cx('pd-key', 'pd-trig', pressed && 'pd-on', was(r) && 'pd-seen', v > 0.95 && 'pd-trig-hi', a.info && 'pd-press', offc(a))} ...${a.props}>
+    return html`<g class=${cx('pd-key', 'pd-trig', pressed && 'pd-on', was(r) && 'pd-seen', lit(r) && 'pd-hi', v > 0.95 && 'pd-trig-hi', a.info && 'pd-press', offc(a))} ...${a.props}>
       <rect x=${x} y=${TR_Y} width=${w} height=${TR_H} rx="9"></rect>
       ${v > 0.02 ? html`<rect class="pd-fill" x=${x} y=${TR_Y + TR_H * (1 - v)} width=${w} height=${TR_H * v} rx=${v > 0.3 ? 9 : 3}></rect>` : null}
       <text x=${x + w / 2} y=${TR_Y + 18}>${k.names[r]}</text>${tip(a)}</g>`;
@@ -328,8 +331,43 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
       onLostPointerCapture=${(e) => ctl.stickUp(side, e)}></span>`;
   };
   const [sx, sy] = L.select;
-  return html`<div class="pd-svgbox">
-    <svg class=${cx('pd-svg', ctl && 'pd-svg-live')} viewBox="0 -16 400 266" role=${ctl || learn ? 'group' : 'img'}
+  // 按键设置页的引线：键的中心 → 左右两栏的字（按键的高低排，挤了就往下错开）
+  const outs = [];
+  if (callouts) {
+    const [fx, fy] = L.face, [dx, dy] = L.dpad;
+    const at = { lt: [TRIGGER.l.x + TRIGGER.l.w / 2, TR_Y + 8], rt: [TRIGGER.r.x + TRIGGER.r.w / 2, TR_Y + 8],
+      lb: [SHOULDER.l.x + SHOULDER.l.w / 2, SH_Y + 10], rb: [SHOULDER.r.x + SHOULDER.r.w / 2, SH_Y + 10],
+      north: [fx, fy - 23], south: [fx, fy + 23], west: [fx - 23, fy], east: [fx + 23, fy],
+      du: [dx, dy - 16], dd: [dx, dy + 16], dl: [dx - 16, dy], dr: [dx + 16, dy],
+      ls: L.ls, rs: L.rs, l3: [L.ls[0], L.ls[1] + 8], r3: [L.rs[0], L.rs[1] + 8], select: L.select, start: L.start };
+    const cols = { l: [], r: [] };
+    for (const [role, c] of Object.entries(callouts)) {
+      if (!at[role] || !c) continue;
+      cols[role === 'select' ? 'l' : role === 'start' ? 'r' : at[role][0] < 200 ? 'l' : 'r'].push({ role, c, p: at[role] });
+    }
+    for (const [side, list] of Object.entries(cols)) {
+      list.sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]);
+      const step = Math.max(17, Math.min(26, 280 / Math.max(1, list.length)));
+      let y = -12;
+      for (const o of list) {
+        y = Math.max(y + step, Math.min(o.p[1], 250 - (list.length - 1 - list.indexOf(o)) * step));
+        outs.push({ ...o, side, y });
+      }
+    }
+  }
+  const box = callouts ? '-190 -30 780 300' : '0 -16 400 266';
+  const callout = (o) => {
+    const x = o.side === 'l' ? -8 : 408;
+    const name = o.role === 'ls' ? '左摇杆' : o.role === 'rs' ? '右摇杆' : o.role === 'l3' ? 'L3' : o.role === 'r3' ? 'R3'
+      : o.role === 'du' ? '十字上' : o.role === 'dd' ? '十字下' : o.role === 'dl' ? '十字左' : o.role === 'dr' ? '十字右' : (k.names[o.role] || o.role);
+    return html`<g class=${cx('pk-callout', lit(o.role) && 'pk-callout-hi', o.c.mark && 'pk-callout-' + o.c.mark, (on(o.role) || (o.role === 'l3' && on('l3')) || (o.role === 'r3' && on('r3'))) && 'pk-callout-on')} data-callout=${o.role}>
+      <polyline points=${`${o.p[0]},${o.p[1]} ${o.side === 'l' ? Math.min(o.p[0] - 14, 20) : Math.max(o.p[0] + 14, 380)},${o.y} ${x},${o.y}`}></polyline>
+      <circle cx=${o.p[0]} cy=${o.p[1]} r="2"></circle>
+      <text x=${o.side === 'l' ? x - 4 : x + 4} y=${o.y + 3.5} text-anchor=${o.side === 'l' ? 'end' : 'start'}><tspan class="pk-callout-key">${name}</tspan><tspan dx="5">${o.c.text}</tspan></text>
+    </g>`;
+  };
+  return html`<div class=${cx('pd-svgbox', callouts && 'pk-svgbox')}>
+    <svg class=${cx('pd-svg', ctl && 'pd-svg-live')} viewBox=${box} role=${ctl || learn ? 'group' : 'img'}
     aria-label=${learn ? '点击标准键学习实体手柄输入，只测试，不执行动作' : ctl ? `${k.label}：图上的键能按，跟实体手柄一样` : `${k.label}示意图，按下的键会变黑`} onContextMenu=${ctl ? (e) => e.preventDefault() : undefined}>
     ${trig('lt', 'l')}${trig('rt', 'r')}
     ${shoulder('lb', 'l')}${shoulder('rb', 'r')}
@@ -355,6 +393,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
     ${noteAt('卸力（急停）', N.select, 'pd-key-note-main pd-note-danger')}
     ${noteAt('重启舵机', N.dr)}
     ${noteAt(does('dd'), N.dd)}
+    ${outs.map(callout)}
     </svg>
     ${ctl ? html`${ovStick('ls', L.ls)}${ovStick('rs', L.rs)}
       <span class="pd-ov pd-ov-select" data-ov="select" aria-hidden="true" style=${pct(sx - HIT_W / 2, sy - HIT_H / 2, HIT_W, HIT_H)}
@@ -363,148 +402,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
   </div>`;
 }
 
-// ---------------- 按键表（按这款手柄印的字） ----------------
-
-function KeyName({ f, k }) {
-  const n = f.name ? f.name() : k.names[f.role];
-  return html`<span class="pd-chip">${n}</span>`;
-}
-
-function Legend({ kind, live, bindings, imuHead }) {
-  const k = kindOf(kind);
-  const b = live?.buttons || {};
-  const ax = live?.axes || {};
-  const moved = (r) => (r === 'ls' ? Math.hypot(ax.lx || 0, ax.ly || 0) > 0.25 : r === 'rs' ? Math.hypot(ax.rx || 0, ax.ry || 0) > 0.25
-    : r === 'lt' || r === 'rt' ? (ax[r] || 0) > 0.3 : false);
-  const bound = (f) => {
-    const x = f.bind && (bindings || []).find((y) => y.button === f.bind);
-    if (!x || !x.overridden) return null;
-    return x.skill ? `改成了：${SKILL_CN[x.skill] || x.skill}${x.error ? `（${x.error}）` : ''}` : '这个键被关掉了';
-  };
-  // Y：鸭子上 robotd.toml 开了 [pad_imu_head_control]、手柄又有陀螺仪时，实体手柄的 Y 是「头跟着手柄的姿态走」（fork padd:1044-1093）。
-  // 浏览器没有手柄的姿态：网页上的 Y 一直是「摇杆管头」（审查三 V18）
-  const does = (f) => {
-    if (f.imu && imuHead) return '实体手柄：头跟着手柄的姿态走（手柄要有陀螺仪），摇杆照常走路；再按一下头停在那里';
-    return bound(f) || f.does;
-  };
-  const web = (f) => (f.imu ? (imuHead ? '网页上：摇杆管头（浏览器拿不到手柄的姿态）' : imuHead == null ? '网页上：摇杆管头（实体手柄开没开「陀螺仪管头」没读到）' : null)
-    : f.off ? `网页上：灰着（${f.off}）` : f.web);
-  const row = (f) => html`<div class=${cx('pd-row', (b[f.role] || moved(f.role)) && 'pd-on')}>
-    <${KeyName} f=${f} k=${k} />
-    <span class="pd-does">${does(f)}${f.danger ? html`<br /><b class="pd-danger">${f.danger}</b>` : null}
-      ${web(f) ? html`<small class="pd-web">${web(f)}</small>` : null}</span>
-  </div>`;
-  const group = (g) => FUNCS.filter((f) => f.group === g).map(row);
-  return html`<div class="pd-legend">
-    <div class="pd-legend-h">常用</div>${group('main')}
-    <div class="pd-legend-h">技能</div>${group('skill')}
-    <div class="pd-legend-h">切换摇杆管什么</div>${group('mode')}
-    <details class="pd-other"><summary>其他按键</summary>${group('other')}</details>
-    ${k.layout === 'switch' ? html`<p class="pd-note">Switch 类手柄 A 和 B 的位置跟 Xbox 是反的。表里按位置算：右边四个键「最下面那颗」干「A」的活，手柄上印的是 ${k.names.south}。上鸭子还要再核对一次。</p>` : null}
-    ${live?.device?.keys_unverified ? html`<p class="pd-note">Xbox 手柄 X、Y 两颗键的位置是推测的，还没在鸭子上核对：按 X 时图上亮的如果是 Y，告诉我们。</p>` : null}
-    ${live?.other?.length ? html`<p class="pd-note">还按着表里没有的键：${live.other.join('、')}（padd 不一定认；多半是这款手柄的额外键）</p>` : null}
-  </div>`;
-}
-
-const BIND_BTN_LABEL = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', dpad_down: '十字下' };
-
-function KeyBindings({ pad, op }) {
-  const [saving, setSaving] = useState(null);
-  const [note, setNote] = useState(null);
-  const rows = Array.isArray(pad?.bindings)
-    ? pad.bindings.filter((row) => ['a', 'x', 'lb', 'rb', 'dpad_down'].includes(row.button)) : [];
-  const choices = pad?.motion?.bind_choices || [
-    { value: 'ground_pick', label: SKILL_CN.ground_pick, group: '技能' },
-    { value: 'sit_toggle', label: SKILL_CN.sit_toggle, group: '技能' },
-    { value: 'roulade', label: SKILL_CN.roulade, group: '技能' },
-    { value: 'kick_left', label: SKILL_CN.kick_left, group: '技能' },
-    { value: 'kick_right', label: SKILL_CN.kick_right, group: '技能' },
-    { value: 'yes', label: SKILL_CN.yes, group: '表情' },
-    { value: 'no', label: SKILL_CN.no, group: '表情' },
-    { value: 'excited', label: SKILL_CN.excited, group: '表情' },
-    { value: '', label: '（关闭此键）', group: '其他' },
-  ];
-  const groups = ['模式切换', '技能', '表情', '其他'];
-  const ms = pad?.motion?.mode_states || {};
-  const apply = async (button, skill) => {
-    setSaving(button); setNote(null);
-    const r = await op(skill === null ? { op: 'bind', button } : { op: 'bind', button, skill }, 10000);
-    setSaving(null);
-    if (r?.ok) {
-      const label = skill === null ? '已恢复默认' : (SKILL_CN[skill] || (skill ? skill : '已关闭'));
-      setNote({ ok: true, text: `${BIND_BTN_LABEL[button] || button} → ${label}（已交给主程序）` });
-    } else if (r) {
-      setNote({ ok: false, text: r.reason || r.error || '绑定没成功' });
-    }
-  };
-  return html`<div class="pd-legend">
-    <p class="pd-small-p">实体手柄可绑定技能和表情。自主、追激光使用下方网页开关。</p>
-    <div class="btns">
-      ${['laser_track', 'autonomous'].map((kind) => html`<button class="btn-light"
-        disabled=${saving !== null || !pad?.motion?.control_features?.[kind] || !!pad?.motion?.block}
-        onClick=${async () => {
-          setSaving(kind);
-          try {
-            const result = await op({ op: kind }, 10000);
-            setNote({ ok: !!result?.ok, text: result?.ok ? '指令已发送' : (result?.reason || result?.error || '操作失败') });
-          } finally { setSaving(null); }
-        }}>${kind === 'laser_track' ? '追激光' : '自主模式'} · ${ms[kind] ? '关闭' : '开启'}</button>`)}
-      ${pad?.motion?.control_features?.follow ? html`<button class="btn-light" data-follow-toggle
-        disabled=${saving !== null || (!ms.follow && !!pad?.motion?.block)}
-        onClick=${async () => {
-          setSaving('follow');
-          try {
-            const result = await op({ op: 'follow', on: !ms.follow }, 20000);
-            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.follow ? '跟随已关闭' : '跟随已开启，主程序 1 秒内生效') : (result?.reason || result?.error || '操作失败') });
-          } finally { setSaving(null); }
-        }}>跟随 · ${ms.follow ? '关闭' : '开启'}</button>` : null}
-    </div>
-    ${pad?.motion?.control_features?.chorale ? html`<div class="btns">
-      <button class="btn-light" data-chorale-toggle
-        disabled=${saving !== null || (!ms.chorale && (!!pad?.motion?.block || !ms.chorale_accept))}
-        onClick=${async () => {
-          setSaving('chorale');
-          try {
-            const result = await op({ op: 'chorale', on: !ms.chorale }, 10000);
-            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.chorale ? '合唱已停止' : '在找附近的鸭子，找到就一起唱') : (result?.reason || result?.error || '操作失败') });
-          } finally { setSaving(null); }
-        }}>合唱 · ${ms.chorale ? '停止' : '开始'}</button>
-      <button class="btn-light" data-chorale-accept disabled=${saving !== null}
-        onClick=${async () => {
-          setSaving('chorale_accept');
-          try {
-            const result = await op({ op: 'chorale_accept', on: !ms.chorale_accept }, 20000);
-            const when = pad?.motion?.control_features?.live_play ? '马上生效' : '重启鸭子后生效';   // control.66 起马上生效
-            setNote({ ok: !!result?.ok, text: result?.ok ? (ms.chorale_accept ? `允许合唱已关闭，${when}` : `允许合唱已打开，${when}`) : (result?.reason || result?.error || '操作失败') });
-          } finally { setSaving(null); }
-        }}>允许合唱 · ${ms.chorale_accept ? '关闭' : '打开'}</button>
-    </div>
-    <p class="pd-small-p" data-chorale-help>合唱：每只鸭子都要装这一版配套驱动、打开「允许合唱」${pad?.motion?.control_features?.live_play ? '' : '并重启'}，放在一起（蓝牙够得着）再点开始；恢复旧配套驱动前先关掉「允许合唱」。${ms.chorale && pad?.motion?.chorale_info ? `（${pad.motion.chorale_info.part ? `在唱${({ bass: '低音', tenor: '男高音', alto: '女低音', soprano: '女高音' })[pad.motion.chorale_info.part] || pad.motion.chorale_info.part}部` : '在找附近的鸭子'}${pad.motion.chorale_info.voices ? `，共 ${pad.motion.chorale_info.voices} 只` : ''}）` : ''}</p>` : null}
-    ${pad?.motion?.control_features?.autonomous ? html`<p class="pd-small-p" data-auto-help>自主模式：先按 Start 让鸭子站好再打开；手柄一碰就由手柄接管，松手默认 30 秒后交回；没接 ToF 时只会原地张望、转身，不会往前走。重启鸭子后是关的。</p>` : null}
-    ${pad?.motion?.control_features?.follow ? html`<p class="pd-small-p" data-follow-help>跟随：摄像头看到人或别的鸭子时，头会跟着转，在走路时会走过去。和追激光一样，要先在摄像头页把视频来源设成「摄像头」。开着时重启鸭子也保持开着；要恢复旧配套驱动前先关掉跟随。${ms.follow && pad?.motion?.follow_info?.camera ? `（摄像头：${pad.motion.follow_info.camera}）` : ''}</p>` : null}
-    ${!rows.length ? html`<p class="pd-small-p">等待主程序提供可绑定按键。</p>` : null}
-    ${rows.map((row) => {
-      const cur = typeof row.skill === 'string' ? row.skill : '';
-      const hasCur = choices.some((c) => c.value === cur);
-      return html`<div class="pd-row" key=${row.button} style=${{ alignItems: 'center', gap: '8px' }}>
-        <span class="pd-chip">${BIND_BTN_LABEL[row.button] || row.button}</span>
-        <select aria-label=${`${BIND_BTN_LABEL[row.button] || row.button} 功能`} value=${cur} disabled=${saving !== null}
-          style=${{ flex: '1', minWidth: '140px', padding: '4px 6px', borderRadius: '6px' }}
-          onChange=${(e) => apply(row.button, e.target.value)}>
-          ${!hasCur && cur ? html`<option value=${cur}>${SKILL_CN[cur] || cur}</option>` : null}
-          ${groups.map((g) => {
-            const opts = choices.filter((c) => c.group === g);
-            return opts.length ? html`<optgroup label=${g}>${opts.map((o) => html`<option value=${o.value}>${o.label}</option>`)}</optgroup>` : null;
-          })}
-        </select>
-        ${row.overridden ? html`<button class="btn-light" type="button" disabled=${saving !== null}
-          onClick=${() => apply(row.button, null)}>恢复默认</button>` : null}
-        ${row.error ? html`<small class="pd-bad-t">${row.error}</small>` : null}
-      </div>`;
-    })}
-    ${note ? html`<p class=${cx('pd-small-p', !note.ok && 'pd-bad-t')}>${note.ok ? '✓ ' : '× '}${note.text}</p>` : null}
-  </div>`;
-}
+// 按键表（每个键做什么）和按键绑定 / 功能开关：2026.12.9 起都在「按键设置」页（pad-keys.js，#/pad-keys）；开关在「玩法」页。
 
 // ---------------- 页头：型号 · 已连 · 急停有效 ----------------
 
@@ -1454,14 +1352,10 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
         <${VpadBar} vp=${vp} pad=${pad} />
         ${['error', 'absent', 'denied'].includes(live.state) ? html`<p class="pd-small-p">${live.why || '读不到按键'}</p>` : null}
         ${!connected && live.state !== 'attached' ? html`<p class="pd-small-p">还没连实体手柄：上面的图就是网页手柄，图上的键能按，跟实体手柄一样（按键作用照鸭子上的 padd）。图是${kindOf(activeKind).label}的样子。</p>` : null}
-        <details class="pd-legend-box">
-          <summary>按键绑定与功能开关</summary>
-          <${KeyBindings} pad=${pad} op=${op} />
-        </details>
-        <details class="pd-legend-box">
-          <summary>按键表：每个键做什么</summary>
-          <${Legend} kind=${activeKind} live=${shown} bindings=${pad?.bindings} imuHead=${pad?.virtual?.pad_imu_head} />
-        </details>
+        <div class="pk-entry">
+          <span>每个键做什么、改键、组合键、摇杆分给什么，都在「按键设置」（追激光 / 跟随 / 合唱等开关在「玩法」页）。</span>
+          <a class="btn-dark" href="#/pad-keys" data-pad-keys-open>按键设置</a>
+        </div>
       </section>
       <div class=${cx('pd-left', !visualFits && 'pd-left-overflow')}><${PadDuck} st=${st} pad=${pad} vp=${vp} live=${duckLive} />
         <${InlineCamera} api=${api} active=${previewActive} /></div>
