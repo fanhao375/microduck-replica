@@ -216978,24 +216978,25 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-09T01:52:51.000568Z",
+  "checked_at_utc": "2026-12-09T09:59:40.947250Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2026-12-09T01:43:16.807Z",
-    "previous_substantive_review_utc": "2026-12-08T16:55:43.316692Z",
-    "source_snapshot_utc": "2026-12-09T01:52:51.000568Z",
-    "source_snapshot_jst": "2026-12-09T10:52:51.000568+09:00",
+    "heartbeat_trigger_utc": "2026-12-09T09:52:24.765Z",
+    "previous_substantive_review_utc": "2026-12-09T01:52:51.000568Z",
+    "source_snapshot_utc": "2026-12-09T09:59:40.947250Z",
+    "source_snapshot_jst": "2026-12-09T18:59:40.947250+09:00",
     "default_branch_changes": false,
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.24.1",
     "stable_release_actual_sha": "446663130b50546f39ee62727afca09386724c36",
     "stable_api_version": 73,
     "stable_model_api": 3,
-    "new_pull_requests": [],
-    "updated_pull_requests": {
-      "pollen-robotics/microduck": [
-        370
-      ]
-    },
+    "new_pull_requests": [
+      {
+        "repository": "pollen-robotics/microduck_yocto",
+        "number": 175
+      }
+    ],
+    "updated_pull_requests": {},
     "new_development_releases": [],
     "moved_development_tags": [],
     "retired_development_tags": [],
@@ -217004,38 +217005,27 @@
     "unique_tracked_development_tag_count": 116,
     "official_os_release_changed": false,
     "official_os_main_changed": false,
-    "official_os_development_channels_changed": true,
-    "official_os_delivery_completion_newly_verified": true,
-    "delivery_completion_reference": "official_os_main_since_release.latest_delivery_completion",
+    "official_os_development_channels_changed": false,
     "official_blog_new_articles": false,
     "official_blog_article_count": 3,
     "official_blog_latest_date": "2026-10-23",
     "model_metadata_changed": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-09T01:46:46.811512Z",
-      "total_PR_snapshots": 851,
+      "checked_at_utc": "2026-12-09T09:58:02.792753Z",
+      "total_PR_snapshots": 852,
       "old_tracked_PRs": 295,
       "catalog_changes": [
         {
-          "repository": "pollen-robotics/microduck",
-          "number": 370,
-          "new": false,
+          "repository": "pollen-robotics/microduck_yocto",
+          "number": 175,
+          "new": true,
           "state": "open",
           "merged_at": null,
-          "head_sha": "29124c0573db8a527c2ea36d7339bde0357dc511",
-          "merge_commit_sha": "a6642558866b675817eff109a271e93e7885d9b5"
+          "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+          "merge_commit_sha": "2c57391d3ffda5190f7518d53df1eb3eef827976"
         }
       ],
-      "old_tracked_changes": [
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 370,
-          "old_head": "83174e12a63001528468f5097005bd2e80a11a61",
-          "new_head": "29124c0573db8a527c2ea36d7339bde0357dc511",
-          "state": "open",
-          "merged_at": null
-        }
-      ],
+      "old_tracked_changes": [],
       "moved_tags": {},
       "new_tags": {},
       "retired_tags_restored": [],
@@ -217044,47 +217034,41 @@
         "retired": 70,
         "unique": 116
       },
-      "HF_changed_env_urls": [
-        "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
-        "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
-        "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
-        "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env"
-      ],
+      "HF_changed_env_urls": [],
       "model_contracts_unchanged": true,
       "blog_articles": 3,
       "blog_latest_date": "2026-10-23"
     },
     "impact": {
       "HD1910": {
-        "priority": "high before adoption",
-        "change": "No servo/HOME/limits/gain/dynamics validation. ea959 two-board QEMU software results not own1104 physical acceptance; pending370 not automatically integrated."
+        "priority": "low direct; high before hardware adoption",
+        "change": "No motor, HOME, limit, gain or dynamics changes. Official face-board author report is not own HD-1910/1104 acceptance."
       },
       "camera": {
-        "priority": "medium before OS integration",
-        "change": "Personv1-seeding OSsource ea959 now built and system-tested with both boards; recipe tasks seen successful, no camera/NPU inference/accuracy/real-person-follow validation. Own12.8 already has follow/model."
+        "priority": "medium before OS adoption",
+        "change": "Pending NPU hardware test now uses existing duck/current path; synthetic card benchmark report is not live camera/person-follow accuracy."
       },
       "ToF": {
-        "priority": "high before motion adoption",
-        "change": "QEMU hardware branch not registered; no ToF/global fall/stop hardware results. Pending370 controls scoped twist completion only and remains separate."
+        "priority": "low direct; high before hardware adoption",
+        "change": "No ToF or fall/stop logic changes or new independently verified hardware result."
       },
       "model_management": {
         "priority": "medium",
-        "change": "Four dev/candidate tinyenv now fixed to ea959; stable1.4.2 unchanged. No changed model weights, no own model/OS replacement or fleet enrollment."
+        "change": "Align validation path with existing detector/duck/current installation; no weight, model API, runtime or production OS update."
       },
       "training": {
         "priority": "low",
-        "change": "RLsource and modelmetadata contracts unchanged; no new training/getup/locomotion weights."
+        "change": "No RL or motion model source/metadata changes; no new training/getup skills."
       },
       "actions": {
-        "priority": "medium before scoped stop integration",
-        "change": "Read fixed PR370 source/CI and preserve original zero-stop scope. No merge/formal/ownintegration or newphysical stopping guarantee."
+        "priority": "low direct",
+        "change": "No getup, sitstand, gait or stop change. PR author mentions board run with --motion, but no source-pinned complete rerun evidence."
       },
       "sound": {
-        "priority": "low direct",
-        "change": "No new sound/chorale source or package; pending678/API74 prototype remains atc15 with previous limits, not changed by OS delivery."
+        "priority": "low",
+        "change": "No sound or chorale implementation change."
       }
     },
-    "notes": "Actual new ea959 image completion/CIpublic logs and pending370 actualhead update. No code changes, no migration; preserve earlier e560/ea959queued observations and prior raw/synthetic/source-specific tests.",
     "replica_public_software_changed": false,
     "replica_public_image_changed": false,
     "local_migration_record_changed": false,
@@ -217094,79 +217078,78 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "substantive_update_detected": true,
-    "review_scope": "Public source/text/logs andtinyenv only; no project tests/payloads/robot/fleet/currentonlinepages. All earlier production/tests/Git-vs-Windows/ARMfixture-vs-card/fullbundle/image/hardware scopes preserved.",
+    "notes": "New pending OS175 corrects NPU check model path. Retain separate author hardware report, actual main/parent path attribution and synthetic test-card semantics. No new getup or formal version.",
+    "review_scope": "Public fixed source and metadata plus tiny OS channel env only. No tests/builds/install/payloads/robot/currentonlineStudio. All prior own migration/software/ARMfixture/hardware boundaries preserved.",
     "final_verification": {
-      "checked_at_utc": "2026-12-09T01:51:04.243885Z",
-      "defaults_formals": [
+      "checked_at_utc": "2026-12-09T10:00:43.352251Z",
+      "five_default_and_formal_sources": [
         {
           "repository": "pollen-robotics/microduck",
-          "default_branch": "main",
-          "sha": "446663130b50546f39ee62727afca09386724c36",
-          "latest_formal_tag": "daemon-v0.24.1"
+          "head_sha": "446663130b50546f39ee62727afca09386724c36",
+          "formal_release_id": 473868535,
+          "formal_tag": "daemon-v0.24.1"
         },
         {
           "repository": "pollen-robotics/microduck_rl",
-          "default_branch": "develop",
-          "sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
-          "latest_formal_tag": null
+          "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+          "formal_release_id": null,
+          "formal_tag": null
         },
         {
           "repository": "pollen-robotics/elec_RPI_Robot_HAT",
-          "default_branch": "main",
-          "sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
-          "latest_formal_tag": null
+          "head_sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+          "formal_release_id": null,
+          "formal_tag": null
         },
         {
           "repository": "pollen-robotics/microduck_emotions",
-          "default_branch": "main",
-          "sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
-          "latest_formal_tag": null
+          "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+          "formal_release_id": null,
+          "formal_tag": null
         },
         {
           "repository": "pollen-robotics/microduck_yocto",
-          "default_branch": "main",
-          "sha": "ea95965473852f15023163760805d941d08819ad",
-          "latest_formal_tag": "microduck-os-v1.4.2"
+          "head_sha": "ea95965473852f15023163760805d941d08819ad",
+          "formal_release_id": 444143385,
+          "formal_tag": "microduck-os-v1.4.2"
         }
       ],
-      "all46_active_refs_match": true,
-      "all70_retired_refs_absent": true,
-      "stop370_source_unchanged_from_audit": true,
-      "six_tiny_env_final_checks": [
+      "six_OS_tiny_env": [
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
-          "same_raw_hash": true,
-          "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          "sha256": "7743aa56befb0caabdde3896dc8f64cbab0f9a0339d9779abd1a0b234f14f9be",
+          "unchanged": true
         },
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
-          "same_raw_hash": true,
-          "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          "sha256": "0af517e0aae77fb8a584f7cab0d39a1834f5be2831427ff5b2ba41e3893fa80e",
+          "unchanged": true
         },
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/stable.env",
-          "same_raw_hash": true,
-          "source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+          "sha256": "322cbcfea6d45d6c42130f2e3660abf1d8a206fc4498bd4547069497e44be70d",
+          "unchanged": true
         },
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
-          "same_raw_hash": true,
-          "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          "sha256": "d7a8272571774c407c23dfbcf1e0e909f6017c784f232b876f7ec71b3c20e7b8",
+          "unchanged": true
         },
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
-          "same_raw_hash": true,
-          "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          "sha256": "ff913f0a1fdadac50352c6f7a50fbf509fb5b6abd0d116f370de7f85ea93f407",
+          "unchanged": true
         },
         {
           "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/stable.env",
-          "same_raw_hash": true,
-          "source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+          "sha256": "3604d29be1be4662edda3b8a083f8cc7183237e068a632c282306a6ec022e407",
+          "unchanged": true
         }
       ],
-      "own_software_tag": "microduck-software-v2026.12.8",
-      "own_actual_source": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
-      "scope": "Source/ref/release-assets andtinyenv only. All CI observations individuallytimestamped. No program/model/media/image/signature payload or localproject tests."
+      "PR175_still_open_at_audited_head": true,
+      "old_PR370_CI_still_action_required": true,
+      "own_software_formal": "microduck-software-v2026.12.8",
+      "scope": "Source/metadata only. No project tests, build, robot, executable/model/media/image downloads or currentonlineStudio."
     }
   },
   "replica_migration": {
@@ -238811,6 +238794,196 @@
         "moving_release_source_assets_match": true,
         "own_software_still12_8": true,
         "scope": "Fixed sources and public metadata. Channel/CI observations retain individual earlier timestamps, no payload/test/hardware operations."
+      }
+    },
+    {
+      "heartbeat_trigger_utc": "2026-12-09T01:43:16.807Z",
+      "previous_substantive_review_utc": "2026-12-08T16:55:43.316692Z",
+      "source_snapshot_utc": "2026-12-09T01:52:51.000568Z",
+      "source_snapshot_jst": "2026-12-09T10:52:51.000568+09:00",
+      "default_branch_changes": false,
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.24.1",
+      "stable_release_actual_sha": "446663130b50546f39ee62727afca09386724c36",
+      "stable_api_version": 73,
+      "stable_model_api": 3,
+      "new_pull_requests": [],
+      "updated_pull_requests": {
+        "pollen-robotics/microduck": [
+          370
+        ]
+      },
+      "new_development_releases": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "active_development_tag_count": 46,
+      "retired_development_tag_count": 70,
+      "unique_tracked_development_tag_count": 116,
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_development_channels_changed": true,
+      "official_os_delivery_completion_newly_verified": true,
+      "delivery_completion_reference": "official_os_main_since_release.latest_delivery_completion",
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-09T01:46:46.811512Z",
+        "total_PR_snapshots": 851,
+        "old_tracked_PRs": 295,
+        "catalog_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 370,
+            "new": false,
+            "state": "open",
+            "merged_at": null,
+            "head_sha": "29124c0573db8a527c2ea36d7339bde0357dc511",
+            "merge_commit_sha": "a6642558866b675817eff109a271e93e7885d9b5"
+          }
+        ],
+        "old_tracked_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 370,
+            "old_head": "83174e12a63001528468f5097005bd2e80a11a61",
+            "new_head": "29124c0573db8a527c2ea36d7339bde0357dc511",
+            "state": "open",
+            "merged_at": null
+          }
+        ],
+        "moved_tags": {},
+        "new_tags": {},
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 46,
+          "retired": 70,
+          "unique": 116
+        },
+        "HF_changed_env_urls": [
+          "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+          "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+          "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+          "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env"
+        ],
+        "model_contracts_unchanged": true,
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23"
+      },
+      "impact": {
+        "HD1910": {
+          "priority": "high before adoption",
+          "change": "No servo/HOME/limits/gain/dynamics validation. ea959 two-board QEMU software results not own1104 physical acceptance; pending370 not automatically integrated."
+        },
+        "camera": {
+          "priority": "medium before OS integration",
+          "change": "Personv1-seeding OSsource ea959 now built and system-tested with both boards; recipe tasks seen successful, no camera/NPU inference/accuracy/real-person-follow validation. Own12.8 already has follow/model."
+        },
+        "ToF": {
+          "priority": "high before motion adoption",
+          "change": "QEMU hardware branch not registered; no ToF/global fall/stop hardware results. Pending370 controls scoped twist completion only and remains separate."
+        },
+        "model_management": {
+          "priority": "medium",
+          "change": "Four dev/candidate tinyenv now fixed to ea959; stable1.4.2 unchanged. No changed model weights, no own model/OS replacement or fleet enrollment."
+        },
+        "training": {
+          "priority": "low",
+          "change": "RLsource and modelmetadata contracts unchanged; no new training/getup/locomotion weights."
+        },
+        "actions": {
+          "priority": "medium before scoped stop integration",
+          "change": "Read fixed PR370 source/CI and preserve original zero-stop scope. No merge/formal/ownintegration or newphysical stopping guarantee."
+        },
+        "sound": {
+          "priority": "low direct",
+          "change": "No new sound/chorale source or package; pending678/API74 prototype remains atc15 with previous limits, not changed by OS delivery."
+        }
+      },
+      "notes": "Actual new ea959 image completion/CIpublic logs and pending370 actualhead update. No code changes, no migration; preserve earlier e560/ea959queued observations and prior raw/synthetic/source-specific tests.",
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "local_migration_record_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "review_scope": "Public source/text/logs andtinyenv only; no project tests/payloads/robot/fleet/currentonlinepages. All earlier production/tests/Git-vs-Windows/ARMfixture-vs-card/fullbundle/image/hardware scopes preserved.",
+      "final_verification": {
+        "checked_at_utc": "2026-12-09T01:51:04.243885Z",
+        "defaults_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "sha": "446663130b50546f39ee62727afca09386724c36",
+            "latest_formal_tag": "daemon-v0.24.1"
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "latest_formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "sha": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+            "latest_formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "latest_formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "sha": "ea95965473852f15023163760805d941d08819ad",
+            "latest_formal_tag": "microduck-os-v1.4.2"
+          }
+        ],
+        "all46_active_refs_match": true,
+        "all70_retired_refs_absent": true,
+        "stop370_source_unchanged_from_audit": true,
+        "six_tiny_env_final_checks": [
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/dev.env",
+            "same_raw_hash": true,
+            "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/candidate.env",
+            "same_raw_hash": true,
+            "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-beta/stable.env",
+            "same_raw_hash": true,
+            "source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/dev.env",
+            "same_raw_hash": true,
+            "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/candidate.env",
+            "same_raw_hash": true,
+            "source_sha": "ea95965473852f15023163760805d941d08819ad"
+          },
+          {
+            "url": "https://huggingface.co/buckets/pollen-robotics/microduck-os/resolve/os/microduck-face-board-v1/stable.env",
+            "same_raw_hash": true,
+            "source_sha": "635c41113cf129504c7e8ae1a7a896e0e4f94153"
+          }
+        ],
+        "own_software_tag": "microduck-software-v2026.12.8",
+        "own_actual_source": "8c2c77171982b9fe9448f81e3e6d9f8b9d94b014",
+        "scope": "Source/ref/release-assets andtinyenv only. All CI observations individuallytimestamped. No program/model/media/image/signature payload or localproject tests."
       }
     }
   ],
@@ -272463,6 +272636,244 @@
       "fixed_diff_url": "https://github.com/pollen-robotics/microduck_yocto/commit/07c0c5baad0748bded7fc8b89b263e82928e034a",
       "fixed_main_merge_diff_url": "https://github.com/pollen-robotics/microduck_yocto/commit/cb985cacd10f0ed8b3177b419b118ad9e3ca291e",
       "classification": "Accepted official OS main source; formal1.4.2 and own1104 remain separate."
+    },
+    {
+      "repository": "pollen-robotics/microduck_yocto",
+      "number": 175,
+      "title": "tests: NPU check on the detector's new path, and keep tests in step",
+      "url": "https://github.com/pollen-robotics/microduck_yocto/pull/175",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merged_at": null,
+      "created_at_utc": "2026-12-09T09:11:21Z",
+      "created_at_jst": "2026-12-09T18:11:21+09:00",
+      "updated_at_utc": "2026-12-09T09:15:09Z",
+      "updated_at_jst": "2026-12-09T18:15:09+09:00",
+      "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+      "head_tree_sha": "1f1c920f3bb81cefb8c178d428fcdb1c04c4b94b",
+      "base_sha": "ea95965473852f15023163760805d941d08819ad",
+      "base_branch": "main",
+      "merge_commit_sha": "2c57391d3ffda5190f7518d53df1eb3eef827976",
+      "merge_commit_is_synthetic_not_accepted_main": true,
+      "fixed_source_url": "https://github.com/pollen-robotics/microduck_yocto/commit/c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+      "included_in_main": false,
+      "included_in_formal_release": false,
+      "classification": "Pending hardware NPU test-path correction and contribution instructions. No getup/runtime/model/image change. Board benchmark is author report only, not a complete fixed-source board rerun.",
+      "source_audit": {
+        "checked_at_utc": "2026-12-09T09:57:36.954480Z",
+        "repository": "pollen-robotics/microduck_yocto",
+        "number": 175,
+        "state": "open",
+        "merged": false,
+        "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+        "head_tree_sha": "1f1c920f3bb81cefb8c178d428fcdb1c04c4b94b",
+        "base_sha": "ea95965473852f15023163760805d941d08819ad",
+        "created_at_utc": "2026-12-09T09:11:21Z",
+        "updated_at_utc": "2026-12-09T09:15:09Z",
+        "changed_files": 3,
+        "additions": 12,
+        "deletions": 2,
+        "commits": [
+          {
+            "sha": "8288f3fb511c2756b2d2ca02b74985c6ccaad0ad",
+            "committed_at_utc": "2026-12-09T09:11:12Z",
+            "message": "tests: point the NPU check at the duck detector's new path\n\n#173 moved each detector into its own tree, /opt/robot/detector/<name>/,\nso /opt/robot/detector/current/duck_detect.rknn no longer exists and the\nNPU check fails with \"No such file or directory\" on every board run.\n\nChecked on a face-board-v1 robot with candidate 20261208165003: duck-bench\non /opt/robot/detector/duck/current/duck_detect.rknn runs on the NPU\n(p50 20.4 ms, 2 detections on the test card).\n\nAssisted-by: Claude:claude-opus-5-5"
+          },
+          {
+            "sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "committed_at_utc": "2026-12-09T09:15:00Z",
+            "message": "docs: keep tests/cukinia in step with what the image ships\n\nThe README's contributing list asked for board-test.sh to pass after a\nchange, not for the tests to follow it. #173 moved the duck detector and\nthe NPU check kept the old path; CI's QEMU run skips hardware checks, so\nonly a board run showed it. Say so in the contributing list and in\nAGENTS.md, next to the same rule for mediad's GStreamer plugins.\n\nAssisted-by: Claude:claude-opus-5-5"
+          }
+        ],
+        "source_blobs": [
+          {
+            "commit": "ea95965473852f15023163760805d941d08819ad",
+            "path": "AGENTS.md",
+            "blob_sha": "e183ad1973c49bb37cd7f625d955c2125cee1de9",
+            "size": 20434,
+            "sha256": "16c0ded84496210c73fab981caac2ffd4520bb51b70dad91fbbdc1c9bc3ef671",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/ea95965473852f15023163760805d941d08819ad/AGENTS.md"
+          },
+          {
+            "commit": "ea95965473852f15023163760805d941d08819ad",
+            "path": "README.md",
+            "blob_sha": "7c032fd5d6633a66cb8f0c004619d460a9795dd6",
+            "size": 21180,
+            "sha256": "fd6e8979c6b14d687fc6f59632434081afb1aad106ae1084eca3aee694841eae",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/ea95965473852f15023163760805d941d08819ad/README.md"
+          },
+          {
+            "commit": "ea95965473852f15023163760805d941d08819ad",
+            "path": "tests/cukinia/hw/npu.sh",
+            "blob_sha": "cfa0073e4c8c8bdfc1a4f11364e7f1a13991e4ad",
+            "size": 645,
+            "sha256": "7790a28c45c5da5f307ad990517242113b94924de124e4eb8610b157a65a6c29",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/ea95965473852f15023163760805d941d08819ad/tests/cukinia/hw/npu.sh"
+          },
+          {
+            "commit": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "path": "AGENTS.md",
+            "blob_sha": "3119634894037f4377fec60ee747f7a9e86625be",
+            "size": 20769,
+            "sha256": "6237abf4636c70110c69588e6da0de0483a418f90977aba5678f1c80255d7eed",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/c53c5e7bff40687bec24ef5f217645a89a7dde5d/AGENTS.md"
+          },
+          {
+            "commit": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "path": "README.md",
+            "blob_sha": "396a9d0747e02cef9c634906278b05c964adb4e3",
+            "size": 21494,
+            "sha256": "aaa66b09b6378bd7f593e0f2db6aee2847978763aed5b13d1bfada7ed928214d",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/c53c5e7bff40687bec24ef5f217645a89a7dde5d/README.md"
+          },
+          {
+            "commit": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "path": "tests/cukinia/hw/npu.sh",
+            "blob_sha": "6b547c66debbe6e257f4c516e0058a67bf2409e5",
+            "size": 650,
+            "sha256": "95a6f1a9d9994d93b74776b57b1e63fd883c7f50984d2d3898fe822ad3c4d027",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/c53c5e7bff40687bec24ef5f217645a89a7dde5d/tests/cukinia/hw/npu.sh"
+          },
+          {
+            "commit": "ea95965473852f15023163760805d941d08819ad",
+            "path": "meta-microduck/recipes-microduck/microduck-detector/microduck-detector_v3.bb",
+            "blob_sha": "68b951a58b5f3587abb5bad94de1b49400385cac",
+            "size": 3021,
+            "sha256": "14871ef2b476c586470dadbfd1b43b2b09e4ffdccb53f2095bc17dd0b68c3f2e",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/ea95965473852f15023163760805d941d08819ad/meta-microduck/recipes-microduck/microduck-detector/microduck-detector_v3.bb"
+          },
+          {
+            "commit": "e5600c025dd03a38f36886e66c5b955b4f1b9469",
+            "path": "meta-microduck/recipes-microduck/microduck-detector/microduck-detector_v3.bb",
+            "blob_sha": "68b951a58b5f3587abb5bad94de1b49400385cac",
+            "size": 3021,
+            "sha256": "14871ef2b476c586470dadbfd1b43b2b09e4ffdccb53f2095bc17dd0b68c3f2e",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/e5600c025dd03a38f36886e66c5b955b4f1b9469/meta-microduck/recipes-microduck/microduck-detector/microduck-detector_v3.bb"
+          },
+          {
+            "commit": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "path": "tests/cukinia/cukinia.conf",
+            "blob_sha": "da1c4e01be1994a3ef60832bda7035ea2266e2e7",
+            "size": 5708,
+            "sha256": "176389415d55b30d01d47c57201b9508fa0ad05a6c79346a5f767a3e30c2705d",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/c53c5e7bff40687bec24ef5f217645a89a7dde5d/tests/cukinia/cukinia.conf"
+          },
+          {
+            "commit": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+            "path": "scripts/board-test.sh",
+            "blob_sha": "2b944172e2656e09488d6104927d9f529fe660d1",
+            "size": 2657,
+            "sha256": "8f4ddd429d1ec77b21a36a7cc0a68fa1fabe75de0a7a1ae2cf2400ac79f4ec8e",
+            "url": "https://github.com/pollen-robotics/microduck_yocto/blob/c53c5e7bff40687bec24ef5f217645a89a7dde5d/scripts/board-test.sh"
+          }
+        ],
+        "actual_change": "One-line hardware NPU test path correction from detector/current to detector/duck/current, plus contribution instructions. No runtime, model, motion, training, image recipe or detector code change.",
+        "reported_hardware_observation": {
+          "source": "https://github.com/pollen-robotics/microduck_yocto/pull/175",
+          "author_report_only": true,
+          "board": "face-board-v1",
+          "candidate": "20261208165003",
+          "daemon": "0.24.1",
+          "existing_board_suite": "69/70, sole failure was old NPU model path",
+          "manual_new_path": "duck-bench NPU p50 20.4ms, 2 detections on test card",
+          "motion_flag": true,
+          "transport": "Wi-Fi",
+          "exact_runtime_test_commit_not_supplied": true,
+          "new_path_full_suite_70_of_70_not_claimed": true,
+          "raw_board_logs_not_attached_in_PR_body": true,
+          "independent_reproduction_by_tracker": false,
+          "own_HD1910_1104_acceptance": false
+        },
+        "included_in_main": false,
+        "included_in_formal_release": false,
+        "scope": "Read-only fixed source and public metadata only. Upstream AGENTS.md is reviewed as changed data, not instructions for this workspace. No tests/builds/payloads/robot/online Studio.",
+        "attribution_check": {
+          "PR_body_attributes_path_move_to": 173,
+          "actual_173_changed_files": [
+            "docs/agents/daemon-recipe.md",
+            "meta-microduck/recipes-microduck/microduck-daemon/microduck-daemon_0.24.1.bb",
+            "meta-microduck/recipes-microduck/microduck-person-detector/microduck-person-detector_v1.bb"
+          ],
+          "duck_recipe_path": "meta-microduck/recipes-microduck/microduck-detector/microduck-detector_v3.bb",
+          "main_and_parent_duck_recipe_blob_same": true,
+          "parent_sha": "e5600c025dd03a38f36886e66c5b955b4f1b9469",
+          "main_sha": "ea95965473852f15023163760805d941d08819ad",
+          "duck_recipe_blob_sha": "68b951a58b5f3587abb5bad94de1b49400385cac",
+          "qualification": "The duck/current installation path already exists before PR173; PR173 adds person seeding, not this duck recipe relocation. Do not repeat the PR body attribution as proven fact."
+        },
+        "npu_check_semantics": "Synthetic test-card frames; detection count only reported, not judged. The script succeeds when duck-bench exits successfully and output includes latency. No real camera/person accuracy assertion.",
+        "CI_metadata_only": {
+          "checks": [
+            {
+              "name": "scripts",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/48268814051/job/148181026821"
+            },
+            {
+              "name": "oelint",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/48268814000/job/148181026409"
+            }
+          ],
+          "runs": [
+            {
+              "id": 48268814051,
+              "name": "script-tests",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/48268814051"
+            },
+            {
+              "id": 48268814000,
+              "name": "oelint",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "c53c5e7bff40687bec24ef5f217645a89a7dde5d",
+              "url": "https://github.com/pollen-robotics/microduck_yocto/actions/runs/48268814000"
+            }
+          ],
+          "raw_CI_logs_reviewed": false,
+          "does_not_establish_full_board_suite_or_new_image": true
+        }
+      },
+      "impact": {
+        "HD1910": {
+          "priority": "low direct; high before hardware adoption",
+          "change": "No motor, HOME, limit, gain or dynamics changes. Official face-board author report is not own HD-1910/1104 acceptance."
+        },
+        "camera": {
+          "priority": "medium before OS adoption",
+          "change": "Pending NPU hardware test now uses existing duck/current path; synthetic card benchmark report is not live camera/person-follow accuracy."
+        },
+        "ToF": {
+          "priority": "low direct; high before hardware adoption",
+          "change": "No ToF or fall/stop logic changes or new independently verified hardware result."
+        },
+        "model_management": {
+          "priority": "medium",
+          "change": "Align validation path with existing detector/duck/current installation; no weight, model API, runtime or production OS update."
+        },
+        "training": {
+          "priority": "low",
+          "change": "No RL or motion model source/metadata changes; no new training/getup skills."
+        },
+        "actions": {
+          "priority": "low direct",
+          "change": "No getup, sitstand, gait or stop change. PR author mentions board run with --motion, but no source-pinned complete rerun evidence."
+        },
+        "sound": {
+          "priority": "low",
+          "change": "No sound or chorale implementation change."
+        }
+      },
+      "replica_integration": "Not integrated by this tracking task; own1104, Studio12.8/control66 and hardware acceptance unchanged.",
+      "checked_at_utc": "2026-12-09T09:59:40.947250Z"
     }
   ],
   "official_os_main_since_release": {
