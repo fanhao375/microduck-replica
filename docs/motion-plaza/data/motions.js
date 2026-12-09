@@ -149,12 +149,19 @@ window.PLAZA = {
         { s: 'half', t: '先按 Start 站好，再把鸭子抱起来倒过来、头朝下拿稳，然后点「做」。仿真里站着直接做会往后翻倒。' },
         { s: 'half', t: '最长 30 秒，到时间交回走路，时间到之前把鸭子翻回来拿稳。要停：手柄 Start 或页面「停止」，Studio 不会自己叫停。' },
         { s: 'half', t: '每个动作能单独设舵机刚度 P，默认跟走路一样。训练用的刚度跟飞特舵机的 P 不一定是一个单位，先在手里试。' },
+        { s: 'ok', t: '删掉了想要回来：在这页下载，再到 Studio「动作」页导入。下载的就是软件更新里带的同一个文件，导入后认得出是倒立，参数照样固定。' },
         { s: 'ok', t: '实机拍到过（看实拍视频）。仿真里倒立 30 秒不跑偏，被轻推一下能自己扶回来。' },
         { s: 'todo', t: '还没在真鸭子上全面验过。先在软垫上、手在旁边护着试。' }
       ],
-      downloadNote: '软件更新自带（2026.12.8 起）',
+      files: [
+        { name: 'policy.onnx', what: '模型本体', size: '775 KB' },
+        { name: 'skill.toml', what: '最长 30 s、指令 0,0,0、幅度 1', size: '1 KB' },
+        { name: 'SOURCE.txt', what: '原文件名、训练 run、sha256', size: '1 KB' }
+      ],
+      filesTotal: '≈ 0.7 MB',
+      download: { href: 'motions/handstand/handstand.zip', label: '下载模型文件 · 0.7 MB' },
       realVideo: { href: 'https://github.com/fanhao375/microduck-replica/blob/master/assets/demos/2026-12-07-handstand.mp4', label: '看实拍视频' },
-      retrain: '这个动作只随 Studio 装到鸭子上，不单独提供下载。想练一个类似的，用仓库里的训练流程新开一个任务；练好以后在仿真里跑一遍，就能生成和这页一样的预览。'
+      retrain: '这个包里只有导出的模型，没有训练存档，所以不能接着它练。想练一个类似的，用仓库里的训练流程新开一个任务；练好以后在仿真里跑一遍，就能生成和这页一样的预览。'
     },
     {
       id: 'hop_stable', name: '跳跃', source: 'community', real: true,
