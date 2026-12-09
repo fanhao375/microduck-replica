@@ -1,7 +1,7 @@
-// 首页：按 data/motions.js 把卡片、筛选、数字、跑马灯、「还在路上的」填出来；悬停播放预览；鸭子的头跟着鼠标转。
+// 首页：按 data/motions.js 把卡片、筛选、数字、跑马灯、「还在路上的」填出来；data/emotions.js 的官方情绪单独一段；悬停播放预览；鸭子的头跟着鼠标转。
 (function () {
   'use strict';
-  var P = window.PLAZA, M = P.motions;
+  var P = window.PLAZA, M = P.motions, E = P.emotions || [];
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -10,6 +10,7 @@
   // ---- 数字 ----
   var count = { all: M.length, real: M.filter(function (m) { return m.real; }).length };
   Object.keys(P.sources).forEach(function (k) { count[k] = M.filter(function (m) { return m.source === k; }).length; });
+  count.official = E.length;
   $$('[data-n]').forEach(function (el) { el.textContent = count[el.getAttribute('data-n')] || 0; });
   $$('[data-n2]').forEach(function (el) { var n = count[el.getAttribute('data-n2')] || 0; el.textContent = (n < 10 ? '0' : '') + n; });
 
@@ -23,25 +24,39 @@
   var DESC = 'font-size: 14.5px; line-height: 1.65; color: #3A372F; margin: 8px 6px 0; min-height: 48px';
   var META = 'display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 6px 0; font-size: 13px';
   function card(m, i) {
-    var dir = 'motions/' + m.id + '/', no = (i < 9 ? '0' : '') + (i + 1);
+    var dir = 'motions/' + m.id + '/', media = m.media || {}, no = (i < 9 ? '0' : '') + (i + 1);
     var st = m.status ? '<span class="pill" style="' + (m.status.kind === 'solid' ? 'background: #FFC21F' : 'border-style: dashed') + '">' + esc(m.status.text) + '</span>' : '';
     return '<a class="card" href="motion.html?id=' + encodeURIComponent(m.id) + '" data-card="1" data-tags="' + m.source + (m.real ? ' real' : '') + '">' +
-      '<div class="stage"><img class="p" src="' + dir + 'poster.webp" alt="' + esc(m.name) + '的仿真预览">' +
-      '<video muted loop playsinline preload="none" src="' + dir + 'preview.mp4"></video>' +
+      '<div class="stage"><img class="p" loading="lazy" src="' + esc(media.poster || dir + 'poster.webp') + '" alt="' + esc(m.name) + (m.type === 'emotion' ? '的官方演示封面' : '的仿真预览') + '">' +
+      '<video muted loop playsinline preload="none" src="' + esc(media.video || dir + 'preview.mp4') + '" aria-hidden="true"></video>' +
       '<span class="chip mono" style="left: 10px; background: #0E0E0C; color: #fff">' + no + '</span>' +
-      '<span class="chip" style="right: 10px; background: #fff; color: #0E0E0C; border: 1.5px solid #0E0E0C">仿真</span>' +
+      '<span class="chip" style="right: 10px; background: #fff; color: #0E0E0C; border: 1.5px solid #0E0E0C">' + esc(media.label || '仿真') + '</span>' +
       (m.real ? '<img class="shot" src="' + dir + 'real.jpg" alt="' + esc(m.name) + '的实拍">' : '') + '</div>' +
-      '<div style="' + NAME + '"><span>' + esc(m.name) + '</span><span class="mono" style="font-size: 12px; font-weight: 400; color: #55524A">' + esc(m.id) + '</span></div>' +
+      '<div style="' + NAME + '; flex-wrap: wrap"><span>' + esc(m.name) + '</span><span class="mono" style="font-size: 12px; font-weight: 400; color: #55524A; overflow-wrap: anywhere">' + esc(m.emotionId || m.id) + '</span></div>' +
       '<p style="' + DESC + '">' + esc(m.desc) + '</p>' +
       '<div style="' + META + '"><span class="pill">' + esc(P.sources[m.source]) + '</span>' + st + '<span class="mono" style="margin-left: auto">' + esc(m.meta || '') + '</span></div></a>';
   }
   var grid = $('#grid');
   grid.innerHTML = M.map(card).join('');
 
+  // ---- 官方情绪：小一号的卡片，单独一段 ----
+  function emoCard(m, i) {
+    var dir = 'motions/' + m.id + '/', no = (i < 9 ? '0' : '') + (i + 1);
+    return '<a class="card emo-card" href="motion.html?id=' + encodeURIComponent(m.id) + '" data-card="1">' +
+      '<div class="stage"><img class="p" loading="lazy" src="' + dir + 'poster.webp" alt="' + esc(m.name) + '：Pollen 官方演示的一帧">' +
+      '<video muted loop playsinline preload="none" src="' + dir + 'preview.mp4" aria-hidden="true"></video>' +
+      '<span class="chip mono" style="left: 8px; background: #FFF6DC; color: #0E0E0C; border: 1.5px solid #0E0E0C">' + no + '</span></div>' +
+      '<div class="nm"><span>' + esc(m.name) + '</span><span class="mono" style="font-size: 12px; font-weight: 400; color: #55524A">' + esc(m.meta || '') + '</span></div>' +
+      '<p class="ds">' + esc(m.desc) + '</p></a>';
+  }
+  var egrid = $('#emo-grid');
+  if (egrid) egrid.innerHTML = E.map(emoCard).join('');
+
   // ---- 筛选 ----
   var tabs = [['all', '全部']].concat(Object.keys(P.sources).map(function (k) { return [k, P.sources[k]]; })).concat([['real', '有实拍']])
-    .filter(function (t) { return count[t[0]] > 0; });
-  var tabBox = $('#tabs'), filter = 'all';
+    .filter(function (t) { return t[0] !== 'official' && count[t[0]] > 0; });   // 官方情绪不在这个网格里，有自己的一段
+  var tabBox = $('#tabs'), filter = new URLSearchParams(location.search).get('source') || 'all';
+  if (!tabs.some(function (t) { return t[0] === filter; })) filter = 'all';
   tabBox.innerHTML = tabs.map(function (t) { return '<button type="button" class="tab" data-f="' + t[0] + '">' + esc(t[1]) + ' ' + count[t[0]] + '</button>'; }).join('');
   function paint() {
     $$('.tab', tabBox).forEach(function (b) {
@@ -51,11 +66,15 @@
     });
     $$('.card', grid).forEach(function (c) {
       c.hidden = !(filter === 'all' || (' ' + c.getAttribute('data-tags') + ' ').indexOf(' ' + filter + ' ') >= 0);
+      if (c.hidden) { var v = c.querySelector('video'); if (v) v.pause(); }
     });
   }
   tabBox.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.tab'); if (!b) return;
     filter = b.getAttribute('data-f'); paint();
+    var url = new URL(location.href);
+    if (filter === 'all') url.searchParams.delete('source'); else url.searchParams.set('source', filter);
+    history.replaceState(null, '', url);
   });
   paint();
 
@@ -63,10 +82,13 @@
   function play(c) { var v = c && c.querySelector('video'); if (!v) return; v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function stop(c) { var v = c && c.querySelector('video'); if (!v) return; v.pause(); try { v.load(); } catch (e) {} }
   function cardOf(e) { return e.target.closest && e.target.closest('[data-card]'); }
-  grid.addEventListener('pointerover', function (e) { var c = cardOf(e); if (c && !c.contains(e.relatedTarget)) play(c); });
-  grid.addEventListener('pointerout', function (e) { var c = cardOf(e); if (c && !c.contains(e.relatedTarget)) stop(c); });
-  grid.addEventListener('focusin', function (e) { play(cardOf(e)); });
-  grid.addEventListener('focusout', function (e) { stop(cardOf(e)); });
+  [grid, egrid].forEach(function (g) {
+    if (!g) return;
+    g.addEventListener('pointerover', function (e) { var c = cardOf(e); if (c && !c.contains(e.relatedTarget)) play(c); });
+    g.addEventListener('pointerout', function (e) { var c = cardOf(e); if (c && !c.contains(e.relatedTarget)) stop(c); });
+    g.addEventListener('focusin', function (e) { play(cardOf(e)); });
+    g.addEventListener('focusout', function (e) { stop(cardOf(e)); });
+  });
 
   // ---- 还在路上的 ----
   var STAGES = [

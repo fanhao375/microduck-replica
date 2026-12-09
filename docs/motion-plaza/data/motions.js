@@ -190,7 +190,6 @@ window.PLAZA = {
   plan: [
     { stage: 'training', name: '劈叉', id: 'straddle', note: '训过一版，腿还没劈下来，接着调。', from: 'self' },
     { stage: 'training', name: '金鸡独立', id: 'flamingo', note: '开源仓库有一版，只抬右脚；作者说真机上会软掉，要接着训。', from: 'open' },
-    { stage: 'await', name: '倒地起身', id: 'standup', note: '开源仓库有一版，作者的仿真里每次都能自己站起来，真机还没试。', from: 'open' },
-    { stage: 'await', name: '官方表情动作', id: 'emotions', note: 'Pollen Robotics 开源的 13 个表情动作（Apache-2.0），在做进下一版软件，还没发布。', from: 'open' }
+    { stage: 'await', name: '倒地起身', id: 'standup', note: '开源仓库有一版，作者的仿真里每次都能自己站起来，真机还没试。', from: 'open' }
   ]
 };
