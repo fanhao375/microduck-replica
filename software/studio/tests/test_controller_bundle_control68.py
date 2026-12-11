@@ -64,7 +64,7 @@ class Pins(unittest.TestCase):
         self.assertIn(REAL66['mediad'], C.SUPPORTED_MEDIAD_SHA256)
         self.assertIn(REAL66['padd'], C.RUNTIME_WRITING_PADD_SHA256)
         self.assertIn(REAL66['robotd'], C.BundleTransaction.restore_updaters())
-        self.assertEqual(C.ROBOTD_BUILD, 'replica-0232-feetech-control.68')
+        self.assertEqual(C.ROBOTD_BUILD, 'replica-0232-feetech-control.69')      # 本版已经是 .69；从 .66 直接装的规矩不变
         self.assertNotEqual(C.PADD_SHA256, REAL66['padd'])
         self.assertNotEqual(C.MEDIAD_SHA256, REAL66['mediad'])
         # 记录布局：第 5 种和 2026.12.8 写的逐项相同；第 6 种只在最后接情绪文件和许可说明

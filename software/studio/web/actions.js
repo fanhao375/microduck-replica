@@ -205,7 +205,7 @@ function PackKp({ item, api, busy, onDone }) {
     </div>
     <p>走路模型的 P：${walk == null ? '读不到' : walk}。这个动作开始时写进舵机，做完、叫停、摔倒、卸力时写回走路的 P（只改舵机的 RAM，断电就回出厂值）。${item.state === 'loaded' ? '已经装上的动作改 P 要重新登记，先卸力。' : ''}</p>
     <p class="ac-dim">${kp.note}。</p>
-    ${!kp.supported ? html`<p class="ac-bad">现在的主程序不能给动作单独设舵机 P，要在「设置 → 配套驱动」装新版配套驱动（control.68）。</p>` : null}
+    ${!kp.supported ? html`<p class="ac-bad">现在的主程序不能给动作单独设舵机 P，要在「设置 → 配套驱动」装新版配套驱动（control.69）。</p>` : null}
     ${!parsed.ok ? html`<p class="ac-bad">${parsed.reason}</p>` : null}
     ${note ? html`<p class=${note.kind === 'bad' ? 'ac-bad' : ''} role="status">${note.text}</p>` : null}
     <div class="ac-row">

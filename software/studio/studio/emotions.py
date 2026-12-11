@@ -8,7 +8,7 @@ do:<名字>，padd 照样发 robot.do）。做的时候主程序自己管头、�
 主程序认哪些：robot.policies 和 robot.skills 都不带情绪名，只有 robot.subscribe 的回复里 skills 把情绪名接在技能后面
 （robotd main.rs RobotSubscribe）。Studio 本来就有这条订阅（有页面在看才开），robotd.py 把回复存在 do_names，
 不为这个另外问。情绪文件在卡上 /var/lib/robot/emotions/（robotd.toml [emotions] dir 的默认值），主程序启动时读，
-缺了就不认。配套驱动 control.68 的安装会把 13 个情绪的 26 个文件（Pollen Robotics microduck_emotions，Apache-2.0，
+缺了就不认。配套驱动（control.68 起）的安装会把 13 个情绪的 26 个文件（Pollen Robotics microduck_emotions，Apache-2.0，
 同目录 NOTICE.txt）装到那里，「恢复旧配套驱动」时和驱动一起拿走。
 
 装死（play_dead）要分关节姿态和卸力，主程序没有，不列。
@@ -47,7 +47,7 @@ def loaded(do_names, policy_skills=None):
 
 def missing_why(name):
     return (f"主程序没认到「{CN.get(name, name)}」：卡上 {EMOTION_DIR}/ 缺 {name}.json。"
-            "到「设置 → 配套驱动更新」装 control.68 起的配套驱动，会一起装上情绪文件")
+            "到「设置 → 配套驱动更新」装新版配套驱动（control.69），会一起装上情绪文件")
 
 
 def view(do_names, policy_skills=None):
@@ -61,8 +61,8 @@ def view(do_names, policy_skills=None):
     note = None
     if got is not None and not got:
         note = (f"主程序没认到官方情绪：卡上 {EMOTION_DIR}/ 缺情绪文件（或者主程序版本不带情绪）。"
-                "到「设置 → 配套驱动更新」装 control.68 起的配套驱动，会一起装上 13 个情绪")
+                "到「设置 → 配套驱动更新」装新版配套驱动（control.69），会一起装上 13 个情绪")
     elif got is not None and len(got) < len(NAMES):
         lack = "、".join(CN[n] for n in NAMES if n not in got)
-        note = f"主程序有 {len(NAMES) - len(got)} 个情绪没认到（{lack}）：卡上 {EMOTION_DIR}/ 缺对应的文件，重新装一次配套驱动（control.68 起）就会补上"
+        note = f"主程序有 {len(NAMES) - len(got)} 个情绪没认到（{lack}）：卡上 {EMOTION_DIR}/ 缺对应的文件，重新装一次新版配套驱动（control.69）就会补上"
     return rows, note

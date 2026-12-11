@@ -188,6 +188,10 @@ class ServoSession:
             from .servo_ops import ServoOps
             self.ops = ServoOps(self, self.state_dir)
             self.ops.read_phase()
+            # 用户 12-11：接手时还上着力的（主程序卸手时把舵机原来的软硬写回去了），就地改成主程序的 P/D/限力（扭矩不松）
+            held = [i for i in found if self.torque.get(i) == 1]
+            if held:
+                self.ops.match_gains(held, "接手总线")
             self._stop.clear()
             self._thread = threading.Thread(target=self._loop, name="servo-poll", daemon=True)
             self._thread.start()

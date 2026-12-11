@@ -92,14 +92,14 @@ function ServoStage({ sv, pose, setPose, selected, onSelect }) {
 }
 
 // 页头一行「软硬：P5 · D0 · 限力 1000（跟主程序一样 · 来源）」（用户 10-19：上力的 P/D/限力跟主程序一样）。
-// 手动在寄存器面板改过、或者有上着力但不一样的，后面标黄说一句。后端 servo_ops.gains_view
+// 手动在寄存器面板改过、或者有上着力但没改成主程序的（用户 12-11 起上着力的会就地改，只有改不成才标），后面标黄说一句。后端 servo_ops.gains_view
 function GainsLine({ g }) {
   const man = g.manual || [], off = g.differ_on || [];
   return html`<div class="sv-sub sv-gains" title=${g.detail + (g.warn ? '\n' + g.warn : '')}>
     软硬：P${g.kp} · D${g.kd} · 限力 ${g.limit}（跟主程序一样 · ${g.source}）${
     g.warn ? html` · <span class="sv-warn">参数文件不合法，先按主程序默认（看日志）</span>` : null}${
     man.length ? html` · <span class="sv-warn">手动改过，跟主程序不一样：${man.map((m) => `#${m.id} ${m.what || '寄存器'}=${m.value}（寄存器 ${m.addr}）`).join('、')}</span>`
-      : off.length ? html` · <span class="sv-warn">${off.map((i) => '#' + i).join(' ')} 上着力但软硬不一样（先松开再保持就改成这个）</span>` : null}
+      : off.length ? html` · <span class="sv-warn">${off.map((i) => '#' + i).join(' ')} 上着力，软硬没改成主程序的（看日志；先松开再保持试试）</span>` : null}
   </div>`;
 }
 

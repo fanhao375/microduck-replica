@@ -4,6 +4,10 @@ export const SCHEMA = 'microduck-pad-keys/1';
 export const KEYS = ['south', 'east', 'west', 'north', 'lb', 'rb', 'du', 'dd', 'dl', 'dr', 'l3', 'r3', 'lt', 'rt'];
 export const MODIFIER_KEYS = ['lb', 'rb', 'lt', 'rt'];
 export const LOCKED_KEYS = ['start', 'select', 'home'];
+// R3 是语音键：duck-echo 直接读手柄映射里的 r3（右摇杆按下），按一下开 / 关听你说话。再在 R3 上放功能，按一下就两样一起做——
+// 所以这一页不让放（padd 本身不管，这一条是 Studio 比 padd 严的；pad_keys.py 同样拦）。
+export const VOICE_KEYS = ['r3'];
+export const BIND_KEYS = KEYS.filter((k) => !VOICE_KEYS.includes(k));
 export const AXES = ['lx', 'ly', 'rx', 'ry'];
 export const STICK_USES = ['walk_x', 'walk_y', 'walk_yaw', 'head_pitch', 'head_yaw', 'none'];
 export const TOGGLES = ['laser_track', 'autonomous', 'chorale', 'follow', 'chorale_accept', 'idle', 'greet'];
@@ -32,6 +36,7 @@ export const SKILL_CN = { ground_pick: '捡东西', roulade: '前滚翻', kick_l
 export const LOCKED = [
   { key: 'start', label: 'Start', does: '进 / 出模型接管（站起来、开始走、停下）' },
   { key: 'select', label: 'Select', does: '短按卸力（急停）；按住 2 秒坐下、卸力、关机' },
+  { key: 'r3', label: 'R3', does: '语音：按一下开 / 关听你说话（duck-echo 在用）' },
 ];
 
 const stick = (use) => ({ use, invert: false, scale: 1, deadzone: 0.1 });
@@ -60,6 +65,7 @@ export function functionLabel(f, names = {}) {
 const parseSpec = (spec, modifiers) => {
   const parts = String(spec).split('+');
   for (const p of parts) if (LOCKED_KEYS.includes(p)) throw new Error(`${KEY_CN[p]} 是锁定的键（Start 进出模型接管、Select 卸力 / 关机），不能设置`);
+  for (const p of parts) if (VOICE_KEYS.includes(p)) throw new Error(`${KEY_CN[p]} 是语音键（duck-echo 按一下开 / 关听你说话），不能再放别的`);
   if (parts.length === 1) { if (!KEYS.includes(parts[0])) throw new Error(`不认识的键：${spec}`); return [null, parts[0]]; }
   if (parts.length !== 2 || !KEYS.includes(parts[0]) || !KEYS.includes(parts[1])) throw new Error(`组合键只能是「修饰键+键」：${spec}`);
   if (!modifiers.includes(parts[0])) throw new Error(`${specCn(spec)}：${KEY_CN[parts[0]]} 没有设成修饰键`);
@@ -67,8 +73,9 @@ const parseSpec = (spec, modifiers) => {
   return parts;
 };
 
-/** 完整校验（跟 padd、pad_keys.py 同一套规则）：不对抛 Error，消息是给人看的。 */
-export function validate(cfg, names = {}) {
+/** 完整校验（跟 padd、pad_keys.py 同一套规则，外加 R3 留给语音）：不对抛 Error，消息是给人看的。
+ * multiKey：padd 认一个功能放在几个键上（control.69 起，回执 features 里有 multi_key）时不拦重复的。 */
+export function validate(cfg, names = {}, multiKey = false) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('设置要是一个对象');
   const extra = Object.keys(cfg).filter((k) => !['schema', 'modifiers', 'keys', 'sticks'].includes(k));
   if (extra.length) throw new Error(`不认识的项：${extra.join(', ')}`);
@@ -87,7 +94,7 @@ export function validate(cfg, names = {}) {
   for (const [spec, f] of Object.entries(keys)) {
     const [m] = parseSpec(spec, modifiers);
     const k = kindOfFunction(f);
-    if (seen[f]) throw new Error(`「${functionLabel(f, names)}」放在了两个键上（${specCn(seen[f])} 和 ${specCn(spec)}）`);
+    if (seen[f] && !multiKey) throw new Error(`「${functionLabel(f, names)}」放在了两个键上（${specCn(seen[f])} 和 ${specCn(spec)}）`);
     seen[f] = spec;
     if (m && k !== 'press') throw new Error(`组合键 ${specCn(spec)} 只能放按一下就做的功能（「${functionLabel(f, names)}」要按住）`);
   }
@@ -117,6 +124,47 @@ export function modifiersInUse(cfg) {
 /** 功能 → 键（没放就 null）。 */
 export const specOf = (cfg, f) => Object.entries(cfg?.keys || {}).find(([, v]) => v === f)?.[0] ?? null;
 export const clone = (x) => JSON.parse(JSON.stringify(x));
+
+/** 整理一份设置（卡上的，或者 padd 还没有设置文件时自带的那份）：R3 上的拿掉（语音键）；同一个功能在几个键上的只留一个——
+ * 留不是出厂位置的那个（那是主人自己放的，比如旧「动作」页绑的 RB = 跳跃），都一样就留键表里靠前的。回 {cfg, notes}，
+ * notes 是给人看的一句一句。multiKey（padd 认一个功能放几个键）：重复的不整理，只拿掉 R3。 */
+export function normalize(cfg, names = {}, multiKey = false) {
+  const next = clone(cfg);
+  const notes = [];
+  const fac = factory().keys;
+  for (const spec of Object.keys(next.keys || {})) {
+    if (spec.split('+').some((p) => VOICE_KEYS.includes(p))) {
+      notes.push(`${specCn(spec)} 原来是「${functionLabel(next.keys[spec], names)}」，改成不用（R3 是语音键）`);
+      delete next.keys[spec];
+    }
+  }
+  const order = (spec) => { const parts = spec.split('+'); return KEYS.indexOf(parts[parts.length - 1]) + (parts.length > 1 ? 100 : 0); };
+  const byF = {};
+  for (const [spec, f] of Object.entries(next.keys || {})) (byF[f] = byF[f] || []).push(spec);
+  for (const [f, specs] of Object.entries(byF)) {
+    if (specs.length < 2 || multiKey) continue;
+    specs.sort((a, b) => ((fac[a] === f) - (fac[b] === f)) || order(a) - order(b));
+    const [keep, ...drop] = specs;
+    for (const spec of drop) delete next.keys[spec];
+    notes.push(`「${functionLabel(f, names)}」原来在 ${specs.map(specCn).join(' 和 ')} 上，留下 ${specCn(keep)}，${drop.map(specCn).join('、')} 改成不用`);
+  }
+  return { cfg: next, notes };
+}
+
+/** 换键：功能 f 放到 spec 上（spec = null：不用），spec 原来的功能改成不用，f 原来的键也空出来；不问、不拦（12-08 真机定的）。
+ * 回 {cfg, text}：text 是一句「A 原来是「捡东西」，已换成「前滚翻」」这样的说明（页面上带「撤销」）。 */
+export function replaceKey(cfg, f, spec, names = {}) {
+  const old = specOf(cfg, f);
+  const other = spec ? cfg.keys[spec] : null;
+  const next = assign(cfg, f, spec, false);
+  const label = functionLabel(f, names);
+  let text;
+  if (!spec) text = `「${label}」改成不用${old ? `（${specCn(old)} 空出来了）` : ''}`;
+  else if (other && other !== f) text = `${specCn(spec)} 原来是「${functionLabel(other, names)}」，已换成「${label}」`;
+  else text = `「${label}」→ ${specCn(spec)}`;
+  if (spec && old && old !== spec) text += `；${specCn(old)} 改成不用`;
+  return { cfg: next, text };
+}
 
 /** 把功能 f 放到 spec 上（spec = null：不用）。swap=true：spec 原来的功能换到 f 原来的键上；false：原来的功能变「不用」。 */
 export function assign(cfg, f, spec, swap = true) {
@@ -228,6 +276,7 @@ export function calloutsOf(cfg, names = {}) {
   out.rs = { text: `↕${short(axis('ry'))} ↔${short(axis('rx'))}` };
   out.start = { text: '进出模型接管（锁定）', mark: 'lock' };
   out.select = { text: '卸力·按住关机（锁定）', mark: 'lock' };
+  out.r3 = { text: '语音（duck-echo）', mark: 'lock' };
   return out;
 }
 

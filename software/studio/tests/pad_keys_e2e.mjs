@@ -53,6 +53,8 @@ await wait(`document.querySelector('.pk-page') && document.querySelectorAll('.pk
 report.groups = await js(`[...document.querySelectorAll('.pk-group h2')].map((h) => h.textContent)`);
 report.current = await js(`document.querySelector('nav.nav a[aria-current="page"]')?.textContent`);
 report.legacyNote = await js(`document.body.innerText.includes('还没有自己的按键设置')`);
+report.multiKey = await js(`fetch('/api/pad-keys').then((r) => r.json()).then((j) => j.data?.multi_key)`);
+report.tidyShown = await js(`!!document.querySelector('[data-tidy]')`);
 report.callouts = await js(`[...document.querySelectorAll('[data-callout]')].map((g) => g.getAttribute('data-callout')).sort()`);
 report.factoryRows = await js(`Object.fromEntries([...document.querySelectorAll('.pk-row')].map((r) => [r.querySelector('.pk-name').firstChild.textContent.trim(), r.querySelector('.pk-cap')?.textContent]))`);
 // 选中「倒立」：十字左描黄
@@ -62,6 +64,12 @@ await shot('pad-keys-list-diagram', true);
 // LB 设成修饰键，然后「改」追激光：先按住 LB，再按 A → LB + A
 await js(`[...document.querySelectorAll('.pk-check')].find((l) => l.textContent.includes('LB')).querySelector('input').click()`);
 await wait(`document.querySelector('.pk-note.ok')?.textContent.includes('LB 设成修饰键')`, 'LB 修饰键存好');
+// 实时按键先流起来（页面每 2 秒续一次 padd 旁路）：按一下 A 看图上亮了再开始「改」
+press({ south: true });
+await wait(`document.querySelector('[data-callout="south"].pk-callout-on')`, '图上 A 亮了', 15000).catch(() => {});
+press({});
+await wait(`!document.querySelector('[data-callout="south"].pk-callout-on')`, '图上松开了', 15000);
+await sleep(300);
 await js(`${rowBtn('追激光', '.pk-btn')}.click()`);
 await wait(`document.querySelector('.pk-listen')`, '等按键');
 await sleep(400); press({ lb: true }); await sleep(600); press({ lb: true, south: true }); await sleep(600);
@@ -72,18 +80,23 @@ report.modifiers = fileCfg()?.modifiers;
 await js(`${rowBtn('追激光', '.pk-row-main')}.click()`);
 await sleep(500);
 await shot('pad-keys-combo', true);
-// 「改」前滚翻 → 从下拉选 A（现在是捡东西）→ 互换
+// 「改」前滚翻 → 从下拉选 A（现在是捡东西）：选了就换（捡东西改成不用、X 空出来），带撤销
 await js(`${rowBtn('前滚翻', '.pk-btn')}.click()`);
 await wait(`document.querySelector('.pk-edit select')`, '下拉');
 await sleep(1000);
 report.editStill = await js(`[!!document.querySelector('.pk-edit select'), document.querySelector('.pk-note')?.textContent || '']`);
 if (!report.editStill[0]) throw Error('edit closed: ' + JSON.stringify(report.editStill) + JSON.stringify(errors));
 await js(`(() => { const s = document.querySelector('.pk-edit select'); s.value = 'south'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-await wait(`document.querySelector('.pk-edit')?.textContent.includes('互换')`, '冲突提示');
-report.conflictText = await js(`document.querySelector('.pk-edit').textContent`);
-await js(`[...document.querySelectorAll('.pk-edit .pk-btn')].find((b) => b.textContent.startsWith('互换')).click()`);
-await wait(`document.querySelector('.pk-note.ok')?.textContent.includes('前滚翻')`, '互换存好');
-report.afterSwap = { south: fileCfg()?.keys?.south, west: fileCfg()?.keys?.west };
+await wait(`document.querySelector('.pk-note.ok')?.textContent.includes('前滚翻')`, '换好');
+report.conflictText = await js(`document.querySelector('.pk-note.ok').textContent`);
+report.r3Option = await js(`!!document.querySelector('.pk-edit select option[value="r3"]')`);
+report.afterSwap = { south: fileCfg()?.keys?.south, west: fileCfg()?.keys?.west ?? null };
+await js(`[...document.querySelectorAll('.pk-note.ok .pk-btn')].find((b) => b.textContent === '撤销').click()`);
+await wait(`document.querySelector('.pk-note.ok')?.textContent.includes('已撤销')`, '撤销');
+await sleep(400);
+report.afterUndo = { south: fileCfg()?.keys?.south, west: fileCfg()?.keys?.west ?? null };
+report.lockedRows = await js(`[...document.querySelectorAll('.pk-row.locked .pk-cap')].map((c) => c.textContent)`);
+report.r3Callout = await js(`document.querySelector('[data-callout="r3"]')?.textContent || ''`);
 // 摇杆：把左摇杆上下改成「不用」→ 拒（没有轴管走路前后），文件不变
 const before = JSON.stringify(fileCfg());
 await js(`(() => { const s = document.querySelector('select[aria-label="左摇杆 上下 管什么"]'); s.value = 'none'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
@@ -111,7 +124,7 @@ await send('Page.navigate', { url: arg('url') + '#/actions' });
 await wait(`document.querySelector('.ac-keys-link')`, '动作页链接');
 report.actionsKeycaps = await js(`document.querySelectorAll('.ac-keycap').length`);
 report.actionsLink = await js(`document.querySelector('.ac-keys-link a')?.getAttribute('href')`);
-await wait(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent === 'A'`, '动作页键名照按键设置', 15000).catch(() => {});
+await wait(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent === 'X'`, '动作页键名照按键设置', 15000).catch(() => {});
 report.actionsRouladeKey = await js(`[...document.querySelectorAll('.ac-item')].find((b) => b.textContent.includes('前滚翻'))?.querySelector('.ac-cap')?.textContent`);
 report.actionsEmotions = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item').length`);
 report.actionsEmotionsMissing = await js(`document.querySelectorAll('.ac-list-sub ~ .ac-item .ac-pill.bad').length`);
@@ -122,8 +135,8 @@ await js(`[...document.querySelectorAll('.ac-filter button')].find((b) => b.text
 await wait(`document.querySelectorAll('.ac-scroll .ac-item').length === 13`, '只看情绪', 5000).catch(() => {});
 report.actionsEmotionFilter = await js(`[document.querySelectorAll('.ac-scroll .ac-item').length, document.querySelector('.ac-stage h2')?.firstChild?.textContent]`);
 await js(`[...document.querySelectorAll('.ac-filter button')].find((b) => b.textContent.startsWith('全部')).click()`);
-// 这时 A / X 已经在上面互换过（前滚翻 = A、捡东西 = X），动作页的键名照按键设置走，所以图上是互换后的样子
-await shot('actions-page-after-ax-swap', true);
+// 上面把前滚翻换到 A 又撤销了（前滚翻 = X、捡东西 = A），动作页的键名照按键设置走
+await shot('actions-page', true);
 // 手机宽度
 await send('Page.navigate', { url: arg('url') + '#/pad-keys' });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

@@ -49,9 +49,13 @@ DEPLOYMENT61_FIXTURE={'build':'replica-0232-feetech-control.61','model_api':2,'o
 C62,MEDIA62=legacy.elf(b'control62'),legacy.elf(b'media-control62')
 DEPLOYMENT62_FIXTURE={'build':'replica-0232-feetech-control.62','model_api':2,'official_version':'0.23.2'}
 # .66 那一套的替身（2026.12.8 装的 / 2026.12.8 镜像出厂带的）：robotd、padd（真卡上是 .62 那份，也写映射运行时）、mediad
-# 都跟本版（.68）不是同一份；四个服务跟本版同一份（tests/test_controller_bundle_control68.py 用）
+# 都跟本版不是同一份；四个服务跟本版同一份（tests/test_controller_bundle_control68.py 用）
 C66,PAD66,MEDIA66=legacy.elf(b'control66'),legacy.elf(b'pad-control66'),legacy.elf(b'media-control66')
 DEPLOYMENT66_FIXTURE={'build':'replica-0232-feetech-control.66','model_api':2,'official_version':'0.23.2'}
+# .68 那一套的替身（2026.12.9 候选版装的；第 6 种布局，情绪文件跟本版同一份）：robotd、padd（也写映射运行时）、mediad 都跟本版
+# 不是同一份；四个服务跟本版同一份（tests/test_controller_bundle_control69.py 用）
+C68,PAD68,MEDIA68=legacy.elf(b'control68'),legacy.elf(b'pad-control68'),legacy.elf(b'media-control68')
+DEPLOYMENT68_FIXTURE={'build':'replica-0232-feetech-control.68','model_api':2,'official_version':'0.23.2'}
 # 本版四个服务的替身（AArch64 ELF 头 + 名字）
 SERVICES={name:legacy.elf(('service-'+name).encode()) for name in ('autod','mapd','tofd','btd')}
 # 卡上 0.15.1 原来的 tofd / btd（官方发布目录里，事务不碰）
@@ -90,7 +94,7 @@ class PublishedContract(unittest.TestCase):
     def test_target_robotd_identity_matches_native_update_and_api73(self):
         self.assertEqual((C.ROBOTD_SHA256,C.ROBOTD_SIZE,C.ROBOTD_SOURCE,C.ROBOTD_BUILD),
                          (legacy.N.REVIEWED_SHA256,legacy.N.REVIEWED_SIZE,legacy.N.SOURCE,legacy.N.BUILD))
-        self.assertEqual(C.ROBOTD_BUILD,'replica-0232-feetech-control.68')
+        self.assertEqual(C.ROBOTD_BUILD,'replica-0232-feetech-control.69')
         self.assertEqual((C.ROBOTD_IPC_API,legacy.N.IPC_API),(73,73))
         self.assertEqual(C.bundle_manifest('2026.12.4',b'',b'',b'')['components']['robotd']['ipc_api'],73)
 
@@ -133,7 +137,7 @@ class PublishedContract(unittest.TestCase):
             'mediad':'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23'})
         self.assertEqual((OLD62_C.ROBOTD_SHA256,OLD62_C.PADD_SHA256,OLD62_C.MEDIAD_SHA256),
                          (C.VECTOR_62['robotd'],C.VECTOR_62['padd'],C.VECTOR_62['mediad']))
-        # .62 的 padd 就是 .66 那份（本版 .68 的 padd 是新的：按键设置）
+        # .62 的 padd 就是 .66 那份（.68 起的 padd 是新的：按键设置）
         self.assertEqual(C.VECTOR_62['padd'],C.VECTOR_66['padd']);self.assertNotEqual(C.VECTOR_62['padd'],C.PADD_SHA256)
         self.assertNotEqual(C.VECTOR_62['mediad'],C.MEDIAD_SHA256)
         self.assertEqual(C.vectors()[C.VECTOR_62['robotd']]['services'],OLD62_C.vectors()[C.VECTOR_62['robotd']]['services'])
@@ -145,10 +149,12 @@ class PublishedContract(unittest.TestCase):
                                                     'd0f19e99f443f01ea1553c6a3877d59481db4cd2b65bf83d865fc7419fa3165f',
                                                     'ff09fda7a593606ef26705c3263eddf5e9729ea7888ce5ab0d0b8b8e88bd89c3',
                                                     'ef03eb21de92ed9a337b4be76e17ca272f3dff4611057dbab3c1779056900f23',
-                                                    '6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b'))
-        self.assertEqual(C.RUNTIME_WRITING_PADD_SHA256,(C.VECTOR_48['padd'],C.VECTOR_60['padd'],C.VECTOR_61['padd'],C.VECTOR_66['padd']))
-        self.assertEqual(C.PAIRED_PADD_SHA256,{C.VECTOR_66['robotd']:C.VECTOR_66['padd']})
-        for vector,api in ((C.VECTOR_48,43),(C.VECTOR_60,62),(C.VECTOR_61,73),(C.VECTOR_62,73),(C.VECTOR_66,73)):
+                                                    '6e33b3fe1072a7bc694990c708b918593fb5ba8c987a448850b5f54c4cb7276b',
+                                                    '439245029ce625f89902db323b251394ceac92fedca214b37b2f218ec62099b8'))
+        self.assertEqual(C.RUNTIME_WRITING_PADD_SHA256,(C.VECTOR_48['padd'],C.VECTOR_60['padd'],C.VECTOR_61['padd'],C.VECTOR_66['padd'],
+                                                        C.VECTOR_68['padd']))
+        self.assertEqual(C.PAIRED_PADD_SHA256,{C.VECTOR_66['robotd']:C.VECTOR_66['padd'],C.VECTOR_68['robotd']:C.VECTOR_68['padd']})
+        for vector,api in ((C.VECTOR_48,43),(C.VECTOR_60,62),(C.VECTOR_61,73),(C.VECTOR_62,73),(C.VECTOR_66,73),(C.VECTOR_68,73)):
             self.assertIn(vector['robotd'],legacy.N.SUPPORTED_SHA256)
             self.assertEqual(legacy.N.PREDECESSOR_IPC_API[vector['robotd']],api)
         # .48 是直接升级的前一版；.47、.60、.61、.62 要先恢复（这样本版恢复时回到的是原来的驱动）
@@ -156,12 +162,13 @@ class PublishedContract(unittest.TestCase):
         self.assertTrue(vectors[C.VECTOR_48['robotd']]['direct']);self.assertFalse(vectors[C.LEGACY_ROBOTD_SHA256]['direct'])
         self.assertFalse(vectors[C.VECTOR_60['robotd']]['direct']);self.assertFalse(vectors[C.VECTOR_61['robotd']]['direct'])
         self.assertFalse(vectors[C.VECTOR_62['robotd']]['direct']);self.assertTrue(vectors[C.VECTOR_66['robotd']]['direct'])
+        self.assertTrue(vectors[C.VECTOR_68['robotd']]['direct'])
         self.assertEqual({k:v['layout'] for k,v in vectors.items()},{C.LEGACY_ROBOTD_SHA256:1,C.VECTOR_48['robotd']:1,
                                                                     C.VECTOR_60['robotd']:2,C.VECTOR_61['robotd']:3,
                                                                     C.VECTOR_62['robotd']:4,C.VECTOR_66['robotd']:5,
-                                                                    C.ROBOTD_SHA256:6})
+                                                                    C.VECTOR_68['robotd']:6,C.ROBOTD_SHA256:6})
         self.assertEqual(C.BundleTransaction.restore_updaters(),
-                         (C.ROBOTD_SHA256,C.VECTOR_66['robotd'],C.VECTOR_62['robotd'],C.VECTOR_61['robotd'],C.VECTOR_60['robotd'],
+                         (C.ROBOTD_SHA256,C.VECTOR_68['robotd'],C.VECTOR_66['robotd'],C.VECTOR_62['robotd'],C.VECTOR_61['robotd'],C.VECTOR_60['robotd'],
                           C.VECTOR_48['robotd']))
         self.assertIn('.61',C.PREDECESSOR_PROCEDURE);self.assertIn('.62',C.PREDECESSOR_PROCEDURE)
 
@@ -188,7 +195,8 @@ class PublishedContract(unittest.TestCase):
              '/etc/systemd/system/multi-user.target.d/'+C.DROPIN,
              '/opt/robot/detector/duck/current/NOTICE.txt','/opt/robot/detector/person/current/NOTICE.txt'))
         # 第 4 种布局（测试包 rt0232.2 / .3 写的 .62 记录）逐项相同；第 5 种（2026.12.8）只在最后接两份许可说明；
-        # 第 6 种（本版）再接情绪文件和它们的许可说明（和 2026.12.8 的逐项对照在 tests/test_controller_bundle_control68.py）
+        # 第 6 种（control.68 起，本版也是）再接情绪文件和它们的许可说明（和 2026.12.8 的逐项对照在 tests/test_controller_bundle_control68.py，
+        # 和 2026.12.9 候选版 .68 的在 tests/test_controller_bundle_control69.py）
         self.assertEqual(C.LAYOUT,6)
         self.assertEqual(C.BundleTransaction.paths(None,4),OLD62_C.BundleTransaction.paths(None))
         self.assertEqual(C.BundleTransaction.support(4),OLD62_C.BundleTransaction.support())
@@ -203,14 +211,14 @@ class PublishedContract(unittest.TestCase):
 
     def test_frozen_identities_match_the_actual_release_artifacts(self):
         source='7eb719bde9520b80b6d58bcd35ba103717db5986'
-        # control.68：robotd、padd、mediad 三件来自源码提交 19116235（robotd / mediad 仍是一对）；四个服务跟 control.62 同一份
-        pair='19116235bc1616808d523680321d5c01b1a7ddae'
+        # control.69：robotd、padd、mediad 三件来自源码提交 79e1cb80（robotd / mediad 仍是一对）；四个服务跟 control.62 同一份
+        pair='79e1cb804a18683d3c34d9648b591c65b9d5aa72'
         self.assertEqual((C.ROBOTD_SHA256,C.ROBOTD_SIZE,C.ROBOTD_SOURCE),
-            ('8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5',8935664,pair))
+            ('7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b',8954608,pair))
         self.assertEqual((C.PADD_SHA256,C.PADD_SIZE,C.PADD_SOURCE),
-            ('1eebb7d3b35d2742e3329fa1eef3f06cadb296c9a40a1c9e5636e2518bc5c9b6',5204728,pair))
+            ('cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7',5192712,pair))
         self.assertEqual((C.MEDIAD_SHA256,C.MEDIAD_SIZE,C.MEDIAD_SOURCE),
-            ('439245029ce625f89902db323b251394ceac92fedca214b37b2f218ec62099b8',12523784,pair))
+            ('50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539',12523784,pair))
         self.assertEqual({c['name']:C.pin(c) for c in C.SERVICE_COMPONENTS},{
             'autod':('b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b',3811616,source),
             'mapd':('6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581',4635984,source),
@@ -226,9 +234,14 @@ class PublishedContract(unittest.TestCase):
             folder=root/'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd'
             if folder.is_dir():break
         else:self.skipTest('frozen 0232 auto release artifacts not present')
-        public=root/'artifacts/natives-0232-public-control68-20261209/arm64-19116235'
-        if not public.is_dir():self.skipTest('frozen control.68 release artifacts not present')
+        public=root/'artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80'
+        if not public.is_dir():self.skipTest('frozen control.69 release artifacts not present')
         robot,pad,media=((public/name).read_bytes() for name in ('robotd','padd-feetech','mediad'))
+        # 2026.12.9 候选版的 .68 那一套（artifacts/natives-0232-public-control68-20261209/arm64-19116235）现在是可以被替换下来的旧程序
+        old68=root/'artifacts/natives-0232-public-control68-20261209/arm64-19116235'
+        if old68.is_dir():
+            self.assertEqual([SHA((old68/name).read_bytes()) for name in ('robotd','padd-feetech','mediad')],
+                             [C.VECTOR_68['robotd'],C.VECTOR_68['padd'],C.VECTOR_68['mediad']])
         # 2026.12.8 的 .66 那一套（artifacts/runtime-0232-public-20261207/arm64-898e996f）现在是可以被替换下来的旧程序
         old66=root/'artifacts/runtime-0232-public-20261207/arm64-898e996f'
         if old66.is_dir():
@@ -525,7 +538,7 @@ class BundleWorld(legacy.NativeWorld):
             # RuntimeDirectoryPreserve may retain new state after restoring old
             # padd, which never publishes this file. Do not let the fixture
             # accidentally make old padd implement the new protocol.
-            if binary.read_bytes() in (NEW_PAD,PAD48,PAD60,PAD61,PAD66):
+            if binary.read_bytes() in (NEW_PAD,PAD48,PAD60,PAD61,PAD66,PAD68):
                 runtime.write_text(json.dumps({'version':1,'pid':pid,'output_blocked':False,'device':None,'profile':None}));runtime.chmod(0o640)
 
     def show(self,unit,props):

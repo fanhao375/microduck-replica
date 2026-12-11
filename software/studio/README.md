@@ -81,7 +81,7 @@ Windows 的 Python 没有 Unix socket，所以地址写成 `tcp:主机:端口`�
 
 「动作」页「我的动作」下面有一段「官方情绪」：难过、委屈、好奇、疑惑、点头、爽快答应、摇头、不服气、生气、调皮、兴奋、不耐烦、大笑，共 13 个（装死不列）。这些是鸭子主程序 robotd（官方 0.23.2 自带）自己做的：点播放走 `robot.do <名字>`，跟踢腿一样要先站好、开始走；在「手柄 → 按键设置」的「情绪」一组里放到键上，存成 `do:<名字>`，网页关着手柄也照样用。做的时候主程序自己管头、身体、嘴和叫声，摇杆暂停；「委屈」会坐下、做完保持坐着。
 
-主程序认哪些情绪看 `robot.subscribe` 回复里的名单（Studio 本来就订阅，不另外问）。情绪文件放在卡上 `/var/lib/robot/emotions/`（每个情绪一份 `.json` 和 `.wav`，来自 Pollen Robotics 的 microduck_emotions，Apache-2.0，同目录有 NOTICE.txt），随配套驱动 control.68 一起装、「恢复旧配套驱动」时一起拿走；缺了页面会写明缺哪个。
+主程序认哪些情绪看 `robot.subscribe` 回复里的名单（Studio 本来就订阅，不另外问）。情绪文件放在卡上 `/var/lib/robot/emotions/`（每个情绪一份 `.json` 和 `.wav`，来自 Pollen Robotics 的 microduck_emotions，Apache-2.0，同目录有 NOTICE.txt），随配套驱动（control.68 起）一起装、「恢复旧配套驱动」时一起拿走；缺了页面会写明缺哪个。
 
 ## 网页动作录制、回放与灵动
 

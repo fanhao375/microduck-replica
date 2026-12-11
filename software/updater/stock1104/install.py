@@ -39,6 +39,13 @@ LEGACY_DIGESTS = {
     'updates.py': 'c15f4f98de11401ebb06f26f6d857fe056efcf2cbc6fa4f47f2cd4bdad2975d4',
 }
 
+# health.py staged by earlier tools (the first one and the 2026.11.20 online one, both from a9ef4020): it waits 80 s
+# on every update.status, so after a reboot the page cannot read the installed version (issue #74). A staged
+# directory holding exactly this file is upgraded in place; the engine sees the new file after the next restart.
+PREVIOUS_HEALTH = frozenset({LEGACY_DIGESTS['health.py']})
+MARKER = '/run/microduck-updater/installing'
+BASELINE = '/run/microduck-updater/protected-services.json'
+
 def dropins(assets=ASSETS):
     def bind(name):
         return 'BindReadOnlyPaths=' + assets + '/' + name + ':' + STABLE + '/' + name + '\n'
@@ -206,12 +213,17 @@ def stage(root, files, *, mode):
     # Every unit first gets its original effective content via the baseline directory.
     # Once all three links are durable an atomic selector activates the entire set.
     configurations = {'stock': {u:dormant for u in units}, 'baseline': baseline, 'online': online}
+    upgrade = []
     if present:
         directory(target)
         if set(os.listdir(target)) != set(files) | set(configurations) | {'active'}:
             fail('已有准备目录的内容不完整或有外来文件')
         for name, data in files.items():
-            if regular(target/name) != data:
+            actual = regular(target/name)
+            if actual != data:
+                if name == 'health.py' and hashlib.sha256(actual).hexdigest() in PREVIOUS_HEALTH:
+                    upgrade.append(name)
+                    continue
                 fail('已有准备目录的文件摘要不符：' + name)
         active = link_value(target/'active')
         if active not in configurations:
@@ -241,6 +253,8 @@ def stage(root, files, *, mode):
     else:
         active = 'baseline'
     if mode == 'check':
+        if upgrade:
+            return '已暂存，但健康检查（health.py）是旧版：不带参数再运行一次本工具更新它，然后重启'
         return '已完整暂存' if active == 'online' else '原版 1104 主机文件已核对，可暂存准备工具'
     if mode == 'restore' and not present and not any(os.path.lexists(p) for p,_,_ in units.values()):
         return '当前已使用原版服务配置。'
@@ -261,6 +275,9 @@ def stage(root, files, *, mode):
             syncdir(staged)
             os.rename(staged, target)
             syncdir(target.parent)
+    if mode != 'restore':
+        for name in upgrade:
+            write_new(target/name, files[name])
     for path, relative, linked in units.values():
         if not linked:
             directory(path.parent, create=True)
@@ -285,10 +302,22 @@ def motion_lock():
     finally:
         os.close(fd)
 
+def record_baseline():
+    """No install running and no robotd/padd baseline (tmpfs, gone after a reboot): record it like the install
+    preflight does, so the health.py earlier tools staged answers update.status quickly again (issue #74) and the
+    status queries below do not time out. Every install's preflight rewrites it before the swap."""
+    from control import atomic_json, read_json
+    if read_json(BASELINE):
+        return False
+    from health import identities
+    atomic_json(BASELINE, identities())
+    return True
+
 def live_idle():
     from control import Engine, json_socket, require_model_idle
-    if os.path.lexists('/run/microduck-updater/installing'):
+    if os.path.lexists(MARKER):
         fail('软件更新进行中，请先结束该事务')
+    record_baseline()
     control = json_socket('/run/microduck-updater/control.sock', {'op':'status'})
     if control.get('ok') is not True or control.get('busy') is not False or control.get('engine_available') is not True:
         fail('软件更新器忙或未就绪')

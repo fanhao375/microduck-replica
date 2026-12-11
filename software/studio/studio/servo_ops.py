@@ -16,6 +16,9 @@ Studio 改的（用户要求和方案审查）：
 - **校准基准只用官方零位 2048**（用户：不用折叠）；
 - **上力的软硬跟主程序一样**（用户 10-19）：每条上力的路上，开扭矩之前先把 RAM 里的 P / D / 限力写成主程序上力时的
   （参数文件，没有就 P5 · D0 · 限力 1000），写不进去不上力；见 MainGains、apply_gains；
+- **上着力的也跟主程序一样**（用户 12-11）：接手总线时（主程序卸手时把舵机原来的 P/D/限力写回去了，比如出厂 P32 · D40）、
+  点「保持」时本来就上着力的，RAM 里 P / D / 限力跟主程序不一样就**就地改成主程序的**（只写 RAM 48–51，扭矩不关、不松开），
+  回读核对；改不成的照旧算「不一样」，页头标黄、记日志。寄存器面板手动改过的那几颗不动。见 match_gains；
 - 文件放在 Studio 的 state 目录（servo-calib/、servo-poses/）；模拟模式的校准备份放临时目录，不跟真舵机混。
 """
 import json
@@ -434,29 +437,58 @@ class ServoOps:
                      + " ".join(f"#{i}（原来 {gains_text(before.get(i))}）" for i in ok))
         return bad
 
-    def check_gains(self, ids):
-        """已经上着力的：只核对、不写（fork 扭矩开着时 arm 也只核对：hd1910.rs:116-140、169-179；
-        上着力换 P 带载关节会塌一下）。回 {id: 说明}：跟主程序不一样的那几颗（照样算上着力，页头标黄）。"""
-        ids = [int(i) for i in ids]
+    def _manual_gains(self, i):
+        """寄存器面板手动改过这颗运行中的 P / D / 限力（47–51）：那是有意的，不替它改回去。"""
+        return any(a in (self.manual.get(i) or {}) for a in (47, 48, 49, 50, 51))
+
+    def match_gains(self, ids, why="上着力"):
+        """用户 12-11 定：舵机页上着力的舵机一律用主程序的软硬（MainGains）。这几颗（已经上着力的）RAM 里 P / D / 限力跟主程序
+        不一样的，就地写成主程序的：sync_write 48×4（同 apply_gains 的一包），扭矩不关、不松开；sync_read 48×4 回读核对，
+        没对上的再写一次。不碰 EEPROM 21 / 22、不碰锁标志 55。读不到的（没回包）不写、不算不一样（同以前）。
+        寄存器面板手动改过 P/D/限力的那几颗不动（页头另有「手动改过」）。回 {id: 说明}：改不成的那几颗（页头照旧标黄）。"""
+        ids = [int(i) for i in ids if not self._manual_gains(int(i))]
         if not ids:
             return {}
-        want = gains_bytes(self.gains.get())
+        g = self.gains.get()
+        self._log_gains(g)
+        want = gains_bytes(g)
+        cur = {}
         try:
             cur = self._read_gains(ids)
         except Exception as e:  # noqa: BLE001
-            self.log(f"核对上着力的舵机的 P/D/限力出错：{type(e).__name__}: {e}", "总线", "warn")
+            self.log(f"{why}：读上着力的舵机的 P/D/限力出错：{type(e).__name__}: {e}", "总线", "warn")
             return {}
-        differ = {}
+        todo = [i for i in ids if cur[i] is not None and cur[i] != want]
+        before = {i: cur[i] for i in todo}
+        err = None
+        try:
+            for _ in range(2):
+                if not todo:
+                    break
+                self.bus.sync_write(48, 4, [(i, want) for i in todo])
+                cur.update(self._read_gains(todo))
+                todo = [i for i in todo if cur[i] != want]
+        except Exception as e:  # noqa: BLE001
+            err = f"{type(e).__name__}: {e}"
         for i in ids:
-            if cur[i] == want:
+            if cur.get(i) == want:
                 self._clear_manual(i)
-            elif cur[i] is not None:
-                differ[i] = (f"已经上着力，软硬是 {gains_text(cur[i])}，跟主程序（{gains_text(want)}）不一样：没改它"
-                             "（上着力换 P 带载关节会塌一下）；要改先松开再保持")
-        if differ:
-            self.log("上着力的舵机软硬跟主程序不一样，没改：" + " ".join(f"#{i} {gains_text(cur[i])}" for i in differ)
-                     + f"（主程序 {gains_text(want)}）；要改先松开再保持", "总线", "warn")
-        return differ
+        failed = {}
+        for i in before:
+            if cur.get(i) == want:
+                continue
+            got = gains_text(cur.get(i))
+            failed[i] = (f"上着力，软硬是 {got}，就地改成主程序的（{gains_text(want)}）没成"
+                         + (f"：总线出错（{err}）" if err else "：写了读回不对") + "；先松开再保持试试")
+        ok = [i for i in before if i not in failed]
+        if ok:
+            self.log(f"{why}：上着力的舵机软硬就地改成主程序的 P{g['kp']} · D{g['kd']} · 限力 {g['limit']}"
+                     f"（{g['source']}，扭矩没松）：" + " ".join(f"#{i}（原来 {gains_text(before[i])}）" for i in ok))
+        if failed:
+            self.log(f"{why}：上着力的舵机软硬没改成主程序的（{gains_text(want)}）："
+                     + " ".join(f"#{i} {gains_text(cur.get(i))}" for i in failed) + (f"；总线出错 {err}" if err else ""),
+                     "总线", "error")
+        return failed
 
     def _gains_then_torque(self, i, trail, label="开扭矩"):
         """校准 / 撤销里给这一颗恢复扭矩：先写主程序的 P/D/限力（apply_gains），写不进去就不恢复。回恢复了没有。"""
@@ -492,7 +524,8 @@ class ServoOps:
         """开扭矩前先把目标（42）对准当前读数：手掰过、扭矩关着时发过姿势 / 校准过，目标里还是旧值，
         一开扭矩舵机就冲过去。读扭矩 → 关着的写 P/D/限力（跟主程序一样，apply_gains）→ 读位置 → 写目标 = 位置
         → 读 42 核对 → 开扭矩（跟 fork 的顺序一样：arm 写增益 → 预载测到的位置 → 扭矩开，feetech.rs:1836-1873）。
-        本来就开着的不动它的目标、也不改它的 P/D/限力（只核对）。P/D/限力写不进去、读不到位置、目标写不进去的那颗不开。"""
+        本来就开着的不动它的目标；它的 P/D/限力跟主程序不一样就就地改成主程序的（match_gains，用户 12-11，扭矩不松）。
+        P/D/限力写不进去、读不到位置、目标写不进去的那颗不开。"""
         self.guard()
         bus = self.bus
         tq = bus.sync_read(ids, 40, 1)
@@ -501,7 +534,7 @@ class ServoOps:
         aligned, bad = {}, {}
         # 用户 10-19：上力的软硬跟主程序一样（不用 EEPROM 里的出厂 P32 / D40）。写不进去的那颗不开
         bad.update({i: w + "，没开扭矩" for i, w in self.apply_gains(need).items()})
-        differ = self.check_gains(already)
+        differ = self.match_gains(already, "点保持")
         need = [i for i in need if i not in bad]
         st = bus.states(need) if need else {}
         for i in need:

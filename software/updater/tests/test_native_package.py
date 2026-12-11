@@ -123,8 +123,8 @@ class NativePackage(unittest.TestCase):
 
     def frozen_artifact(self,name):
         for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
-            # control.68：robotd、padd、mediad 取 19116235 那一份，四个服务取 control.62 那一套（7eb719bd，逐字节相同）
-            path=root/('artifacts/natives-0232-public-control68-20261209/arm64-19116235' if name in ('robotd','padd-feetech','mediad')
+            # control.69：robotd、padd、mediad 取 79e1cb80 那一份，四个服务取 control.62 那一套（7eb719bd，逐字节相同）
+            path=root/('artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80' if name in ('robotd','padd-feetech','mediad')
                        else 'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd')/name
             if path.is_file():return path.read_bytes()
         self.skipTest('frozen 0232 auto release artifacts not present')
@@ -147,13 +147,13 @@ class NativePackage(unittest.TestCase):
         files=self.build(robot,padd=pad,mediad=media,bundle_source=self.real_bundle_source(pinned=False),detectors=models,services=services)
         native=json.loads(files['studio/deploy/native/manifest.json'])
         bundle=json.loads(files['studio/deploy/native/controller-manifest.json'])
-        self.assertEqual(native['sha256'],'8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5')
+        self.assertEqual(native['sha256'],'7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b')
         self.assertEqual((native['size'],native['source_revision'],native['build'],native['ipc_api'],
                           native['official_version'],native['model_api']),
-                         (8935664,'19116235bc1616808d523680321d5c01b1a7ddae','replica-0232-feetech-control.68',73,'0.23.2',2))
-        self.assertEqual(bundle['components']['padd']['sha256'],'1eebb7d3b35d2742e3329fa1eef3f06cadb296c9a40a1c9e5636e2518bc5c9b6')
-        self.assertEqual(bundle['components']['mediad']['sha256'],'439245029ce625f89902db323b251394ceac92fedca214b37b2f218ec62099b8')
-        self.assertEqual(bundle['components']['mediad']['source_revision'],'19116235bc1616808d523680321d5c01b1a7ddae')
+                         (8954608,'79e1cb804a18683d3c34d9648b591c65b9d5aa72','replica-0232-feetech-control.69',73,'0.23.2',2))
+        self.assertEqual(bundle['components']['padd']['sha256'],'cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7')
+        self.assertEqual(bundle['components']['mediad']['sha256'],'50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539')
+        self.assertEqual(bundle['components']['mediad']['source_revision'],'79e1cb804a18683d3c34d9648b591c65b9d5aa72')
         # 官方情绪：随软件树走（不是发布者输入，这里的合成源码树里没有），清单里按摘要列出 26 个，就是仓库里那几份
         self.assertEqual(len(bundle['emotions']),26)
         folder=Path(__file__).resolve().parents[2]/'studio/deploy/emotions'
@@ -198,7 +198,7 @@ class NativePackage(unittest.TestCase):
             self.assertEqual(suite['files'][name],hashlib.sha256(files[name]).hexdigest())
         self.assertEqual(manifest['sha256'],hashlib.sha256(self.ROBOT).hexdigest())
         self.assertEqual(manifest['schema'],'microduck-native-payload/1')
-        self.assertEqual(manifest['build'],'replica-0232-feetech-control.68')
+        self.assertEqual(manifest['build'],'replica-0232-feetech-control.69')
         self.assertEqual((manifest['official_version'],manifest['model_api'],manifest['ipc_api']),('0.21.1',2,73))
         self.assertEqual(manifest['architecture'],'aarch64')
         self.assertEqual(manifest['software_version'],'2026.10.30')
@@ -212,7 +212,8 @@ class NativePackage(unittest.TestCase):
             '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35',
             '90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc03f53',
             '490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f',   # control.62（测试包 rt0232.2 / .3）
-            '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'])  # control.66（2026.12.8）
+            '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c',   # control.66（2026.12.8）
+            '8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5'])  # control.68（2026.12.9 候选版）
 
     def test_unreviewed_bytes_are_refused(self):
         with self.assertRaises(ValueError): self.build(b'foreign binary',native_source=self.native_source())

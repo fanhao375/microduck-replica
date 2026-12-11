@@ -7,6 +7,12 @@ Studio 只管改这个文件（root 小助手 pad-keys-set），两边都校验�
 
 锁死不能改的两个键：Start（进 / 出模型接管——主人的规矩：除了 Start 什么都不许让鸭子退出接管）和 Select（短按卸力、
 按住 2 秒坐下关机）。这两个键不在设置里，也不能当组合键的一部分；文件里手写了 padd 也不认（整份退回默认）。
+R3 是语音键：duck-echo 直接读 padd 映射里的 r3（右摇杆按下，按一下开 / 关听你说话），再放别的功能就是按一下两样一起做，
+所以出厂不放、这里也不让放（padd 本身不拦，这一条是 Studio 比 padd 严的）。
+
+一个功能放在几个键上：control.68 的 padd 见到这样的文件整份退回默认，所以这里照旧拦（页面先把重复的整理掉）；
+control.69 起 padd 认（回执 features 里有 multi_key），这时两边都不拦。旧「动作」页绑过的键 + 出厂的十字左 / L3
+在还没存过设置时就会这样（padd 的 legacy 那份），以前页面每次「改」都被「放在了两个键上」拦住（12-08 真机）。
 
 文件格式（microduck-pad-keys/1，和 padd 的 keymap.rs 一一对应，test_pad_keys 核对两边规则一样）：
   {"schema": "microduck-pad-keys/1",
@@ -45,6 +51,8 @@ MAX_ENTRIES = 64
 KEYS = ("south", "east", "west", "north", "lb", "rb", "du", "dd", "dl", "dr", "l3", "r3", "lt", "rt")
 MODIFIER_KEYS = ("lb", "rb", "lt", "rt")
 LOCKED_KEYS = ("start", "select", "home")
+VOICE_KEYS = ("r3",)                   # 语音键（duck-echo）：不放别的功能
+MULTI_KEY_FEATURE = "multi_key"        # padd 回执 features 里有它（control.69 起）：一个功能可以放在几个键上
 AXES = ("lx", "ly", "rx", "ry")
 STICK_USES = ("walk_x", "walk_y", "walk_yaw", "head_pitch", "head_yaw", "none")
 TOGGLES = ("laser_track", "autonomous", "chorale", "follow", "chorale_accept", "idle", "greet")
@@ -118,6 +126,8 @@ def _spec(text, modifiers):
     for part in parts:
         if part in LOCKED_KEYS:
             raise PadKeysError(f"{KEY_CN[part]} 是锁定的键（Start 进出模型接管、Select 卸力 / 关机），不能设置", status=400)
+        if part in VOICE_KEYS:
+            raise PadKeysError(f"{KEY_CN[part]} 是语音键（duck-echo 按一下开 / 关听你说话），不能再放别的", status=400)
     if len(parts) == 1:
         if parts[0] not in KEYS:
             raise PadKeysError(f"不认识的键：{parts[0]}", status=400)
@@ -134,8 +144,9 @@ def _spec(text, modifiers):
     raise PadKeysError(f"组合键只能是「修饰键+键」：{text}", status=400)
 
 
-def validate(cfg):
-    """完整校验（和 padd keymap.rs 的 from_json + validate 同一套规则），回规整后的一份；不对就抛 PadKeysError。"""
+def validate(cfg, multi_key=False):
+    """完整校验（和 padd keymap.rs 的 from_json + validate 同一套规则，外加 R3 留给语音），回规整后的一份；不对就抛 PadKeysError。
+    multi_key：padd 认一个功能放在几个键上（回执 features 里有 multi_key）时不拦重复的。"""
     if not isinstance(cfg, dict):
         raise PadKeysError("设置要是一个对象", status=400)
     extra = sorted(set(cfg) - {"schema", "modifiers", "keys", "sticks"})
@@ -162,7 +173,7 @@ def validate(cfg):
     for spec, function in keys.items():
         m, _ = _spec(spec, modifiers)
         k = kind(function)
-        if function in seen:
+        if function in seen and not multi_key:
             raise PadKeysError(f"「{label(function)}」放在了两个键上（{seen[function]} 和 {spec}）", status=400)
         seen[function] = spec
         if m is not None and k != "press":
@@ -227,7 +238,8 @@ def catalog():
     rows += [{"id": "toggle:" + t, "label": TOGGLE_CN[t], "group": "开关", "kind": "press"} for t in TOGGLES]
     return {"functions": rows, "keys": [{"key": k, "label": KEY_CN[k], "modifier": k in MODIFIER_KEYS} for k in KEYS],
             "locked": [{"key": "start", "label": "Start", "does": "进 / 出模型接管（站起来、开始走、停下）"},
-                       {"key": "select", "label": "Select", "does": "短按卸力（急停）；按住 2 秒坐下、卸力、关机"}],
+                       {"key": "select", "label": "Select", "does": "短按卸力（急停）；按住 2 秒坐下、卸力、关机"},
+                       {"key": "r3", "label": "R3", "does": "语音：按一下开 / 关听你说话（duck-echo 在用）"}],
             "stick_uses": [{"use": u, "label": STICK_CN[u]} for u in STICK_USES],
             "axes": [{"axis": a, "label": AXIS_CN[a]} for a in AXES]}
 
@@ -279,27 +291,31 @@ class PadKeys:
         build = bus.get("build") if isinstance(bus, dict) else None
         why = None
         if not supported:
-            why = ("手柄服务（padd）还不认按键设置：先到「设置 → 配套驱动更新」装新版配套驱动（control.68 起）"
+            why = ("手柄服务（padd）还不认按键设置：先到「设置 → 配套驱动更新」装新版配套驱动（control.69）"
                    if state is None and not state_err else f"读不了手柄服务的按键设置回执（{state_err or '格式不对'}）")
+        effective = None
+        features = []
+        if supported:
+            effective = {"config": state["config"], "source": state.get("source"), "error": state.get("error"),
+                         "key_test": state.get("key_test") is True, "pid": state.get("pid")}
+            features = [f for f in state.get("features") or [] if isinstance(f, str)]
+        multi_key = supported and MULTI_KEY_FEATURE in features
         raw, file_err = self._read_json(FILE)
         file_view = {"exists": raw is not None or file_err is not None, "error": file_err}
         if raw is not None:
             try:
-                file_view["config"] = validate(raw)
+                file_view["config"] = validate(raw, multi_key=multi_key)
             except PadKeysError as e:
                 file_view["error"] = str(e)
-        effective = None
-        if supported:
-            effective = {"config": state["config"], "source": state.get("source"), "error": state.get("error"),
-                         "key_test": state.get("key_test") is True, "pid": state.get("pid")}
         return {"supported": supported, "why": why, "build": build, "effective": effective, "file": file_view,
-                "factory": factory(), "catalog": catalog(), "last_toggle": self.last_toggle}
+                "factory": factory(), "catalog": catalog(), "last_toggle": self.last_toggle, "features": features,
+                "multi_key": multi_key}
 
     async def save(self, cfg, by):
         """存设置（cfg = None：删掉文件，回到「没有设置」= 以前的样子）。存完等 padd 读到（最多 3 秒）。"""
-        if cfg is not None:
-            cfg = validate(cfg)
         v = self.view()
+        if cfg is not None:
+            cfg = validate(cfg, multi_key=v["multi_key"])
         if not v["supported"]:
             raise PadKeysError(v["why"])
         async with self._lock:
@@ -353,7 +369,7 @@ class PadKeys:
         except (OSError, ValueError, TimeoutError) as e:
             raise PadKeysError(f"连不上手柄服务（padd）：{type(e).__name__}") from e
         if not isinstance(r, dict) or r.get("ok") is not True:
-            raise PadKeysError("手柄服务不认按键测试：先装新版配套驱动（control.68 起）" if isinstance(r, dict) and r.get("version") == 1
+            raise PadKeysError("手柄服务不认按键测试：先装新版配套驱动（control.69）" if isinstance(r, dict) and r.get("version") == 1
                                and r.get("ok") is False else "手柄服务回的话认不出来")
         return {"key_test": r.get("key_test") is True}
 

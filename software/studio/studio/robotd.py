@@ -29,7 +29,8 @@ KNOWN_BUILDS = ("1fa8438-feetech-ft6-control.43", "4734cbb-feetech-imu-auto-cont
                 "0791fcd-feetech-qinmo-control.47", "replica-imu-verify-control.48",
                 "replica-0211-feetech-control.60", "replica-0232-feetech-control.61",
                 "replica-0232-feetech-control.62", "replica-0232-feetech-control.66",
-                "replica-0232-feetech-control.68")       # .68 = .66 + 手柄按键设置（padd）
+                "replica-0232-feetech-control.68",       # .68 = .66 + 手柄按键设置（padd）
+                "replica-0232-feetech-control.69")       # .69 = .68 + 情绪时嘴跟着动、总线抖一下后一次 Start、padd 一功能多键
 BACKOFF = (0.5, 1.0, 2.0, 5.0)
 STREAM_HZ = 10
 STREAM_LINGER_S = 10.0

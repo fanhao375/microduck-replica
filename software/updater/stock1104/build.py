@@ -53,7 +53,8 @@ def bundle(ref, suite_manifest_sha256):
     originals.update({name: blob(STOCK, WEB + name) for name in STATIC})
     before, _, after = readiness_span(originals['app.py'])
     patched = (before + readiness_span(blob(FIX, STUDIO + 'app.py'))[1] + after).encode()
-    payload = {'control.py': blob(ref, UPDATER + 'control.py'), 'health.py': blob(FIX, UPDATER + 'health.py'),
+    # health.py from the release ref (issue #74): FIX's waited 80 s on every update.status
+    payload = {'control.py': blob(ref, UPDATER + 'control.py'), 'health.py': blob(ref, UPDATER + 'health.py'),
                'updates.py': blob(ref, STUDIO + 'updates.py'), 'app.py': patched,
                'launch.py': blob(ref, UPDATER + 'stock1104/launch.py'),
                **{name: blob(ref, WEB + name) for name in STATIC}}
@@ -63,7 +64,8 @@ def bundle(ref, suite_manifest_sha256):
                 'originals': {k: hashlib.sha256(v).hexdigest() for k,v in originals.items()}}
     entries = {'manifest.json': json.dumps(manifest, sort_keys=True).encode(),
                '__main__.py': blob(ref, UPDATER + 'stock1104/install.py'),
-               'control.py': payload['control.py'], 'package.py': blob(FIX, UPDATER + 'package.py'),
+               'control.py': payload['control.py'], 'health.py': payload['health.py'],
+               'package.py': blob(FIX, UPDATER + 'package.py'),
                **{'payload/'+k:v for k,v in payload.items()}}
     output = io.BytesIO()
     with zipfile.ZipFile(output, 'w') as archive:
