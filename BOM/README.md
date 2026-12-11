@@ -60,11 +60,11 @@
 |---|---|---|---|---:|---:|---:|---|---|
 | 1 | Radxa Zero 3W 主控板 | 2G带排针 （ 1G也可 ） | 电子件 | 1 | 309 | 309 |  | [采购链接](<https://item.taobao.com/item.htm?id=763812025816&last_time=1790655696&mi_id=0000M9KvAKZdKHX6irXd93nZ9S8044VLMp9XHfosSxlXgV0&scm=1007.13982.82927.0&spm=tbpc.mytb_footmark.item.goods&upStreamPrice=88800>) |
 | 2 | 64GB TF 卡 |  | 电子件 | 1 | 60 | 60 |  | 原表未填 |
-| 3 | HAT拓展板 |  | 电子件 | 1 | 140 | 140 | 可拼团 github | [采购链接](<https://item.taobao.com/item.htm?from=cart&id=1095772009248&mi_id=0000k5a4h2xn9-U2kK65zvgqUHC_C531-FyULpEJDEhNZ_8&spm=a1z0d.6639537%2F202410.item.d1095772009248.13b57484MxOsVU&skuId=6151971360397>) |
-| 4 | imu_to_dxl姿态模块电路板 |  | 电子件 | 1 | 80 | 80 | 可拼团github | [采购链接](<https://item.taobao.com/item.htm?from=cart&id=1095772009248&mi_id=0000k5a4h2xn9-U2kK65zvgqUHC_C531-FyULpEJDEhNZ_8&skuId=6151971360398&spm=a1z0d.6639537%2F202410.item.d1095772009248.13b57484MxOsVU>) |
-| 5 | hub 分线板 （含bamana PCB） |  | 原表未填 | 原表未填 | 48 | 48 |  | [采购链接](<https://item.taobao.com/item.htm?from=cart&id=1095772009248&mi_id=0000k5a4h2xn9-U2kK65zvgqUHC_C531-FyULpEJDEhNZ_8&skuId=6151971360399&spm=a1z0d.6639537%2F202410.item.d1095772009248.13b57484MxOsVU>) |
-| 6 | 结构金属件 | 一部分3D打印件强度不够，需要改成金属 | 原表未填 | 原表未填 | 45 | 45 |  | [采购链接](<https://item.taobao.com/item.htm?from=cart&id=1095772009248&mi_id=0000k5a4h2xn9-U2kK65zvgqUHC_C531-FyULpEJDEhNZ_8&skuId=6316555794741&spm=a1z0d.6639537%2F202410.item.d1095772009248.13b57484MxOsVU>) |
-| 7 | 飞特HD1910M舵机 |  | 电子件 | 15 | 120 | 1800 | 可拼团github | [项目入口](<https://github.com/fanhao375/microduck-replica>) |
+| 3 | HAT拓展板 |  | 电子件 | 1 | 140 | 140 | 可拼团 | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
+| 4 | imu_to_dxl姿态模块电路板 |  | 电子件 | 1 | 80 | 80 | 可拼团 | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
+| 5 | hub 分线板 （含bamana PCB） |  | 原表未填 | 原表未填 | 48 | 48 |  | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
+| 6 | 结构金属件 | 一部分3D打印件强度不够，需要改成金属 | 原表未填 | 原表未填 | 45 | 45 |  | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
+| 7 | 飞特HD1910M舵机 |  | 电子件 | 15 | 120 | 1800 | 可拼团 | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
 | 8 | 飞特舵机URT2调试板 |  | 电子件 | 1 | 45 | 45 |  | [采购链接](<https://item.taobao.com/item.htm?spm=a1z0d.6639537%2F202410.item.d575365901461.511774843C6ViG&id=575365901461&xxc=shop&from=cart&skuId=5435424470243&mi_id=0000xzcmwFVCRAh37nhTBqqPxAc4BB-aXBAZs9-SHZnxT_s>) |
 | 9 | NP-F550电池 |  | 电子件 | 1 | 47 | 47 |  | [采购链接](<https://item.taobao.com/item.htm?adType=orgqzt&from=cart&id=769425140324&mi_id=00009VN3uJH9Mvl1nh6sR6uszyaiYL6FFhvjGBj6PAaJbUg&skuId=5445604550341&spm=a1z0d.6639537%2F202410.item.d769425140324.5a377484k96nZS&upStreamPrice=5500&xxc=qzt_taobaoSearch>) |
 | 10 | AMP2.0转5264 反向 microduck 舵机线 | 调试用 | 电子件 | 1 | 2 | 2 |  | [采购链接](<https://item.taobao.com/item.htm?id=1089647066599&mi_id=0000KqIW0wThzcfg1FqUc6VdYVF2XtZv0Ep94yoyuJ-fYl8&pvid=a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d&scm=1007.54964.509742.0&skuId=6146736860515&spm=pc_detail.30350276.201876.d4.18bd7dd6DvXX58&utparam=%7B%22x_object_type%22%3A%22item%22%2C%22matchType%22%3A%22MAIN_SWING_I2I%22%2C%22item_price%22%3A%222%22%2C%22umpCalled%22%3Atrue%2C%22pc_scene%22%3A%2220001%22%2C%22userId%22%3A1038948925%2C%22ab_info%22%3A%2244964%23509742%23-1%23%22%2C%22tpp_buckets%22%3A%2244964%23509742%23-1%23%22%2C%22aplus_abtest%22%3A%22fe88f406097dbf1addeadb9550070432%22%2C%22isLogin%22%3Atrue%2C%22abid%22%3A%220%22%2C%22pc_pvid%22%3A%22a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d%22%2C%22isWeekLogin%22%3Afalse%2C%22rn%22%3A3%2C%22item_ecpm%22%3A0%2C%22ump_price%22%3A%222%22%2C%22isXClose%22%3Afalse%2C%22x_object_id%22%3A1089647066599%7D&xxc=home_recommend>) |
@@ -98,7 +98,7 @@
 
 💰 项目成本说明
 硬件成本约为 2900多元。
-15 个舵机、HAT 板和 IMU 板 可以通过 GitHub 项目参与拼团，也可以根据需求在 嘉立创、淘宝 等平台自行购买。
+15 个舵机、HAT 板和 IMU 板 可以通过[淘宝链接](https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661)（见上表）参与拼团，也可以根据需求在 嘉立创、淘宝 等平台自行购买。
 后续我们还会陆续开源 安装教程、调试教程，帮助大家更方便地完成 MicroDuck 的组装与调试。
 🤖 为什么要开源？
 
