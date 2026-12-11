@@ -2,13 +2,6 @@
 
 **Русский** · [English](README.en.md) · [简体中文](README.md)
 
-<p>
-  <a href="https://nexamaker.com/product/microduck-biped-robot-diy-kit/">
-    <img src="assets/partners/nexamaker-microduck-kit.png" alt="NexaMaker: готовые наборы для самостоятельной сборки MicroDuck. Партнёрская ссылка. Код fanhao: скидка 10 долларов США на заказы, соответствующие условиям акции." width="640">
-  </a><br>
-  <sub>Партнёрская ссылка</sub>
-</p>
-
 Независимый проект по созданию полной реплики робота [Microduck от Pollen Robotics](https://pollen-robotics.com/microduck/). **Основная сборка на Feetech HD-1910 и Radxa ZERO 3W собрана, работает и проверена на реальном роботе.** Здесь собраны материалы по закупке компонентов, печати, сборке, калибровке, управлению и обучению. [Видео робота](#роботы-в-действии) · [Что уже готово](#состояние-проекта).
 
 ## Образ для вашей платы
