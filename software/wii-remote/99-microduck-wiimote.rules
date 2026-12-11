@@ -1,0 +1,5 @@
+# Restore the kernel classification when returning from Wii to original mode.
+SUBSYSTEM=="input", KERNEL=="event*", TEST!="/etc/microduck-controller/wii-enabled", ATTRS{name}=="Nintendo Wii Remote", IMPORT{builtin}="input_id"
+# Only the explicitly selected Wii adapter overrides input classification.
+SUBSYSTEM=="input", KERNEL=="event*", TEST=="/etc/microduck-controller/wii-enabled", ATTRS{name}=="Nintendo Wii Remote", ENV{ID_INPUT_JOYSTICK}=""
+SUBSYSTEM=="input", KERNEL=="event*", TEST=="/etc/microduck-controller/wii-enabled", ATTRS{name}=="Microduck Wii Remote", ENV{ID_INPUT_JOYSTICK}="1", GROUP="input", MODE="0660"

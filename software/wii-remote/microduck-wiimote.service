@@ -1,0 +1,19 @@
+[Unit]
+Description=Wii Remote button adapter for Microduck
+After=bluetooth.service
+ConditionPathExists=/etc/microduck-controller/wii-enabled
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/modprobe hid-wiimote
+ExecStartPre=/sbin/modprobe uinput
+ExecStart=/usr/bin/python3 -I /usr/local/lib/microduck-wiimote/wiimote_gamepad.py
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=microduck-wiimote
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
