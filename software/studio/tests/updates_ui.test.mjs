@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {updateMessage,updateActions,nativeMessage,nativeActions,discoverUpdateNotice} from '../web/updates-ui-state.js';
+import { setLocale } from '../web/i18n/core.js';
+setLocale('zh-CN');
+const {updateMessage,updateActions,nativeMessage,nativeActions,discoverUpdateNotice} = await import('../web/updates-ui-state.js');
 assert.match(updateMessage({available:false}),/尚未安装/);
 assert.match(updateMessage({available:true,source_state:'no_release'}),/尚无发布/);
 assert.match(updateMessage({available:true,source_state:'network_error'}),/网络/);

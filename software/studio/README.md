@@ -1,4 +1,4 @@
-Русский интерфейс и i18n: [инструкция и проверка](docs/i18n.md).
+Русский и английский интерфейсы / Russian and English UI: [i18n — инструкция и проверка](docs/i18n.md).
 
 # Microduck Studio
 

@@ -49,6 +49,15 @@ try {
   const zhBefore=commands.length;
   await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
   assert.ok(commands.slice(zhBefore).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
+  await page.locator('.language-picker select').selectOption('en');
+  await page.waitForURL(/lang=en/);
+  await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('.topbar button.estop:not(:disabled)'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'en');
+  assert.equal(await page.locator('.duckid .name').innerText(),'设置');
+  assert.match(await page.locator('.topbar button.estop').innerText(),/Release torque|Torque released/);
+  const enBefore=commands.length;
+  await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
+  assert.ok(commands.slice(enBefore).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
   await page.locator('.language-picker select').selectOption('ru');
   await page.waitForURL(/lang=ru/);
   await page.waitForFunction(()=>document.documentElement.lang==='ru');
@@ -68,8 +77,39 @@ try {
     assert.deepEqual(await page.locator('.m-key').evaluateAll(buttons=>buttons.filter(button=>button.scrollHeight>button.clientHeight+1).map(button=>button.textContent.trim())),[],`mobile button text overflow on ${route}`);
   }
   if(process.env.I18N_SHOTS){fs.mkdirSync(process.env.I18N_SHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.I18N_SHOTS,'mobile-ru.png')});await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/?lang=ru');await page.waitForTimeout(3000);await page.screenshot({path:path.join(process.env.I18N_SHOTS,'desktop-ru.png')});}
+  // Release the previous page's WebGL scene and connections before testing a
+  // fresh browser locale. No storage is shared with the English context.
+  await context.close();
+  const english=await browser.newContext({locale:'en-GB',viewport:{width:1440,height:1000}});
+  const enPage=await english.newPage();
+  enPage.on('pageerror',error=>errors.push(String(error)));
+  for(const route of ['/','/#/settings','/#/actions','/#/servos']) {
+    await enPage.goto(base+route);
+    await enPage.waitForSelector('.topbar');
+    assert.equal(await enPage.locator('html').getAttribute('lang'),'en','English browser detection');
+    assert.ok((await enPage.locator('body').innerText()).includes('Settings'));
+  }
+  // Persist English explicitly and verify it survives navigation without ?lang.
+  await enPage.locator('.language-picker select').selectOption('ru');
+  await enPage.waitForURL(/lang=ru/);
+  await enPage.locator('.language-picker select').selectOption('en');
+  await enPage.waitForURL(/lang=en/);
+  assert.equal(await enPage.evaluate(()=>localStorage.getItem('microduck.locale')),'en');
+  if(process.env.I18N_SHOTS){await enPage.goto(base+'/');await enPage.waitForTimeout(3000);await enPage.screenshot({path:path.join(process.env.I18N_SHOTS,'desktop-en.png')});}
+  await enPage.setViewportSize({width:390,height:844});
+  for(const route of ['/','/more','/voice','/pad']) {
+    await enPage.goto(`${base}/m.html#${route}`);
+    await enPage.waitForSelector('.m-tabs');
+    assert.equal(await enPage.locator('html').getAttribute('lang'),'en');
+    assert.ok((await enPage.locator('.m-tabs').innerText()).includes('Overview'));
+    assert.ok(await enPage.locator('.m-estop').isVisible());
+    assert.ok(await enPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`English mobile overflow on ${route}`);
+    assert.deepEqual(await enPage.locator('.m-key').evaluateAll(buttons=>buttons.filter(button=>button.scrollHeight>button.clientHeight+1).map(button=>button.textContent.trim())),[],`English button text overflow on ${route}`);
+  }
+  if(process.env.I18N_SHOTS)await enPage.screenshot({path:path.join(process.env.I18N_SHOTS,'mobile-en.png')});
+  await english.close();
   assert.deepEqual(errors,[]);
-  console.log('Passed: RU/ZH switching, persistence, real rendering, mobile layout, user names and unchanged emergency-stop commands.');
+  console.log('Passed: RU/EN/ZH switching, English detection, persistence, real rendering, mobile layout, user names and unchanged emergency-stop commands.');
 } finally {
   await browser?.close();
   for(const child of processes.reverse()){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),pause(1500)]);if(child.exitCode===null)child.kill('SIGKILL');}

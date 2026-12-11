@@ -12,7 +12,7 @@ export function LanguagePicker() {
     location.replace(url.href);
   };
   return html`<label class="language-picker"><span aria-hidden="true">🌐</span>
-    <select aria-label="Язык / 语言" value=${locale} onChange=${choose}>
+    <select aria-label="Language / Язык / 语言" value=${locale} onChange=${choose}>
       ${Object.entries(locales).map(([code, label]) => html`<option value=${code}>${label}</option>`)}
     </select></label>`;
 }

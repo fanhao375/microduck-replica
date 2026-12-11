@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { t as tr } from '../web/i18n/core.js';
+import { t as tr, setLocale } from '../web/i18n/core.js';
 import * as state from '../web/ai-ui-state.js';
 
 // Exercise the real component callbacks with hooks, without a browser or cloud.
 test('a remote revision rejection clears earlier successful test and conversation', async () => {
+  setLocale('zh-CN');
   const source = (await readFile(new URL('../web/settings-ai.js',import.meta.url),'utf8'))
     .replace(/^import .*;\r?\n/gm,'').replace('export function AiSettings','function AiSettings');
   const slots = [], effects = [], mounted = new Set();
