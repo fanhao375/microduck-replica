@@ -1,0 +1,77 @@
+// Real Studio + simulated robot only. Never connects to the user's board.
+import assert from 'node:assert/strict';
+import { chromium } from '../tools/node_modules/playwright/index.mjs';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'microduck-i18n-'));
+const freePort = () => new Promise(resolve => {const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const port=server.address().port;server.close(()=>resolve(port));});});
+const [robotPort, configPort, webPort] = await Promise.all([freePort(),freePort(),freePort()]);
+const processes = [];
+let browser;
+const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
+const start = (script,args) => {
+  const fd=fs.openSync(path.join(dir,path.basename(script)+'.log'),'a');
+  const child=spawn(process.env.PYTHON || 'python3',['-I',script,...args],{cwd:root,stdio:['ignore',fd,fd]});
+  fs.closeSync(fd);processes.push(child);return child;
+};
+try {
+  start('dev/fake_robotd.py',['--fixture','tests/fixtures/now-20261018.jsonl','--robotd-port',String(robotPort),'--configd-port',String(configPort),'--posture','policy']);
+  start('run.py',['--listen',`127.0.0.1:${webPort}`,'--robotd',`tcp:127.0.0.1:${robotPort}`,'--configd',`tcp:127.0.0.1:${configPort}`,'--dev-autologin','--servo-sim','--duck-label','设置','--state-dir',path.join(dir,'state'),'--log-dir',path.join(dir,'logs')]);
+  const base=`http://127.0.0.1:${webPort}`;
+  let ready=false;
+  for(let i=0;i<80;i++){try{ready=(await fetch(base+'/healthz')).ok;}catch{}if(ready)break;await pause(100);}
+  assert.ok(ready,`Studio failed to start; logs: ${dir}`);
+  browser=await chromium.launch({headless:true,...(process.env.CHROME ? {executablePath:process.env.CHROME}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const context=await browser.newContext({locale:'ru-RU',viewport:{width:1440,height:1000}});
+  const page=await context.newPage();
+  const errors=[], commands=[];
+  page.on('pageerror',error=>errors.push(String(error)));
+  page.on('websocket',socket=>socket.on('framesent',({payload})=>{try{const message=JSON.parse(payload);if(message.t==='cmd')commands.push(message);}catch{}}));
+  await page.goto(base+'/');
+  await page.waitForFunction(()=>document.querySelector('.topbar .meta')?.textContent.includes('Режим движения'),{timeout:20000});
+  assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+  assert.equal(await page.locator('.duckid .name').innerText(),'设置','user-chosen device names must not be translated');
+  assert.ok((await page.locator('body').innerText()).includes('Первоначальная настройка'));
+  const before=commands.length;
+  await page.locator('.topbar button.estop').click();
+  await page.waitForTimeout(300);
+  assert.ok(commands.slice(before).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
+  await page.locator('.language-picker select').selectOption('zh-CN');
+  await page.waitForURL(/lang=zh-CN/);
+  await page.waitForFunction(()=>document.documentElement.lang==='zh-CN'&&document.querySelector('.topbar button.estop:not(:disabled)'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'zh-CN');
+  assert.ok((await page.locator('.topbar').innerText()).includes('卸力'));
+  const zhBefore=commands.length;
+  await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
+  assert.ok(commands.slice(zhBefore).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
+  await page.locator('.language-picker select').selectOption('ru');
+  await page.waitForURL(/lang=ru/);
+  await page.waitForFunction(()=>document.documentElement.lang==='ru');
+  for(const route of ['settings','actions','imu','servos','camera','tof','microphone','logs']) {
+    await page.goto(`${base}/?lang=ru#/${route}`);
+    await page.waitForFunction(()=>document.querySelector('.topbar .meta')?.textContent.includes('Режим движения'),{timeout:20000});
+    assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+  }
+  await page.setViewportSize({width:390,height:844});
+  for(const route of ['/','/more','/voice','/pad']) {
+    await page.goto(`${base}/m.html#${route}`); // no query: persisted preference
+    await page.waitForSelector('.m-tabs');
+    assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    assert.ok((await page.locator('.m-tabs').innerText()).includes('Обзор'));
+    assert.ok(await page.locator('.m-estop').isVisible());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`mobile overflow on ${route}`);
+    assert.deepEqual(await page.locator('.m-key').evaluateAll(buttons=>buttons.filter(button=>button.scrollHeight>button.clientHeight+1).map(button=>button.textContent.trim())),[],`mobile button text overflow on ${route}`);
+  }
+  if(process.env.I18N_SHOTS){fs.mkdirSync(process.env.I18N_SHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.I18N_SHOTS,'mobile-ru.png')});await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/?lang=ru');await page.waitForTimeout(3000);await page.screenshot({path:path.join(process.env.I18N_SHOTS,'desktop-ru.png')});}
+  assert.deepEqual(errors,[]);
+  console.log('Passed: RU/ZH switching, persistence, real rendering, mobile layout, user names and unchanged emergency-stop commands.');
+} finally {
+  await browser?.close();
+  for(const child of processes.reverse()){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),pause(1500)]);if(child.exitCode===null)child.kill('SIGKILL');}
+  console.log(`Test logs: ${dir}`);
+}

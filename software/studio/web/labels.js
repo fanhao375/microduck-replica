@@ -1,17 +1,18 @@
+import { t as tr } from './i18n/core.js';
 // 3D 上的舵机标注：编号 + 中文 + 英文，引线指到实际舵机外壳中心，与点选/高亮共用映射。
 // 用户 10-18：只在舵机页、点「零位」参考姿势时出现；右腿红、左腿蓝、头颈黄（照他给的那张实物标注图的分法）。
 // 看不见的（藏在外壳或别的零件后面）画虚线、空心点：相机到舵机中心的连线上，前面 3 cm 以外先碰到别的零件就算挡住。
 import * as THREE from './vendor/three/three.module.js';
 
 export const TAGS = {
-  right_hip_yaw: [10, '右髋偏航', 'Right Hip Yaw', 'R'], right_hip_roll: [11, '右髋横滚', 'Right Hip Roll', 'R'],
-  right_hip_pitch: [12, '右髋俯仰', 'Right Hip Pitch', 'R'], right_knee: [13, '右膝', 'Right Knee', 'R'],
-  right_ankle: [14, '右踝', 'Right Ankle', 'R'],
-  left_hip_yaw: [20, '左髋偏航', 'Left Hip Yaw', 'L'], left_hip_roll: [21, '左髋横滚', 'Left Hip Roll', 'L'],
-  left_hip_pitch: [22, '左髋俯仰', 'Left Hip Pitch', 'L'], left_knee: [23, '左膝', 'Left Knee', 'L'],
-  left_ankle: [24, '左踝', 'Left Ankle', 'L'],
-  neck_pitch: [30, '颈部俯仰', 'Neck Pitch', 'H'], head_pitch: [31, '头部俯仰', 'Head Pitch', 'H'],
-  head_yaw: [32, '头部偏航', 'Head Yaw', 'H'], head_roll: [33, '头部横滚', 'Head Roll', 'H'], mouth: [34, '嘴巴', 'Mouth', 'H'],
+  right_hip_yaw: [10, tr('右髋偏航'), 'Right Hip Yaw', 'R'], right_hip_roll: [11, tr('右髋横滚'), 'Right Hip Roll', 'R'],
+  right_hip_pitch: [12, tr('右髋俯仰'), 'Right Hip Pitch', 'R'], right_knee: [13, tr('右膝'), 'Right Knee', 'R'],
+  right_ankle: [14, tr('右踝'), 'Right Ankle', 'R'],
+  left_hip_yaw: [20, tr('左髋偏航'), 'Left Hip Yaw', 'L'], left_hip_roll: [21, tr('左髋横滚'), 'Left Hip Roll', 'L'],
+  left_hip_pitch: [22, tr('左髋俯仰'), 'Left Hip Pitch', 'L'], left_knee: [23, tr('左膝'), 'Left Knee', 'L'],
+  left_ankle: [24, tr('左踝'), 'Left Ankle', 'L'],
+  neck_pitch: [30, tr('颈部俯仰'), 'Neck Pitch', 'H'], head_pitch: [31, tr('头部俯仰'), 'Head Pitch', 'H'],
+  head_yaw: [32, tr('头部偏航'), 'Head Yaw', 'H'], head_roll: [33, tr('头部横滚'), 'Head Roll', 'H'], mouth: [34, tr('嘴巴'), 'Mouth', 'H'],
 };
 const COLOR = { R: '#E5484D', L: '#2F7CF6', H: '#F5B400' };
 

@@ -1,7 +1,8 @@
+import { t as tr } from './i18n/core.js';
 // 总览仪表带的「电池」格（battery-plan.md v2 §5）：数从后端的估算器来（studio/battery.py，st.battery），这里只画。
 // 点开看「这个数怎么来的」（估算器给的 detail 一行一行列出来）。过红线、电压很低各响一声短音（只在浏览器里，
 // 跟 IMU 页共用静音开关 studio.imu.mute）。只警告：页面上不放任何会让鸭子动的东西。
-import { html, useState, useEffect, useLayoutEffect, useRef } from './vendor/preact-htm.module.js';
+import { html, useState, useEffect, useLayoutEffect, useRef } from './i18n/ui.js';
 
 const MUTE_KEY = 'studio.imu.mute';          // 跟 IMU 页同一个（web/imu.js）
 export function loadMute() { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } }
@@ -69,12 +70,12 @@ const f2 = (v) => (typeof v === 'number' && isFinite(v) ? v.toFixed(2) : '—');
 /** 小字一行：电压 · 怎么估的 */
 function smallLine(b) {
   if (!b || !b.mode) return '—';
-  if (b.mode === 'no_data') return typeof b.rd_volts === 'number' ? `${f2(b.rd_volts)} V · 主程序读数` : '读不到电压';
+  if (b.mode === 'no_data') return typeof b.rd_volts === 'number' ? tr`${f2(b.rd_volts)} V · 主程序读数` : tr('读不到电压');
   if (b.mode === 'estimating') {
     const v = typeof b.volts === 'number' ? `${f2(b.volts)} V · ` : (typeof b.rd_volts === 'number' ? `${f2(b.rd_volts)} V · ` : '');
-    return `${v}估算中${typeof b.estimating_left_s === 'number' ? `，${b.estimating_left_s} 秒` : ''}`;
+    return tr`${v}估算中${typeof b.estimating_left_s === 'number' ? tr`，${b.estimating_left_s} 秒` : ''}`;
   }
-  if (b.mode === 'bench') return b.why || '台架电源';         // 大字已经是电压了
+  if (b.mode === 'bench') return b.why || tr('台架电源');         // 大字已经是电压了
   return `${f2(b.volts)} V · ${b.why || ''}`;
 }
 
@@ -117,9 +118,9 @@ export function BatteryCell({ b }) {
       ${typeof b.warn_pct === 'number' ? html`<b style=${{ left: `${b.warn_pct}%` }} title="提醒线"></b>` : null}
       ${typeof b.red_pct === 'number' ? html`<b style=${{ left: `${b.red_pct}%`, background: 'var(--danger)' }} title="红线"></b>` : null}
     </span>` : null;
-  const title = bench ? '电源电压' : '电量怎么算的';
+  const title = bench ? tr('电源电压') : tr('电量怎么算的');
   return html`<div class=${'bat-cell' + (kind ? ` ${kind}` : '')} ref=${ref} data-mode=${b.mode || ''}>
-    <button class="bat-hit" type="button" aria-expanded=${open ? 'true' : 'false'} aria-label=${`电池：${bench ? `${f2(b.volts)} V` : pct ?? '—'}${bench ? '' : '%'}，点开看怎么算的`}
+    <button class="bat-hit" type="button" aria-expanded=${open ? 'true' : 'false'} aria-label=${tr`电池：${bench ? `${f2(b.volts)} V` : pct ?? '—'}${bench ? '' : '%'}，点开看怎么算的`}
       onClick=${() => setOpen((o) => !o)}>
       <span class="label">电池</span>
       <span class="num bat-row">${big}${bar}</span>
@@ -127,7 +128,7 @@ export function BatteryCell({ b }) {
     </button>
     ${open ? html`<div class="bat-pop board" role="dialog" aria-label=${title}>
       <h3>${title}</h3>
-      <ul>${(b.detail || ['还没有读数']).map((line) => html`<li>${line}</li>`)}</ul>
+      <ul>${(b.detail || [tr('还没有读数')]).map((line) => html`<li>${line}</li>`)}</ul>
       <div class="bat-foot"><a href="#/settings" onClick=${() => setOpen(false)}>电池设置 ›</a>
         <a href="#/logs" onClick=${() => setOpen(false)}>看日志</a></div>
     </div>` : null}

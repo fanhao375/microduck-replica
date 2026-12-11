@@ -1,3 +1,4 @@
+import { t as tr } from './i18n/core.js';
 // IMU 页：看现在的姿态、选芯片、站着校安装方向。
 // 用户 10-18：「开启采集读数，官方站姿的时候收集左移右移前移后移，让代码自己去校准，校准成功写进去保存；旁边有鸭子的 3D」；
 // 接进 Studio 以后又定了流程：「点开始采集，采集开始，然后再点采集结束，采集完了，然后自动化校准」「大家装的都不一样，需要重新 offset 一下」。
@@ -17,7 +18,7 @@
 // - 后端（studio/imu.py）接 solve / coarse-capture / verify：出厂标定模式下用 busStatus.last_sample.imu
 //   采「静止 + 前倾」，算完交给主程序的 verify-imu（摆正 ≤5°，20 秒内往前低头 15–30°）写进标定文件。
 //   总线板卡由主程序启动时自动识别；I²C 芯片检测仍用 microduck-firstboot。
-import { html, useState, useEffect, useLayoutEffect, useRef } from './vendor/preact-htm.module.js';
+import { html, useState, useEffect, useLayoutEffect, useRef } from './i18n/ui.js';
 import { Duck3D } from './duck3d.js';
 import { TwoStep } from './confirm.js';
 import { imuDiagnosticCopy } from './startup-status.js';
@@ -47,16 +48,16 @@ const STEPS = ['still', 'fwd', 'back', 'left', 'right'];
 const TILTS = ['fwd', 'back', 'left', 'right'];
 // dir：往这边倾时重力偏向哪（按「现在的方向」，从机身 +x 起逆时针，度）。只用来认方向、画箭头，不参与计算
 const STEP = {
-  still: { cn: '静止站好', short: '静止' },
-  fwd: { cn: '前倾', short: '前', dir: 0, how: '头那边往下' },
-  back: { cn: '后倾', short: '后', dir: 180, how: '屁股那边往下' },
-  left: { cn: '左倾', short: '左', dir: 90, how: '鸭子自己的左边往下（站在它后面看，就是你的左边）' },
-  right: { cn: '右倾', short: '右', dir: -90, how: '鸭子自己的右边往下（站在它后面看，就是你的右边）' },
+  still: { cn: tr('静止站好'), short: tr('静止') },
+  fwd: { cn: tr('前倾'), short: tr('前'), dir: 0, how: tr('头那边往下') },
+  back: { cn: tr('后倾'), short: tr('后'), dir: 180, how: tr('屁股那边往下') },
+  left: { cn: tr('左倾'), short: tr('左'), dir: 90, how: tr('鸭子自己的左边往下（站在它后面看，就是你的左边）') },
+  right: { cn: tr('右倾'), short: tr('右'), dir: -90, how: tr('鸭子自己的右边往下（站在它后面看，就是你的右边）') },
 };
 const DIRV = { fwd: [1, 0, 0], back: [-1, 0, 0], left: [0, 1, 0], right: [0, -1, 0] };   // 机身系（= 3D 场景的世界系）
 
-const CHIP_CN = { bus: '总线小板（ID 200）', bno08x: 'BNO085（I²C）', lsm6dsv16x: 'LSM6DSV16X（I²C）' };
-const BUS_BOARD_CN = { ft6: 'FT6', imu_to_dxl: 'IMU-to-DXL', sflp_124_12: 'SFLP 124/12', qinmo: 'Qinmo（已配置）' };
+const CHIP_CN = { bus: tr('总线小板（ID 200）'), bno08x: 'BNO085（I²C）', lsm6dsv16x: 'LSM6DSV16X（I²C）' };
+const BUS_BOARD_CN = { ft6: 'FT6', imu_to_dxl: 'IMU-to-DXL', sflp_124_12: 'SFLP 124/12', qinmo: tr('Qinmo（已配置）') };
 const BUS_PROTOCOL_CN = { feetech: 'Feetech', dxl2: 'Dynamixel 2.0' };
 const unsupportedProfile = info => info && info.profile !== undefined && !['legacy', 'qinmo'].includes(info.profile);
 const unsupportedTransport = info => info && (!['feetech', 'dxl2'].includes(info.protocol) || unsupportedProfile(info));
@@ -66,8 +67,8 @@ function chipLabel(imu, live = true, diagnosticElapsed = 0) {
   const diagnostic = imuDiagnosticCopy(imu?.diagnostic, live, diagnosticElapsed);
   if (diagnostic.board) return diagnostic.board;
   const info = imu.imu_bus;
-  if (imu?.profile_error || unsupportedTransport(info)) return 'IMU 协议 / 类型待确认';
-  return info ? `${BUS_BOARD_CN[info.board] || info.board || '总线小板'} · ${BUS_PROTOCOL_CN[info.protocol] || info.protocol}（ID 200）`
+  if (imu?.profile_error || unsupportedTransport(info)) return tr('IMU 协议 / 类型待确认');
+  return info ? `${BUS_BOARD_CN[info.board] || info.board || tr('总线小板')} · ${BUS_PROTOCOL_CN[info.protocol] || info.protocol}（ID 200）`
     : CHIP_CN.bus;
 }
 function imuContext(mode, imu) {
@@ -188,7 +189,7 @@ function feed(W, st, live) {
   if (W.phase !== 'collect') return false;
   const g = st?.gravity;
   const fresh = live !== false && st && st.joints_age_ms != null && st.joints_age_ms < RULES.stale_ms;
-  if (!okVec(g) || !fresh) { const p = W.paused; W.paused = '读数断了，等它回来（已采的不丢）'; return p !== W.paused; }
+  if (!okVec(g) || !fresh) { const p = W.paused; W.paused = tr('读数断了，等它回来（已采的不丢）'); return p !== W.paused; }
   const gu = unit(g);
   if (!gu) return false;
   // 去重：Studio 10 Hz 推状态，robot.state 也是 10 Hz，同一个读数可能推两次（robotd 卡住时会一直推同一个）。
@@ -365,7 +366,7 @@ function drawOverlay(d, canvas, svg, arrow, plumb, now) {
       out += `<polyline class="arc" points="${pts.map((p) => p.join(',')).join(' ')}"/><polygon class="head" points="${head}"/>`;
       // 字放在箭头尖下面一点；别压到左上角的大字倾角、也别出框
       const lx = Math.min(w - 50, Math.max(50, ex)), ly = Math.min(h - 50, Math.max(120, ey + sz + 26));
-      out += `<text class="lbl" x="${lx}" y="${ly}">往${STEP[arrow].short}倾</text>`;
+      out += tr`<text class="lbl" x="${lx}" y="${ly}">往${STEP[arrow].short}倾</text>`;
     }
   }
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -397,7 +398,7 @@ function DuckView({ g, joints, stale, arrow, plumb, view = 'front34', children }
     const d = new Duck3D(canvasRef.current, { view: 'front34', centerX: 0.5, centerY: 0.56, fill: 0.7 });
     duckRef.current = d;
     d.onUserMove = () => setMoved(true);
-    d.load('model/').then(() => setReady(true)).catch((e) => setErr(`3D 模型没加载：${e.message}`));
+    d.load('model/').then(() => setReady(true)).catch((e) => setErr(tr`3D 模型没加载：${e.message}`));
     return () => d.dispose();
   }, []);
 
@@ -427,7 +428,7 @@ function DuckView({ g, joints, stale, arrow, plumb, view = 'front34', children }
   return html`<div class="imu-view">
     <canvas ref=${canvasRef} class=${stale ? 'stale' : ''}></canvas>
     <svg class="imu-overlay" ref=${svgRef} aria-hidden="true"></svg>
-    ${err ? html`<span class="imu-note" role="alert">${err}</span>` : children}
+    ${err ? html`<span class="imu-note" role="alert">${tr(err)}</span>` : children}
     ${moved ? html`<button class="reset-view" onClick=${(e) => { e.currentTarget.blur(); duckRef.current?.resetView(); setMoved(false); }}>回正</button>` : null}
   </div>`;
 }
@@ -443,12 +444,12 @@ function ImuStage({ st, stale, corr, parts, collecting, arrow, cue }) {
   const old = stale || !g;
   const sideways = corr && Math.abs(parts?.pitch_deg ?? 0) >= Math.abs(parts?.roll_deg ?? 0);
   const view = corr ? (sideways ? { az: -80, el: 6 } : 'front') : collecting ? 'back34' : 'front34';
-  const noteLive = old ? html`<span class="imu-note">${g ? '读数旧了，不是现在的样子' : '没有姿态数据'} · 主程序在运动模式时才有</span>`
+  const noteLive = old ? html`<span class="imu-note">${g ? tr('读数旧了，不是现在的样子') : tr('没有姿态数据')} · 主程序在运动模式时才有</span>`
     : html`<span class="imu-note">实时 · 机身跟着 IMU 倾</span>`;
   return html`<div class="imu-stage-wrap">
     <div class=${'imu-stage' + (corr ? ' duo' : '')}>
       <${DuckView} key="before" g=${g} joints=${joints} stale=${old} arrow=${corr ? null : arrow} plumb=${!!corr} view=${view}>
-        <div class="imu-stage-read num"><span>${corr ? '校准前' : '机身倾角（跟竖直比）'}</span><b>${fmt(tb)}°</b></div>
+        <div class="imu-stage-read num"><span>${corr ? tr('校准前') : tr('机身倾角（跟竖直比）')}</span><b>${fmt(tb)}°</b></div>
         ${!corr && cue ? html`<span class="imu-cue">${cue}</span>` : null}
         ${corr ? html`<span class="imu-note">现在存的方向</span>` : noteLive}
       <//>
@@ -458,7 +459,7 @@ function ImuStage({ st, stale, corr, parts, collecting, arrow, cue }) {
       <//>` : null}
     </div>
     ${corr ? html`<p class="imu-diff num">站着的时候：校准前倾 <b>${fmt(tb)}°</b> → 校准后 <b>${fmt(ta)}°</b>，差 <b>${fmt(g && after ? angle(g, after) : null)}°</b>。
-      两只鸭子都是现在的实时读数，虚线是竖直方向；${sideways ? '从侧面看（这次主要是前后歪）' : '从正面看（这次主要是左右歪）'}。</p>` : null}
+      两只鸭子都是现在的实时读数，虚线是竖直方向；${sideways ? tr('从侧面看（这次主要是前后歪）') : tr('从正面看（这次主要是左右歪）')}。</p>` : null}
   </div>`;
 }
 
@@ -474,7 +475,7 @@ function DirPad({ W }) {
   const p = L && L.t != null ? pt(L.t, L.d ?? 0) : [C, C];
   const ring = (t) => html`<circle cx=${C} cy=${C} r=${r(t)} class="pad-ring" />`;
   return html`<svg class="imu-pad" viewBox="0 0 200 200" role="img"
-    aria-label=${`已做：${names(STEPS.filter((k) => W.done[k])) || '还没有'}`}>
+    aria-label=${tr`已做：${names(STEPS.filter((k) => W.done[k])) || tr('还没有')}`}>
     <circle cx=${C} cy=${C} r=${R + 6} class="pad-bg" />
     ${ring(RULES.tilt_go_deg)}${ring(RULES.tilt_max_deg)}
     ${TILTS.map((k) => {
@@ -502,30 +503,30 @@ function DirPad({ W }) {
 function statusOf(st, imu, live) {
   const s = st?.imu?.status;
   const v = imu?.mount?.verified;
-  if (imu?.profile_error) return { word: 'IMU 类型无法确认', kind: 'bad', hint: imu.profile_error };
-  if (imu?.mount_protocol_mismatch) return { word: '方向需重新标定', kind: 'warn',
-    hint: '当前总线协议 / 类型与已存的安装方向不匹配：在下面重新标定，并交给主程序验证' };
+  if (imu?.profile_error) return { word: tr('IMU 类型无法确认'), kind: 'bad', hint: imu.profile_error };
+  if (imu?.mount_protocol_mismatch) return { word: tr('方向需重新标定'), kind: 'warn',
+    hint: tr('当前总线协议 / 类型与已存的安装方向不匹配：在下面重新标定，并交给主程序验证') };
   if (v === false) {
-    return { word: '方向没确认', kind: 'warn',
-      hint: st?.posture === 'starting' ? '主程序不让进运动模式（站不起来）：先粗校一次' : '装歪了走路会往前冲：先校准' };
+    return { word: tr('方向没确认'), kind: 'warn',
+      hint: st?.posture === 'starting' ? tr('主程序不让进运动模式（站不起来）：先粗校一次') : tr('装歪了走路会往前冲：先校准') };
   }
-  if (imu?.temporary) return { word: '临时方向', kind: 'warn', hint: '只认了哪边朝上，朝前没验过：能站，别走' };
-  if (live !== false && s === 'missing') return { word: '读不到 IMU', kind: 'bad', hint: '检查模块接线，或者在下面重新识别芯片' };
-  if (live !== false && s === 'frozen') return { word: '读数冻住了', kind: 'bad', hint: '姿态不更新，别走路' };
+  if (imu?.temporary) return { word: tr('临时方向'), kind: 'warn', hint: tr('只认了哪边朝上，朝前没验过：能站，别走') };
+  if (live !== false && s === 'missing') return { word: tr('读不到 IMU'), kind: 'bad', hint: tr('检查模块接线，或者在下面重新识别芯片') };
+  if (live !== false && s === 'frozen') return { word: tr('读数冻住了'), kind: 'bad', hint: tr('姿态不更新，别走路') };
   // imu 消息还没到时：运动模式下 IMU 正常就说明方向确认过（没确认 robotd 进不了运动模式）
   if (v === true || (v == null && s === 'ok' && st?.mode === 'motion')) {
     const when = imu?.stand_calib_at;
-    return { word: '方向已确认', kind: 'ok', hint: when ? `上次站着校准：${when}` : '主程序验过「哪边朝上、哪边朝前」；还没站着校过站姿' };
+    return { word: tr('方向已确认'), kind: 'ok', hint: when ? tr`上次站着校准：${when}` : tr('主程序验过「哪边朝上、哪边朝前」；还没站着校过站姿') };
   }
-  return { word: '不知道', kind: null, hint: '还没读到主程序存的安装方向' };
+  return { word: tr('不知道'), kind: null, hint: tr('还没读到主程序存的安装方向') };
 }
 
 function freshText(st, live, age) {
-  if (live === false) return { live: false, text: Number.isFinite(age) ? `${Math.round(age / 1000)} 秒没更新` : '连不上鸭子' };
+  if (live === false) return { live: false, text: Number.isFinite(age) ? tr`${Math.round(age / 1000)} 秒没更新` : tr('连不上鸭子') };
   const a = st?.joints_age_ms;
-  if (a == null) return { live: false, text: '没有' };
-  if (a >= RULES.stale_ms) return { live: false, text: `${Math.round(a / 1000)} 秒没更新` };
-  return { live: true, text: `实时 · ${(a / 1000).toFixed(1)} 秒前` };
+  if (a == null) return { live: false, text: tr('没有') };
+  if (a >= RULES.stale_ms) return { live: false, text: tr`${Math.round(a / 1000)} 秒没更新` };
+  return { live: true, text: tr`实时 · ${(a / 1000).toFixed(1)} 秒前` };
 }
 
 function StatusCard({ st, imu, live, age, diagnosticElapsed }) {
@@ -537,24 +538,24 @@ function StatusCard({ st, imu, live, age, diagnosticElapsed }) {
     <h3>控制与安装方向${F.live ? '' : html` <span class="sv-small">（姿态读数：${F.text}）</span>`}</h3>
     <div class="imu-kv">
       <span>方向</span><b class=${'imu-word ' + (S.kind || '')}>${S.kind === 'warn' || S.kind === 'bad' ? html`<span class=${'badge ' + S.kind}>${S.kind === 'bad' ? '×' : '!'}</span>` : S.kind === 'ok' ? '✓ ' : ''}${S.word}</b>
-      <span></span><span class="sv-small">${S.hint}</span>
+      <span></span><span class="sv-small">${tr(S.hint)}</span>
       <span>芯片</span><b>${chipLabel(imu, live, diagnosticElapsed)}</b>
-      ${src === 'bus' ? html`<span>配置类型</span><b>${imu?.configured_imu_profile === 'qinmo' ? 'Qinmo（已配置）'
-        : imu?.configured_imu_profile === 'legacy' ? '现有板卡自动识别'
-        : imu?.metadata_error || unsupportedTransport(imu?.imu_bus) ? '待确认（诊断数据不受支持）'
-        : imu?.configured_imu_profile != null ? '不支持的类型（需确认）' : '现有板卡（旧版主程序）'}</b>
-        <span>实际连接</span><b>${imuDiagnosticCopy(imu?.diagnostic, live, diagnosticElapsed).board || (imu?.imu_bus ? chipLabel(imu, live, diagnosticElapsed) : '尚未连接')}</b>
-        <span>角速度单位</span><b class="num">${imu?.profile_error || unsupportedTransport(imu?.imu_bus) ? '待确认（诊断数据不受支持）'
-          : imu?.imu_bus?.profile === 'qinmo' ? '原始值 ÷ 16.4 °/s'
-          : imu?.imu_bus ? '原始值 × 0.0175 °/s' : '连接后显示'}</b>` : null}
+      ${src === 'bus' ? html`<span>配置类型</span><b>${imu?.configured_imu_profile === 'qinmo' ? tr('Qinmo（已配置）')
+        : imu?.configured_imu_profile === 'legacy' ? tr('现有板卡自动识别')
+        : imu?.metadata_error || unsupportedTransport(imu?.imu_bus) ? tr('待确认（诊断数据不受支持）')
+        : imu?.configured_imu_profile != null ? tr('不支持的类型（需确认）') : tr('现有板卡（旧版主程序）')}</b>
+        <span>实际连接</span><b>${imuDiagnosticCopy(imu?.diagnostic, live, diagnosticElapsed).board || (imu?.imu_bus ? chipLabel(imu, live, diagnosticElapsed) : tr('尚未连接'))}</b>
+        <span>角速度单位</span><b class="num">${imu?.profile_error || unsupportedTransport(imu?.imu_bus) ? tr('待确认（诊断数据不受支持）')
+          : imu?.imu_bus?.profile === 'qinmo' ? tr('原始值 ÷ 16.4 °/s')
+          : imu?.imu_bus ? tr('原始值 × 0.0175 °/s') : tr('连接后显示')}</b>` : null}
       <span>倾角</span><b class="num">${fmt(st?.tilt_deg)}°<small> 跟竖直比；主程序 ${guard?.tilt_tolerance_deg ?? 10}° 以内才让走</small></b>
-      <span>站姿</span><b class="num">${st?.hold ? html`离 HOME 最多差 ${fmt(st.hold.max_error_deg)}°<small> ${st.hold.stage === 'holding' && st.hold.imu_calibration_ready !== false ? '站姿已停稳' : '等关节停稳'}</small>`
-        : guard?.max_joint_error_deg != null ? html`离 HOME 最多差 ${fmt(guard.max_joint_error_deg)}°<small> ${imu?.coarse_sampling?.hold_ready ? '站姿已停稳，可标定。' : ''} 走路要求 ${guard.joint_tolerance_deg ?? 5}° 以内</small>` : '—'}</b>
+      <span>站姿</span><b class="num">${st?.hold ? html`离 HOME 最多差 ${fmt(st.hold.max_error_deg)}°<small> ${st.hold.stage === 'holding' && st.hold.imu_calibration_ready !== false ? tr('站姿已停稳') : tr('等关节停稳')}</small>`
+        : guard?.max_joint_error_deg != null ? html`离 HOME 最多差 ${fmt(guard.max_joint_error_deg)}°<small> ${imu?.coarse_sampling?.hold_ready ? tr('站姿已停稳，可标定。') : ''} 走路要求 ${guard.joint_tolerance_deg ?? 5}° 以内</small>` : '—'}</b>
       <span>读数</span><b class=${'num' + (F.live ? '' : ' imu-dim')}>${F.text}${imu?.reader?.errors ? html`<small> 读错 ${imu.reader.errors} 次</small>` : null}</b>
     </div>
     ${src === 'bus' && imu?.imu_bus?.protocol === 'dxl2' ? html`<p class="sv-small">这类板卡不提供采样序号、状态位和传感器读数年龄；主程序按主机接收新鲜度和原始字节是否冻结检查读数。</p>` : null}
     ${imu?.mount?.quat ? html`<details class="imu-details"><summary>安装方向（四元数 w, x, y, z）</summary>
-      <code class="num">${imu.mount.quat.map((x) => fmt(x, 4)).join(', ')}</code>${imu.mount.verified ? ' · 已验证' : ' · 没验证'}
+      <code class="num">${imu.mount.quat.map((x) => fmt(x, 4)).join(', ')}</code>${imu.mount.verified ? tr(' · 已验证') : tr(' · 没验证')}
       <p class="sv-small">装法改了或上次没调对，可以在下面「IMU 安装方向」重新标定、重新验证。</p></details>` : null}
   </section>`;
 }
@@ -568,8 +569,8 @@ function DiagnosticCard({ st, imu, live, diagnosticElapsed }) {
     <h3>总线 IMU 只读诊断</h3>
     <p class=${'imu-word ' + d.kind}>${d.word}</p>
     ${d.board ? html`<p>${d.board}</p>` : null}
-    <p class="sv-small">${d.hint}</p>
-    ${live !== false && diagnostic?.error ? html`<p class="sv-small">原文：${diagnostic.error}</p>` : null}
+    <p class="sv-small">${tr(d.hint)}</p>
+    ${live !== false && diagnostic?.error ? html`<p class="sv-small">原文：${tr(diagnostic.error)}</p>` : null}
     <p class="sv-small">板卡应答独立于舵机；不代表已确认安装方向、可采集标定或可运动。姿态和标定仍使用主程序的控制读数。</p>
   </section>`;
 }
@@ -580,15 +581,15 @@ function ChipCard({ imu, link, live, diagnosticElapsed }) {
   const [message, setMessage] = useState(null);
   useEffect(() => { setProfile(imu?.configured_imu_profile || 'legacy'); }, [imu?.configured_imu_profile]);
   const selection = imu?.profile_selection;
-  const reason = live === false || link.status !== 'open' ? '连不上鸭子：等它回来'
-    : imu?.metadata_error || unsupportedTransport(imu?.imu_bus) ? imu?.metadata_error || imu?.profile_error || '主程序报告了不支持的 IMU 类型'
-    : !selection?.can_start ? selection?.reason || '主程序尚不支持网页选择类型：请先由维护者更新主程序' : null;
+  const reason = live === false || link.status !== 'open' ? tr('连不上鸭子：等它回来')
+    : imu?.metadata_error || unsupportedTransport(imu?.imu_bus) ? imu?.metadata_error || imu?.profile_error || tr('主程序报告了不支持的 IMU 类型')
+    : !selection?.can_start ? selection?.reason || tr('主程序尚不支持网页选择类型：请先由维护者更新主程序') : null;
   const select = async () => {
     setBusy(true); setMessage(null);
     try {
       const reply = await link.cmd('imu.op', { op: 'profile-select', profile, confirmed: true }, 180000);
-      setMessage(reply.ok ? '类型已保存，正在重连标定模式。双手扶稳并保持卸力，完成上面的安装方向采集与主程序验证。'
-        : reply.reason || reply.error || '类型选择未完成：查看会话状态，可取消并恢复原参数');
+      setMessage(reply.ok ? tr('类型已保存，正在重连标定模式。双手扶稳并保持卸力，完成上面的安装方向采集与主程序验证。')
+        : reply.reason || reply.error || tr('类型选择未完成：查看会话状态，可取消并恢复原参数'));
     } finally { setBusy(false); }
   };
   return html`<section class="board imu-card">
@@ -602,9 +603,9 @@ function ChipCard({ imu, link, live, diagnosticElapsed }) {
       </select></label>
       <div class="imu-actions"><${TwoStep} key=${profile} label="保存类型并重新连接"
         ask="已扶稳，确认重连并重新标定" onConfirm=${select} disabled=${busy || !!reason}
-        title=${reason} busyLabel="正在保存类型并重连…" /></div>
+        title=${tr(reason)} busyLabel="正在保存类型并重连…" /></div>
       <p class="sv-small">先扶稳并卸力。保存后主程序会重启进入标定模式，旧安装方向失效；验证通过后才完成。取消可恢复原参数；启动失败恢复时会停留标定模式。</p>
-      ${reason ? html`<p class="sv-warn">${reason}</p>` : null}
+      ${reason ? html`<p class="sv-warn">${tr(reason)}</p>` : null}
       ${message ? html`<p role="status" class="sv-small">${message}</p>` : null}` : null}
     <p class="sv-small">I²C 模块要在第一次开机前接好。之后才接的，用 SSH 在鸭子上运行</p>
     <p><code class="num">sudo microduck-firstboot --detect-imu-only --force</code></p>
@@ -613,33 +614,33 @@ function ChipCard({ imu, link, live, diagnosticElapsed }) {
 }
 
 function blockReason(st, imu, live) {
-  if (!st) return '还没连上鸭子';
-  if (live === false) return '连不上鸭子：等它回来';
+  if (!st) return tr('还没连上鸭子');
+  if (live === false) return tr('连不上鸭子：等它回来');
   if (imu?.profile_error) return imu.profile_error;
-  if (imu?.job?.phase === 'verify') return 'IMU 验证中';
-  if (imu?.redo?.active) return '正在重新标定安装方向：先完成主程序验证，或取消并恢复原参数';
-  if (st.posture === 'servo_session') return '舵机页还占着总线（有舵机保持着时不会自动交还）：点顶上的「交还主程序」';
-  if (st.posture === 'absent') return '鸭子主程序没在跑';
-  if (st.posture === 'starting') return `主程序还在启动${st.start_error ? `：${st.start_error}` : ''}`;
+  if (imu?.job?.phase === 'verify') return tr('IMU 验证中');
+  if (imu?.redo?.active) return tr('正在重新标定安装方向：先完成主程序验证，或取消并恢复原参数');
+  if (st.posture === 'servo_session') return tr('舵机页还占着总线（有舵机保持着时不会自动交还）：点顶上的「交还主程序」');
+  if (st.posture === 'absent') return tr('鸭子主程序没在跑');
+  if (st.posture === 'starting') return tr`主程序还在启动${st.start_error ? `：${st.start_error}` : ''}`;
   if (st.mode === 'commissioning') {
     // 标定模式也能站（fork hold-home，用户 10-21）：站住了就能站着校，方向没确认过也能校（算出整份新方向，第 3 步写进去）
-    if (!st.hold) return '标定模式软着：先点上面的「站姿使能」让它站起来（双手扶着）';
-    if (st.hold.stage !== 'holding' || st.hold.imu_calibration_ready === false) return '等站姿关节停稳';
-    if (!okVec(st.gravity) || st.joints_age_ms == null || st.joints_age_ms > RULES.stale_ms) return '没有实时姿态数据';
+    if (!st.hold) return tr('标定模式软着：先点上面的「站姿使能」让它站起来（双手扶着）');
+    if (st.hold.stage !== 'holding' || st.hold.imu_calibration_ready === false) return tr('等站姿关节停稳');
+    if (!okVec(st.gravity) || st.joints_age_ms == null || st.joints_age_ms > RULES.stale_ms) return tr('没有实时姿态数据');
     return null;
   }
-  if (imu?.mount?.verified === false) return '方向还没确认过：先做上面的「粗校」';
+  if (imu?.mount?.verified === false) return tr('方向还没确认过：先做上面的「粗校」');
   // 站姿没使能：提示先点上面的「站姿使能」（任务 17）
-  if (st.posture === 'limp') return '软着：先点上面的「站姿使能」让它站起来（双手托着）';
+  if (st.posture === 'limp') return tr('软着：先点上面的「站姿使能」让它站起来（双手托着）');
   const calibrationHold = imu?.coarse_sampling?.hold_ready === true;
-  if (st.posture === 'homing' && !calibrationHold) return '正在站起来：等它站稳';
-  if (st.posture === 'walking') return '正在走：先停下';
-  if (st.posture === 'policy') return '策略在跑，一提起来它会迈腿：按一下手柄 +，回到「站好」再做';
-  if (st.posture === 'sitting') return '坐着：先点上面的「站姿使能」让它站起来';
-  if (st.posture !== 'holding' && !(st.posture === 'homing' && calibrationHold)) return '读不出它现在的姿势';
-  if (imu?.coarse_sampling?.live_verify && !calibrationHold) return '等站姿关节停稳';
-  if (!okVec(st.gravity) || st.joints_age_ms == null || st.joints_age_ms > RULES.stale_ms) return '没有实时姿态数据';
-  if (st.imu?.status === 'missing' || st.imu?.status === 'frozen') return 'IMU 读数不正常，先查线';
+  if (st.posture === 'homing' && !calibrationHold) return tr('正在站起来：等它站稳');
+  if (st.posture === 'walking') return tr('正在走：先停下');
+  if (st.posture === 'policy') return tr('策略在跑，一提起来它会迈腿：按一下手柄 +，回到「站好」再做');
+  if (st.posture === 'sitting') return tr('坐着：先点上面的「站姿使能」让它站起来');
+  if (st.posture !== 'holding' && !(st.posture === 'homing' && calibrationHold)) return tr('读不出它现在的姿势');
+  if (imu?.coarse_sampling?.live_verify && !calibrationHold) return tr('等站姿关节停稳');
+  if (!okVec(st.gravity) || st.joints_age_ms == null || st.joints_age_ms > RULES.stale_ms) return tr('没有实时姿态数据');
+  if (st.imu?.status === 'missing' || st.imu?.status === 'frozen') return tr('IMU 读数不正常，先查线');
   return null;
 }
 
@@ -649,11 +650,11 @@ function blockReason(st, imu, live) {
 // 标定模式也能站（用户 10-21：「咱标定也能站姿不就好了吗？非要切到运动模式」）：「站姿使能」发 imu.op hold →
 // fork 标定模式的 hold-home，15 颗一起 3 秒转到 HOME 锁住（没有平衡，扶着点），IMU 照常读，站着校准就在标定模式做；
 // 「失能」一样走顶上「卸力」（标定模式下 robot.relax 就是总线 relax）。
-const POSE_CN = { holding: '站着', policy: '站着（策略在跑）', walking: '在走', limp: '软着', homing: '正在站起来',
-  sitting: '坐着', commissioning: '标定模式（软着）', starting: '主程序在启动', absent: '主程序没在跑', servo_session: '调舵机中' };
-const HOLD_CN = { holding: '标定模式（站着）', ramping: '标定模式（正在站起来）' };
-const HOLD_CONFIRM = '标定模式站姿使能：15 颗舵机会在 3 秒内一起转到站姿并锁住。\n'
-  + '标定模式不管平衡，站起来以后要扶着点；方向用舵机页设的（没设过的沿用主程序文件里的）。\n双手扶好鸭子，确定吗？';
+const POSE_CN = { holding: tr('站着'), policy: tr('站着（策略在跑）'), walking: tr('在走'), limp: tr('软着'), homing: tr('正在站起来'),
+  sitting: tr('坐着'), commissioning: tr('标定模式（软着）'), starting: tr('主程序在启动'), absent: tr('主程序没在跑'), servo_session: tr('调舵机中') };
+const HOLD_CN = { holding: tr('标定模式（站着）'), ramping: tr('标定模式（正在站起来）') };
+const HOLD_CONFIRM = tr('标定模式站姿使能：15 颗舵机会在 3 秒内一起转到站姿并锁住。\n')
+  + tr('标定模式不管平衡，站起来以后要扶着点；方向用舵机页设的（没设过的沿用主程序文件里的）。\n双手扶好鸭子，确定吗？');
 
 function StanceCard({ st, imu, pd, link, live }) {
   const [msg, setMsg] = useState(null);
@@ -663,56 +664,56 @@ function StanceCard({ st, imu, pd, link, live }) {
   const hold = st?.hold || imu?.hold || null;
   const calibrationHold = imu?.coarse_sampling?.hold_ready === true;
   const verifying = imu?.job?.phase === 'verify';
-  const now = !st ? '还没连上' : live === false ? '连不上鸭子' : st.posture === 'servo_session' ? POSE_CN.servo_session
-    : verifying ? 'IMU 验证中'
-    : commissioning && hold ? HOLD_CN[hold.stage] || '标定模式（站着）'
-    : st.posture === 'homing' && calibrationHold ? '站姿已停稳，可以标定' : (POSE_CN[st.posture] || '读不出');
+  const now = !st ? tr('还没连上') : live === false ? tr('连不上鸭子') : st.posture === 'servo_session' ? POSE_CN.servo_session
+    : verifying ? tr('IMU 验证中')
+    : commissioning && hold ? HOLD_CN[hold.stage] || tr('标定模式（站着）')
+    : st.posture === 'homing' && calibrationHold ? tr('站姿已停稳，可以标定') : (POSE_CN[st.posture] || tr('读不出'));
   const sb = pd?.motion?.buttons?.stand;              // 遥控卡「站起来」的判断（后端推的手柄快照，1 Hz 也够用）
-  const standWhy = !st || live === false ? '连不上鸭子：等它回来'
-    : verifying ? '正在验证，保持双手托稳'
+  const standWhy = !st || live === false ? tr('连不上鸭子：等它回来')
+    : verifying ? tr('正在验证，保持双手托稳')
     : imu?.redo?.active && (!commissioning || !['commissioning', 'finish_failed'].includes(imu.redo.phase))
-      ? '重新标定模式正在切换或恢复：等当前操作结束再站姿使能'
-    : st.posture === 'servo_session' ? '舵机页还占着总线：点顶上的「交还主程序」'
-      : st.posture === 'starting' ? '主程序还在启动：等它起来'
-        : commissioning ? (hold ? (hold.stage === 'holding' ? '已经站着了' : '正在站起来') : null)
-          : st.posture === 'homing' && calibrationHold ? '可以采静止；开始走路前仍需到 HOME' : sb && !sb.ok ? sb.why : null;
+      ? tr('重新标定模式正在切换或恢复：等当前操作结束再站姿使能')
+    : st.posture === 'servo_session' ? tr('舵机页还占着总线：点顶上的「交还主程序」')
+      : st.posture === 'starting' ? tr('主程序还在启动：等它起来')
+        : commissioning ? (hold ? (hold.stage === 'holding' ? tr('已经站着了') : tr('正在站起来')) : null)
+          : st.posture === 'homing' && calibrationHold ? tr('可以采静止；开始走路前仍需到 HOME') : sb && !sb.ok ? sb.why : null;
   const stand = async () => {
     if (commissioning) {
       if (!window.confirm(HOLD_CONFIRM)) return;
       setBusy(true); setMsg(null);
       const r = await link.cmd('imu.op', { op: 'hold' }, 25000);
       setBusy(false);
-      setMsg(r.ok ? { ok: true, text: '站住了：双手扶住，现在可以做初次安装方向标定或「站着校准」；做完点「失能」或顶上「卸力」' }
-        : { ok: false, text: r.reason || r.error || '没站起来' });
+      setMsg(r.ok ? { ok: true, text: tr('站住了：双手扶住，现在可以做初次安装方向标定或「站着校准」；做完点「失能」或顶上「卸力」') }
+        : { ok: false, text: r.reason || r.error || tr('没站起来') });
       return;
     }
     if (typeof st?.tilt_deg === 'number' && st.tilt_deg > 30
-      && !window.confirm(`它现在是躺着的（倾斜 ${Math.round(st.tilt_deg)}°）。站起来时腿会突然用力：确定托好了吗？`)) return;
+      && !window.confirm(tr`它现在是躺着的（倾斜 ${Math.round(st.tilt_deg)}°）。站起来时腿会突然用力：确定托好了吗？`)) return;
     setBusy(true); setMsg(null);
     const r = await link.cmd('pad.op', { op: 'stand' }, 10000);
     setBusy(false);
-    setMsg(r.ok ? { ok: true, text: '站起来发出去了：双手托着它，站稳了再开始站着校准' } : { ok: false, text: r.reason || r.error || '没站起来' });
+    setMsg(r.ok ? { ok: true, text: tr('站起来发出去了：双手托着它，站稳了再开始站着校准') } : { ok: false, text: r.reason || r.error || tr('没站起来') });
   };
   const relax = async () => {
     setMsg(null);
     const r = await link.cmd('relax', {}, 7000);
-    setMsg(r.ok ? { ok: true, text: '卸力发出去了：鸭子会软下来，扶住' } : { ok: false, text: r.reason || r.error || '卸力没发出去：用手柄 − 或关电源' });
+    setMsg(r.ok ? { ok: true, text: tr('卸力发出去了：鸭子会软下来，扶住') } : { ok: false, text: r.reason || r.error || tr('卸力没发出去：用手柄 − 或关电源') });
   };
   return html`<section class="board imu-card imu-stance">
     <h3>站姿 <span class="sv-small">站着校准要它先站住</span></h3>
     <div class="imu-actions">
       <button class="btn-dark imu-stand" disabled=${!!standWhy || busy} onClick=${stand}
-        title=${standWhy || '跟遥控卡上的「站起来」同一条路'}>${busy ? '等它回话…' : '站姿使能'}</button>
+        title=${standWhy || tr('跟遥控卡上的「站起来」同一条路')}>${busy ? tr('等它回话…') : tr('站姿使能')}</button>
       <button class="btn-light imu-relax" disabled=${!open} onClick=${relax}
         title="跟顶上的「卸力」同一条路：15 颗舵机全部卸力">失能（卸力）</button>
       <span class="sv-small imu-stance-now">现在：<b>${now}</b></span>
     </div>
-    ${standWhy ? html`<p class="sv-small imu-stance-why">${standWhy}</p>` : null}
+    ${standWhy ? html`<p class="sv-small imu-stance-why">${tr(standWhy)}</p>` : null}
     ${imu?.redo?.active ? null : commissioning
       ? html`<p class="sv-small">标定模式也能站：站姿使能 = 15 颗一起转到站姿锁住（不管平衡，扶着点）；失能 = 顶上的「卸力」，鸭子会软下来，扶住。站住以后就能做下面的「站着校准」。</p>`
       : standWhy ? null
         : html`<p class="sv-small">站姿使能 = 遥控卡上的「站起来」（双手托着它）；失能 = 顶上的「卸力」，鸭子会软下来，扶住。</p>`}
-    ${msg && !verifying ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${msg.text}</span></div>` : null}
+    ${msg && !verifying ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span></div>` : null}
   </section>`;
 }
 
@@ -720,17 +721,17 @@ function StanceCard({ st, imu, pd, link, live }) {
 function collectWords(W) {
   if (W.paused) return [W.paused, ''];
   if (!W.done.still) {
-    return [W.moved ? '动了一下，重新数' : '放在平桌上，松手，别碰它',
-      `鸭子自己站着的这 3 秒就是「官方站姿」的参照 · 还要 ${Math.max(0, RULES.still_s * (1 - W.progress)).toFixed(1)} 秒`];
+    return [W.moved ? tr('动了一下，重新数') : tr('放在平桌上，松手，别碰它'),
+      tr`鸭子自己站着的这 3 秒就是「官方站姿」的参照 · 还要 ${Math.max(0, RULES.still_s * (1 - W.progress)).toFixed(1)} 秒`];
   }
   const next = nextTodo(W);
   const n = next ? STEP[next] : null;
-  const tip = n ? `双手捏住躯干两侧提起来一点（脚离桌 2–3 cm），端平停半秒，再往${n.short}倾（${n.how}）15° 左右，停 1 秒。顺序随便` : '';
-  if (W.over) return ['太多了，回一点', tip];
-  if (W.repeat) return [`${STEP[W.repeat].cn}已经记下了`, `放回端平，做${next ? STEP[next].cn : '下一个'}`];
-  if (W.needLevel) return ['先端平停一下', '零点没记上：每次倾之前，端平停半秒'];
-  if (W.inZone && W.cand) return [`${STEP[W.cand].cn}：停住…`, '再停一下就记下了'];
-  return [n ? `下一个：${n.cn}` : '都齐了', tip];
+  const tip = n ? tr`双手捏住躯干两侧提起来一点（脚离桌 2–3 cm），端平停半秒，再往${n.short}倾（${n.how}）15° 左右，停 1 秒。顺序随便` : '';
+  if (W.over) return [tr('太多了，回一点'), tip];
+  if (W.repeat) return [tr`${STEP[W.repeat].cn}已经记下了`, tr`放回端平，做${next ? STEP[next].cn : tr('下一个')}`];
+  if (W.needLevel) return [tr('先端平停一下'), tr('零点没记上：每次倾之前，端平停半秒')];
+  if (W.inZone && W.cand) return [tr`${STEP[W.cand].cn}：停住…`, tr('再停一下就记下了')];
+  return [n ? tr`下一个：${n.cn}` : tr('都齐了'), tip];
 }
 
 function CollectCard({ st, imu, live, W, act, muted, setMuted }) {
@@ -744,7 +745,7 @@ function CollectCard({ st, imu, live, W, act, muted, setMuted }) {
   if (ph === 'collect') button = html`<button class="imu-big rec" onClick=${act.end}><span class="rec-dot"></span>采集中…（点这里结束）</button>`;
   else if (ph === 'solving') button = html`<button class="imu-big" disabled>正在算…</button>`;
   else if (ph === 'short') button = html`<button class="imu-big" onClick=${act.resume}>接着采</button>`;
-  else button = html`<button class="imu-big" disabled=${!!block} onClick=${act.start}>${ph === 'idle' ? '开始采集' : '重新采集'}</button>`;
+  else button = html`<button class="imu-big" disabled=${!!block} onClick=${act.start}>${ph === 'idle' ? tr('开始采集') : tr('重新采集')}</button>`;
   const [say, sub] = ph === 'collect' ? collectWords(W) : ['', ''];
   return html`<section class="board imu-card imu-collect">
     <h3>站着校准 <span class="sv-small">约 1 分钟 · 两只手</span>${mute}</h3>
@@ -766,7 +767,7 @@ function CollectCard({ st, imu, live, W, act, muted, setMuted }) {
             <span class="sv-small">做过的都留着。点「接着采」把${names(W.missing)}补上；不想要这一遍就「重来」。</span></p>`}
       </div>
     </div>` : null}
-    ${ph === 'error' ? html`<div class="banner bad" role="alert"><b>没算成</b><span class="more">${W.error}</span></div>` : null}
+    ${ph === 'error' ? html`<div class="banner bad" role="alert"><b>没算成</b><span class="more">${tr(W.error)}</span></div>` : null}
     ${ph === 'done' && res && !res.ok ? html`<p class="sv-warn">没校成，原因和要补做哪步在下面「结果」里。</p>` : null}
     ${block && ph !== 'solving' ? html`<p class="sv-warn">${block}</p>`
       : ph === 'idle' && guardErr != null && guardErr > 5 ? html`<p class="sv-warn">腿离 HOME 还差 ${fmt(guardErr)}°：站姿不准，补偿也会跟着不准。先把舵机零位校好</p>` : null}
@@ -775,7 +776,7 @@ function CollectCard({ st, imu, live, W, act, muted, setMuted }) {
   </section>`;
 }
 
-const GRADE = { good: ['好', 'ok'], ok: ['能用', 'warn'], coarse: ['粗校', 'warn'] };
+const GRADE = { good: [tr('好'), 'ok'], ok: [tr('能用'), 'warn'], coarse: [tr('粗校'), 'warn'] };
 
 function ResultCard({ res, imu, link, live, onRedo }) {
   const [checks, setChecks] = useState({});
@@ -798,53 +799,53 @@ function ResultCard({ res, imu, link, live, onRedo }) {
       setOut(null);
       const r = await link.cmd('imu.op', { op: 'verify', confirmed: true, mount_wxyz: res.mount }, 90000);
       setBusy(false);
-      setOut({ ok: r.ok, text: r.ok ? r.data?.note || '安装方向已保存' : r.reason || r.error || '验证未通过' });
+      setOut({ ok: r.ok, text: r.ok ? r.data?.note || tr('安装方向已保存') : r.reason || r.error || tr('验证未通过') });
       return;
     }
-    setOut({ ok: true, text: '这次的方向已经记在 Studio 里：去上手清单第 3 步点「写进主程序」。' });
+    setOut({ ok: true, text: tr('这次的方向已经记在 Studio 里：去上手清单第 3 步点「写进主程序」。') });
     location.hash = '#/';
     setTimeout(() => document.querySelector('[data-step="commit"]')?.scrollIntoView({ block: 'center' }), 300);
   };
   const detail = html`<table class="imu-table num">
       <thead><tr><th>步骤</th><th class="r">倾了</th><th class="r">斜了</th><th class="r">晃</th><th></th></tr></thead>
       <tbody>${STEPS.map((k) => { const s = (res.steps || {})[k] || {}; return html`<tr class=${s.ok === false ? 'bad' : ''}
-        title=${s.ref ? `零点：${s.ref}${s.ref_offset_deg != null ? `（离桌上静止 ${fmt(s.ref_offset_deg)}°）` : ''}` : ''}>
-        <td>${STEP[k].cn}</td><td class="r">${k === 'still' ? '—' : `${fmt(s.tilt_deg, 0)}°`}</td>
+        title=${s.ref ? tr`零点：${s.ref}${s.ref_offset_deg != null ? tr`（离桌上静止 ${fmt(s.ref_offset_deg)}°）` : ''}` : ''}>
+        <td>${tr(STEP[k].cn)}</td><td class="r">${k === 'still' ? '—' : `${fmt(s.tilt_deg, 0)}°`}</td>
         <td class="r">${s.skew_deg != null ? `${fmt(s.skew_deg, 0)}°` : '—'}</td><td class="r">${s.spread_deg != null ? `${fmt(s.spread_deg)}°` : '—'}</td>
-        <td>${s.ok ? '✓' : s.msg || (s.ok === false ? '×' : '')}</td></tr>`; })}</tbody>
+        <td>${tr(s.ok ? '✓' : s.msg || (s.ok === false ? '×' : ''))}</td></tr>`; })}</tbody>
     </table>
     ${res.ok && Q.grade !== 'coarse' ? html`<p class="sv-small">自检：前后两次差 ${fmt(Q.fb_pair_deg)}°、左右两次差 ${fmt(Q.lr_pair_deg)}°、前后和左右差 ${fmt(Q.cross_deg)}°、
       最斜的一步 ${fmt(Q.max_skew_deg)}°（越小越好；每步斜 ≤${R.good_skew_deg ?? 10}°、两对差 ≤${R.good_cross_deg ?? 6}° 评「好」，
       斜 >${R.skew_max_deg ?? 20}° 或两对差 >${R.cross_max_deg ?? 12}° 判失败）</p>` : null}
-    ${res.standard ? html`<p class="sv-small">新方向：${res.standard.text}${res.standard.off_deg > 0.5 ? `（再偏 ${fmt(res.standard.off_deg)}°）` : ''}</p>` : null}
+    ${res.standard ? html`<p class="sv-small">新方向：${res.standard.text}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}</p>` : null}
     ${res.mount ? html`<details class="imu-details"><summary>新安装方向（四元数 w, x, y, z）</summary><code class="num">${res.mount.map((x) => fmt(x, 6)).join(', ')}</code></details>` : null}`;
   return html`<section class="board imu-card">
     <h3>结果 ${res.ok ? html`<span class=${'imu-grade ' + gk}>${gw}</span>` : html`<span class="imu-grade bad">没过</span>`}</h3>
-    ${!res.ok ? html`<p class="sv-warn">${res.reason}</p>
+    ${!res.ok ? html`<p class="sv-warn">${tr(res.reason)}</p>
       ${redo.length ? html`<div class="imu-actions"><button class="btn-dark" onClick=${() => onRedo(redo)}>补做${names(redo)}</button>
-        <span class="sv-small">别的几步留着，只重做这${redo.length > 1 ? '几' : '一'}步</span></div>` : null}` : html`
+        <span class="sv-small">别的几步留着，只重做这${redo.length > 1 ? tr('几') : tr('一')}步</span></div>` : null}` : html`
       <div class="imu-parts num">
         <div><span>前后</span><b>${sgn(P.pitch_deg)}°</b><small>+ = 站着时读数前倾</small></div>
         <div><span>左右</span><b>${sgn(P.roll_deg)}°</b><small>+ = 左倾</small></div>
         <div><span>朝向</span><b>${sgn(P.yaw_deg)}°</b><small>绕竖直轴，站着看不出</small></div>
         <div><span>一共</span><b>${fmt(P.total_deg)}°</b><small>相对现在的方向</small></div>
       </div>`}
-    ${res.check ? html`<p class=${res.check.ok ? 'sv-small imu-check' : 'sv-warn imu-check'}>${res.check.ok
-      ? `✓ 跟主程序现在用的方向只差 ${fmt(res.check.diff_deg)}°、站姿倾斜 ${fmt(res.check.tilt_deg)}°：${res.check.recorded ? '记下了「核对过」（总览上手清单第 2 步）' : '够近，但没记上（看日志）'}`
-      : `这次不算「核对过」：${res.check.why}`}</p>` : null}
+    ${res.check ? html`<p class=${res.check.ok ? 'sv-small imu-check' : 'sv-warn imu-check'}>${tr(res.check.ok
+      ? tr`✓ 跟主程序现在用的方向只差 ${fmt(res.check.diff_deg)}°、站姿倾斜 ${fmt(res.check.tilt_deg)}°：${res.check.recorded ? tr('记下了「核对过」（总览上手清单第 2 步）') : tr('够近，但没记上（看日志）')}`
+      : tr`这次不算「核对过」：${res.check.why}`)}</p>` : null}
     ${(res.notes || []).map((n) => html`<p class="sv-small">· ${n}</p>`)}
     ${res.ok ? html`<details class="imu-details"><summary>详细数据</summary>${detail}</details>` : detail}
     ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]} onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${c}</label>`)}
     ${res.ok && res.live_verify ? html`<div class="imu-save">
       <button class="btn-dark" disabled=${!res.mount || !canSave || !allChecked || busy || out?.ok}
-        onClick=${save}>${busy ? '正在核验…' : out?.ok ? '已保存' : '验证并保存 IMU 方向'}</button>
+        onClick=${save}>${busy ? tr('正在核验…') : out?.ok ? tr('已保存') : tr('验证并保存 IMU 方向')}</button>
       <span class="sv-small">保持 HOME。先把实物回正并停住，再点验证。按提示在 20 秒内托住躯干前倾 15–30°，通过后直接保存。</span>
     </div>` : res.ok ? html`<div class="imu-save">
       <button class="btn-dark" disabled=${!res.mount} onClick=${save}>去上手清单第 3 步</button>
       <span class="sv-small">这里只记下方向；第 3 步「写进主程序」才会重启主程序、切到运动模式</span>
     </div>` : null}
     ${!res.mount && res.ok ? html`<p class="sv-warn">算不出新方向（不知道现在的方向），不能写</p>` : null}
-    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><b>${out.ok ? '写好了' : '没写成'}</b><span class="more">${out.text}</span></div>` : null}
+    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><b>${out.ok ? tr('写好了') : tr('没写成')}</b><span class="more">${out.text}</span></div>` : null}
   </section>`;
 }
 
@@ -871,19 +872,19 @@ function CoarseCard({ st, imu, link, live }) {
   const needsUnload = inPlace ? sampling.needs_unload !== false : !!redo.active && !!hold;
   const holdReady = hold && hold.stage === 'holding' && (hold.imu_calibration_ready ??
     (Number.isFinite(hold.max_error_deg) && hold.max_error_deg >= 0 && hold.max_error_deg <= 5));
-  const captureWhy = inPlace ? sampling.reason : hold && !holdReady ? '等关节停稳，再采静止或前倾' : null;
+  const captureWhy = inPlace ? sampling.reason : hold && !holdReady ? tr('等关节停稳，再采静止或前倾') : null;
   const canCollect = !imu?.profile_error && (inPlace || commissioning && (!redo.active || ['commissioning', 'finish_failed'].includes(redo.phase)));
   const showSteps = canCollect && (!verified || opened || redo.active);
   const showStart = !showSteps && !redo.active;
-  const startWhy = !open ? '连不上鸭子：等它回来' : imu?.profile_error ? imu.profile_error : working ? '上一项操作还没结束'
-    : !localEntry && !redo.can_start ? redo.reason || '暂时不能返回标定模式：先卸力并等待读数更新' : null;
+  const startWhy = !open ? tr('连不上鸭子：等它回来') : imu?.profile_error ? imu.profile_error : working ? tr('上一项操作还没结束')
+    : !localEntry && !redo.can_start ? redo.reason || tr('暂时不能返回标定模式：先卸力并等待读数更新') : null;
   const run = async (op) => {
     setBusy(true); setMsg(null);
     const r = await link.cmd('imu.op', { op, confirmed: true }, 90000);
     setBusy(false);
     setMsg({ ok: r.ok, text: r.ok ? r.data?.note || (op === 'redo-start'
-      ? '已回到标定模式。可先点「站姿使能」，等站稳后扶住采集；也可卸力托住采集。' : '已取消，原来的安装方向和模式已恢复。')
-      : r.reason || r.error || '操作没完成：查看当前状态后重试' });
+      ? tr('已回到标定模式。可先点「站姿使能」，等站稳后扶住采集；也可卸力托住采集。') : tr('已取消，原来的安装方向和模式已恢复。'))
+      : r.reason || r.error || tr('操作没完成：查看当前状态后重试') });
   };
   const start = async () => {
     if (startWhy || busy) return;
@@ -891,33 +892,33 @@ function CoarseCard({ st, imu, link, live }) {
     else await run('redo-start');
   };
   return html`<section class="board imu-card imu-coarse">
-    <h3>IMU 安装方向 <span class="sv-small">${redo.active ? '重标定未结束' : verified ? '已保存，可重新校验' : '第一次标定'}</span></h3>
+    <h3>IMU 安装方向 <span class="sv-small">${redo.active ? tr('重标定未结束') : verified ? tr('已保存，可重新校验') : tr('第一次标定')}</span></h3>
     <p class="sv-small">先采静止和前倾，计算安装方向（四元数），再由主程序验证。装法改了或上次没调对，都可以重新做。</p>
     ${imu?.mount_protocol_mismatch ? html`<p class="sv-warn">总线协议与已存安装方向不匹配：需要重新标定；主程序验证通过后才确认这份方向。</p>` : null}
     ${redo.active ? html`<p class="sv-warn">${canCollect
-      ? '本次重标定可先站姿使能、站稳后扶住采集，也可卸力托住采集。验证通过后恢复原模式；验证或取消前先失能（卸力）。'
-      : '正在切换或恢复标定会话，请等当前操作结束；如未能恢复，可以取消并恢复原参数。'}</p>
+      ? tr('本次重标定可先站姿使能、站稳后扶住采集，也可卸力托住采集。验证通过后恢复原模式；验证或取消前先失能（卸力）。')
+      : tr('正在切换或恢复标定会话，请等当前操作结束；如未能恢复，可以取消并恢复原参数。')}</p>
       <div class="imu-actions"><${TwoStep} label="取消并恢复原参数" ask="扶好鸭子，确认恢复原方向和模式？"
         disabled=${!open || busy || working || needsUnload}
         onConfirm=${() => run('redo-cancel')} busyLabel="正在恢复…" /></div>` : null}
     ${showStart ? html`<div class="imu-actions">${liveVerify
-      ? html`<button class="btn-dark" disabled=${!!startWhy || busy} title=${startWhy} onClick=${start}>重新标定方向</button>`
-      : html`<${TwoStep} label="重新标定方向" ask=${inPlace ? '保持 HOME，确认采集安装方向？' : commissioning ? '扶好鸭子，确认重新采集？' : '扶好并已卸力，确认重启并进入标定模式？'}
-          cls="btn-dark" disabled=${!!startWhy || busy} title=${startWhy} onConfirm=${start} busyLabel="正在进入标定模式…" />`}</div>
+      ? html`<button class="btn-dark" disabled=${!!startWhy || busy} title=${tr(startWhy)} onClick=${start}>重新标定方向</button>`
+      : html`<${TwoStep} label="重新标定方向" ask=${inPlace ? tr('保持 HOME，确认采集安装方向？') : commissioning ? tr('扶好鸭子，确认重新采集？') : tr('扶好并已卸力，确认重启并进入标定模式？')}
+          cls="btn-dark" disabled=${!!startWhy || busy} title=${tr(startWhy)} onConfirm=${start} busyLabel="正在进入标定模式…" />`}</div>
       <p class="sv-small">${liveVerify
-        ? '保持 HOME 站姿，扶稳后可以采数、验证并保存。先停下模型，采前倾时托住整个躯干。'
+        ? tr('保持 HOME 站姿，扶稳后可以采数、验证并保存。先停下模型，采前倾时托住整个躯干。')
         : inPlace
-        ? '现在可保持 HOME 站姿，直接采静止和前倾，不用先卸力，也不重启主程序。最后验证写入前再扶稳并卸力，采好的结果会保留。'
+        ? tr('现在可保持 HOME 站姿，直接采静止和前倾，不用先卸力，也不重启主程序。最后验证写入前再扶稳并卸力，采好的结果会保留。')
         : commissioning
-        ? '双手扶稳，可卸力托住，也可站姿使能后等站稳，再重新采集。'
-        : '重新标定前先点「失能（卸力）」并扶住鸭子。进入和完成时会重启主程序，并备份原 IMU 方向。'}保留舵机零位、方向和限位；验证通过才采用新方向。</p>
-      ${startWhy ? html`<p class="sv-warn">${startWhy}</p>` : null}` : null}
-    ${!verifying && captureWhy && (!showStart || captureWhy !== startWhy) ? html`<p class="sv-warn">${captureWhy}</p>` : null}
+        ? tr('双手扶稳，可卸力托住，也可站姿使能后等站稳，再重新采集。')
+        : tr('重新标定前先点「失能（卸力）」并扶住鸭子。进入和完成时会重启主程序，并备份原 IMU 方向。')}保留舵机零位、方向和限位；验证通过才采用新方向。</p>
+      ${startWhy ? html`<p class="sv-warn">${tr(startWhy)}</p>` : null}` : null}
+    ${!verifying && captureWhy && (!showStart || captureWhy !== startWhy) ? html`<p class="sv-warn">${tr(captureWhy)}</p>` : null}
     ${showSteps ? html`<${CoarseSteps} key=${context} link=${link} disabled=${!open || busy || working || !!captureWhy}
       redoSession=${!!redo.active} inPlace=${!!inPlace} liveVerify=${liveVerify} needsUnload=${needsUnload}
       verifyWhy=${liveVerify ? sampling.verify_reason : null}
       onBegin=${() => setOpened(true)} onDone=${(text) => setMsg({ ok: true, text })} />` : null}
-    ${msg ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${msg.text}</span></div>` : null}
+    ${msg ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span></div>` : null}
   </section>`;
 }
 
@@ -937,14 +938,14 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
     const r = await link.cmd('imu.op', { op: 'coarse-capture', phase, seconds }, 15000);
     if (!alive.current) return null;
     setBusy(false);
-    if (!r.ok) { setOut({ ok: false, text: r.reason || r.error || '没采到读数' }); return null; }
+    if (!r.ok) { setOut({ ok: false, text: r.reason || r.error || tr('没采到读数') }); return null; }
     return r.data || {};
   };
   const takeStill = async () => {
     const d = await grab('still', 3);
     if (!d) return;
     setStill(d); setStep('fwd');
-    setOut({ ok: true, text: `静止采到 ${d.n} 个读数。现在往前低头 15–30°，停住再点下一步。` });
+    setOut({ ok: true, text: tr`静止采到 ${d.n} 个读数。现在往前低头 15–30°，停住再点下一步。` });
   };
   const takeFwd = async () => {
     const d = await grab('fwd', 3);
@@ -956,11 +957,11 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
     setBusy(false);
     if (!r.ok || !r.data || r.data.ok !== true) {
       setStep('failed');
-      setOut({ ok: false, text: r.reason || (r.data && r.data.reason) || r.error || '算不出方向' });
+      setOut({ ok: false, text: r.reason || (r.data && r.data.reason) || r.error || tr('算不出方向') });
       return;
     }
     setRes(r.data); setStep('confirm');
-    setOut({ ok: true, text: '方向算出来了：对照模块实际装法勾一下，再交给主程序验证。' });
+    setOut({ ok: true, text: tr('方向算出来了：对照模块实际装法勾一下，再交给主程序验证。') });
   };
   const reset = () => { setStep('idle'); setStill(null); setRes(null); setChecks({}); setOut(null); };
   const verify = async () => {
@@ -968,38 +969,38 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
     setBusy(true); setStep('verifying'); setOut(null);
     const r = await link.cmd('imu.op', { op: 'verify', confirmed: true, mount_wxyz: res.mount }, 90000);
     if (!alive.current) return;
-    if (r.ok) onDone(r.data?.note || '主程序验证通过，安装方向已经保存。');
+    if (r.ok) onDone(r.data?.note || tr('主程序验证通过，安装方向已经保存。'));
     setBusy(false);
-    if (r.ok) { setStep('done'); setOut({ ok: true, text: (r.data && r.data.note) || '主程序验证通过，安装方向已经写进标定文件' }); }
-    else { setStep('failed'); setOut({ ok: false, text: r.reason || r.error || '主程序没通过验证' }); }
+    if (r.ok) { setStep('done'); setOut({ ok: true, text: (r.data && r.data.note) || tr('主程序验证通过，安装方向已经写进标定文件') }); }
+    else { setStep('failed'); setOut({ ok: false, text: r.reason || r.error || tr('主程序没通过验证') }); }
   };
   const confirms = (res && res.confirm) || [];
   const allChecked = confirms.every((_, i) => checks[i]);
   const nowStep = step === 'idle' ? 'still' : step;
   return html`<div class="imu-coarse-steps">
     <p class="sv-small">${liveVerify
-      ? '保持 HOME，先停下模型。扶稳后采静止，托住整个躯干采前倾。验证通过后会在当前站姿下保存并应用方向。'
+      ? tr('保持 HOME，先停下模型。扶稳后采静止，托住整个躯干采前倾。验证通过后会在当前站姿下保存并应用方向。')
       : inPlace
-      ? '保持 HOME、模型不要接管，直接采静止；再托住整个躯干前倾采数。采数不卸力、不切换模式。最后验证写入前，再扶稳并卸力。'
+      ? tr('保持 HOME、模型不要接管，直接采静止；再托住整个躯干前倾采数。采数不卸力、不切换模式。最后验证写入前，再扶稳并卸力。')
       : redoSession
-      ? '本次重标定可先点「站姿使能」，等站稳后扶住采集；也可失能（卸力）后托住采集。交给主程序验证或取消前，再先失能（卸力）。'
-      : '粗校在标定模式做：可先点「站姿使能」，等站稳后双手扶住；也可失能（卸力）后双手托住。站姿使能只锁住关节，需要一直扶稳。'}
+      ? tr('本次重标定可先点「站姿使能」，等站稳后扶住采集；也可失能（卸力）后托住采集。交给主程序验证或取消前，再先失能（卸力）。')
+      : tr('粗校在标定模式做：可先点「站姿使能」，等站稳后双手扶住；也可失能（卸力）后双手托住。站姿使能只锁住关节，需要一直扶稳。')}
       先把整个鸭子摆正、别动，采 3 秒；再让整个躯干前倾 15–30° 停住，采 3 秒；电脑算出方向，再交给主程序自己验一遍。</p>
     ${nowStep === 'still' ? html`<div class="imu-coarse-step">
       <p class="imu-say"><b>① 扶住鸭子，摆正，别动</b></p>
       <p class="sv-small">双手扶住躯干，让实物站直、脚朝下，保持不动；已站姿使能的先等站稳。屏幕仍按旧方向显示，先以实物摆正为准。</p>
-      <button class="btn-dark" disabled=${busy || disabled} onClick=${takeStill}>${busy ? '采集中…' : '采静止（3 秒）'}</button>
+      <button class="btn-dark" disabled=${busy || disabled} onClick=${takeStill}>${busy ? tr('采集中…') : tr('采静止（3 秒）')}</button>
     </div>` : null}
     ${nowStep === 'fwd' ? html`<div class="imu-coarse-step">
       <p class="imu-say"><b>② 往前低头 15–30°，停住</b></p>
       <p class="sv-small">托住整个躯干往前倾，头那边往下，慢慢低到 15–30°，保持不动 3 秒。不要只转头，也不要往左右歪。</p>
       <div class="imu-actions">
-        <button class="btn-dark" disabled=${busy || disabled} onClick=${takeFwd}>${busy ? '采集 / 计算中…' : '采前倾（3 秒）'}</button>
+        <button class="btn-dark" disabled=${busy || disabled} onClick=${takeFwd}>${busy ? tr('采集 / 计算中…') : tr('采前倾（3 秒）')}</button>
         <button class="btn-light" disabled=${busy || disabled} onClick=${takeStill}>重采静止</button>
       </div>
     </div>` : null}
     ${nowStep === 'confirm' && res ? html`<div class="imu-coarse-step">
-      <p class="sv-small">粗校算出来：${res.standard ? `${res.standard.text}${res.standard.off_deg > 0.5 ? `（再偏 ${fmt(res.standard.off_deg)}°）` : ''}` : '方向已算出'}。
+      <p class="sv-small">粗校算出来：${res.standard ? `${res.standard.text}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}` : tr('方向已算出')}。
         这次只采静止和前倾，左右还没验；之后再做下面的「站着校准」精校一次。</p>
       <div class="imu-parts num">
         <div><span>俯仰</span><b>${sgn(res.parts?.pitch_deg)}°</b><small>+ = 静止时读数前倾</small></div>
@@ -1015,7 +1016,7 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
         <button class="btn-light" disabled=${busy} onClick=${reset}>重做</button>
       </div>
       ${verifyWhy ? html`<p class="sv-warn">${verifyWhy}</p>` : null}
-      ${(redoSession || inPlace) && !liveVerify ? html`<p class=${needsUnload ? 'sv-warn' : 'sv-small'}>先扶稳并点「失能（卸力）」，已采集和求解的结果会保留。${inPlace ? '点击验证后才备份原方向并切换模式；' : ''}验证通过后恢复原运行模式。</p>` : null}
+      ${(redoSession || inPlace) && !liveVerify ? html`<p class=${needsUnload ? 'sv-warn' : 'sv-small'}>先扶稳并点「失能（卸力）」，已采集和求解的结果会保留。${inPlace ? tr('点击验证后才备份原方向并切换模式；') : ''}验证通过后恢复原运行模式。</p>` : null}
       <p class="sv-small"><b>点击验证前，先把实物回正并停住。</b>点了以后，再按提示在 20 秒内往前倾 15–30° 并停住。</p>
     </div>` : null}
     ${nowStep === 'verifying' ? html`<div class="imu-coarse-step">
@@ -1040,17 +1041,17 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
 // 后端记成「待写入的方向」，上手清单第 3 步「写进主程序」才生效。
 const IMPORT_MAX_BYTES = 256 * 1024;
 function mountFromFile(doc) {
-  if (!doc || typeof doc !== 'object') throw new Error('文件内容不是方向文件');
+  if (!doc || typeof doc !== 'object') throw new Error(tr('文件内容不是方向文件'));
   const records = Array.isArray(doc.records) ? doc.records.map(r => r?.imu) : [];
   const found = [doc, doc.imu, doc.mount, ...records].filter(m => m && typeof m === 'object' && 'quat' in m);
-  if (!found.length) throw new Error('文件里没找到 IMU 方向');
-  if (found.length > 1) throw new Error(`文件里有 ${found.length} 份方向：请用只含一份方向的文件`);
+  if (!found.length) throw new Error(tr('文件里没找到 IMU 方向'));
+  if (found.length > 1) throw new Error(tr`文件里有 ${found.length} 份方向：请用只含一份方向的文件`);
   const { source, quat } = found[0];
-  if (!['bus', 'bno08x', 'lsm6dsv16x'].includes(source)) throw new Error('文件里没写清是哪种 IMU 的方向');
+  if (!['bus', 'bno08x', 'lsm6dsv16x'].includes(source)) throw new Error(tr('文件里没写清是哪种 IMU 的方向'));
   if (!Array.isArray(quat) || quat.length !== 4 || !quat.every(Number.isFinite)) {
-    throw new Error('方向需要四个有限数');
+    throw new Error(tr('方向需要四个有限数'));
   }
-  if (Math.abs(Math.hypot(...quat) - 1) > 1e-3) throw new Error('文件里的方向不是单位四元数');
+  if (Math.abs(Math.hypot(...quat) - 1) > 1e-3) throw new Error(tr('文件里的方向不是单位四元数'));
   return { source, quat };
 }
 function ImportCard({ link, live }) {
@@ -1065,22 +1066,22 @@ function ImportCard({ link, live }) {
     setOut(null);
     let mount;
     try {
-      if (file.size > IMPORT_MAX_BYTES) throw new Error('文件太大：不像是方向文件');
+      if (file.size > IMPORT_MAX_BYTES) throw new Error(tr('文件太大：不像是方向文件'));
       let doc;
-      try { doc = JSON.parse(await file.text()); } catch { throw new Error('文件读不出来：不是 json'); }
+      try { doc = JSON.parse(await file.text()); } catch { throw new Error(tr('文件读不出来：不是 json')); }
       mount = mountFromFile(doc);
-    } catch (err) { setOut({ ok: false, text: `没导入：${err.message}` }); return; }
+    } catch (err) { setOut({ ok: false, text: tr`没导入：${err.message}` }); return; }
     setBusy(true);
     const r = await link.cmd('imu.op', { op: 'import-mount', source: mount.source, quat: mount.quat }, 15000);
     setBusy(false);
     setOut(r.ok
-      ? { ok: true, text: `导入好了${r.data?.standard?.text ? `（${r.data.standard.text}）` : ''}，还没生效：去总览上手清单第 3 步点「写进主程序」。` }
-      : { ok: false, text: `没导入：${r.reason || r.error || '没说原因'}` });
+      ? { ok: true, text: tr`导入好了${r.data?.standard?.text ? `（${r.data.standard.text}）` : ''}，还没生效：去总览上手清单第 3 步点「写进主程序」。` }
+      : { ok: false, text: tr`没导入：${r.reason || r.error || tr('没说原因')}` });
   };
   return html`<section class="board imu-card imu-import">
     <h3>导入 IMU 方向 <span class="sv-small">已经有方向文件时用，不用再站着校</span></h3>
     <div class="imu-actions">
-      <button class="btn-light imu-import-btn" disabled=${busy || off} onClick=${() => input.current?.click()}>${busy ? '正在导入…' : '导入 IMU 方向…'}</button>
+      <button class="btn-light imu-import-btn" disabled=${busy || off} onClick=${() => input.current?.click()}>${busy ? tr('正在导入…') : tr('导入 IMU 方向…')}</button>
       <input ref=${input} class="imu-import-file" type="file" accept=".json,application/json" hidden onChange=${pick} />
       <span class="sv-small">文件里的方向要是这只鸭子、这种装法的；装法不一样，写进去站起来会往一边倒。</span>
     </div>
@@ -1093,7 +1094,7 @@ function JobBanner({ job }) {
   if (!job) return null;
   const kind = job.failed ? 'bad' : 'warn';
   return html`<div class=${'banner imu-job ' + kind} role="status" aria-live="polite">
-    <b>${job.title || '在做'}</b><span class="more">${job.msg || ''}</span>
+    <b>${tr(job.title || tr('在做'))}</b><span class="more">${tr(job.msg || '')}</span>
     ${job.tilt_deg != null ? html`<span class="imu-job-tilt num">${fmt(job.tilt_deg)}°${job.target_deg ? html`<small> / ${job.target_deg}</small>` : null}</span>` : null}
     ${job.hold != null && !job.done ? html`<span class="imu-bar small"><span style=${{ width: `${Math.round(Math.min(1, job.hold) * 100)}%` }}></span></span>` : null}
   </div>`;
@@ -1140,7 +1141,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
     link.cmd('imu.op', { op: 'solve', frame: 'body', mode: 'full', samples: payload(w), ...basis }, 15000).then((r) => {
       if (dead || W.current !== w) return;
       if (r.ok && r.data) { w.phase = 'done'; w.result = r.data; setRes(r.data); }
-      else { w.phase = 'error'; w.error = r.reason || r.error || '没算出来'; }
+      else { w.phase = 'error'; w.error = r.reason || r.error || tr('没算出来'); }
       redraw();
     });
     return () => { dead = true; };
@@ -1163,7 +1164,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
     setBusy(true); setMsg(null);
     const r = await link.cmd('imu.op', args, timeout);
     setBusy(false);
-    setMsg(r.ok ? { ok: true, text: `${what}：${r.data?.note || '好了'}` } : { ok: false, text: `${what}没成：${r.reason || r.error || '没说原因'}` });
+    setMsg(r.ok ? { ok: true, text: `${what}：${r.data?.note || tr('好了')}` } : { ok: false, text: tr`${what}没成：${r.reason || r.error || tr('没说原因')}` });
     return r;
   };
   const w = W.current;
@@ -1172,7 +1173,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
   const applied = res?.live_verify && imu?.mount?.verified &&
     res.mount?.every((value, i) => Math.abs(value - imu.mount.quat?.[i]) < 1e-8);
   const arrow = w.phase === 'collect' && w.done.still ? nextTodo(w) : null;
-  const cue = w.phase === 'collect' ? (!w.done.still ? '静止 3 秒：别碰它' : arrow ? `下一个：${STEP[arrow].cn}（顺序随便）` : null) : null;
+  const cue = w.phase === 'collect' ? (!w.done.still ? tr('静止 3 秒：别碰它') : arrow ? tr`下一个：${STEP[arrow].cn}（顺序随便）` : null) : null;
   return html`<div class="imu-page">
     <header class="sv-head">
       <h1>IMU</h1>
@@ -1184,7 +1185,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
     </header>
     <div class="sv-sub">IMU 告诉策略「机身往哪边歪」。大家装的都不一样，装歪几度站着看不出来，一走就往前冲（一号鸭 10-12 装歪 8.5° 就是这样），所以要重新校一下。</div>
     <${JobBanner} job=${imu?.job} />
-    ${msg ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${msg.text}</span>
+    ${msg ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span>
       <a href="#" onClick=${(e) => { e.preventDefault(); setMsg(null); }}>知道了</a></div>` : null}
     <div class="imu-grid">
       <${ImuStage} st=${st} stale=${!F.live} corr=${res?.ok && !applied ? res.correction : null} parts=${res?.parts}

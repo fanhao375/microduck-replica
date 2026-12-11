@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { t as tr } from '../web/i18n/core.js';
 import * as state from '../web/ai-ui-state.js';
 
 // Exercise the real component callbacks with hooks, without a browser or cloud.
@@ -33,7 +34,7 @@ test('a remote revision rejection clears earlier successful test and conversatio
     : body.op === 'test' ? {ok:true,id:'a',revision:1,text:'verified'}
     : ++chats === 1 ? {ok:true,id:'a',revision:1,text:'old assistant reply'}
     : {ok:false,code:'stale',error:'连接已更改'};
-  const context = vm.createContext({...state,html,AbortController,Maintenance:()=>null,CertificateDownload:()=>null,
+  const context = vm.createContext({...state,tr,html,AbortController,Maintenance:()=>null,CertificateDownload:()=>null,
     TtsSettings:()=>null,AiTools:()=>null,AiCameraPreview:()=>null,
     document:{getElementById:()=>true},
     useState(initial) {const index=cursor++; if (!(index in slots)) slots[index]=typeof initial === 'function' ? initial() : initial;

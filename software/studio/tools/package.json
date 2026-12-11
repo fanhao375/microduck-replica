@@ -1,0 +1,15 @@
+{
+  "name": "microduck-studio-dev-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:i18n": "node check-i18n.mjs",
+    "test:i18n": "node --test ../tests/i18n.test.mjs",
+    "test:i18n-browser": "node ../tests/i18n_e2e.mjs"
+  },
+  "devDependencies": {
+    "acorn": "8.14.1",
+    "acorn-walk": "8.3.4",
+    "playwright": "1.58.2"
+  }
+}

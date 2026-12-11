@@ -1,3 +1,4 @@
+import { t as tr } from './i18n/core.js';
 // 手柄区块（并进了总览，往下一刷就是：总览重排方案 §1.2）：看手柄现在怎么样、配新手柄（可视化向导）、测急停、
 // 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。#/pad 是总览上的锚点，打开就滚到这一块。
 //
@@ -25,7 +26,7 @@
 // 图上的 Select 走顶上卸力同一条路：link.cmd('relax')，按下就发、什么时候都能按（审查三 V3）。
 // 按键作用照鸭子上 fork 的 padd（fork 固件 padd/src/main.rs），键名按手柄上印的字。
 // 虚拟手柄：网页发整帧、实体手柄连着就让位，代码是自己写的。
-import { html, useState, useEffect, useRef, useCallback } from './vendor/preact-htm.module.js';
+import { html, useState, useEffect, useRef, useCallback } from './i18n/ui.js';
 import { Duck3D } from './duck3d.js';
 import { InlineCamera } from './sensors.js';
 import { MotionStudio } from './motion-studio.js';
@@ -62,7 +63,7 @@ function actRecompute(why) {
   const changed = a !== ACT.active;
   ACT.active = a;
   for (const fn of ACT.subs) {
-    try { fn({ active: a, inView: ACT.inView, changed }, why); } catch (e) { console.error('手柄区的订阅出错', e); }
+    try { fn({ active: a, inView: ACT.inView, changed }, why); } catch (e) { console.error(tr('手柄区的订阅出错'), e); }
   }
   if (changed && ACT.link) ACT.link.heartbeat();   // 后端马上知道：10 Hz ↔ 1 Hz（app.py sender 只看 pad_visible）
 }
@@ -70,11 +71,11 @@ export const padActivity = {
   get active() { return ACT.active; },
   get inView() { return ACT.inView; },
   bind(link) { ACT.link = link; },
-  setRoute(route) { ACT.route = route || '/'; actRecompute(`切到了别的页（#${ACT.route}）`); },
-  setInView(v) { if (v !== ACT.inView) { ACT.inView = v; actRecompute('滚出了手柄这一块'); } },
+  setRoute(route) { ACT.route = route || '/'; actRecompute(tr`切到了别的页（#${ACT.route}）`); },
+  setInView(v) { if (v !== ACT.inView) { ACT.inView = v; actRecompute(tr('滚出了手柄这一块')); } },
   subscribe(fn) { ACT.subs.add(fn); return () => ACT.subs.delete(fn); },
 };
-document.addEventListener('visibilitychange', () => { ACT.visible = document.visibilityState === 'visible'; actRecompute('页面转到后台'); });
+document.addEventListener('visibilitychange', () => { ACT.visible = document.visibilityState === 'visible'; actRecompute(tr('页面转到后台')); });
 window.__pad = padActivity;          // 排查用（e2e 也看它）：现在算不算「在手柄区」
 
 // 上手清单的「去做」要直接到位（审查 O17）：配对向导、测急停、配过的手柄、遥控在这一块里面，清单在外面，靠这个小事件
@@ -123,71 +124,71 @@ function touchHold(e, { press, release, tap }) {
 
 const KINDS = {
   xbox: {
-    label: 'Xbox 手柄', layout: 'xbox',
-    names: { south: 'A', east: 'B', west: 'X', north: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: '视图', start: '菜单', home: 'Xbox', l3: '左摇杆按下', r3: '右摇杆按下' },
-    how: ['短按 Xbox 键开机（别按住：按住是关机）。', '再按顶上 USB-C 口旁边的小配对键，直到 Xbox 灯「快闪」。慢闪是开着、但没在配对。', 'Xbox 手柄只记一个主机：配过电脑或手机的，配不上时先去那边删掉它。'],
+    label: tr('Xbox 手柄'), layout: 'xbox',
+    names: { south: 'A', east: 'B', west: 'X', north: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: tr('视图'), start: tr('菜单'), home: 'Xbox', l3: tr('左摇杆按下'), r3: tr('右摇杆按下') },
+    how: [tr('短按 Xbox 键开机（别按住：按住是关机）。'), tr('再按顶上 USB-C 口旁边的小配对键，直到 Xbox 灯「快闪」。慢闪是开着、但没在配对。'), tr('Xbox 手柄只记一个主机：配过电脑或手机的，配不上时先去那边删掉它。')],
   },
   ps: {
-    label: 'PS5 / PS4 手柄', layout: 'ps',
+    label: tr('PS5 / PS4 手柄'), layout: 'ps',
     names: { south: '×', east: '○', west: '□', north: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', select: 'Create', start: 'Options', home: 'PS', l3: 'L3', r3: 'R3' },
-    how: ['同时按住 Create 和 PS 键，直到灯条快闪。', 'PS 手柄官方没在鸭子上实测过，配上以后先在下面把每个键按一遍看对不对。'],
+    how: [tr('同时按住 Create 和 PS 键，直到灯条快闪。'), tr('PS 手柄官方没在鸭子上实测过，配上以后先在下面把每个键按一遍看对不对。')],
   },
   switch: {
-    label: 'Switch Pro 类（含 G50 Pro）', layout: 'switch',
-    names: { south: 'B', east: 'A', west: 'Y', north: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', select: '−', start: '+', home: 'Home', l3: '左摇杆按下', r3: '右摇杆按下' },
-    how: ['G50 Pro：先把背后的模式拨到 S 档（Switch 模式）。', '按住顶上 USB-C 口旁边的小 Sync 键，直到几个小灯来回跑。'],
+    label: tr('Switch Pro 类（含 G50 Pro）'), layout: 'switch',
+    names: { south: 'B', east: 'A', west: 'Y', north: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', select: '−', start: '+', home: 'Home', l3: tr('左摇杆按下'), r3: tr('右摇杆按下') },
+    how: [tr('G50 Pro：先把背后的模式拨到 S 档（Switch 模式）。'), tr('按住顶上 USB-C 口旁边的小 Sync 键，直到几个小灯来回跑。')],
   },
   generic: {
-    label: '其他手柄', layout: 'xbox',
-    names: { south: '下', east: '右', west: '左', north: '上', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', select: 'Select', start: 'Start', home: 'Home', l3: 'L3', r3: 'R3' },
-    how: ['照说明书进配对状态（灯一般会快闪）。', '有模式开关的（安卓 / iOS / Switch / X-input），先选 Switch 或 X-input：安卓模式常常认不准键。'],
+    label: tr('其他手柄'), layout: 'xbox',
+    names: { south: tr('下'), east: tr('右'), west: tr('左'), north: tr('上'), lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', select: 'Select', start: 'Start', home: 'Home', l3: 'L3', r3: 'R3' },
+    how: [tr('照说明书进配对状态（灯一般会快闪）。'), tr('有模式开关的（安卓 / iOS / Switch / X-input），先选 Switch 或 X-input：安卓模式常常认不准键。')],
   },
 };
 const kindOf = (k) => KINDS[k] || KINDS.generic;
 
 // 按键作用：照鸭子上 fork 的 padd（审查三 附 1）。role 是位置：south = 右边四个键最下面那个。
 // does = 实体手柄；web = 网页手柄图上按的跟实体不一样的地方（没写就是一样）；off = 网页图上这颗键灰着的原因
-const ROLLER_NOTE = '（轮滑模式另有作用）';
+const ROLLER_NOTE = tr('（轮滑模式另有作用）');
 const FUNCS = [
-  { role: 'ls', group: 'main', name: () => '左摇杆', does: '走路：前后、左右平移 · 头模式：头转向、抬低头 · 身体模式：起伏下蹲',
-    web: '网页上：以按下的那一点为中心拖（不是按哪儿就到哪儿），松手回中' },
-  { role: 'rs', group: 'main', name: () => '右摇杆', does: '走路：转弯 · 头模式：脖子俯仰、头歪 · 身体模式：前后左右倾' },
-  { role: 'start', group: 'main', does: '软着 / 坐着：上力、直线回站姿；站着保持：开始走（策略开）；在走：停下回站姿（策略关）',
-    web: '网页上：按现在的姿势挑一样做（图下面写着现在按会做什么）；坐着时走「站起来」（sitstand 起身，更柔和——实体手柄是直线回站姿）；在走时是先停再回站姿（不渐变）' },
-  { role: 'select', group: 'main', does: '短按（松手时）：卸力 = 急停，鸭子会软下来，扶住；再按 Start 站回来', danger: '按住 2 秒：坐下、卸力、关机',
-    web: '网页上：按下就卸力（跟顶上「卸力」同一条路，什么时候都能按）；网页上不做关机' },
-  { role: 'dd', group: 'main', name: () => '十字下', does: '坐下 ↔ 站起', bind: 'dpad_down', web: '网页上：按坐没坐着走「坐下」或「站起来」' },
-  { role: 'south', group: 'skill', does: '低头捡（ground pick）', bind: 'a' },
-  { role: 'west', group: 'skill', does: '前滚翻；按住连着滚', bind: 'x' },
-  { role: 'lb', group: 'skill', does: '左脚踢（可自定义）', bind: 'lb' },
-  { role: 'rb', group: 'skill', does: '右脚踢（可自定义）', bind: 'rb' },
-  { role: 'rt', group: 'skill', does: '张嘴，同时嘎一声（站好了就能动嘴，不用在走）' },
-  { role: 'lt', group: 'skill', does: '张嘴；按住时一直「wheee」' },
-  { role: 'north', group: 'mode', does: '头模式：摇杆改成管头，身体不动；再按回到走路', imu: true },
-  { role: 'east', group: 'mode', does: '身体模式：摇杆让站着的身体倾斜、下蹲；再按回到走路' },
-  { role: 'dr', group: 'other', name: () => '十字右', does: '重启全部舵机（过载保护跳了用）：先全身卸力再重启，之后按 Start 站回来',
-    web: '网页上：一样，按一下就重启、不用确认（照官方）。鸭子会先软下来，扶住' },
-  { role: 'du', group: 'other', name: () => '十字上', does: '按住 3 秒：切换走路 / 轮滑（装了轮子才用）。叫一声是走路、两声是轮滑；先回站姿再换',
-    web: '网页上：也要按住 3 秒，没到 3 秒松手不切；没装轮滑模型主程序会拒' },
-  { role: 'dl', group: 'other', name: () => '十字左', does: '走路模式没作用（轮滑模式：按住 2 秒切换 A 键是蹲还是转）', off: `走路模式没作用${ROLLER_NOTE}` },
-  { role: 'home', group: 'other', does: '鸭子上没有作用（手柄自己的开关机键）', off: '没有作用' },
-  { role: 'l3', group: 'other', does: '走路模式没作用（轮滑模式：倒地时轮滑起身测试）', off: `走路模式没作用${ROLLER_NOTE}` },
-  { role: 'r3', group: 'other', does: '没有作用', off: '没有作用' },
+  { role: 'ls', group: 'main', name: () => tr('左摇杆'), does: tr('走路：前后、左右平移 · 头模式：头转向、抬低头 · 身体模式：起伏下蹲'),
+    web: tr('网页上：以按下的那一点为中心拖（不是按哪儿就到哪儿），松手回中') },
+  { role: 'rs', group: 'main', name: () => tr('右摇杆'), does: tr('走路：转弯 · 头模式：脖子俯仰、头歪 · 身体模式：前后左右倾') },
+  { role: 'start', group: 'main', does: tr('软着 / 坐着：上力、直线回站姿；站着保持：开始走（策略开）；在走：停下回站姿（策略关）'),
+    web: tr('网页上：按现在的姿势挑一样做（图下面写着现在按会做什么）；坐着时走「站起来」（sitstand 起身，更柔和——实体手柄是直线回站姿）；在走时是先停再回站姿（不渐变）') },
+  { role: 'select', group: 'main', does: tr('短按（松手时）：卸力 = 急停，鸭子会软下来，扶住；再按 Start 站回来'), danger: tr('按住 2 秒：坐下、卸力、关机'),
+    web: tr('网页上：按下就卸力（跟顶上「卸力」同一条路，什么时候都能按）；网页上不做关机') },
+  { role: 'dd', group: 'main', name: () => tr('十字下'), does: tr('坐下 ↔ 站起'), bind: 'dpad_down', web: tr('网页上：按坐没坐着走「坐下」或「站起来」') },
+  { role: 'south', group: 'skill', does: tr('低头捡（ground pick）'), bind: 'a' },
+  { role: 'west', group: 'skill', does: tr('前滚翻；按住连着滚'), bind: 'x' },
+  { role: 'lb', group: 'skill', does: tr('左脚踢（可自定义）'), bind: 'lb' },
+  { role: 'rb', group: 'skill', does: tr('右脚踢（可自定义）'), bind: 'rb' },
+  { role: 'rt', group: 'skill', does: tr('张嘴，同时嘎一声（站好了就能动嘴，不用在走）') },
+  { role: 'lt', group: 'skill', does: tr('张嘴；按住时一直「wheee」') },
+  { role: 'north', group: 'mode', does: tr('头模式：摇杆改成管头，身体不动；再按回到走路'), imu: true },
+  { role: 'east', group: 'mode', does: tr('身体模式：摇杆让站着的身体倾斜、下蹲；再按回到走路') },
+  { role: 'dr', group: 'other', name: () => tr('十字右'), does: tr('重启全部舵机（过载保护跳了用）：先全身卸力再重启，之后按 Start 站回来'),
+    web: tr('网页上：一样，按一下就重启、不用确认（照官方）。鸭子会先软下来，扶住') },
+  { role: 'du', group: 'other', name: () => tr('十字上'), does: tr('按住 3 秒：切换走路 / 轮滑（装了轮子才用）。叫一声是走路、两声是轮滑；先回站姿再换'),
+    web: tr('网页上：也要按住 3 秒，没到 3 秒松手不切；没装轮滑模型主程序会拒') },
+  { role: 'dl', group: 'other', name: () => tr('十字左'), does: tr('走路模式没作用（轮滑模式：按住 2 秒切换 A 键是蹲还是转）'), off: tr`走路模式没作用${ROLLER_NOTE}` },
+  { role: 'home', group: 'other', does: tr('鸭子上没有作用（手柄自己的开关机键）'), off: tr('没有作用') },
+  { role: 'l3', group: 'other', does: tr('走路模式没作用（轮滑模式：倒地时轮滑起身测试）'), off: tr`走路模式没作用${ROLLER_NOTE}` },
+  { role: 'r3', group: 'other', does: tr('没有作用'), off: tr('没有作用') },
 ];
 const FUNC = Object.fromEntries(FUNCS.map((f) => [f.role, f]));
 // 图上按位置的键 → 后端的名字
 const ROLE_BIND = { south: 'a', west: 'x', lb: 'lb', rb: 'rb', dd: 'dpad_down' };
 const ROLE_HELD = { lt: 'lt', rt: 'rt', west: 'x' };
-const MODE_CN = { drive: '走路', head: '头模式', body: '身体模式' };
-const DRIVE_CN = { walk: '走路', roller: '轮滑' };
-const SKILL_CN = { ground_pick: '低头捡', roulade: '前滚翻', kick_left: '左脚踢', kick_right: '右脚踢', sit_toggle: '坐下 ↔ 站起', roller_stand: '轮滑起身', yes: '点头（Yes）', no: '摇头（No）', excited: '兴奋', laser_track: '追激光（开关）', autonomous: '自主模式（开关）',
-  crouch: '深蹲', idle_chest: '抖一抖' };
+const MODE_CN = { drive: tr('走路'), head: tr('头模式'), body: tr('身体模式') };
+const DRIVE_CN = { walk: tr('走路'), roller: tr('轮滑') };
+const SKILL_CN = { ground_pick: tr('低头捡'), roulade: tr('前滚翻'), kick_left: tr('左脚踢'), kick_right: tr('右脚踢'), sit_toggle: tr('坐下 ↔ 站起'), roller_stand: tr('轮滑起身'), yes: tr('点头（Yes）'), no: tr('摇头（No）'), excited: tr('兴奋'), laser_track: tr('追激光（开关）'), autonomous: tr('自主模式（开关）'),
+  crouch: tr('深蹲'), idle_chest: tr('抖一抖') };
 // 默认绑定与后端一致，用户设置以主程序返回为准
 const DEFAULT_BIND = { a: 'ground_pick', x: 'roulade', lb: 'kick_left', rb: 'kick_right', dpad_down: 'sit_toggle' };
 const BIND_ROLE = { a: 'south', x: 'west', lb: 'lb', rb: 'rb', dpad_down: 'dd' };
 
 const STEP_ICON = { ok: '✓', fail: '×', bad: '×', doing: '', todo: '', skip: '–', unk: '?' };
-const fmtMs = (ms) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} 秒`);
+const fmtMs = (ms) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : tr`${(ms / 1000).toFixed(1)} 秒`);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cx = (...xs) => xs.filter(Boolean).join(' ');
 
@@ -233,8 +234,8 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
   const noteAt = (text, [x, y, anchor = 'middle'], extra) => mappingView ? null : html`<text class=${cx('pd-key-note', extra)} x=${x} y=${y} text-anchor=${anchor} aria-hidden="true">${text}</text>`;
   // 能按的键：role=button + aria-label（键名 + 作用），按下 / 松开交给 ctl；不能按的加 pd-key-off，<title> 写原因（鼠标放上去就看到）
   const act = (r) => {
-    if (learn) return { info: { ok: true, does: '学习这个输入' }, say: `学习 ${k.names[r] || r}`, props: {
-      role: 'button', tabIndex: 0, 'aria-label': `学习 ${k.names[r] || r}`, 'data-role': r,
+    if (learn) return { info: { ok: true, does: tr('学习这个输入') }, say: tr`学习 ${k.names[r] || r}`, props: {
+      role: 'button', tabIndex: 0, 'aria-label': tr`学习 ${k.names[r] || r}`, 'data-role': r,
       onClick: () => learn(r), onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); learn(r); } },
     } };
     if (!ctl) return { info: null, props: {} };
@@ -330,7 +331,7 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
   const [sx, sy] = L.select;
   return html`<div class="pd-svgbox">
     <svg class=${cx('pd-svg', ctl && 'pd-svg-live')} viewBox="0 -16 400 266" role=${ctl || learn ? 'group' : 'img'}
-    aria-label=${learn ? '点击标准键学习实体手柄输入，只测试，不执行动作' : ctl ? `${k.label}：图上的键能按，跟实体手柄一样` : `${k.label}示意图，按下的键会变黑`} onContextMenu=${ctl ? (e) => e.preventDefault() : undefined}>
+    aria-label=${tr(learn ? tr('点击标准键学习实体手柄输入，只测试，不执行动作') : ctl ? tr`${k.label}：图上的键能按，跟实体手柄一样` : tr`${k.label}示意图，按下的键会变黑`)} onContextMenu=${ctl ? (e) => e.preventDefault() : undefined}>
     ${trig('lt', 'l')}${trig('rt', 'r')}
     ${shoulder('lb', 'l')}${shoulder('rb', 'r')}
     <path class="pd-body" d=${BODY}></path>
@@ -343,17 +344,17 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
     ${small('select', L.select, mappingView ? 'SEL' : k.names.select.length > 2 ? '' : k.names.select)}
     ${small('start', L.start, mappingView ? 'START' : k.names.start.length > 2 ? '' : k.names.start)}
     ${home()}
-    ${noteAt('张嘴', [56, 7, 'end'])}
-    ${noteAt('张嘴·嘎', [344, 7, 'start'])}
+    ${noteAt(tr('张嘴'), [56, 7, 'end'])}
+    ${noteAt(tr('张嘴·嘎'), [344, 7, 'start'])}
     ${noteAt(does('lb'), [74, 41, 'end'])}
     ${noteAt(does('rb'), [326, 41, 'start'])}
-    ${noteAt('头模式', [282, 60])}
-    ${noteAt('身体模式', [321, 104, 'start'])}
+    ${noteAt(tr('头模式'), [282, 60])}
+    ${noteAt(tr('身体模式'), [321, 104, 'start'])}
     ${noteAt(does('south'), [321, 129, 'start'])}
     ${noteAt(does('west'), N.x)}
-    ${noteAt(`站立 / 模型接管`, N.start, 'pd-key-note-main')}
-    ${noteAt('卸力（急停）', N.select, 'pd-key-note-main pd-note-danger')}
-    ${noteAt('重启舵机', N.dr)}
+    ${noteAt(tr`站立 / 模型接管`, N.start, 'pd-key-note-main')}
+    ${noteAt(tr('卸力（急停）'), N.select, 'pd-key-note-main pd-note-danger')}
+    ${noteAt(tr('重启舵机'), N.dr)}
     ${noteAt(does('dd'), N.dd)}
     </svg>
     ${ctl ? html`${ovStick('ls', L.ls)}${ovStick('rs', L.rs)}
@@ -379,16 +380,16 @@ function Legend({ kind, live, bindings, imuHead }) {
   const bound = (f) => {
     const x = f.bind && (bindings || []).find((y) => y.button === f.bind);
     if (!x || !x.overridden) return null;
-    return x.skill ? `改成了：${SKILL_CN[x.skill] || x.skill}${x.error ? `（${x.error}）` : ''}` : '这个键被关掉了';
+    return x.skill ? tr`改成了：${SKILL_CN[x.skill] || x.skill}${x.error ? `（${x.error}）` : ''}` : tr('这个键被关掉了');
   };
   // Y：鸭子上 robotd.toml 开了 [pad_imu_head_control]、手柄又有陀螺仪时，实体手柄的 Y 是「头跟着手柄的姿态走」（fork padd:1044-1093）。
   // 浏览器没有手柄的姿态：网页上的 Y 一直是「摇杆管头」（审查三 V18）
   const does = (f) => {
-    if (f.imu && imuHead) return '实体手柄：头跟着手柄的姿态走（手柄要有陀螺仪），摇杆照常走路；再按一下头停在那里';
+    if (f.imu && imuHead) return tr('实体手柄：头跟着手柄的姿态走（手柄要有陀螺仪），摇杆照常走路；再按一下头停在那里');
     return bound(f) || f.does;
   };
-  const web = (f) => (f.imu ? (imuHead ? '网页上：摇杆管头（浏览器拿不到手柄的姿态）' : imuHead == null ? '网页上：摇杆管头（实体手柄开没开「陀螺仪管头」没读到）' : null)
-    : f.off ? `网页上：灰着（${f.off}）` : f.web);
+  const web = (f) => (f.imu ? (imuHead ? tr('网页上：摇杆管头（浏览器拿不到手柄的姿态）') : imuHead == null ? tr('网页上：摇杆管头（实体手柄开没开「陀螺仪管头」没读到）') : null)
+    : f.off ? tr`网页上：灰着（${f.off}）` : f.web);
   const row = (f) => html`<div class=${cx('pd-row', (b[f.role] || moved(f.role)) && 'pd-on')}>
     <${KeyName} f=${f} k=${k} />
     <span class="pd-does">${does(f)}${f.danger ? html`<br /><b class="pd-danger">${f.danger}</b>` : null}
@@ -406,7 +407,7 @@ function Legend({ kind, live, bindings, imuHead }) {
   </div>`;
 }
 
-const BIND_BTN_LABEL = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', dpad_down: '十字下' };
+const BIND_BTN_LABEL = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', dpad_down: tr('十字下') };
 
 function KeyBindings({ pad, op }) {
   const [saving, setSaving] = useState(null);
@@ -414,27 +415,27 @@ function KeyBindings({ pad, op }) {
   const rows = Array.isArray(pad?.bindings)
     ? pad.bindings.filter((row) => ['a', 'x', 'lb', 'rb', 'dpad_down'].includes(row.button)) : [];
   const choices = pad?.motion?.bind_choices || [
-    { value: 'ground_pick', label: SKILL_CN.ground_pick, group: '技能' },
-    { value: 'sit_toggle', label: SKILL_CN.sit_toggle, group: '技能' },
-    { value: 'roulade', label: SKILL_CN.roulade, group: '技能' },
-    { value: 'kick_left', label: SKILL_CN.kick_left, group: '技能' },
-    { value: 'kick_right', label: SKILL_CN.kick_right, group: '技能' },
-    { value: 'yes', label: SKILL_CN.yes, group: '表情' },
-    { value: 'no', label: SKILL_CN.no, group: '表情' },
-    { value: 'excited', label: SKILL_CN.excited, group: '表情' },
-    { value: '', label: '（关闭此键）', group: '其他' },
+    { value: 'ground_pick', label: SKILL_CN.ground_pick, group: tr('技能') },
+    { value: 'sit_toggle', label: SKILL_CN.sit_toggle, group: tr('技能') },
+    { value: 'roulade', label: SKILL_CN.roulade, group: tr('技能') },
+    { value: 'kick_left', label: SKILL_CN.kick_left, group: tr('技能') },
+    { value: 'kick_right', label: SKILL_CN.kick_right, group: tr('技能') },
+    { value: 'yes', label: SKILL_CN.yes, group: tr('表情') },
+    { value: 'no', label: SKILL_CN.no, group: tr('表情') },
+    { value: 'excited', label: SKILL_CN.excited, group: tr('表情') },
+    { value: '', label: tr('（关闭此键）'), group: tr('其他') },
   ];
-  const groups = ['模式切换', '技能', '表情', '其他'];
+  const groups = [tr('模式切换'), tr('技能'), tr('表情'), tr('其他')];
   const ms = pad?.motion?.mode_states || {};
   const apply = async (button, skill) => {
     setSaving(button); setNote(null);
     const r = await op(skill === null ? { op: 'bind', button } : { op: 'bind', button, skill }, 10000);
     setSaving(null);
     if (r?.ok) {
-      const label = skill === null ? '已恢复默认' : (SKILL_CN[skill] || (skill ? skill : '已关闭'));
-      setNote({ ok: true, text: `${BIND_BTN_LABEL[button] || button} → ${label}（已交给主程序）` });
+      const label = skill === null ? tr('已恢复默认') : (SKILL_CN[skill] || (skill ? skill : tr('已关闭')));
+      setNote({ ok: true, text: tr`${BIND_BTN_LABEL[button] || button} → ${label}（已交给主程序）` });
     } else if (r) {
-      setNote({ ok: false, text: r.reason || r.error || '绑定没成功' });
+      setNote({ ok: false, text: r.reason || r.error || tr('绑定没成功') });
     }
   };
   return html`<div class="pd-legend">
@@ -446,9 +447,9 @@ function KeyBindings({ pad, op }) {
           setSaving(kind);
           try {
             const result = await op({ op: kind }, 10000);
-            setNote({ ok: !!result?.ok, text: result?.ok ? '指令已发送' : (result?.reason || result?.error || '操作失败') });
+            setNote({ ok: !!result?.ok, text: result?.ok ? tr('指令已发送') : (result?.reason || result?.error || tr('操作失败')) });
           } finally { setSaving(null); }
-        }}>${kind === 'laser_track' ? '追激光' : '自主模式'} · ${ms[kind] ? '关闭' : '开启'}</button>`)}
+        }}>${kind === 'laser_track' ? tr('追激光') : tr('自主模式')} · ${ms[kind] ? tr('关闭') : tr('开启')}</button>`)}
     </div>
     ${!rows.length ? html`<p class="pd-small-p">等待主程序提供可绑定按键。</p>` : null}
     ${rows.map((row) => {
@@ -456,21 +457,21 @@ function KeyBindings({ pad, op }) {
       const hasCur = choices.some((c) => c.value === cur);
       return html`<div class="pd-row" key=${row.button} style=${{ alignItems: 'center', gap: '8px' }}>
         <span class="pd-chip">${BIND_BTN_LABEL[row.button] || row.button}</span>
-        <select aria-label=${`${BIND_BTN_LABEL[row.button] || row.button} 功能`} value=${cur} disabled=${saving !== null}
+        <select aria-label=${tr`${BIND_BTN_LABEL[row.button] || row.button} 功能`} value=${cur} disabled=${saving !== null}
           style=${{ flex: '1', minWidth: '140px', padding: '4px 6px', borderRadius: '6px' }}
           onChange=${(e) => apply(row.button, e.target.value)}>
           ${!hasCur && cur ? html`<option value=${cur}>${SKILL_CN[cur] || cur}</option>` : null}
           ${groups.map((g) => {
             const opts = choices.filter((c) => c.group === g);
-            return opts.length ? html`<optgroup label=${g}>${opts.map((o) => html`<option value=${o.value}>${o.label}</option>`)}</optgroup>` : null;
+            return opts.length ? html`<optgroup label=${g}>${opts.map((o) => html`<option value=${o.value}>${tr(o.label)}</option>`)}</optgroup>` : null;
           })}
         </select>
         ${row.overridden ? html`<button class="btn-light" type="button" disabled=${saving !== null}
           onClick=${() => apply(row.button, null)}>恢复默认</button>` : null}
-        ${row.error ? html`<small class="pd-bad-t">${row.error}</small>` : null}
+        ${row.error ? html`<small class="pd-bad-t">${tr(row.error)}</small>` : null}
       </div>`;
     })}
-    ${note ? html`<p class=${cx('pd-small-p', !note.ok && 'pd-bad-t')}>${note.ok ? '✓ ' : '× '}${note.text}</p>` : null}
+    ${note ? html`<p class=${cx('pd-small-p', !note.ok && 'pd-bad-t')}>${note.ok ? '✓ ' : '× '}${tr(note.text)}</p>` : null}
   </div>`;
 }
 
@@ -481,13 +482,13 @@ function Summary({ pad }) {
   const live = pad?.live || {};
   const act = s.active;
   const es = pad?.estop || {};
-  const name = act ? act.name || '手柄' : live.state === 'attached' ? live.device?.name || '手柄' : null;
+  const name = act ? act.name || tr('手柄') : live.state === 'attached' ? live.device?.name || tr('手柄') : null;
   const mark = es.state === 'ok' ? html`<span class="pd-ok">有效 ✓</span>`
     : es.state === 'unknown' ? html`<span class="pd-unk">没核对完 ?</span>` : html`<span class="pd-bad">无效 ×</span>`;
   // 写「手柄急停」，跟顶栏的「卸力」分开（审查 O7）；跟仪表带的手柄格、上手清单第 3、4 步用同一份 status / estop
-  if (!s.known && live.state !== 'attached') return html`<span class="pd-sum">${s.error ? '读不到手柄状态' : '正在读手柄状态…'}${' · 手柄急停'}${mark}</span>`;
-  const tail = name ? ' · 已连' : (s.pads || []).length ? ` · 配过 ${(s.pads || []).length} 个，都没连着` : '';
-  return html`<span class="pd-sum"><b>${name || '没连手柄'}</b>${tail}${' · 手柄急停'}${mark}</span>`;
+  if (!s.known && live.state !== 'attached') return html`<span class="pd-sum">${tr(s.error ? tr('读不到手柄状态') : tr('正在读手柄状态…'))}${tr(' · 手柄急停')}${mark}</span>`;
+  const tail = name ? tr(' · 已连') : (s.pads || []).length ? tr` · 配过 ${(s.pads || []).length} 个，都没连着` : '';
+  return html`<span class="pd-sum"><b>${name || tr('没连手柄')}</b>${tail}${tr(' · 手柄急停')}${mark}</span>`;
 }
 
 function EStopChecks({ pad }) {
@@ -496,16 +497,16 @@ function EStopChecks({ pad }) {
     const s = c.ok === true ? 'ok' : c.ok === false ? 'bad' : 'unk';
     return html`<li class=${'pd-s-' + s}>
       <span class="pd-mark">${STEP_ICON[s]}</span>
-      <span>${c.label}${c.why ? html`<small>${c.why}</small>` : null}</span></li>`;
+      <span>${tr(c.label)}${c.why ? html`<small>${tr(c.why)}</small>` : null}</span></li>`;
   })}</ul>`;
 }
 
 // ---------------- 测急停：按着的时候扭矩是开的 + 松开之后回读扭矩关了，两样都有才算 ✓ ----------------
 
 const TEST_STEPS = [
-  ['torque', '托着鸭子（或者放在架子上），按手柄 Start 让它站起来'],
-  ['press', '短按一下 Select（别按住：按住 2 秒会坐下并关机）'],
-  ['readback', '等主程序回读：扭矩关了'],
+  ['torque', tr('托着鸭子（或者放在架子上），按手柄 Start 让它站起来')],
+  ['press', tr('短按一下 Select（别按住：按住 2 秒会坐下并关机）')],
+  ['readback', tr('等主程序回读：扭矩关了')],
 ];
 const TEST_AT = { need_torque: 0, armed: 1, pressed: 1, released: 2 };              // 现在在哪一步
 const FAIL_AT = { torque: 0, press: 1, early_off: 1, long: 1, pressed_off: 1, pressed_unknown: 1, readback: 2, relax: 2, studio: 2 };
@@ -534,14 +535,14 @@ function EStopTest({ pad, op }) {
         return html`<li class=${'pd-s-' + s}><span class="pd-mark">${STEP_ICON[s] || ''}</span><span>${text}
           ${key === 'press' && t.state === 'pressed' ? html`<small>按着 ${t.held_s ?? 0} 秒…松开</small>` : null}</span></li>`;
       })}</ol>` : null}
-      ${t.why && running ? html`<p class="pd-small-p">${t.why}</p>` : null}
+      ${t.why && running ? html`<p class="pd-small-p">${tr(t.why)}</p>` : null}
       ${t.held_long && running ? html`<div class="banner warn" role="status"><b>Select 按住太久了，快松开</b><span class="more">按满 2 秒鸭子会坐下并关机，这次也不算。</span></div>` : null}
       ${t.state === 'passed' ? html`<div class="pd-result pd-good">✓ 急停测过了：松开 Select 到回读卸力 ${fmtMs(t.ms)}。<br />再按 Start 让它站回来。</div>` : null}
-      ${t.state === 'failed' ? html`<div class="pd-result pd-fail"><b>× 没通过：${t.why || '原因不明'}</b>${t.fix ? html`<br />${t.fix}` : null}</div>` : null}
+      ${t.state === 'failed' ? html`<div class="pd-result pd-fail"><b>× 没通过：${tr(t.why || tr('原因不明'))}</b>${t.fix ? html`<br />${t.fix}` : null}</div>` : null}
       <div class="pd-btns">
         ${running
           ? html`<button class="btn-light" onClick=${() => op({ op: 'estop_test', action: 'cancel' })}>不测了</button>`
-          : html`<button class="btn-dark" id="pd-estop-btn" disabled=${!ok} title=${ok ? '' : '上面几条都 ✓ 才能测'} onClick=${() => op({ op: 'estop_test', action: 'start' })}>${t.state === 'idle' ? '测一次急停' : '再测一次'}</button>`}
+          : html`<button class="btn-dark" id="pd-estop-btn" disabled=${!ok} title=${ok ? '' : tr('上面几条都 ✓ 才能测')} onClick=${() => op({ op: 'estop_test', action: 'start' })}>${t.state === 'idle' ? tr('测一次急停') : tr('再测一次')}</button>`}
       </div>
     </div>
   </section>`;
@@ -552,7 +553,7 @@ function EStopTest({ pad, op }) {
 function bars(rssi) {
   if (typeof rssi !== 'number') return html`<span class="pd-bars" title="这次搜索没看到它的信号（以前配过、记在鸭子上）">—</span>`;
   const n = rssi >= -60 ? 3 : rssi >= -75 ? 2 : 1;
-  return html`<span class="pd-bars" title=${`信号 ${rssi} dBm`}>${[1, 2, 3].map((i) => html`<i class=${i <= n ? 'pd-on' : ''} style=${{ height: `${4 + i * 3}px` }}></i>`)}</span>`;
+  return html`<span class="pd-bars" title=${tr`信号 ${rssi} dBm`}>${[1, 2, 3].map((i) => html`<i class=${i <= n ? 'pd-on' : ''} style=${{ height: `${4 + i * 3}px` }}></i>`)}</span>`;
 }
 
 function DeviceList({ devices, picked, busy, op }) {
@@ -561,17 +562,17 @@ function DeviceList({ devices, picked, busy, op }) {
   const others = devices.filter((d) => !d.pad);
   const row = (d) => html`<div class=${cx('pd-dev', picked === d.mac && 'pd-sel')} key=${d.mac}>
     ${bars(d.rssi)}
-    <span class="pd-dev-name"><b>${d.name || '（还没拿到名字）'}</b><small class="num">${d.mac}${d.kind_label ? ` · ${d.kind_label}` : ''}</small></span>
+    <span class="pd-dev-name"><b>${d.name || tr('（还没拿到名字）')}</b><small class="num">${d.mac}${d.kind_label ? ` · ${d.kind_label}` : ''}</small></span>
     <span class="pd-tags">
-      ${d.pad ? html`<span class="pd-tag">手柄</span>` : html`<span class="pd-tag pd-gray">${d.why_not || '不像手柄'}</span>`}
+      ${d.pad ? html`<span class="pd-tag">手柄</span>` : html`<span class="pd-tag pd-gray">${d.why_not || tr('不像手柄')}</span>`}
       ${d.paired ? html`<span class="pd-tag pd-gray">配过</span>` : null}
       ${d.connected ? html`<span class="pd-tag pd-gray">连着</span>` : null}
     </span>
-    <button class=${d.pad ? 'btn-dark' : 'btn-light'} disabled=${busy} title=${busy ? '还在搜索：等它搜完再点' : ''} onClick=${() => op({ op: 'pair', mac: d.mac }, 180000)}>配这个</button>
+    <button class=${d.pad ? 'btn-dark' : 'btn-light'} disabled=${busy} title=${busy ? tr('还在搜索：等它搜完再点') : ''} onClick=${() => op({ op: 'pair', mac: d.mac }, 180000)}>配这个</button>
   </div>`;
   return html`<div class="pd-devs">
     ${pads.length ? pads.map(row) : html`<div class="pd-empty">还没搜到手柄。手柄的灯在快闪吗？</div>`}
-    ${others.length ? html`<button class="pd-link" onClick=${() => setShowAll(!showAll)}>${showAll ? '收起' : `还有 ${others.length} 个不像手柄的蓝牙设备`}</button>` : null}
+    ${others.length ? html`<button class="pd-link" onClick=${() => setShowAll(!showAll)}>${showAll ? tr('收起') : tr`还有 ${others.length} 个不像手柄的蓝牙设备`}</button>` : null}
     ${showAll ? others.map(row) : null}
   </div>`;
 }
@@ -589,7 +590,7 @@ function Wizard({ w, op, kind, setKind, onClose }) {
     ${cfgBusy ? html`<div class="banner warn" role="status"><b>configd 上一次配对还没做完</b><span class="more">它停不了，大约还要 ${cfgBusy} 秒，做完之前不能再配。</span></div>` : null}
     ${st === 'idle' ? html`
       <div class="pd-kinds" role="radiogroup" aria-label="手柄类型">
-        ${Object.entries(KINDS).map(([key, x]) => html`<button role="radio" aria-checked=${kind === key} class=${kind === key ? 'pd-on' : ''} onClick=${() => setKind(key)}>${x.label}</button>`)}
+        ${Object.entries(KINDS).map(([key, x]) => html`<button role="radio" aria-checked=${kind === key} class=${kind === key ? 'pd-on' : ''} onClick=${() => setKind(key)}>${tr(x.label)}</button>`)}
       </div>
       <ol class="pd-how">${k.how.map((s) => html`<li>${s}</li>`)}</ol>
       <div class="pd-btns">
@@ -603,23 +604,23 @@ function Wizard({ w, op, kind, setKind, onClose }) {
       ` : html`
       <ol class="pd-steps">${steps.map((s) => html`<li class=${'pd-s-' + s.state}>
         <span class="pd-mark">${STEP_ICON[s.state] || ''}</span>
-        <span>${s.label}${s.note ? html`<small>${s.note}</small>` : null}</span></li>`)}</ol>
+        <span>${tr(s.label)}${s.note ? html`<small>${s.note}</small>` : null}</span></li>`)}</ol>
       ${w.phase === 'scan' || w.phase === 'pick' ? html`<${DeviceList} devices=${w.devices || []} picked=${w.picked} busy=${busy} op=${op} />` : null}
       ${err ? html`<div class="pd-err" role="alert">
-        <b>${err.msg}</b>
+        <b>${tr(err.msg)}</b>
         ${err.fix ? html`<div>怎么办：${err.fix}</div>` : null}
         ${err.raw ? html`<details><summary>原文</summary><code>${err.raw}</code></details>` : null}
       </div>` : null}
       ${w.phase === 'keys' && st !== 'done' ? html`<p class="pd-small-p">把每个键按一遍、两个摇杆各推一圈。上面手柄图上按过的键会变成浅色描边。</p>` : null}
-      ${st === 'done' ? html`<div class="pd-result pd-good">✓ 配好了：${w.result_name || '手柄'}。重启鸭子以后它会自己回连（开手柄就行）。</div>` : null}
+      ${st === 'done' ? html`<div class="pd-result pd-good">✓ 配好了：${w.result_name || tr('手柄')}。重启鸭子以后它会自己回连（开手柄就行）。</div>` : null}
       <div class="pd-btns">
         ${busy ? html`<button class="btn-light" onClick=${() => op({ op: 'cancel' })}>停下</button>` : null}
         ${w.phase === 'pick' && !busy ? html`<button class="btn-light" disabled=${!!cfgBusy} onClick=${() => op({ op: 'scan', seconds: 12 }, 30000)}>再搜一次</button>` : null}
         ${w.phase === 'keys' && st !== 'done' ? html`<button class="btn-dark" onClick=${() => op({ op: 'keys_done' })}>按键都对，完成</button>` : null}
         ${st === 'failed' ? html`<button class="btn-dark" disabled=${!!cfgBusy} onClick=${() => op(w.retry || { op: 'scan', seconds: 12 }, 180000)}>重试</button>` : null}
-        ${!busy ? html`<button class="btn-light" onClick=${() => op({ op: 'wizard_reset' })}>${st === 'done' ? '好的' : '从头来'}</button>` : null}
+        ${!busy ? html`<button class="btn-light" onClick=${() => op({ op: 'wizard_reset' })}>${st === 'done' ? tr('好的') : tr('从头来')}</button>` : null}
       </div>
-      ${w.via ? html`<p class="pd-small-p">配对走的是：${w.via}${w.elapsed_s != null ? ` · 用了 ${w.elapsed_s.toFixed(0)} 秒` : ''}</p>` : null}`}
+      ${w.via ? html`<p class="pd-small-p">配对走的是：${w.via}${w.elapsed_s != null ? tr` · 用了 ${w.elapsed_s.toFixed(0)} 秒` : ''}</p>` : null}`}
   </section>`;
 }
 
@@ -629,18 +630,18 @@ function KnownPads({ pad, op }) {
   const pads = pad?.status?.pads || [];
   if (!pads.length) return null;
   const forget = (p) => {
-    const lines = [`忘掉 ${p.name || p.mac}？`, ''];
-    if (p.connected) lines.push('它现在正连着：忘掉以后它马上断开，鸭子会立刻停下（我们改过的 padd 还会让它坐下）。先扶好鸭子。', '');
-    lines.push('只删鸭子这边。手柄自己还记着鸭子，以后要再配，得先让手柄重新进配对状态。');
+    const lines = [tr`忘掉 ${p.name || p.mac}？`, ''];
+    if (p.connected) lines.push(tr('它现在正连着：忘掉以后它马上断开，鸭子会立刻停下（我们改过的 padd 还会让它坐下）。先扶好鸭子。'), '');
+    lines.push(tr('只删鸭子这边。手柄自己还记着鸭子，以后要再配，得先让手柄重新进配对状态。'));
     if (window.confirm(lines.join('\n'))) op({ op: 'forget', mac: p.mac });
   };
   return html`<section class="board pd-card" id="pd-known" tabIndex="-1">
     <h3>鸭子记着的手柄</h3>
     ${pads.map((p) => html`<div class="pd-dev" key=${p.mac}>
       <span class=${cx('pd-dot', p.connected && 'pd-on')}></span>
-      <span class="pd-dev-name"><b>${p.name || '（没名字）'}</b><small class="num">${p.mac}</small></span>
+      <span class="pd-dev-name"><b>${p.name || tr('（没名字）')}</b><small class="num">${p.mac}</small></span>
       <span class="pd-tags">
-        <span class="pd-tag pd-gray">${p.connected ? '连着' : '没连'}</span>
+        <span class="pd-tag pd-gray">${p.connected ? tr('连着') : tr('没连')}</span>
         ${p.trusted ? null : html`<span class="pd-tag pd-warn" title="现在能用，但重启鸭子以后不会自己回连">没信任</span>`}
       </span>
       ${p.trusted ? null : html`<button class="btn-light" onClick=${() => op({ op: 'pair', mac: p.mac }, 180000)}>修复</button>`}
@@ -660,17 +661,17 @@ const typing = (el) => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA
 const KEYMAP = { KeyW: ['ly', -1], KeyS: ['ly', 1], KeyA: ['lx', -1], KeyD: ['lx', 1], KeyQ: ['rx', -1], KeyE: ['rx', 1] };
 const ZERO = { lx: 0, ly: 0, rx: 0, ry: 0 };
 const dz = (v) => (Math.abs(v) < DZ ? 0 : v);
-const MIRROR_WHY = '实体手柄连着：图只跟着它显示，网页上按的不收（Select 照样能卸力）';
+const MIRROR_WHY = tr('实体手柄连着：图只跟着它显示，网页上按的不收（Select 照样能卸力）');
 
 // 读数：跟后端 pad_drive.sticks_to_intent 同一套公式（后端为准，这里只是让人看见现在在发什么）
 function readout(mode, f, lim, head) {
   const LX = dz(f.lx), LY = -dz(f.ly), RX = dz(f.rx), RY = -dz(f.ry);
-  if (mode === 'head') return [['脖子', RY * head, 'rad'], ['低抬头', -LY * head, 'rad'], ['转头', -LX * head, 'rad'], ['歪头', RX * head, 'rad']];
+  if (mode === 'head') return [[tr('脖子'), RY * head, 'rad'], [tr('低抬头'), -LY * head, 'rad'], [tr('转头'), -LX * head, 'rad'], [tr('歪头'), RX * head, 'rad']];
   if (mode === 'body') {
-    return [['高低', LY * (LY >= 0 ? 1.0 : 2.5), 'cm'], ['前后倾', clamp(RY * 0.2618, -0.26, 0.26), 'rad'],
-      ['左右倾', clamp(RX * 0.2618, -0.26, 0.26), 'rad']];
+    return [[tr('高低'), LY * (LY >= 0 ? 1.0 : 2.5), 'cm'], [tr('前后倾'), clamp(RY * 0.2618, -0.26, 0.26), 'rad'],
+      [tr('左右倾'), clamp(RX * 0.2618, -0.26, 0.26), 'rad']];
   }
-  return [['前后', LY * lim.v, 'm/s'], ['平移', -LX * lim.v, 'm/s'], ['转弯', -RX * lim.w, 'rad/s']];
+  return [[tr('前后'), LY * lim.v, 'm/s'], [tr('平移'), -LX * lim.v, 'm/s'], [tr('转弯'), -RX * lim.w, 'rad/s']];
 }
 
 // 网页手柄的状态都在这里：摇杆（按 pointerId 分开记，两个能同时拖）、键盘、按住的键（LT / RT / X）、模式（走路 / 头 / 身体）。
@@ -705,8 +706,8 @@ function useVpad({ pad, st, link }) {
 
   const say = (text, bad = true) => setMsg(text ? { text, bad, at: performance.now() } : null);
   const cmd = (args, t = 2000) => link.cmd('pad.op', args, t);
-  const whyNot = () => (S.mirror ? MIRROR_WHY : S.locked ? `${S.d?.by || '另一个页面'}正在遥控：等它松手，或者点下面的「接管」`
-    : '还没收到鸭子的状态');
+  const whyNot = () => (S.mirror ? MIRROR_WHY : S.locked ? tr`${S.d?.by || tr('另一个页面')}正在遥控：等它松手，或者点下面的「接管」`
+    : tr('还没收到鸭子的状态'));
   const press = (role) => { S.pressed.add(role); setPressedView(new Set(S.pressed)); };
   const unpress = (role) => { if (S.pressed.delete(role)) setPressedView(new Set(S.pressed)); };
 
@@ -725,7 +726,7 @@ function useVpad({ pad, st, link }) {
     const sentMode = S.mode;
     const r = await cmd({ op: 'sticks', mode: sentMode, lx: r3(f.lx), ly: r3(f.ly), rx: r3(f.rx), ry: r3(f.ry), seq: nextSeq() });
     if (!S.alive) return;
-    if (!r.ok) { say(r.reason || r.error || '没发出去'); return; }
+    if (!r.ok) { say(r.reason || r.error || tr('没发出去')); return; }
     const dd = r.data || {};
     if (dd.dropped && dd.mode && dd.mode !== S.mode && sentMode === S.mode && performance.now() - S.modeAt > MODE_GRACE_MS) adopt(dd.mode, dd.dropped);
     else if (dd.dropped && S.mode !== 'drive') say(dd.dropped, false);
@@ -780,8 +781,8 @@ function useVpad({ pad, st, link }) {
     const r = await cmd({ op: 'keys', held: [...S.held], down, seq: nextSeq() });
     if (!S.alive) return;
     const drop = (k) => { S.held.delete(k); unpress(k === 'x' ? 'west' : k); };
-    if (!r.ok) { down.forEach(drop); say(r.reason || r.error || '没按上'); }
-    else if (r.data?.ended?.length) { r.data.ended.forEach(drop); say('后端把按着的键停了（卸力、被接管或者断了一下）：松开再按', false); }
+    if (!r.ok) { down.forEach(drop); say(r.reason || r.error || tr('没按上')); }
+    else if (r.data?.ended?.length) { r.data.ended.forEach(drop); say(tr('后端把按着的键停了（卸力、被接管或者断了一下）：松开再按'), false); }
     setHeldView(new Set(S.held));
     if (!S.held.size && S.keysTimer) { clearInterval(S.keysTimer); S.keysTimer = null; }
   };
@@ -808,10 +809,10 @@ function useVpad({ pad, st, link }) {
     voidSticks();                                   // 换模式：按着的摇杆作废，要松开重按（不然推着头的手一换模式就变成走路）
     const r = await cmd({ op: 'mode', mode: next, seq: nextSeq() });
     if (!S.alive) return;
-    if (!r.ok) { say(r.reason || r.error || '没切过去'); if (S.mode === next && next !== 'drive') adopt('drive'); return; }
+    if (!r.ok) { say(r.reason || r.error || tr('没切过去')); if (S.mode === next && next !== 'drive') adopt('drive'); return; }
     if (r.data?.dropped && r.data.mode && r.data.mode !== S.mode) { adopt(r.data.mode, r.data.dropped); return; }
     if (r.data?.note) say(r.data.note, false);
-    else if (why) say(`回到走路（${why}）`, false);
+    else if (why) say(tr`回到走路（${why}）`, false);
   };
   // 心跳带 hb:true：后端只续「还在」，不会把它已经替页面退出的模式（卸力、策略停了、超时……）再打开；不一样就跟着后端回到走路（审查 R3）
   const beatMode = async () => {
@@ -836,37 +837,37 @@ function useVpad({ pad, st, link }) {
     // 图上的 Select = 急停：按下就发（不等松手：触屏上手指一动浏览器发的是 pointercancel），跟顶上「卸力」同一条路（审查三 V3）。
     // 遥控卡顶上的「卸力」按钮（审查 O3）也走这里
     const p = link.cmd('relax', {}, 7000);
-    if (fromCard === true) releaseAll('按了遥控卡上的「卸力」');
-    else releaseAll('按了图上的 Select（卸力）', 'select');
-    p.then((r) => { if (S.alive) say(r.ok ? '✓ 卸力发出去了：鸭子会软下来，扶住' : (r.reason || r.error || '卸力没发出去：用手柄 − 或关电源'), !r.ok); });
+    if (fromCard === true) releaseAll(tr('按了遥控卡上的「卸力」'));
+    else releaseAll(tr('按了图上的 Select（卸力）'), 'select');
+    p.then((r) => { if (S.alive) say(r.ok ? tr('✓ 卸力发出去了：鸭子会软下来，扶住') : (r.reason || r.error || tr('卸力没发出去：用手柄 − 或关电源')), !r.ok); });
   };
   const startKey = async () => {
     const s = S.pad?.motion?.start;
     if (!s) return;
     const tilt = S.st?.tilt_deg;
     if (s.op === 'stand' && typeof tilt === 'number' && tilt > 30
-      && !window.confirm(`它现在是躺着的（倾斜 ${Math.round(tilt)}°）。站起来时腿会突然用力：确定托好了吗？`)) { unpress('start'); return; }
+      && !window.confirm(tr`它现在是躺着的（倾斜 ${Math.round(tilt)}°）。站起来时腿会突然用力：确定托好了吗？`)) { unpress('start'); return; }
     const r = await cmd({ op: 'start', expect: s.op, src: 'svg' }, 10000);
-    if (S.alive) say(r.ok ? `✓ Start → ${s.label}${r.data?.reason ? `：${r.data.reason}` : ''}` : (r.reason || r.error || '没成功'), !r.ok);
+    if (S.alive) say(r.ok ? `✓ Start → ${s.label}${r.data?.reason ? `：${r.data.reason}` : ''}` : (r.reason || r.error || tr('没成功')), !r.ok);
   };
   // 十字右：照官方按一下就发（主程序先全身卸力），这边跟 Select 一样先全部松开
   const rebootKey = async () => {
-    releaseAll('按了十字右（重启舵机：主程序会先卸力）', 'dr');
+    releaseAll(tr('按了十字右（重启舵机：主程序会先卸力）'), 'dr');
     const r = await cmd({ op: 'reboot', src: 'svg' }, 7000);
-    if (S.alive) say(r.ok ? '✓ 重启舵机发出去了：鸭子会先软下来，扶住；好了按 Start 站回来' : (r.reason || r.error || '没成功'), !r.ok);
+    if (S.alive) say(r.ok ? tr('✓ 重启舵机发出去了：鸭子会先软下来，扶住；好了按 Start 站回来') : (r.reason || r.error || tr('没成功')), !r.ok);
   };
   // 十字上：按住 3 秒才发；没到 3 秒松手（up）、或者全部松开（releaseAll）就不切
   const driveHold = () => {
     const target = S.pad?.motion?.drive_mode?.target;
     clearTimeout(S.driveTimer);
-    say(`按住 3 秒切到${DRIVE_CN[target] || '另一个模式'}…`, false);
+    say(tr`按住 3 秒切到${DRIVE_CN[target] || tr('另一个模式')}…`, false);
     S.driveTimer = setTimeout(async () => {
       S.driveTimer = null;
       if (!S.pressed.has('du')) return;
       const r = await cmd({ op: 'drive_mode', expect: target, src: 'svg' }, 10000);
       if (!S.alive) return;
-      if (!r.ok) { say(r.reason || r.error || '没成功'); return; }
-      say(r.data?.reason ? `✓ ${r.data.reason}` : `✓ 切到${DRIVE_CN[target]}：它会叫${target === 'roller' ? '两' : '一'}声、回站姿再换`, false);
+      if (!r.ok) { say(r.reason || r.error || tr('没成功')); return; }
+      say(r.data?.reason ? `✓ ${r.data.reason}` : tr`✓ 切到${DRIVE_CN[target]}：它会叫${target === 'roller' ? tr('两') : tr('一')}声、回站姿再换`, false);
     }, DRIVE_HOLD_MS);
   };
   const oneShot = async (role) => {
@@ -874,10 +875,10 @@ function useVpad({ pad, st, link }) {
     const row = S.pad?.motion?.keys?.[key];
     const r = await cmd({ op: 'key', key, src: 'svg' }, 10000);
     if (!S.alive) return;
-    if (!r.ok) { say(r.reason || r.error || '没成功'); if (key === 'x') { releaseKey('x'); unpress('west'); } } else say(`✓ ${row ? row.does : key}`, false);
+    if (!r.ok) { say(r.reason || r.error || tr('没成功')); if (key === 'x') { releaseKey('x'); unpress('west'); } } else say(`✓ ${row ? row.does : key}`, false);
   };
   const info = (role) => {
-    if (role === 'select') return { ok: true, does: '卸力（急停）：按下就卸，鸭子会软下来，扶住' };
+    if (role === 'select') return { ok: true, does: tr('卸力（急停）：按下就卸，鸭子会软下来，扶住') };
     const f = FUNC[role];
     if (f?.off) return { ok: false, why: f.off };
     const mm = S.pad?.motion || {};
@@ -890,32 +891,32 @@ function useVpad({ pad, st, link }) {
       const s = mm.start;
       if (!s || S.mirror) return { ok: false, why: whyNot() };
       if (S.locked && s.op !== 'walk_stop') return { ok: false, why: whyNot() };   // 「停下（站好）」谁都能按
-      return s.ok ? { ok: true, does: `现在按：${s.label}` } : { ok: false, why: s.why };
+      return s.ok ? { ok: true, does: tr`现在按：${s.label}` } : { ok: false, why: s.why };
     }
     if (!S.usable) return { ok: false, why: whyNot() };
     if (role === 'du') {
       const x = mm.drive_mode;
-      if (!x) return { ok: false, why: '还没收到现在是走路还是轮滑' };
+      if (!x) return { ok: false, why: tr('还没收到现在是走路还是轮滑') };
       return x.ok ? { ok: true, does: x.does } : { ok: false, why: x.why };
     }
-    if (role === 'north') return { ok: true, does: S.mode === 'head' ? '回到走路' : '头模式：摇杆管头（网页上没有手柄的姿态）' };
-    if (role === 'east') return { ok: true, does: S.mode === 'body' ? '回到走路' : '身体模式：摇杆让身体倾斜、下蹲' };
+    if (role === 'north') return { ok: true, does: S.mode === 'head' ? tr('回到走路') : tr('头模式：摇杆管头（网页上没有手柄的姿态）') };
+    if (role === 'east') return { ok: true, does: S.mode === 'body' ? tr('回到走路') : tr('身体模式：摇杆让身体倾斜、下蹲') };
     if (role === 'ls' || role === 'rs') {
-      const t = { drive: ['走路：前后、平移', '转弯'], head: ['转头、低抬头', '脖子俯仰、歪头'], body: ['起伏、下蹲', '前后左右倾'] }[S.mode];
-      return { ok: true, does: `拖动：${t[role === 'ls' ? 0 : 1]}` };
+      const t = { drive: [tr('走路：前后、平移'), tr('转弯')], head: [tr('转头、低抬头'), tr('脖子俯仰、歪头')], body: [tr('起伏、下蹲'), tr('前后左右倾')] }[S.mode];
+      return { ok: true, does: tr`拖动：${t[role === 'ls' ? 0 : 1]}` };
     }
     if (role === 'lt' || role === 'rt') {
       const t = mm.triggers || {};
-      if (!t.ok) return { ok: false, why: t.why || '现在不能按' };
-      return { ok: true, does: (role === 'lt' ? '按住：张嘴、一直 wheee' : '按住：张嘴；按下嘎一声') + (t.note ? `（${t.note}）` : '') };
+      if (!t.ok) return { ok: false, why: t.why || tr('现在不能按') };
+      return { ok: true, does: (role === 'lt' ? tr('按住：张嘴、一直 wheee') : tr('按住：张嘴；按下嘎一声')) + (t.note ? `（${t.note}）` : '') };
     }
     const bk = ROLE_BIND[role];
     if (bk) {
       const row = mm.keys?.[bk];
-      if (!row) return { ok: false, why: '还没收到这个键绑了什么' };
-      return row.ok ? { ok: true, does: row.does + (role === 'west' ? '（按住连着滚）' : '') } : { ok: false, why: row.why };
+      if (!row) return { ok: false, why: tr('还没收到这个键绑了什么') };
+      return row.ok ? { ok: true, does: row.does + (role === 'west' ? tr('（按住连着滚）') : '') } : { ok: false, why: row.why };
     }
-    return { ok: false, why: '没有作用' };
+    return { ok: false, why: tr('没有作用') };
   };
   const fire = (role) => {
     if (!ACT.active) return;                      // 手柄这一块不在屏幕上：不收（Select 不走这里）
@@ -952,7 +953,7 @@ function useVpad({ pad, st, link }) {
     if (!S.pressed.has(role)) return;
     unpress(role);
     if (ROLE_HELD[role]) releaseKey(ROLE_HELD[role]);
-    if (role === 'du' && S.driveTimer) { clearTimeout(S.driveTimer); S.driveTimer = null; say('没按够 3 秒：没切（官方要按住 3 秒，防止误按）', false); }
+    if (role === 'du' && S.driveTimer) { clearTimeout(S.driveTimer); S.driveTimer = null; say(tr('没按够 3 秒：没切（官方要按住 3 秒，防止误按）'), false); }
   };
 
   // ---- 键盘：只在遥控区有焦点时（审查三 V2） ----
@@ -967,7 +968,7 @@ function useVpad({ pad, st, link }) {
       // 浏览器的自动重复只续「已经按着的」：任何「全部松开」（滚出手柄区、失焦、卸力……）之后都要真按一次，
       // 滚回来、切回窗口时手还按着 W，重复来的按下不能让鸭子接着走（代码审查 C3；摇杆也是松开重按）
       if (e.repeat && !S.kb.has(e.code)) return;
-      if (S.mode !== 'drive') { say('头 / 身体模式下键盘不管用，用摇杆（按一下 W 头就会打到底）', false); return; }
+      if (S.mode !== 'drive') { say(tr('头 / 身体模式下键盘不管用，用摇杆（按一下 W 头就会打到底）'), false); return; }
       if (!S.usable) { say(whyNot(), false); return; }
       const had = S.kb.has(e.code);
       S.kb.set(e.code, performance.now());
@@ -999,10 +1000,10 @@ function useVpad({ pad, st, link }) {
     if (ACT.active) open();
     // 断线重连以后是新的连接，后端默认它「不在手柄区」（审查 O1）：还在就再 open 一次
     const offLink = link.on((m) => { if (m.t === '_status' && m.status === 'open' && ACT.active) open(); });
-    const blur = () => releaseAll('窗口失焦');
-    const vis = () => { if (document.visibilityState !== 'visible') releaseAll('页面转到后台'); };
+    const blur = () => releaseAll(tr('窗口失焦'));
+    const vis = () => { if (document.visibilityState !== 'visible') releaseAll(tr('页面转到后台')); };
     // 空格是顶上的卸力（app.js 在捕获阶段截住）、Esc：顺手全部松开
-    const keyCap = (e) => { if (e.code === 'Space' || e.code === 'Escape') releaseAll(e.code === 'Space' ? '按了空格（卸力）' : '按了 Esc'); };
+    const keyCap = (e) => { if (e.code === 'Space' || e.code === 'Escape') releaseAll(e.code === 'Space' ? tr('按了空格（卸力）') : tr('按了 Esc')); };
     // 卡键：Mac 上按住 Cmd 时先松开的 W 收不到松开；弹框期间也可能丢。按住时浏览器会一直重复发按下，1 秒没收到就当松开
     const stale = setInterval(() => {
       const now = performance.now();
@@ -1015,7 +1016,7 @@ function useVpad({ pad, st, link }) {
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('keydown', keyCap, true);
     return () => {
-      releaseAll('手柄这一块卸载了');
+      releaseAll(tr('手柄这一块卸载了'));
       S.alive = false;
       offAct(); offLink();
       clearInterval(stale); clearInterval(beat); clearInterval(S.timer); clearInterval(S.keysTimer);
@@ -1027,12 +1028,12 @@ function useVpad({ pad, st, link }) {
     };
   }, []);
   // 实体手柄连上、别人拿走了方向盘、读不到状态：全部松开
-  useEffect(() => { if (!usable) releaseAll(mirror ? '实体手柄连上了' : locked ? '别的页面在遥控' : '读不到状态'); }, [usable]);
+  useEffect(() => { if (!usable) releaseAll(mirror ? tr('实体手柄连上了') : locked ? tr('别的页面在遥控') : tr('读不到状态')); }, [usable]);
   // 模式以后端为准：后端替这个页面退出了（卸力、策略停了、心跳超时……），页面跟着回到走路
   useEffect(() => {
     const sm = v.mode;
     if (!sm || sm === S.mode || performance.now() - S.modeAt < MODE_GRACE_MS) return;
-    adopt(sm, v.mode_exit ? `退出了${MODE_CN[S.mode]}：${v.mode_exit.why}` : null);
+    adopt(sm, v.mode_exit ? tr`退出了${MODE_CN[S.mode]}：${v.mode_exit.why}` : null);
   });
   useEffect(() => {
     if (!msg) return undefined;
@@ -1081,7 +1082,7 @@ function HoldButton({ item, link, onErr, lit, locked, quiet }) {
     alive.current = true; setHeld(true);
     const r = await link.cmd('pad.op', { op: 'action_start', id: item.id, press: my }, 4000);
     if (my !== seq.current) return;                       // 等回执的时候又按了一次：交给新的那次，这里什么都不做
-    if (!r.ok) { onErr(r.reason || r.error || '没做成'); alive.current = false; setHeld(false); return; }
+    if (!r.ok) { onErr(r.reason || r.error || tr('没做成')); alive.current = false; setHeld(false); return; }
     if (!alive.current) { link.cmd('pad.op', { op: 'action_stop' }, 3000); return; }      // 回执到之前就松手了
     clearInterval(timer.current);
     const iv = setInterval(async () => {
@@ -1102,11 +1103,11 @@ function HoldButton({ item, link, onErr, lit, locked, quiet }) {
     return () => { offAct(); window.removeEventListener('blur', stop); document.removeEventListener('visibilitychange', vis); stop(); };
   }, []);
   return html`<button class=${cx('pd-act', 'pd-hold', held && 'pd-held', lit && 'pd-lit')} disabled=${!item.ok || locked}
-    title=${item.ok ? `按住才做，松手就停：${item.text}` : item.why}
+    title=${tr(item.ok ? tr`按住才做，松手就停：${item.text}` : item.why)}
     onPointerDown=${down} onPointerUp=${stop} onPointerCancel=${stop} onLostPointerCapture=${stop}
     onKeyDown=${(e) => { if (e.key === 'Enter' && !e.repeat) start(); }} onKeyUp=${(e) => { if (e.key === 'Enter') stop(); }}
     onContextMenu=${(e) => e.preventDefault()}>
-    <b>${item.name}</b><small>${item.ok || quiet ? item.text : item.why}</small></button>`;
+    <b>${tr(item.name)}</b><small>${tr(item.ok || quiet ? item.text : item.why)}</small></button>`;
 }
 
 // 图下面一行：Start 现在会做什么、摇杆管什么、刚按的结果；再加一行完整说明
@@ -1117,12 +1118,12 @@ function VpadBar({ vp, pad }) {
   const s = m.start;
   if (vp.mirror) return html`<p class="pd-small-p pd-vbar">${MIRROR_WHY}。</p>`;
   return html`<div class="pd-vbar">
-    <span>Start 现在会：<b>${s ? (s.ok ? s.label : '不能按') : '—'}</b>${s && !s.ok ? html`<small>（${s.why}）</small>` : null}</span>
+    <span>Start 现在会：<b>${tr(s ? (s.ok ? s.label : tr('不能按')) : '—')}</b>${s && !s.ok ? html`<small>（${tr(s.why)}）</small>` : null}</span>
     <span>摇杆管：<b>${MODE_CN[vp.mode]}</b>${vp.mode !== 'drive' && pad?.motion && !m.driving ? html`<small>（策略没在跑，摇杆不会让它动）</small>` : null}</span>
-    <span class="pd-kbhint">${vp.kbOn ? '键盘已接上' : '点一下图才接键盘'}</span>
-    ${vp.msg ? html`<span class=${cx('pd-vmsg', vp.msg.bad && 'pd-bad-t')} role=${vp.msg.bad ? 'alert' : 'status'}>${vp.msg.text}</span>` : null}
+    <span class="pd-kbhint">${vp.kbOn ? tr('键盘已接上') : tr('点一下图才接键盘')}</span>
+    ${vp.msg ? html`<span class=${cx('pd-vmsg', vp.msg.bad && 'pd-bad-t')} role=${tr(vp.msg.bad ? 'alert' : 'status')}>${tr(vp.msg.text)}</span>` : null}
   </div>
-  <p class="pd-small-p pd-vbar-hint">键盘：点一下手柄图，W / S 前后、A / D 平移、Q / E 转弯（头 / 身体模式下键盘不管用）；空格 = 卸力（急停，整页都管用）· Esc = 全部松开（停下但不卸力）。满杆 ${(lim.v ?? 0.3).toFixed(2)} 米/秒、${(lim.w ?? 1.5).toFixed(1)} 弧度/秒（${lim.src || '官方默认'}），头满杆 ${(v.inputs?.head ?? 2.5).toFixed(1)} rad（${v.inputs?.src || '官方默认'}）。鸭子还没「准备好走」时摇杆不动：先点「站起来」、再点「开始走」（或者按图上的 Start）。</p>`;
+  <p class="pd-small-p pd-vbar-hint">键盘：点一下手柄图，W / S 前后、A / D 平移、Q / E 转弯（头 / 身体模式下键盘不管用）；空格 = 卸力（急停，整页都管用）· Esc = 全部松开（停下但不卸力）。满杆 ${(lim.v ?? 0.3).toFixed(2)} 米/秒、${(lim.w ?? 1.5).toFixed(1)} 弧度/秒（${tr(lim.src) || tr('官方默认')}），头满杆 ${(v.inputs?.head ?? 2.5).toFixed(1)} rad（${tr(v.inputs?.src) || tr('官方默认')}）。鸭子还没「准备好走」时摇杆不动：先点「站起来」、再点「开始走」（或者按图上的 Start）。</p>`;
 }
 
 function Remote({ st, pad, link, vp }) {
@@ -1147,17 +1148,17 @@ function Remote({ st, pad, link, vp }) {
   const op = async (args, timeout = 8000) => {
     setErr(null);
     const r = await link.cmd('pad.op', args, timeout);
-    if (!r.ok) setErr(r.reason || r.error || '没成功');
+    if (!r.ok) setErr(r.reason || r.error || tr('没成功'));
     return r;
   };
   const takeOver = async () => {
-    if (!window.confirm(`现在是 ${d?.by || '另一个页面'} 在遥控。接管以后，那边的摇杆和动作马上就不管用了。接管吗？`)) return;
+    if (!window.confirm(tr`现在是 ${d?.by || tr('另一个页面')} 在遥控。接管以后，那边的摇杆和动作马上就不管用了。接管吗？`)) return;
     await op({ op: 'drive', on: true, force: true, seq: nextSeq() });
   };
 
   const press = async (b) => {
     if (b.op === 'stand' && typeof st?.tilt_deg === 'number' && st.tilt_deg > 30
-      && !window.confirm(`它现在是躺着的（倾斜 ${Math.round(st.tilt_deg)}°）。站起来时腿会突然用力：确定托好了吗？`)) return;
+      && !window.confirm(tr`它现在是躺着的（倾斜 ${Math.round(st.tilt_deg)}°）。站起来时腿会突然用力：确定托好了吗？`)) return;
     setBusyUntil(performance.now() + BUSY_MS); setBusyPose(m.posture);
     const r = await op({ op: b.op }, 10000);
     if (!r.ok) setBusyUntil(0);
@@ -1169,8 +1170,8 @@ function Remote({ st, pad, link, vp }) {
     // 「停下（站好）」谁都能点、不排队（审查二 I1）；别的按钮在别人推摇杆时、上一个还没回话时先灰
     const off = !b.ok || (b.op !== 'walk_stop' && (locked || busy));
     return html`<button class=${cx('pd-big', extra, lit && 'pd-lit')} disabled=${off} onClick=${() => press(b)}
-      title=${b.ok ? (b.call ? `发给主程序：${b.call}` : '') : b.why}>
-      <b>${b.label}</b><small>${busy ? '等它回话…' : b.ok ? (b.note || (b.op === 'walk_stop' ? '停下来站好（不坐）' : '')) : b.why}</small></button>`;
+      title=${tr(b.ok ? (b.call ? tr`发给主程序：${b.call}` : '') : b.why)}>
+      <b>${tr(b.label)}</b><small>${tr(busy ? tr('等它回话…') : b.ok ? (b.note || (b.op === 'walk_stop' ? tr('停下来站好（不坐）') : '')) : b.why)}</small></button>`;
   };
   const last = m.last;
   const la = m.last_action;
@@ -1186,15 +1187,15 @@ function Remote({ st, pad, link, vp }) {
       <h3>遥控</h3>
       <span class="pd-pose">现在：<b>${m.posture_cn || '—'}</b></span>
       <span class="sv-spacer"></span>
-      ${d ? html`<span class=${cx('pd-tag', !d.mine && 'pd-warn')}>${d.mine ? '这个页面在遥控' : `${d.by || '另一个页面'}正在遥控`}</span>` : null}
+      ${d ? html`<span class=${cx('pd-tag', !d.mine && 'pd-warn')}>${d.mine ? tr('这个页面在遥控') : tr`${d.by || tr('另一个页面')}正在遥控`}</span>` : null}
       ${locked ? html`<button class="btn-light" onClick=${takeOver}>接管</button>` : null}
       ${/* 顶栏的卸力吸顶了，这里再放一个同一条路的（审查 O3：手机上推着图上的摇杆时手边就有）；永远能按 */ ''}
       <button class="estop pd-relax" title="让 15 颗舵机全部卸力（跟顶上的「卸力」同一条路）。鸭子会软下来，扶住。"
         onClick=${(e) => { e.currentTarget.blur(); vp.estop(); }}>卸力</button>
     </div>
     <p class="pd-small-p pd-leave-note">滚出这一块、切到别的页，按着的摇杆和动作都会马上松开。</p>
-    ${err ? html`<div class="banner bad" role="alert"><b>${err}</b><a href="#" onClick=${(e) => { e.preventDefault(); setErr(null); }}>知道了</a></div>` : null}
-    ${locked ? html`<div class="banner warn" role="status"><b>${d.by || '另一个页面'}正在推摇杆 / 做动作</b><span class="more">同一时间只让一个页面开，免得两边抢。它松手 6 秒后这里就能用；急着用就点「接管」。「停下（站好）」、图上的 Select（卸力）随时能点。</span></div>` : null}
+    ${err ? html`<div class="banner bad" role="alert"><b>${tr(err)}</b><a href="#" onClick=${(e) => { e.preventDefault(); setErr(null); }}>知道了</a></div>` : null}
+    ${locked ? html`<div class="banner warn" role="status"><b>${d.by || tr('另一个页面')}正在推摇杆 / 做动作</b><span class="more">同一时间只让一个页面开，免得两边抢。它松手 6 秒后这里就能用；急着用就点「接管」。「停下（站好）」、图上的 Select（卸力）随时能点。</span></div>` : null}
     ${v.pad_unknown ? html`<div class="banner warn" role="status"><b>认不出有没有实体手柄</b><span class="more">${v.pad_unknown}。如果手柄其实连着，图上的摇杆会被它盖掉。</span></div>` : null}
     ${mirror ? html`<div class="banner warn" role="status"><b>实体手柄连着：上面的手柄图跟着它动，只显示、不发指令</b><span class="more">这样不会跟手柄抢。站起来、开始走、坐下、技能、叫一声照常能点；图上的 Select 照样能卸力。</span></div>` : null}
 
@@ -1202,7 +1203,7 @@ function Remote({ st, pad, link, vp }) {
       <div class="pd-sec-h">站、走、坐</div>
       ${m.posture === 'servo_session' || st?.posture === 'servo_session' ? html`<p class="pd-small-p pd-why">调舵机中：主程序停着，站走都不能用（点顶上的「交还主程序」才回来）。</p>` : null}
       <div class="pd-bigs">${mainBtn(B.stand)}${mainBtn(B.walk, B.walk?.op === 'walk_stop' ? 'pd-stopbtn' : '')}${mainBtn(B.sit)}</div>
-      ${last ? html`<p class=${cx('pd-small-p', !last.ok && 'pd-bad-t')}>${last.ok ? '✓' : '×'} ${last.what}${last.by ? `（${last.by}）` : ''}：${last.ok ? (last.reason || '主程序收到了') : last.reason}</p>` : null}
+      ${last ? html`<p class=${cx('pd-small-p', !last.ok && 'pd-bad-t')}>${last.ok ? '✓' : '×'} ${last.what}${last.by ? `（${last.by}）` : ''}：${tr(last.ok ? (last.reason || tr('主程序收到了')) : last.reason)}</p>` : null}
     </div>
 
     <${AudioInteraction} pad=${pad} link=${link} activity=${padActivity} />
@@ -1214,13 +1215,13 @@ function Remote({ st, pad, link, vp }) {
       <div class="pd-acts">
         ${(m.skills || []).map((s) => html`<button class=${cx('pd-act', physSkill(s.name) && 'pd-lit')} disabled=${!s.ok || locked}
           title=${s.ok ? `robot.do ${s.name}` : s.why} onClick=${() => op({ op: 'skill', name: s.name })}>
-          <b>${s.label}</b><small>${s.ok || skWhy ? '' : s.why}</small></button>`)}
-        ${!(m.skills || []).length ? html`<p class="pd-small-p">${m.skills_why || '这只鸭子没配技能'}</p>` : null}
+          <b>${tr(s.label)}</b><small>${tr(s.ok || skWhy ? '' : s.why)}</small></button>`)}
+        ${!(m.skills || []).length ? html`<p class="pd-small-p">${m.skills_why || tr('这只鸭子没配技能')}</p>` : null}
       </div>
       <div class="pd-sec-h">叫一声</div>
       <div class="pd-acts pd-sounds">
         ${(m.sounds || []).map((s) => html`<button class=${cx('pd-act', 'pd-chipbtn', mirror && s.tag === 'chirp' && (lax.rt || 0) > 0.3 && 'pd-lit')} disabled=${!s.ok}
-          title=${s.ok ? `robot.sound ${s.tag}` : s.why} onClick=${() => op({ op: 'sound', tag: s.tag })}>${s.label}</button>`)}
+          title=${tr(s.ok ? `robot.sound ${s.tag}` : s.why)} onClick=${() => op({ op: 'sound', tag: s.tag })}>${tr(s.label)}</button>`)}
       </div>
       <div class="pd-sec-h">动作<small>按住才做，松手就停</small></div>
       ${why(actWhy)}
@@ -1253,7 +1254,7 @@ function PadDuck({ st, pad, vp, live }) {
   useEffect(() => {
     const d = new Duck3D(canvasRef.current, { view: 'front34', centerX: 0.5, centerY: 0.5, fill: 0.86, pageScroll: true });
     duckRef.current = d;
-    d.load('model/').catch((e) => setErr(`3D 模型没加载：${e.message}`));
+    d.load('model/').catch((e) => setErr(tr`3D 模型没加载：${e.message}`));
     return () => d.dispose();
   }, []);
   useEffect(() => {
@@ -1270,9 +1271,9 @@ function PadDuck({ st, pad, vp, live }) {
   const old = !live || st?.joints_age_ms == null || st.joints_age_ms > 1000;
   return html`<section class="board pd-card pd-3d" aria-label="鸭子现在的姿态">
     <div class="pd-3d-stage"><canvas ref=${canvasRef} class=${old ? 'stage-stale' : ''}></canvas>
-      ${err ? html`<span class="sv-loading">${err}</span>` : null}</div>
-    <p class="pd-small-p pd-3d-line num">${pad?.motion?.posture_cn || '—'} · 电量 ${typeof pct === 'number' ? `${Math.round(pct)}%` : '—'}
-      ${rows.map(([n, val, u]) => ` · ${n} ${(Math.round(val * 100) / 100 || 0).toFixed(2)} ${u}`).join('')}${old ? ' · 数据旧了' : ''}</p>
+      ${err ? html`<span class="sv-loading">${tr(err)}</span>` : null}</div>
+    <p class="pd-small-p pd-3d-line num">${tr(pad?.motion?.posture_cn) || '—'} · 电量 ${typeof pct === 'number' ? `${Math.round(pct)}%` : '—'}
+      ${rows.map(([n, val, u]) => ` · ${n} ${(Math.round(val * 100) / 100 || 0).toFixed(2)} ${u}`).join('')}${old ? tr(' · 数据旧了') : ''}</p>
   </section>`;
 }
 
@@ -1329,7 +1330,7 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
 
   const op = useCallback(async (args, timeout = 15000) => {
     const r = await link.cmd('pad.op', args, timeout);
-    if (!r.ok) setMsg(r.reason || r.error || '没成功'); else setMsg(null);
+    if (!r.ok) setMsg(r.reason || r.error || tr('没成功')); else setMsg(null);
     return r;
   }, []);
 
@@ -1397,31 +1398,31 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
   useEffect(() => { if (w.state === 'idle' && !wizardOpen) setMsg(null); }, [w.state]);
 
   const connected = !!s.active || live.state === 'attached';
-  const tapTag = { attached: '实时', waiting: '等手柄', absent: '看不到按键', denied: '没权限读按键', error: '读不到按键', connecting: '连接中', off: '' }[live.state] || '';
+  const tapTag = { attached: tr('实时'), waiting: tr('等手柄'), absent: tr('看不到按键'), denied: tr('没权限读按键'), error: tr('读不到按键'), connecting: tr('连接中'), off: '' }[live.state] || '';
   return html`<section class="pd-page" id="pad-block" ref=${rootRef} aria-label="手柄">
     <header class="pd-head">
       <h2>手柄</h2>
       <${Summary} pad=${pad} />
       <span class="sv-spacer"></span>
       <button class="btn-light" type="button" data-map-open onClick=${() => { setMappingOpen(true); requestAnimationFrame(() => document.querySelector('.pad-mapping')?.scrollIntoView({ block: 'start' })); }}>重新映射／校准</button>
-      ${!showWizard ? html`<button class="btn-dark" onClick=${() => setWizardOpen(true)}>${connected ? '再配一个手柄' : '配对手柄'}</button>` : null}
+      ${!showWizard ? html`<button class="btn-dark" onClick=${() => setWizardOpen(true)}>${connected ? tr('再配一个手柄') : tr('配对手柄')}</button>` : null}
     </header>
     ${mappingOpen ? html`<${PadMapping} mapping=${pad?.mapping} link=${link} active=${previewActive} Diagram=${GamepadSvg} onClose=${() => setMappingOpen(false)} />` : null}
-    ${msg ? html`<div class="banner bad" role="alert"><b>${msg}</b><a href="#" onClick=${(e) => { e.preventDefault(); setMsg(null); }}>知道了</a></div>` : null}
-    ${s.error && live.state !== 'attached' ? html`<div class="banner warn" role="status"><b>读不到 configd 的手柄状态</b><span class="more">${s.error}</span></div>` : null}
+    ${msg ? html`<div class="banner bad" role="alert"><b>${tr(msg)}</b><a href="#" onClick=${(e) => { e.preventDefault(); setMsg(null); }}>知道了</a></div>` : null}
+    ${s.error && live.state !== 'attached' ? html`<div class="banner warn" role="status"><b>读不到 configd 的手柄状态</b><span class="more">${tr(s.error)}</span></div>` : null}
     ${s.netpad ? html`<div class="banner warn" role="status"><b>开着 UDP 手柄（netpad）</b><span class="more">这时 padd 只读电脑发来的 UDP 手柄，蓝牙手柄不管用、急停也不走蓝牙手柄。要用蓝牙手柄，先在配置里关掉 [netpad]。</span></div>` : null}
     ${s.known && s.driver && s.driver !== 'active' ? html`<div class="banner bad" role="alert"><b>padd 没在跑（${s.driver}）</b><span class="more">手柄连着也不管用。padd 只在主程序 robotd 跑着时才起。</span></div>` : null}
     ${st?.posture === 'servo_session' ? html`<div class="banner warn" role="status"><b>正在调舵机</b><span class="more">主程序停着，手柄、遥控、站走都不能用；离开舵机页舵机照样保持，点顶上的「交还主程序」才交还。</span></div>` : null}
     <div class="pd-main">
       <section class="board pd-card pd-live">
-        <div class="pd-card-h"><h3>${live.device?.name || s.active?.name || `${kindOf(activeKind).label}${vp.mirror ? '' : '（网页手柄）'}`}</h3>
-          <span class="pd-livetag">${tapTag}${live.last_ms != null && live.state === 'attached' ? ` · ${fmtMs(live.last_ms)}前有输入` : ''}</span></div>
+        <div class="pd-card-h"><h3>${live.device?.name || s.active?.name || `${kindOf(activeKind).label}${vp.mirror ? '' : tr('（网页手柄）')}`}</h3>
+          <span class="pd-livetag">${tapTag}${live.last_ms != null && live.state === 'attached' ? tr` · ${fmtMs(live.last_ms)}前有输入` : ''}</span></div>
         <div class=${cx('pd-zone', 'pd-svgzone', vp.kbOn && 'pd-kb')} ...${vp.zoneProps} aria-label="网页手柄（点一下再用键盘 W/S/A/D/Q/E）">
           <${GamepadSvg} kind=${activeKind} live=${shown} seen=${w.phase === 'keys' ? w.seen : null} ctl=${vp} keys=${pad?.motion?.keys} />
         </div>
         <${VpadBar} vp=${vp} pad=${pad} />
-        ${['error', 'absent', 'denied'].includes(live.state) ? html`<p class="pd-small-p">${live.why || '读不到按键'}</p>` : null}
-        ${!connected && live.state !== 'attached' ? html`<p class="pd-small-p">还没连实体手柄：上面的图就是网页手柄，图上的键能按，跟实体手柄一样（按键作用照鸭子上的 padd）。图是${kindOf(activeKind).label}的样子。</p>` : null}
+        ${['error', 'absent', 'denied'].includes(live.state) ? html`<p class="pd-small-p">${tr(live.why || tr('读不到按键'))}</p>` : null}
+        ${!connected && live.state !== 'attached' ? html`<p class="pd-small-p">还没连实体手柄：上面的图就是网页手柄，图上的键能按，跟实体手柄一样（按键作用照鸭子上的 padd）。图是${tr(kindOf(activeKind).label)}的样子。</p>` : null}
         <details class="pd-legend-box">
           <summary>按键绑定与功能开关</summary>
           <${KeyBindings} pad=${pad} op=${op} />

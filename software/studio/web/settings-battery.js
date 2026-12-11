@@ -1,13 +1,14 @@
+import { t as tr } from './i18n/core.js';
 // 设置页的「电池」一栏（battery-plan.md v2 §4）：型号（2S 锂电 / 台架电源）、提醒线、红线、负载电压线、读数校准
 // （带「我量了电池电压」）、提示音、保养提示。设置存在鸭子上（state 目录的 battery-settings.json，后端 battery.op 校验），
 // 存了马上生效。只警告：这里没有任何让鸭子动的东西。
-import { html, useState, useEffect } from './vendor/preact-htm.module.js';
+import { html, useState, useEffect } from './i18n/ui.js';
 import { loadMute, saveMute } from './battery.js';
 import { Stepper } from './stepper.js';
 
 const f2 = (v) => (typeof v === 'number' && isFinite(v) ? v.toFixed(2) : '—');
 const sign = (v) => (typeof v === 'number' && isFinite(v) ? `${v >= 0 ? '+' : ''}${v.toFixed(2)}` : '—');
-const CLS = { rest: '卸力', light: '站着 / 坐着', heavy: '走路 / 做动作' };
+const CLS = { rest: tr('卸力'), light: tr('站着 / 坐着'), heavy: tr('走路 / 做动作') };
 
 const CSS = `
 .bset { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -48,12 +49,12 @@ export function BatterySettings({ link, st }) {
   const load = async () => {
     await link.whenOpen();
     const r = await link.cmd('battery.op', { op: 'get' }, 8000);
-    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); } else setMsg({ kind: 'bad', text: `读不到电池设置：${r.reason || r.error}` });
+    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); } else setMsg({ kind: 'bad', text: tr`读不到电池设置：${r.reason || r.error}` });
   };
   useEffect(() => { load(); }, []);
 
   if (!form) {
-    return html`<div class="board bset" aria-label="电池"><h2>电池</h2><div class="now">${msg ? msg.text : '读取中…'}</div></div>`;
+    return html`<div class="board bset" aria-label="电池"><h2>电池</h2><div class="now">${tr(msg ? msg.text : tr('读取中…'))}</div></div>`;
   }
   const s0 = data.settings, rg = data.ranges || {};
   const bench = form.preset === 'bench';
@@ -67,8 +68,8 @@ export function BatterySettings({ link, st }) {
     setBusy(true);
     const r = await link.cmd('battery.op', { op: 'set', values }, 8000);
     setBusy(false);
-    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); setMsg({ kind: 'ok', text: '已保存，马上生效' }); setCal(null); return true; }
-    setMsg({ kind: 'bad', text: `没存：${r.reason || r.error}` });
+    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); setMsg({ kind: 'ok', text: tr('已保存，马上生效') }); setCal(null); return true; }
+    setMsg({ kind: 'bad', text: tr`没存：${r.reason || r.error}` });
     return false;
   };
   const measure = async () => {
@@ -80,12 +81,12 @@ export function BatterySettings({ link, st }) {
     setCal(r.data);
   };
 
-  const now = b.mode === 'no_data' ? '现在读不到舵机电压'
-    : b.mode === 'estimating' ? '现在：估算中'
-      : `现在：舵机读数 ${f2(b.volts)} V（${CLS[b.cls] || '状态不明'}）${bench || b.mode === 'bench' ? '' : `，电量约 ${b.pct ?? '—'}%`}`;
+  const now = b.mode === 'no_data' ? tr('现在读不到舵机电压')
+    : b.mode === 'estimating' ? tr('现在：估算中')
+      : tr`现在：舵机读数 ${f2(b.volts)} V（${CLS[b.cls] || tr('状态不明')}）${bench || b.mode === 'bench' ? '' : tr`，电量约 ${b.pct ?? '—'}%`}`;
   return html`<div class="board bset" aria-label="电池">
     <h2>电池</h2>
-    <div class="now num">${data.presets?.[s0.preset] || s0.preset} · ${s0.preset === 'bench' ? '只显示电压' : '通用查表'} · 校准 ${sign(s0.cal_offset_v)} V　${now}</div>
+    <div class="now num">${data.presets?.[s0.preset] || s0.preset} · ${s0.preset === 'bench' ? tr('只显示电压') : tr('通用查表')} · 校准 ${sign(s0.cal_offset_v)} V　${now}</div>
 
     <div class="row">
       <span class="k">型号</span>
@@ -94,8 +95,8 @@ export function BatterySettings({ link, st }) {
           <input type="radio" name="bat-preset" value=${k} checked=${form.preset === k} onChange=${() => set('preset', k)} /> ${label}</label>`)}
       </div>
       <div class="note">${bench
-        ? '台架电源（可调电源供电）：只显示电压，不算百分比、不报电量。电压连续 30 秒低于下面的负载电压线照样提醒（电源限流了、线太细时会掉下去）'
-        : 'HD-1910 最高 8.4 V，只能用 2S。电量是舵机电压查表估的（没有电量计），误差约 ±15%，没校准时偏保守（报得比实际低）'}</div>
+        ? tr('台架电源（可调电源供电）：只显示电压，不算百分比、不报电量。电压连续 30 秒低于下面的负载电压线照样提醒（电源限流了、线太细时会掉下去）')
+        : tr('HD-1910 最高 8.4 V，只能用 2S。电量是舵机电压查表估的（没有电量计），误差约 ±15%，没校准时偏保守（报得比实际低）')}</div>
     </div>
 
     ${bench ? null : html`
@@ -128,9 +129,9 @@ export function BatterySettings({ link, st }) {
       </div>
       <div class="note">先让鸭子卸力静置 30 秒以上，用万用表量 HAT 的电池输入端，填进来，自动算出读数校准。
         接可调电源时，看电源屏上的电压跟这里对一下也行（鸭子不动时）</div>
-      ${cal ? html`<div class=${'note msg ' + (cal.ok ? '' : 'bad')}>${cal.reason}
+      ${cal ? html`<div class=${'note msg ' + (cal.ok ? '' : 'bad')}>${tr(cal.reason)}
         ${cal.ok ? html`<div style="margin-top:6px"><button class="btn primary" type="button" disabled=${busy}
-          onClick=${() => save({ cal_offset_v: cal.offset })}>${cal.confirm ? '确定，' : ''}用这个校准（${sign(cal.offset)} V）</button></div>` : null}</div>` : null}
+          onClick=${() => save({ cal_offset_v: cal.offset })}>${cal.confirm ? tr('确定，') : ''}用这个校准（${sign(cal.offset)} V）</button></div>` : null}</div>` : null}
     </div>
 
     <div class="row">
@@ -143,7 +144,7 @@ export function BatterySettings({ link, st }) {
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
       <button class="btn primary" type="button" disabled=${!dirty || busy} onClick=${() => save(form)}>保存</button>
       <button class="btn" type="button" disabled=${busy} onClick=${() => { setForm({ ...data.defaults }); setMsg(null); }}>恢复默认</button>
-      ${msg ? html`<span class=${'msg ' + msg.kind}>${msg.text}</span>` : null}
+      ${msg ? html`<span class=${'msg ' + msg.kind}>${tr(msg.text)}</span>` : null}
     </div>
 
     <ul class="tips">

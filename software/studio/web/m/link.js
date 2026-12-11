@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/core.js';
 // 手机中控跟 Studio 的连接层。
 //
 // 为什么另写一份而不是 import ../app.js：app.js 是桌面版的入口，模块加载时就会挂载整个桌面界面
@@ -54,7 +55,7 @@ export const link = {
     ws.onclose = async (ev) => {
       if (this.ws !== ws) return;
       clearInterval(this._hb);
-      for (const done of this.pending.values()) done({ ok: false, error: '和鸭子的连接断了' });
+      for (const done of this.pending.values()) done({ ok: false, error: tr('和鸭子的连接断了') });
       this.pending.clear();
       if (ev.code === 4401) { this.setStatus('auth'); return; }
       if (!opened) {
@@ -103,10 +104,10 @@ export const link = {
   cmd(name, args = {}, timeoutMs = 15000) {
     const id = `m${++this.seq}`;
     return new Promise((resolve) => {
-      if (!this.send({ t: 'cmd', id, name, args })) { resolve({ ok: false, error: '和鸭子的连接断了' }); return; }
+      if (!this.send({ t: 'cmd', id, name, args })) { resolve({ ok: false, error: tr('和鸭子的连接断了') }); return; }
       this.pending.set(id, resolve);
       setTimeout(() => {
-        if (this.pending.has(id)) { this.pending.delete(id); resolve({ ok: false, error: '鸭子没回话（超时）' }); }
+        if (this.pending.has(id)) { this.pending.delete(id); resolve({ ok: false, error: tr('鸭子没回话（超时）') }); }
       }, timeoutMs);
     });
   },
@@ -142,6 +143,6 @@ export async function session() {
 
 export async function login(password, remember = true) {
   const r = await api('/api/login', { password, remember }, 8000);
-  if (r.status === 200 || r.ok) { const s = await session(); return s.status === 200 ? { ok: true } : { ok: false, error: '登录没生效' }; }
-  return { ok: false, error: r.error || '密码不对' };
+  if (r.status === 200 || r.ok) { const s = await session(); return s.status === 200 ? { ok: true } : { ok: false, error: tr('登录没生效') }; }
+  return { ok: false, error: r.error || tr('密码不对') };
 }
