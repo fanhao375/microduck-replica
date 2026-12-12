@@ -1,0 +1,154 @@
+{
+  "repo": "https://github.com/pollen-robotics/microduck_emotions",
+  "commit": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+  "catalog_sha256": "c2e9547f46845d8a0849ab6a58b4525640c84143a4e0bde47f1241595ef68429",
+  "excluded": [
+    "play_dead"
+  ],
+  "changes": "预览：官方 previews/<名字>.mp4 按鸭子上下范围裁成 1080×1080、缩到 540×540、重新编码（H.264 + AAC 单声道 64 kbps）；封面：同一视频 poster_at_s 处的一帧，同样裁剪，缩到 560×560 存 WebP。",
+  "items": [
+    {
+      "id": "sad",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/sad.mp4",
+      "video_sha256": "f5b6ccd2a2615719706b1b1c5f707569dc8e6dc286a20d5af580e8868b1c0106",
+      "crop_y": 446,
+      "preview": "motions/emotion-sad/preview.mp4",
+      "preview_sha256": "ed7a95126713c12bdadab20204f3b149eff74703ed78e4595b87f0df93e98e90",
+      "poster": "motions/emotion-sad/poster.webp",
+      "poster_at_s": 3.0,
+      "poster_sha256": "a246163115d2c30ebebae6c7ca0e66c3ed711054321dea370c64af50c01aa378"
+    },
+    {
+      "id": "devastated",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/devastated.mp4",
+      "video_sha256": "60636d81d92433a4b55ceb90a828de2d4df27d28d12439942f827128e46b6870",
+      "crop_y": 362,
+      "preview": "motions/emotion-devastated/preview.mp4",
+      "preview_sha256": "38c00657f50e35e91f5bfeeded455b393dfd703df08c862f269fd7231d7991d5",
+      "poster": "motions/emotion-devastated/poster.webp",
+      "poster_at_s": 4.0,
+      "poster_sha256": "cbc364f0eba62c542f86a968ea241962339d04d95d0850a0c052524aa2debcc2"
+    },
+    {
+      "id": "curious",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/curious.mp4",
+      "video_sha256": "bc6e8430c6fd7d7b256560a6925e6aed81f942c8d1f1a88373c2760fce573af1",
+      "crop_y": 440,
+      "preview": "motions/emotion-curious/preview.mp4",
+      "preview_sha256": "a50864da472b1cef654238f46e2c7d286d41ae638d131f13c7c4debbc1df0926",
+      "poster": "motions/emotion-curious/poster.webp",
+      "poster_at_s": 1.0,
+      "poster_sha256": "3a4de820a2de3ce2ab931ad4357d95af3280578a29eb5aeeaf92fc822c587fa6"
+    },
+    {
+      "id": "mmh",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/mmh.mp4",
+      "video_sha256": "e19a6c9691c627f39a4cc7f535ce91ffaf345fc20df5d9f6ec4dbd63309676e2",
+      "crop_y": 438,
+      "preview": "motions/emotion-mmh/preview.mp4",
+      "preview_sha256": "e081dd94a46a3845ab32adc8fe2134ee8a0e2a49875c085e722752ef7205d468",
+      "poster": "motions/emotion-mmh/poster.webp",
+      "poster_at_s": 0.8,
+      "poster_sha256": "fa8c229a91e82629cb3add7a55893bd0f0d04b5e9de7d51d7248d3e533a2292b"
+    },
+    {
+      "id": "yes",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/yes.mp4",
+      "video_sha256": "bd079c6ea089124b8a223a9a291946da167040f2a579be8f4e4d76b4a5817c0f",
+      "crop_y": 438,
+      "preview": "motions/emotion-yes/preview.mp4",
+      "preview_sha256": "e501c85750b1a3515b134a33a0add009ab740140952cda7e5926f029d512ea38",
+      "poster": "motions/emotion-yes/poster.webp",
+      "poster_at_s": 0.5,
+      "poster_sha256": "d1a4a91015490ea7716fea40e5a6163256d2b981b0c5aec7fce6af4144989a8b"
+    },
+    {
+      "id": "yes_fast",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/yes_fast.mp4",
+      "video_sha256": "6d9791cb603aab30c480ec17d92b6d271616f4a15d12a20cfd00355c65d4a74a",
+      "crop_y": 438,
+      "preview": "motions/emotion-yes_fast/preview.mp4",
+      "preview_sha256": "4ae804fbf8c5b6f1ba7a91a3cae8b2faca2b68c9556353f377e2917eb6184d6a",
+      "poster": "motions/emotion-yes_fast/poster.webp",
+      "poster_at_s": 0.5,
+      "poster_sha256": "d80daa9aa86e7af80d4a7b72abea1b4fc4b257bd4c63552233e404fd0bd5d546"
+    },
+    {
+      "id": "no",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/no.mp4",
+      "video_sha256": "fda2ec8f36553c93843a0b6d2d4b81157b958d05f42680d89d474b2866febf9e",
+      "crop_y": 436,
+      "preview": "motions/emotion-no/preview.mp4",
+      "preview_sha256": "1de59316bec5b884e3c34a1cc8727c1f2923d4b4eae000772a42be244877487e",
+      "poster": "motions/emotion-no/poster.webp",
+      "poster_at_s": 0.6,
+      "poster_sha256": "acdce2e1f1997c0aa61274ae63177b185642329fa50e3d9e7a70bc1a715894cd"
+    },
+    {
+      "id": "defiant",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/defiant.mp4",
+      "video_sha256": "85dcee5c2627ba4f05c0a6eff68742e221d0ee749395614ec0507013ae75d701",
+      "crop_y": 406,
+      "preview": "motions/emotion-defiant/preview.mp4",
+      "preview_sha256": "02803e403faaec00bed92d5d4958c0a95b5abe8b748510bb22eaac9476434000",
+      "poster": "motions/emotion-defiant/poster.webp",
+      "poster_at_s": 0.7,
+      "poster_sha256": "ada74f55863c19212783cc1056b6106b16fa1a48ba660b62d0830fb76816031c"
+    },
+    {
+      "id": "angry",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/angry.mp4",
+      "video_sha256": "1bd8ba9ab24049824cc8804832e20eaf42df33ef74d903afd84a86e57522def9",
+      "crop_y": 442,
+      "preview": "motions/emotion-angry/preview.mp4",
+      "preview_sha256": "946c04d35f28a65ca3b7633eb0f7979e92f26ff7dd844fd36ff62cd98232833c",
+      "poster": "motions/emotion-angry/poster.webp",
+      "poster_at_s": 0.9,
+      "poster_sha256": "843e728d4f505b518009b7f3ec5ab38e66233b12f879f0c71df36adce7085a03"
+    },
+    {
+      "id": "mock",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/mock.mp4",
+      "video_sha256": "af2961dc0eae54e1dd25529ea1ccf4a155169d2c64b1a076ada22cd167ab45fb",
+      "crop_y": 414,
+      "preview": "motions/emotion-mock/preview.mp4",
+      "preview_sha256": "58a5695e37814ff16c6c67566aaa3aef2130631a2fbc8fb40c8bb79402df019c",
+      "poster": "motions/emotion-mock/poster.webp",
+      "poster_at_s": 1.0,
+      "poster_sha256": "bf2a7dd7f42c30871d8f39eb2d24e7cb6ba8e8e2792e9e78af2bf24e3e8b717f"
+    },
+    {
+      "id": "excited",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/excited.mp4",
+      "video_sha256": "652b2d1c66d1ca51584792130a8951f928b6b3d4febb5f5892ed24ae2deb6409",
+      "crop_y": 432,
+      "preview": "motions/emotion-excited/preview.mp4",
+      "preview_sha256": "66c9d028fb7e384180bf7b70c1435e5960617de7918cf14eb1c5b079e3765af5",
+      "poster": "motions/emotion-excited/poster.webp",
+      "poster_at_s": 1.4,
+      "poster_sha256": "cf571f05a349f367819e3270b11ed032a5e4c2a223465f1e7c72d631eb03ee4d"
+    },
+    {
+      "id": "impatient",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/impatient.mp4",
+      "video_sha256": "590cffb67d62050b3eaeda516b4e9226d6244201e6818a5f999e726b0233fa8c",
+      "crop_y": 398,
+      "preview": "motions/emotion-impatient/preview.mp4",
+      "preview_sha256": "6291843903bcd1d7b1e655d1919f0d4c34fe6cab5ac14b97a63f8d0eb620cfa1",
+      "poster": "motions/emotion-impatient/poster.webp",
+      "poster_at_s": 0.8,
+      "poster_sha256": "df3625fcbea81246892b62a96775c4e96b966f3bfdabf44294a144ca2edd0269"
+    },
+    {
+      "id": "laugh",
+      "video": "https://raw.githubusercontent.com/pollen-robotics/microduck_emotions/431c73df8a9d3cb6b6067d09ced6c169fdfa59fd/previews/laugh.mp4",
+      "video_sha256": "05d72a21889d8d5a73f7b040918b990f4e557f29567260fdf86e5109ca989f2a",
+      "crop_y": 406,
+      "preview": "motions/emotion-laugh/preview.mp4",
+      "preview_sha256": "258dfd8062f83d2816c63b313b3a1ae288416e22f4d6ae555a405090b6ca6ecc",
+      "poster": "motions/emotion-laugh/poster.webp",
+      "poster_at_s": 1.1,
+      "poster_sha256": "b7f1c24787a975148d70b7653b67799fcefa04c97563dff67fc4c140ac29b43c"
+    }
+  ]
+}

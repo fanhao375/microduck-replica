@@ -2,6 +2,13 @@
 
 **English** · [简体中文](README.md)
 
+<p>
+  <a href="https://nexamaker.com/product/microduck-biped-robot-diy-kit/">
+    <img src="assets/partners/nexamaker-microduck-kit.png" alt="NexaMaker: optional MicroDuck DIY kits. Partner link. Code fanhao: US$10 off eligible orders." width="640">
+  </a><br>
+  <sub>Affiliate link</sub>
+</p>
+
 A third-party full-robot replica project based on [Pollen Robotics' Microduck](https://pollen-robotics.com/microduck/). **The main Feetech HD-1910 + Radxa ZERO 3W build is assembled and operational, with real hardware validation.** Resources cover sourcing, printing, assembly, calibration, control and training. [Hardware demos](#the-ducks-in-action) · [Current completion scope](#where-things-stand).
 
 ## Download the image for your board
@@ -23,7 +30,7 @@ Match the full model printed on the board before downloading. **Radxa ZERO 3W** 
 
 **Wiring diagram (3D, rotatable, step-by-step highlight):** [open online](https://fanhao375.github.io/microduck-replica/wiring3d/). Battery → banana board → HUB → legs / head / IMU, plus the camera, ToF, speaker and every HAT connector, so you can see exactly where each wire goes.
 
-**Motion library (motion plaza):** [open online (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/). The 8 motions the duck can do, each with a simulated preview, source and license, plus a downloadable motion package. Import it on the Studio Motions page, then play it or bind it to a gamepad button.
+**Motion library (motion plaza):** [open online (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/). The 10 motions the duck can do, each with a simulated preview, source and license, plus a downloadable motion package. Import it on the Studio Motions page, then play it or bind it to a gamepad button.
 
 ## The ducks in action
 
@@ -71,12 +78,12 @@ Scroll horizontally to see more motions. The GIFs are silent previews; click a G
 
 A WeChat group for people working on the same thing — build progress, pitfalls, sourcing.
 
-The code below is for **Duck Replica Group 18** (WeChat disables QR joins once a group reaches 200 members).
+The code below is for **Duck Replica Group 19** (WeChat disables QR joins once a group reaches 200 members).
 
 <div align="center">
-  <img src="assets/wechat-group-18-20261203.png" alt="Duck Replica Group 18 WeChat QR code" width="280">
+  <img src="assets/wechat-group-19-20261212.png" alt="Duck Replica Group 19 WeChat QR code" width="280">
   <br>
-  <sub><b>Duck Replica Group 18 · QR code valid before 2026-12-10</b> — WeChat group codes are valid for 7 days<br>
+  <sub><b>Duck Replica Group 19 · QR code valid before 2026-12-19</b> — WeChat group codes are valid for 7 days<br>
   If it has expired, open an <a href="https://github.com/fanhao375/microduck-replica/issues">issue</a> and I will post a fresh one</sub>
 </div>
 
@@ -167,7 +174,7 @@ The image is free for personal non-commercial builds; see the release for compon
 
 ## 🕺 Motion library · Motion plaza
 
-Every motion the duck can do is on the **[motion plaza (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/)**, with a simulated preview, key frames, source and license, plus a downloadable motion package. It lists 8 motions: the factory roll, left kick, right kick, ground pick and sit / stand, plus walking, a squat and a community-contributed shimmy. Motions still in training are listed as well.
+Every motion the duck can do is on the **[motion plaza (Chinese)](https://fanhao375.github.io/microduck-replica/motion-plaza/)**, with a simulated preview, key frames, source and license, plus a downloadable motion package. It lists 10 motions: the factory roll, left kick, right kick, ground pick and sit / stand, plus walking, a squat, a community-contributed shimmy, and the handstand and hop that ship with software 2026.12.8. Motions still in training are listed as well.
 
 <p align="center"><a href="https://fanhao375.github.io/microduck-replica/motion-plaza/"><img src="assets/motion-plaza-20261125.webp" alt="Microduck motion plaza: home page and all motions, sliding" width="920"></a><br><sub>The home page and the full motion list slide in turn; click to open the plaza</sub></p>
 

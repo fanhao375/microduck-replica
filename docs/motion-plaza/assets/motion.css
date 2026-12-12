@@ -32,3 +32,8 @@ a{color:inherit}a:hover{color:inherit}
   .keys{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
 }
 @media (prefers-reduced-motion:reduce){.btn,.key{transition:none}}
+.sound{min-height:44px;padding:0 18px;border:1.5px solid #0E0E0C;border-radius:999px;font-size:13.5px;background:#FFF6DC}
+.sound[aria-pressed=true]{background:#FFC21F}
+.video-source{display:inline-block;margin-top:8px;font-size:12px;text-underline-offset:4px}
+.ctl:focus-visible,.btn:focus-visible,.navl:focus-visible{outline:3px solid #C2410C;outline-offset:5px}
+@media(max-width:480px){.box{padding:24px 20px 12px}.btn{font-size:15px;padding:0 22px;min-height:52px}.two{gap:34px !important}}

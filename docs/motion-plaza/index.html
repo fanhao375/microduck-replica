@@ -21,6 +21,7 @@
       </a>
       <nav aria-label="主导航" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
         <a class="navl" href="#all">全部动作</a>
+        <a class="navl" href="#emotions">官方情绪</a>
         <a class="navl" href="#plan">在路上</a>
         <a class="navl" href="#pack">怎么装</a>
         <a class="navl" href="#give">投稿</a>
@@ -31,15 +32,15 @@
       <span class="rv" style="display: block">挑个动作</span>
       <span class="rv rv2" style="display: block">鸭子<span style="display: inline-block; background: #FFF6DC; color: #0E0E0C; border: 0.03em solid #0E0E0C; box-shadow: 0.045em 0.045em 0 #0E0E0C; padding: 0 0.1em 0.05em; margin-left: 0.08em; border-radius: 0.08em; transform: rotate(-2.5deg)">就会</span></span>
     </h1>
-    <p class="pad fu f1" style="position: relative; z-index: 4; margin: 34px 0 0; max-width: 546px; font-size: 19px; line-height: 1.75; color: #0E0E0C">群友训练好的动作都放在这里。看一眼预览，装到自己的鸭子上，按一个键它就做。</p>
+    <p class="pad fu f1" style="position: relative; z-index: 4; margin: 34px 0 0; max-width: 546px; font-size: 19px; line-height: 1.75; color: #0E0E0C">群友训练好的动作都放在这里，还有官方的 13 个情绪。看一眼预览，装到自己的鸭子上，按一个键它就做。</p>
     <div class="pad fu f2" style="position: relative; z-index: 4; display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px">
-      <a class="btn k" href="#all">看全部 <span data-n="all">8</span> 个动作 ↓</a>
+      <a class="btn k" href="#all">看全部 <span data-n="all">10</span> 个动作 ↓</a>
       <a class="btn g" href="#give">我也要投稿</a>
     </div>
     <div class="pad fu f3" style="position: relative; z-index: 4; margin-top: 40px; display: flex; gap: 26px; flex-wrap: wrap; font-size: 13.5px; color: #0E0E0C">
-      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1" data-n="all">8</span>个动作</div>
-      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1" data-n="community">1</span>个群友投稿</div>
-      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1">&lt; 2 MB</span>一个动作包</div>
+      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1" data-n="all">10</span>个动作</div>
+      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1" data-n="community">3</span>个群友投稿</div>
+      <div><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; display: block; line-height: 1.1" data-n="official">13</span>个官方情绪</div>
     </div>
     <div class="disc" aria-hidden="true"></div>
     <div class="duck duckin" role="img" aria-label="Microduck，头会跟着鼠标转" id="duck"></div>
@@ -70,14 +71,29 @@
 
   <section class="pad" id="all" style="padding-top: 108px; padding-bottom: 96px">
     <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap">
-      <h2 style="font-weight: 900; font-size: clamp(52px, 7vw, 104px); line-height: 1; letter-spacing: -0.03em; margin: 0; display: flex; align-items: flex-start; gap: 14px">全部动作<span style="font-family: 'Space Grotesk', sans-serif; font-size: 0.3em; font-weight: 700; color: #C2410C; margin-top: 0.35em" data-n2="all">08</span></h2>
+      <h2 style="font-weight: 900; font-size: clamp(52px, 7vw, 104px); line-height: 1; letter-spacing: -0.03em; margin: 0; display: flex; align-items: flex-start; gap: 14px">全部动作<span style="font-family: 'Space Grotesk', sans-serif; font-size: 0.3em; font-weight: 700; color: #C2410C; margin-top: 0.35em" data-n2="all">10</span></h2>
       <div id="tabs" role="group" aria-label="筛选动作" style="display: flex; gap: 8px; flex-wrap: wrap"></div>
     </div>
-    <div id="grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; margin-top: 48px"></div>
+    <div id="grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 22px; margin-top: 48px"></div>
   </section>
 
-  <section class="pad" id="plan" style="padding-top: 0; padding-bottom: 104px">
-    <div style="border-top: 2px dashed #0E0E0C; padding-top: 72px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap">
+  <section class="pad emo" id="emotions" style="background: #FFF6DC; color: #0E0E0C; border-top: 2px solid #0E0E0C; border-bottom: 2px solid #0E0E0C; padding-top: 100px; padding-bottom: 104px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap">
+      <div>
+        <div class="mono" style="font-size: 13px; letter-spacing: 0.14em; color: #C2410C">POLLEN ROBOTICS · 官方情绪</div>
+        <h2 style="font-weight: 900; font-size: clamp(40px, 5vw, 68px); line-height: 1.08; letter-spacing: -0.02em; margin: 14px 0 0; display: flex; align-items: flex-start; gap: 14px">鸭子也有小脾气<span style="font-family: 'Space Grotesk', sans-serif; font-size: 0.42em; font-weight: 700; color: #C2410C; margin-top: 0.2em" data-n="official">13</span></h2>
+      </div>
+      <div style="max-width: 470px">
+        <p style="font-size: 16.5px; line-height: 1.8; color: #4A4538; margin: 0">歪头、点头、生气、大笑，动作和叫声一起配好。不是模型，是官方写好的一段头、身体、嘴的动作，平衡还是走路模型在管。</p>
+        <p class="emo-when"><b>下一版软件更新（2026.12.9）起能用，还没发布。</b>到时候装上配套驱动 control.68，情绪会一起装到鸭子上，在 Studio「动作」页点「做」。</p>
+      </div>
+    </div>
+    <div id="emo-grid" class="emo-grid"></div>
+    <p style="margin: 28px 0 0; font-size: 13.5px; line-height: 1.7; color: #6B6558">视频是 Pollen Robotics 在仿真里做的官方演示（Apache-2.0，<a href="EMOTIONS-NOTICE.md" data-repo="/blob/master/docs/motion-plaza/EMOTIONS-NOTICE.md" style="text-underline-offset: 3px">来源和许可</a>），不是飞特鸭子的实拍。</p>
+  </section>
+
+  <section class="pad" id="plan" style="padding-top: 100px; padding-bottom: 104px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap">
       <div>
         <div class="mono" style="font-size: 13px; letter-spacing: 0.14em; color: #C2410C">计划训练 · 等上真机</div>
         <h2 style="font-weight: 900; font-size: clamp(40px, 5vw, 68px); line-height: 1.08; letter-spacing: -0.02em; margin: 14px 0 0">还在路上的</h2>
@@ -90,18 +106,19 @@
   <section class="pad pack" id="pack" style="background: #FFC21F; border-top: 2px solid #0E0E0C; border-bottom: 2px solid #0E0E0C; padding-top: 100px; padding-bottom: 100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: center">
     <div>
       <h2 style="font-weight: 900; font-size: clamp(40px, 5vw, 68px); line-height: 1.08; letter-spacing: -0.02em; margin: 0">一个动作，<br>不到 2 MB。</h2>
-      <p style="font-size: 17px; line-height: 1.8; max-width: 470px; margin: 22px 0 0">动作不塞进镜像。镜像里只带出厂那几个，别的想要再装。一个动作就是一个小文件夹，格式和官方放在 Hugging Face 上的一样。</p>
+      <p style="font-size: 17px; line-height: 1.8; max-width: 470px; margin: 22px 0 0">一个动作就是一个压缩包：模型本体，加一个写着时长、指令、幅度的 skill.toml。深蹲、抖一抖、倒立、跳跃已经跟着软件更新装到鸭子上，在 Studio「动作」页里就有，不用下载。</p>
+      <p style="font-size: 15px; line-height: 1.75; max-width: 470px; margin: 14px 0 0; color: #3A372F">官方情绪不是动作包，不用下载、也不用导入：下一版软件更新（2026.12.9，还没发布）的配套驱动会把它们装到鸭子上。</p>
     </div>
     <div>
       <div style="display: flex; flex-direction: column; gap: 12px">
         <div class="file"><span class="mono" style="font-size: 16px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere">policy.onnx</span><span style="font-size: 14px; color: #55524A; flex: 0 1 200px">动作模型本体</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap">775 KB</span></div>
-        <div class="file"><span class="mono" style="font-size: 16px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere">manifest.json</span><span style="font-size: 14px; color: #55524A; flex: 0 1 200px">名字、时长、适用的机器</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap">2 KB</span></div>
-        <div class="file"><span class="mono" style="font-size: 16px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere">media/preview.mp4</span><span style="font-size: 14px; color: #55524A; flex: 0 1 200px">预览：仿真或实拍</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap">≈ 200 KB</span></div>
+        <div class="file"><span class="mono" style="font-size: 16px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere">skill.toml</span><span style="font-size: 14px; color: #55524A; flex: 0 1 200px">动作名、时长、指令、幅度</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap">1 KB</span></div>
+        <div class="file"><span class="mono" style="font-size: 16px; font-weight: 500; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere">README · LICENSE</span><span style="font-size: 14px; color: #55524A; flex: 0 1 200px">作者的说明和许可，可以没有</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap">≈ 15 KB</span></div>
       </div>
-      <div class="soon">下面这两种装法，Studio 里还在做</div>
+      <div class="soon" style="border-style: solid">从这里下载的包，这样装到鸭子上（2026.11.25 起的软件）</div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px">
-        <div style="background: #FFF6DC; color: #0E0E0C; border: 2px solid #0E0E0C; border-radius: 16px; padding: 20px 22px"><h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #0E0E0C">鸭子连着家里 Wi‑Fi</h3><p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #4A4538">在 Studio 里点「装」，鸭子自己去下。</p></div>
-        <div style="background: #FFF6DC; color: #0E0E0C; border: 2px solid #0E0E0C; border-radius: 16px; padding: 20px 22px"><h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #0E0E0C">鸭子开的是热点</h3><p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #4A4538">手机先把包下好，连上鸭子再传进去。</p></div>
+        <div style="background: #FFF6DC; color: #0E0E0C; border: 2px solid #0E0E0C; border-radius: 16px; padding: 20px 22px"><h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #0E0E0C">1　下载</h3><p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #4A4538">在动作详情页点「下载模型文件」，存到手机或电脑上，不用解压。</p></div>
+        <div style="background: #FFF6DC; color: #0E0E0C; border: 2px solid #0E0E0C; border-radius: 16px; padding: 20px 22px"><h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #0E0E0C">2　在 Studio 里导入</h3><p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #4A4538">侧栏「动作」→「导入动作包」，选这个包，卸力后点「装上」。装好以后点播放就做，也能绑到手柄键上。</p></div>
       </div>
     </div>
   </section>
@@ -117,11 +134,12 @@
     <div style="display: flex; margin-top: 40px"><a class="btn y yo" href="#give" data-repo="/issues/new/choose">去 GitHub 投稿</a></div>
     <div style="margin-top: 72px; padding-top: 26px; border-top: 1.5px solid #D9CFB4; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 13.5px; color: #6B6558">
       <span>Microduck 复刻 · 动作广场</span>
-      <span>预览为仿真回放（简化舵机模型），实际效果以实机为准</span>
+      <span>含本地仿真与官方演示，来源和实机适配进度见各动作详情</span>
     </div>
   </section>
 </div>
 <script src="data/motions.js"></script>
+<script src="data/emotions.js"></script>
 <script src="assets/home.js"></script>
 </body>
 </html>

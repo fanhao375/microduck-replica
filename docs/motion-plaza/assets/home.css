@@ -69,3 +69,13 @@ a.todo:hover{background:#FFC21F !important;color:#0E0E0C}
 .card{display:flex}
 .card[hidden]{display:none}
 .soon{display:inline-block;font-size:13px;font-weight:500;border:1.5px dashed #0E0E0C;border-radius:999px;padding:3px 12px;margin-top:30px}
+/* 官方情绪那一段：卡片小一号，四五个一排 */
+.emo-when{margin:16px 0 0;font-size:15px;line-height:1.75;background:#fff;border:2px dashed #0E0E0C;border-radius:14px;padding:12px 16px}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:16px;margin-top:48px}
+.card.emo-card{padding:10px 10px 14px;border-radius:18px}
+.emo-card .stage{border-radius:11px}
+.emo-card .chip{top:8px;font-size:11.5px;padding:4px 9px}
+.emo-card .nm{font-weight:900;font-size:21px;margin:12px 4px 0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.emo-card .ds{font-size:13px;line-height:1.6;color:#3A372F;margin:6px 4px 0;min-height:42px}
+.card:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:3px solid #C2410C;outline-offset:5px}
+@media(max-width:700px){.emo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.emo-card .nm{font-size:20px}.emo-card .ds{display:none}}
