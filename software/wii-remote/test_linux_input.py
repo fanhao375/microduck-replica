@@ -68,12 +68,17 @@ class LinuxInputTest(unittest.TestCase):
             return bool(bits[code // 8] & (1 << (code % 8)))
 
         send(8, 0)  # Up alone
-        self.assertEqual(axis(1), 0)
+        self.assertEqual(axis(1), -8192)
         send(8, 4)  # B + Up
         self.assertEqual(axis(1), -8192)
-        send(2, 4)  # B + Right
+        send(2, 0)  # Right alone
         self.assertEqual(axis(1), 0)
         self.assertEqual(axis(3), 8192)
+        send(0, 0)
+        self.assertEqual(axis(3), 0)
+        send(16, 0)  # Plus alone
+        self.assertFalse(button(315))
+        send(0, 4)
         send(16, 4)  # B + Plus
         self.assertTrue(button(315))
         send(0, 128)  # Home

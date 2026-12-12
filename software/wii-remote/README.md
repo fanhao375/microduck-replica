@@ -9,8 +9,8 @@ its Bluetooth address to the virtual gamepad so Studio can match the paired devi
 Disconnecting the remote removes the gamepad. Other controllers use stock input.
 
 Release all buttons before testing **Microduck Wii Remote** in Studio. With
-the robot supported and torque off, check B + D-pad for left stick Y and
-right stick X at 25% travel. Release B to center both sticks. Hold B then
+the robot supported and torque off, check the D-pad alone for left stick Y and
+right stick X at 25% travel. Release the D-pad to center both sticks. Hold B then
 press + for Start. Minus or Home pulses Select. Release all buttons to rearm.
 Finish the test manually because automatic completion requires over 50% stick travel.
 Verify emergency stop on the supported robot before testing movement.

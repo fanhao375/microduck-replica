@@ -38,7 +38,7 @@ def pressed_keys(fd):
 
 
 class Mapping:
-    """Require neutral on connection; B gates motion and Start, minus always stops."""
+    """Map the D-pad directly after neutral. Only Start requires B."""
     def __init__(self):
         self.ready = False
         self.previous = set()
@@ -63,10 +63,9 @@ class Mapping:
         elif self.ready and PLUS in rising:
             self.start = True
         stopping = bool(self.stop_until)
-        drive = self.ready and B in keys and not stopping
-        buttons = {314: int(stopping), 315: int(self.start and drive)}
+        buttons = {314: int(stopping), 315: int(self.start)}
         axes = {1: 0, 3: 0}
-        if drive:
+        if self.ready:
             # One quarter stick travel, no strafe. Conflicting directions cancel.
             axes[1] = 8192 * ((DOWN in keys) - (UP in keys))
             axes[3] = 8192 * ((RIGHT in keys) - (LEFT in keys))
