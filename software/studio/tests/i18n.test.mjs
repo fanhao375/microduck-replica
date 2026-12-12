@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { t, getLocale, setLocale, detectLocale, storageKey } from '../web/i18n/core.js';
+import { html } from '../web/i18n/ui.js';
+import ru from '../web/i18n/ru.js';
+import en from '../web/i18n/en.js';
+
+test('locale detection respects saved choice, regional variants and blocked storage', () => {
+  assert.equal(detectLocale({getItem:key=>key===storageKey?'zh-CN':null}, ['ru-RU']), 'zh-CN');
+  assert.equal(detectLocale(null, ['ru-BY','en-US']), 'ru');
+  assert.equal(detectLocale({getItem:()=>{throw Error('blocked');}}, ['ru']), 'ru');
+  assert.equal(detectLocale({getItem:()=>'__proto__'}, ['zh-TW']), 'zh-CN');
+  assert.equal(detectLocale(null, ['en-US']), 'en');
+  assert.equal(detectLocale(null, ['en-GB']), 'en');
+  assert.equal(detectLocale({getItem:()=> 'en'}, ['ru-RU']), 'en');
+  assert.equal(detectLocale(null, ['de-DE']), 'zh-CN');
+  assert.equal(detectLocale(null, ['en-US', 'ru-RU']), 'en');
+  assert.throws(()=>setLocale('xx'), RangeError);
+});
+test('catalog preserves every interpolation and source fallback', () => {
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(ru).sort());
+  for (const [source, target] of [...Object.entries(ru), ...Object.entries(en)]) {
+    assert.ok(target.trim(), source);
+    assert.deepEqual([...source.matchAll(/\{\d+\}/g)].map(x=>x[0]).sort(), [...target.matchAll(/\{\d+\}/g)].map(x=>x[0]).sort(), source);
+  }
+  setLocale('ru');
+  assert.equal(t('设置'), 'Настройки');
+  assert.equal(t('  设置\n'), '  Настройки\n');
+  assert.equal(t('new unknown message'), 'new unknown message');
+  assert.equal(t('未知的新消息'), '未知的新消息');
+  assert.equal(t(null), null);
+  assert.equal(t`危险：${'test'}\n确定把 ${10} 的寄存器 ${31} 写成 ${2048}？`, 'Опасно: test\nЗаписать 2048 в регистр 31 привода 10?');
+  setLocale('zh-CN');
+  assert.equal(t`ID ${10} 已经有舵机在用，会撞号`, 'ID 10 已经有舵机在用，会撞号');
+});
+
+test('English text, interpolation, fallback and server-message caches stay language-specific', () => {
+  const source='ID 10 已经有舵机在用，会撞号';
+  setLocale('en');
+  assert.equal(t('设置'), 'Settings');
+  assert.equal(t('  设置\n'), '  Settings\n');
+  assert.equal(t('未知的新消息'), '未知的新消息');
+  assert.equal(t`危险：${'test'}\n确定把 ${10} 的寄存器 ${31} 写成 ${2048}？`, 'Danger: test\nWrite 2048 to register 31 of servo 10?');
+  assert.equal(t(source), 'ID 10 is already used by a servo; this would cause an ID conflict');
+  assert.equal(t('删除「设置」？'), 'Delete “设置”?');
+  setLocale('ru');
+  assert.equal(t(source), 'ID 10 уже занят приводом, возникнет конфликт');
+  setLocale('en');
+  assert.equal(t(source), 'ID 10 is already used by a servo; this would cause an ID conflict');
+  const saved=en['设置'];
+  try { delete en['设置']; assert.equal(t('设置'), '设置'); }
+  finally { en['设置']=saved; setLocale('zh-CN'); }
+});
+test('static HTM text and accessibility labels translate, user data and handlers do not', () => {
+  const ssid='设置', password='关闭', userText='<img src=x onerror=alert(1)>', onClick=()=>{};
+  const view=()=>html`<button title="重新连接" aria-label="设置" value=${password} data-ssid=${ssid} onClick=${onClick}>设置 ${ssid} ${userText}</button>`;
+  setLocale('ru');
+  const ruNode=view();
+  assert.equal(ruNode.props.title,'Подключиться снова');
+  assert.equal(ruNode.props['aria-label'],'Настройки');
+  assert.equal(ruNode.props.value,password);
+  assert.equal(ruNode.props['data-ssid'],ssid);
+  assert.equal(ruNode.props.onClick,onClick);
+  assert.ok(ruNode.props.children.includes(ssid));
+  assert.ok(ruNode.props.children.includes(userText));
+  assert.ok(ruNode.props.children.some(x=>x==='Настройки'));
+  setLocale('zh-CN');
+  assert.equal(view().props.title,'重新连接');
+  setLocale('ru');
+  assert.equal(view().props.title,'Подключиться снова');
+  assert.equal(getLocale(),'ru');
+  setLocale('en');
+  const enNode=view();
+  assert.equal(enNode.props.title,'Reconnect');
+  assert.equal(enNode.props['aria-label'],'Settings');
+  assert.equal(enNode.props.value,password);
+  assert.equal(enNode.props['data-ssid'],ssid);
+  assert.equal(enNode.props.onClick,onClick);
+  assert.ok(enNode.props.children.includes(ssid));
+  assert.ok(enNode.props.children.includes(userText));
+  assert.ok(enNode.props.children.includes('Settings'));
+  setLocale('zh-CN');
+});
+test('legacy server messages preserve inserted values and do not mutate payloads', () => {
+  setLocale('ru');
+  const payload={reason:'ID 10 已经有舵机在用，会撞号',name:'设置',op:'stand'};
+  const original=JSON.stringify(payload);
+  assert.equal(t(payload.reason),'ID 10 уже занят приводом, возникнет конфликт');
+  assert.equal(t('删除「设置」？'),'Удалить «设置»?');
+  assert.equal(JSON.stringify(payload),original);
+  setLocale('zh-CN');
+});
+
+test('emergency stop checks explain why robotd is unavailable and preserve the mode name', () => {
+  const reasons = [
+    '在调舵机：主程序按计划停着', '主程序 robotd 没在跑', 'Studio 没收到主程序的回读',
+    '读不到主程序的状态', '主程序还在启动', '调试模式：Select 不经过主程序',
+  ];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const reason of reasons) assert.doesNotMatch(t(reason), /\p{Script=Han}/u);
+    assert.match(t('调试模式：Select 不经过主程序'), /Select/);
+    assert.match(t('主程序在 idle 模式'), /idle/);
+    assert.doesNotMatch(t('主程序在 idle 模式'), /\p{Script=Han}/u);
+  }
+  setLocale('zh-CN');
+  for (const reason of reasons) assert.equal(t(reason), reason);
+});
+
+test('catalog punctuation is text rather than HTM markup', () => {
+  setLocale('ru');
+  const saved=ru['设置'];
+  try {
+    ru['设置']='" onClick="bad"><img src=x>';
+    const node=html`<span title="设置">设置</span>`;
+    assert.equal(node.type,'span');
+    assert.equal(node.props.title,ru['设置']);
+    assert.equal(node.props.children,ru['设置']);
+    assert.equal(node.props.onClick,undefined);
+  } finally { ru['设置']=saved; setLocale('zh-CN'); }
+});
+
+test('onboarding translates nested checks without interpreting names as messages', () => {
+  const sources = [
+    '还没真按一次 Select 测过（现在测不了：手柄连着：还没配手柄）。只用网页的话：空格就是急停，跟顶上红按钮同一条路，不用测；可以跳过这步',
+    '还没真按一次 Select 测过（现在测不了：主程序在跑（运动模式）：主程序在 idle 模式）',
+    '测过，但现在急停不管用：padd 在跑（它把手柄的键转给主程序）：padd 现在是 inactive',
+    '现在测不了：手柄连着 这一条没通过（配过的手柄都没开）',
+  ];
+  try {
+    for (const locale of ['ru', 'en']) {
+      setLocale(locale);
+      for (const source of sources) assert.doesNotMatch(t(source), /\p{Script=Han}/u);
+      assert.match(t(sources[0]), /Select/);
+      assert.match(t(sources[1]), /idle/);
+      assert.match(t(sources[2]), /inactive/);
+      assert.ok(t('删除「手柄连着：还没配手柄」？').includes('手柄连着：还没配手柄'));
+    }
+  } finally { setLocale('zh-CN'); }
+  for (const source of sources) assert.equal(t(source), source);
+});
+
+test('both catalogs cover system messages and keep hardware parameters intact', () => {
+  const messages = [
+    ['ToF 服务未在线：[Errno 2] No such file or directory', '[Errno 2]'],
+    ['语音蓝牙操作未完成：org.bluez.Error.Failed', 'org.bluez.Error.Failed'],
+    ['Studio 0.1.0-dev 启动 · Python 3.13.7 · duck-demo', 'duck-demo'],
+    ['电量估算起步：走路中 7.54 V（负载电压，偏低） → 约 41%', '41%'],
+    ['页面连上（手机 192.0.2.12，现在 2 个）', '192.0.2.12'],
+    ['现在的配套驱动（control.43）上东张西望一直开着、关不掉：在「设置 → 配套驱动」装新版（control.69）后默认关', 'control.43'],
+  ];
+  try {
+    for (const locale of ['ru', 'en']) {
+      setLocale(locale);
+      for (const [source, detail] of messages) {
+        assert.doesNotMatch(t(source), /\p{Script=Han}/u);
+        assert.ok(t(source).includes(detail), source);
+      }
+    }
+  } finally { setLocale('zh-CN'); }
+});
+
+test('voice options translate all names, languages and categories', async () => {
+  const { voices } = await import('../web/tts-voices.js');
+  try {
+    for (const locale of ['ru','en']) {
+      setLocale(locale);
+      for (const voice of voices) {
+        assert.doesNotMatch(t(voice.name), /\p{Script=Han}/u);
+        for (const field of [voice.category, voice.language]) {
+          for (const item of field.split(/[,、]/)) assert.doesNotMatch(t(item.trim()), /\p{Script=Han}/u);
+        }
+      }
+    }
+  } finally { setLocale('zh-CN'); }
+});
+
+test('startup, servo and IMU messages render on the checklist and in the header', async () => {
+  const { startupStageCopy } = await import('../web/startup-status.js');
+  const start = '主程序还在启动，只能关电源';
+  const checks = '还差主程序模式、舵机零位、IMU 方向：标定模式，等待总线设备响应';
+  const raw = 'bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 21]; rx_bytes=0';
+  const messages = [
+    start, checks, checks + '（phase=waiting_for_bus）：' + raw,
+    '第 2/4 步（舵机总线和 IMU）：' + raw + '　原文：' + raw,
+    '标定模式，等待 IMU 数据（来源：bno08x）（phase=waiting_for_imu）',
+    '主程序说 15 颗还没标：左髋转向、左髋横滚、左髋俯仰、左膝…',
+    '还有 15 颗没在一键中位校过：左髋转向、左髋横滚、左髋俯仰、左膝、左踝、脖子…',
+    '左髋转向、头俯仰、右髋转向 读数没更新',
+    '15 颗都是 −1（舵机页没改过方向，沿用主程序文件里的）',
+    '总线 IMU 协议与安装方向标定不匹配：去 IMU 页重新标定，并交给主程序验证',
+    '确定标成已完成？主程序说标定没做完：标成已完成鸭子也站不起来',
+    '确定跳过？主程序没确认 IMU 方向：跳过了鸭子也站不起来',
+    '确定跳过？只用网页的话急停是空格 / 顶上红按钮，以后配了手柄要再测',
+    '按了 8 秒还没确认卸力，只能关电源',
+    '读不到舵机电压：舵机没电（没接电池？）或者主程序没在跑',
+    '检查 IMU 模块的接线', '主程序在线', '去看日志页', '舵机页没开着总线',
+    '苹果手机、Mac 用这个', 'Windows 电脑用这个：开着代理也能打开',
+  ];
+  const state = { posture: 'starting', start_wait: { text: '等待总线设备响应' } };
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const source of messages) assert.doesNotMatch(t(source), /\p{Script=Han}/u, source);
+    assert.equal(startupStageCopy(state).h, t('等待总线设备响应'));
+    assert.match(t(messages[2]), /phase=waiting_for_bus/);
+    assert.match(t(messages[2]), /\[10, 21\].*rx_bytes=0/);
+    assert.ok(t(messages[3]).endsWith(raw));
+    assert.ok(t(messages[5]).endsWith('…'));
+    assert.ok(t('等待 IMU 数据（来源：设置）').includes('设置'));
+    assert.ok(t('删除「设置」？').includes('设置'));
+  }
+  setLocale('ru');
+  assert.equal(t(start), 'Основная программа ещё запускается. Пока можно только отключить питание.');
+  assert.match(t(checks), /Режим основной программы.*Нулевые положения приводов.*Ориентация IMU.*Ожидание ответа устройств на шине/);
+  setLocale('zh-CN');
+  for (const source of messages) assert.equal(t(source), source);
+  assert.equal(startupStageCopy(state).h, state.start_wait.text);
+});

@@ -1,3 +1,4 @@
+import { t as tr } from './i18n/core.js';
 // 舞台上的 3D 鸭子。模型就是 servo-web 的 model/（官方 CAD 导出，见 model/NOTICE.md）。
 //
 // 规矩（review-design-v3 V2、V7）：
@@ -55,7 +56,7 @@ function loadInWorker(base) {
       window.__model = { cached: !!e.data.cached, at: performance.now() };   // 排查用：模型什么时候好的、是不是读的缓存
       resolve({ mj: e.data.mj, geoms });
     };
-    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'worker 出错')); };
+    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || tr('worker 出错'))); };
     w.postMessage({ base: new URL(base, location.href).href });
   });
 }
@@ -245,7 +246,7 @@ export class Duck3D {
     for (const m of servos) {
       const name = m.userData.servoJoint;
       if (!name) continue;
-      if (!this.joints[name] || usedJ.has(name)) throw new Error(`模型舵机绑定无效或重复：${name}`);
+      if (!this.joints[name] || usedJ.has(name)) throw new Error(tr`模型舵机绑定无效或重复：${name}`);
       bind(m, name);
     }
     const pairs = [];

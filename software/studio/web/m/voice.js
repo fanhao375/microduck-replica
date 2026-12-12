@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/core.js';
 import { useAiVoice } from './ai-voice.js';
 // 语音页：两条**互相独立**的通道，跟手柄页无关（手柄页摇杆、这页说话，各管各的）。
 //
@@ -15,7 +16,7 @@ import { useAiVoice } from './ai-voice.js';
 // ⚠️ 手机麦克风要求页面跑在安全上下文（https 或 localhost）。http://192.168.x.x 上浏览器直接禁用
 //    navigator.mediaDevices，这不是代码能绕过去的 —— 所以那种情况下写明原因，
 //    并指向「输入法上的话筒键听写」这条真正能用的路。
-import { html, useState, useEffect, useRef, useCallback } from '../vendor/preact-htm.module.js';
+import { html, useState, useEffect, useRef, useCallback } from '../i18n/ui.js';
 import { link } from './link.js';
 import { parseUtterance, runAction, CMD_CN, openPadArea, setAudio } from './actions.js';
 
@@ -77,7 +78,7 @@ function stepTimeout(p, ms, what, onStage) {
   let t = null;
   const guard = new Promise((_, rej) => {
     t = setTimeout(() => {
-      const e = Error(`卡在「${what}」这一步：${Math.round(ms / 1000)} 秒都没动。`);
+      const e = Error(tr`卡在「${what}」这一步：${Math.round(ms / 1000)} 秒都没动。`);
       e.friendly = true;
       rej(e);
     }, ms);
@@ -93,7 +94,7 @@ async function loadTap(ctx, onStage) {
   // 先试同源的真实文件（自检页验证过是这条路成功的），每个都限时，别让网络慢拖死整条链
   for (const u of ['/m/pcm-tap.js', './pcm-tap.js']) {
     try {
-      await stepTimeout(ctx.audioWorklet.addModule(u), 2500, '加载录音脚本', onStage);
+      await stepTimeout(ctx.audioWorklet.addModule(u), 2500, tr('加载录音脚本'), onStage);
       tapLoadedOn = ctx;
       return 'worklet';
     } catch { /* 换下一个 */ }
@@ -101,7 +102,7 @@ async function loadTap(ctx, onStage) {
   let url = null;
   try {
     url = URL.createObjectURL(new Blob([PCM_WORKLET], { type: 'application/javascript' }));
-    await stepTimeout(ctx.audioWorklet.addModule(url), 2000, '加载录音脚本', onStage);
+    await stepTimeout(ctx.audioWorklet.addModule(url), 2000, tr('加载录音脚本'), onStage);
     tapLoadedOn = ctx;
     return 'worklet';
   } catch { return false; }
@@ -132,9 +133,9 @@ function resample(f32, inRate) {
 async function openRecorder(onStage) {
   const stage = (s) => { try { onStage && onStage(s); } catch { /* 界面的事别影响录音 */ } };
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) throw Error('这个浏览器不支持网页录音（AudioContext 都没有）。');
+  if (!Ctx) throw Error(tr('这个浏览器不支持网页录音（AudioContext 都没有）。'));
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw Error('这个页面拿不到麦克风接口：确认地址是 https 开头，且不是微信/QQ 内置浏览器。');
+    throw Error(tr('这个页面拿不到麦克风接口：确认地址是 https 开头，且不是微信/QQ 内置浏览器。'));
   }
 
   // 1) **在按下的这一瞬间同步新建 context 并唤醒**（不能等 getUserMedia 之后再建）。
@@ -176,10 +177,10 @@ async function openRecorder(onStage) {
     // 2) 先等手势里发起的 resume 落地（有上限，别死等），**再**要麦克风。
     //    顺序不能反：一边等 getUserMedia 一边等 resume，会让这类浏览器把 context 挂在 suspended。
     if (wakeP) {
-      try { await stepTimeout(wakeP, 1500, '唤醒音频', stage); } catch { /* 不 settle 也继续 */ }
+      try { await stepTimeout(wakeP, 1500, tr('唤醒音频'), stage); } catch { /* 不 settle 也继续 */ }
     }
     if (ctx.state !== 'running') {
-      try { await stepTimeout(ctx.resume(), 1200, '唤醒音频', stage); } catch { /* 认命，先连上再说 */ }
+      try { await stepTimeout(ctx.resume(), 1200, tr('唤醒音频'), stage); } catch { /* 认命，先连上再说 */ }
     }
     if (isIOS) {
       // iOS 侧边静音键会把录音掐掉，播 20 ms 静音能叫醒它。
@@ -199,7 +200,7 @@ async function openRecorder(onStage) {
     micP.then((s) => {
       if (closed) { try { s.getTracks().forEach((t) => t.stop()); } catch { /* 已经停了 */ } }
     }, () => { /* 错误由下面的 await 统一处理 */ });
-    stream = await stepTimeout(micP, 10000, '打开麦克风', stage);
+    stream = await stepTimeout(micP, 10000, tr('打开麦克风'), stage);
 
     // 4) 采集节点：AudioWorklet 优先；加载不出来就退老办法（ScriptProcessor 不用联网，绝不空等）
     const kind = await loadTap(ctx, stage);
@@ -207,11 +208,11 @@ async function openRecorder(onStage) {
       node = new AudioWorkletNode(ctx, 'pcm-tap');
       node.port.onmessage = (e) => push(e.data);
     } else if (ctx.createScriptProcessor) {
-      stage('准备录音（兼容模式）…');
+      stage(tr('准备录音（兼容模式）…'));
       node = ctx.createScriptProcessor(4096, 1, 1);
       node.onaudioprocess = (e) => push(e.inputBuffer.getChannelData(0).slice());
     } else {
-      throw Error('这个浏览器既没有 AudioWorklet 也没有 ScriptProcessor，录不了。');
+      throw Error(tr('这个浏览器既没有 AudioWorklet 也没有 ScriptProcessor，录不了。'));
     }
 
     src = ctx.createMediaStreamSource(stream);
@@ -230,7 +231,7 @@ async function openRecorder(onStage) {
       /* 已经采到的秒数（按设备采样率算），用来给用户报「只录到 0.1 秒」 */
       seconds: () => total / (inRate || RATE),
       /* 采不到声音时报给用户看的两条线索，省得只说「一个音都没采到」 */
-      diag: () => `音频引擎=${lastState || ctx.state}，采集=${tapKind}，采样率=${inRate}`,
+      diag: () => tr`音频引擎=${lastState || ctx.state}，采集=${tapKind}，采样率=${inRate}`,
       state: () => ctx.state,
       async stop() {
         if (closed) return new ArrayBuffer(0);
@@ -265,11 +266,11 @@ async function asrOnBoard(pcm, signal, free = false) {
     body: pcm,
     signal,
   });
-  if (res.status === 401) throw Error('登录过期了，回上一页重新登录。');
-  if (res.status === 413) throw Error('这段太长了，说短一点。');
+  if (res.status === 401) throw Error(tr('登录过期了，回上一页重新登录。'));
+  if (res.status === 413) throw Error(tr('这段太长了，说短一点。'));
   let body = null;
-  try { body = await res.json(); } catch { throw Error(`板子没认出来（HTTP ${res.status}）`); }
-  if (!body || body.ok !== true) throw Error((body && body.error) || '板子没认出来，再说一次？');
+  try { body = await res.json(); } catch { throw Error(tr`板子没认出来（HTTP ${res.status}）`); }
+  if (!body || body.ok !== true) throw Error((body && body.error) || tr('板子没认出来，再说一次？'));
   return (body.data && body.data.text) || '';
 }
 
@@ -287,16 +288,16 @@ const micWhy = (e) => {
   const n = e && e.name;
   const m = (e && e.message) ? `（${e.name || ''} ${e.message}）` : '';
   if (n === 'NotAllowedError' || n === 'SecurityError') {
-    return `麦克风没给权限${m}。安卓 Chrome：点地址栏左边的锁 → 权限 → 麦克风 → 允许，再回来长按。`
-      + '要是地址栏写着「不安全」，说明是自签证书被浏览器当可疑站点，先按页面里的提示装一下证书。';
+    return tr`麦克风没给权限${m}。安卓 Chrome：点地址栏左边的锁 → 权限 → 麦克风 → 允许，再回来长按。`
+      + tr('要是地址栏写着「不安全」，说明是自签证书被浏览器当可疑站点，先按页面里的提示装一下证书。');
   }
-  if (n === 'NotFoundError' || n === 'OverconstrainedError') return '这台手机没找到可用的麦克风。';
-  if (n === 'NotReadableError') return `麦克风被别的程序占着${m}：关掉录音机、微信语音这些再试。`;
-  return `麦克风起不来：${(e && e.message) || e}${m}`;
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return tr('这台手机没找到可用的麦克风。');
+  if (n === 'NotReadableError') return tr`麦克风被别的程序占着${m}：关掉录音机、微信语音这些再试。`;
+  return tr`麦克风起不来：${(e && e.message) || e}${m}`;
 };
 
 // 权限状态直接摆在页面上，省得「长按没反应」的时候不知道是没给权限还是没采到音
-const PERM_CN = { granted: '已经允许', prompt: '还没问过（第一次长按会弹）', denied: '被拒绝了', unknown: '不知道' };
+const PERM_CN = { granted: tr('已经允许'), prompt: tr('还没问过（第一次长按会弹）'), denied: tr('被拒绝了'), unknown: tr('不知道') };
 
 const modeOf = () => {
   try { return localStorage.getItem(MODE_KEY) === 'phone' ? 'phone' : 'board'; } catch { return 'board'; }
@@ -308,8 +309,8 @@ function MicIcon() {
   </svg>`;
 }
 
-const BOARD_WORDS = '站起来 · 坐下 · 停下 · 前滚翻 · 低头捡东西 · 叫一声 · 打招呼 · 点头 · 摇头 · 歪头';
-const KNOWN_WORDS = `走一小步 · ${BOARD_WORDS}`;
+const BOARD_WORDS = tr('站起来 · 坐下 · 停下 · 前滚翻 · 低头捡东西 · 叫一声 · 打招呼 · 点头 · 摇头 · 歪头');
+const KNOWN_WORDS = tr`走一小步 · ${BOARD_WORDS}`;
 
 export function VoicePage({ st, pad, live, name, say }) {
   const ai = useAiVoice();
@@ -338,8 +339,8 @@ export function VoicePage({ st, pad, live, name, say }) {
   const phoneOk = SECURE && CAN_RECORD;
   // 手机这边拿不到麦克风时，给一句说清「为什么 + 怎么办」，别让人以为是坏了
   const phoneWhy = phoneOk ? null
-    : !SECURE ? '这个页面是 http 打开的，手机浏览器不给网页用麦克风（要 https 才行）。'
-      : '这台手机的浏览器不给网页用麦克风。';
+    : !SECURE ? tr('这个页面是 http 打开的，手机浏览器不给网页用麦克风（要 https 才行）。')
+      : tr('这台手机的浏览器不给网页用麦克风。');
 
   useEffect(() => { try { localStorage.setItem(MODE_KEY, mode); } catch { /* 隐私模式 */ } }, [mode]);
 
@@ -362,7 +363,7 @@ export function VoicePage({ st, pad, live, name, say }) {
 
   /** 显式要一次权限：长按时系统不弹框的话，用这个按钮自己触发一次 */
   const askMic = useCallback(async () => {
-    if (!CAN_RECORD) { setErr('这个浏览器压根没给网页录音的接口。'); return; }
+    if (!CAN_RECORD) { setErr(tr('这个浏览器压根没给网页录音的接口。')); return; }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       s.getTracks().forEach((t) => t.stop());      // 只为要权限，拿到就还回去
@@ -387,7 +388,7 @@ export function VoicePage({ st, pad, live, name, say }) {
     const cn = CMD_CN[cmd] || out.cn;
     setSent({ cn, ok: out.ok, why: out.ok ? null : (out.error || null) });
     remember(cn, out.ok);
-    if (!out.ok) { setErr(out.error || '发指令没成功'); return; }
+    if (!out.ok) { setErr(out.error || tr('发指令没成功')); return; }
     setErr(null);
     if (out.note) say(out.note);
   }, [remember, say]);
@@ -397,14 +398,14 @@ export function VoicePage({ st, pad, live, name, say }) {
    * （说了「鸭鸭」也照样认，parseUtterance 会把它剥掉。）
    */
   const handleText = useCallback(async (text) => {
-    if(ai.enabled){if(boardOn){setErr('先关闭板载口令聆听，再使用 AI 对话');return;}setHeard(text);setIsInterim(false);setSent(null);setErr(null);await ai.send(text);return;}
+    if(ai.enabled){if(boardOn){setErr(tr('先关闭板载口令聆听，再使用 AI 对话'));return;}setHeard(text);setIsInterim(false);setSent(null);setErr(null);await ai.send(text);return;}
     const { cmd, said } = parseUtterance(text, { requireWake: false });
     if (cmd) { await dispatch(cmd, said); return; }
     setHeard(said || text);
     setIsInterim(false);
     setSent(null);
     setAsk(null);
-    setErr(said ? `「${said}」还不会做。试试：${KNOWN_WORDS}` : '没听清，再说一遍？');
+    setErr(said ? tr`「${said}」还不会做。试试：${KNOWN_WORDS}` : tr('没听清，再说一遍？'));
   }, [dispatch, ai.enabled, ai.send, boardOn]);
 
   // ---- 手机麦克风：按下开始录，松开传回板子认 ----
@@ -431,7 +432,7 @@ export function VoicePage({ st, pad, live, name, say }) {
   const startPhone = useCallback(async (turn) => {
     setErr(null); setHeard(''); setIsInterim(false); setSent(null); setAsk(null);
     setListening(true);
-    setStage('打开麦克风…');
+    setStage(tr('打开麦克风…'));
     let timeout;
     const opening = openRecorder((message) => {
       if (!turn.signal.aborted) setStage(message);
@@ -446,8 +447,8 @@ export function VoicePage({ st, pad, live, name, say }) {
       await Promise.race([
         opening,
         new Promise((_, rej) => {
-          const e = Error('麦克风一直没起来（18 秒）。先点上面的「允许麦克风」再长按；'
-            + '还是不行就打开 /diag 做一次自检。');
+          const e = Error(tr('麦克风一直没起来（18 秒）。先点上面的「允许麦克风」再长按；')
+            + tr('还是不行就打开 /diag 做一次自检。'));
           e.friendly = true;
           timeout = setTimeout(() => rej(e), 18000);
         }),
@@ -473,7 +474,7 @@ export function VoicePage({ st, pad, live, name, say }) {
     let pcm = null;
     try { pcm = await rec.stop(); }
     catch (e) {
-      if (!turn.signal.aborted) setErr(`录音收尾失败：${(e && e.message) || e}`);
+      if (!turn.signal.aborted) setErr(tr`录音收尾失败：${(e && e.message) || e}`);
       return;
     }
     if (turn.signal.aborted) return;
@@ -482,18 +483,18 @@ export function VoicePage({ st, pad, live, name, say }) {
       // 把到底卡在哪带上：音频引擎是不是没跑、用的哪种采集方式，一眼就能看出来
       const why = typeof rec.diag === 'function' ? `（${rec.diag()}）` : '';
       if (s >= 0.05) {
-        setErr(`只录到 ${s.toFixed(2)} 秒：按住的时候说话，说完整句再松开。${why}`);
+        setErr(tr`只录到 ${s.toFixed(2)} 秒：按住的时候说话，说完整句再松开。${why}`);
       } else if (pcm && pcm.byteLength > 0) {
-        setErr(`录到的声音太小了${why}：离手机近一点，按住的时候再说。`);
+        setErr(tr`录到的声音太小了${why}：离手机近一点，按住的时候再说。`);
       } else {
-        setErr(`一个音都没采到${why}：麦克风给了但音频引擎没跑起来。`
-          + '先把这个标签页关掉重开，**第一次长按稍微按久一点**（要按满一秒）；'
-          + '还这样的话就用系统 Chrome 打开这个地址，小米浏览器对网页录音支持不稳。');
+        setErr(tr`一个音都没采到${why}：麦克风给了但音频引擎没跑起来。`
+          + tr('先把这个标签页关掉重开，**第一次长按稍微按久一点**（要按满一秒）；')
+          + tr('还这样的话就用系统 Chrome 打开这个地址，小米浏览器对网页录音支持不稳。'));
       }
       return;
     }
     // 板子上识别要几秒（第一句还得先加载模型），这期间页面必须「动」，否则看着就是「没反应」
-    setHeard('正在认…'); setIsInterim(true);
+    setHeard(tr('正在认…')); setIsInterim(true);
     setAsrSec(0);
     const tick = setInterval(() => {
       if (!turn.signal.aborted) setAsrSec((n) => n + 1);
@@ -502,14 +503,14 @@ export function VoicePage({ st, pad, live, name, say }) {
       const recognized = await recognizePhoneRecording(pcm, turn.signal, (pcm,signal)=>asrOnBoard(pcm,signal,ai.enabled), handleText);
       if (!recognized && !turn.signal.aborted) {
         setIsInterim(false);
-        setErr(`传回去了 ${(pcm.byteLength / 32000).toFixed(1)} 秒声音，板子没认出词。`
-          + '离手机近一点、说慢一点，一次只说一个口令（比如「点头」）。');
+        setErr(tr`传回去了 ${(pcm.byteLength / 32000).toFixed(1)} 秒声音，板子没认出词。`
+          + tr('离手机近一点、说慢一点，一次只说一个口令（比如「点头」）。'));
         return;
       }
     } catch (e) {
       if (turn.signal.aborted) return;
       setHeard(''); setIsInterim(false);
-      setErr((e && e.message) || '没认出来，再说一次？');
+      setErr((e && e.message) || tr('没认出来，再说一次？'));
     } finally {
       clearInterval(tick);
     }
@@ -518,7 +519,7 @@ export function VoicePage({ st, pad, live, name, say }) {
   const onDown = useCallback((event) => {
     if (ai.busy || !event.isPrimary || event.button !== 0 || pointerRef.current !== null) return;
     event.preventDefault();
-    if (!phoneOk) { setErr(`${phoneWhy}可以用输入法听写，或打开鸭子的麦克风。`); return; }
+    if (!phoneOk) { setErr(tr`${phoneWhy}可以用输入法听写，或打开鸭子的麦克风。`); return; }
     discardPhone();
     pointerRef.current = event.pointerId;
     const turn = new AbortController();
@@ -549,8 +550,8 @@ export function VoicePage({ st, pad, live, name, say }) {
     setBoardBusy(true);
     const r = await setAudio(link, { listening: Boolean(on) });
     setBoardBusy(false);
-    if (r.ok === false) setErr(r.reason || r.error || '鸭子的监听开关没切换成功');
-    else say(on ? '鸭子的麦克风开了，直接对它说话' : '鸭子的麦克风关了');
+    if (r.ok === false) setErr(r.reason || r.error || tr('鸭子的监听开关没切换成功'));
+    else say(on ? tr('鸭子的麦克风开了，直接对它说话') : tr('鸭子的麦克风关了'));
   }, [boardBusy, say]);
 
   // duck-echo 认出来的结果（新版 duck-echo 才带 last 字段；没有也不影响别的功能）。
@@ -582,12 +583,12 @@ export function VoicePage({ st, pad, live, name, say }) {
     <h1 class="m-voice-title">${name}，听我说</h1>
     ${ai.panel}
     <p class="m-voice-lede">${mode === 'board'
-      ? html`直接对着${name}说话就行，说什么就是什么。`
-      : html`${ai.enabled ? '按住对着手机说话，她说完松手就发过去。可以聊天，也可以请鸭子做动作。' : '按住对着手机说口令，说完松手就发过去。'}`}</p>
+      ? html`直接对着 ${name}说话就行，说什么就是什么。`
+      : html`${ai.enabled ? tr('按住对着手机说话，她说完松手就发过去。可以聊天，也可以请鸭子做动作。') : tr('按住对着手机说口令，说完松手就发过去。')}`}</p>
 
     <div class="m-seg" role="group" aria-label="语音通道" style="margin:14px 0 0">
       <button disabled=${ai.enabled} aria-pressed=${mode === 'board' ? 'true' : 'false'} onClick=${() => { if (mode !== 'board') cancelPhone(); setMode('board'); setErr(null); setAsk(null); }}>
-        鸭子麦克风${boardOn ? ' · 听' : ''}
+        鸭子麦克风${boardOn ? tr(' · 听') : ''}
       </button>
       <button aria-pressed=${mode === 'phone' ? 'true' : 'false'} onClick=${() => { setMode('phone'); setErr(null); setAsk(null); }}>
         手机说话
@@ -599,10 +600,10 @@ export function VoicePage({ st, pad, live, name, say }) {
         <span class="m-halo" aria-hidden="true"></span>
         <button class=${'m-mic' + (boardOn ? ' live' : '')}
           onClick=${() => toggleBoard(!boardOn)} disabled=${boardBusy}
-          aria-label=${boardOn ? '关闭鸭子监听' : '打开鸭子监听'}>
+          aria-label=${boardOn ? tr('关闭鸭子监听') : tr('打开鸭子监听')}>
           <${MicIcon} />
-          <span class="t1">${boardBusy ? '切换中…' : boardOn ? '鸭子在听' : '开启监听'}</span>
-          <span class="t2">${boardOn ? '再点一下关掉' : '点了之后直接说话'}</span>
+          <span class="t1">${boardBusy ? tr('切换中…') : boardOn ? tr('鸭子在听') : tr('开启监听')}</span>
+          <span class="t2">${boardOn ? tr('再点一下关掉') : tr('点了之后直接说话')}</span>
         </button>
       </div>
       <p class="m-tip">
@@ -611,11 +612,11 @@ export function VoicePage({ st, pad, live, name, say }) {
           : html`使用鸭子「麦克风」页里选的输入。安静的时候最准，吵起来就换「手机说话」。`}
       </p>
       ${!boardOk ? html`<div class="m-banner bad" style="text-align:left">
-        鸭子的语音服务没连上。 ${audio.why || audio.error || 'duck-echo 没在跑'}。先用「手机说话」或打字。
+        鸭子的语音服务没连上。 ${tr(audio.why || audio.error || tr('duck-echo 没在跑'))}。先用「手机说话」或打字。
       </div>` : audio.voice_ready === false ? html`<div class="m-banner bad" style="text-align:left">
-        鸭子的语音识别还没准备好${audio.error ? `（${audio.error}）` : '（模型加载中，稍等十几秒，仍未就绪时请查看 duck-echo 日志）'}。
+        鸭子的语音识别还没准备好${tr(audio.error ? `（${audio.error}）` : tr('（模型加载中，稍等十几秒，仍未就绪时请查看 duck-echo 日志）'))}。
       </div>` : audio.error ? html`<div class="m-banner bad" style="text-align:left">
-        鸭子的语音服务报错（${audio.error}）
+        鸭子的语音服务报错（${tr(audio.error)}）
       </div>` : audio.notice ? html`<div class="m-banner" style="text-align:left">
         ${audio.notice}
       </div>` : null}
@@ -627,8 +628,8 @@ export function VoicePage({ st, pad, live, name, say }) {
           onContextMenu=${(e) => e.preventDefault()} onSelectStart=${(e) => e.preventDefault()} onDragStart=${(e) => e.preventDefault()}
           aria-label="按住说话，松开发送">
           <${MicIcon} />
-          <span class="t1">${listening ? (stage || '现在说') : '按住说话'}</span>
-          ${listening ? html`<span class="t2">${stage ? '先别说话' : '说完松开'}</span>` : null}
+          <span class="t1">${listening ? (stage || tr('现在说')) : tr('按住说话')}</span>
+          ${listening ? html`<span class="t2">${stage ? tr('先别说话') : tr('说完松开')}</span>` : null}
         </button>
       </div>
       ${perm === 'denied' ? html`<div class="m-banner bad" style="text-align:left">
@@ -641,7 +642,7 @@ export function VoicePage({ st, pad, live, name, say }) {
       </div>` : null}
       <p class="m-tip">
         ${phoneOk
-          ? html`按住<b>别松手</b>，等按钮变成「<b>现在说</b>」再开口，说完松开（${ai.enabled ? '录音在板上识别，识别出的文字会发给所选模型' : '识别在板子上做，不联网'}）。`
+          ? html`按住<b>别松手</b>，等按钮变成「<b>现在说</b>」再开口，说完松开（${ai.enabled ? tr('录音在板上识别，识别出的文字会发给所选模型') : tr('识别在板子上做，不联网')}）。`
           : html`${phoneWhy}可以在下面的输入框用<b>输入法的话筒键</b>听写，也可以切换到鸭子麦克风。`}
       </p>
       <p class="m-tip"><a href="/diag">长按还是没反应？点这里做一次自检 →</a></p>
@@ -652,19 +653,19 @@ export function VoicePage({ st, pad, live, name, say }) {
     </div>`}
 
     <div class="m-sent">
-      ${sent ? html`已发送：<b>${sent.cn}</b>${sent.ok ? '' : (sent.why ? `（没成功：${sent.why}）` : '（没成功）')}` : html`<span style="color:var(--text-3)">还没有指令</span>`}
+      ${sent ? html`已发送：<b>${tr(sent.cn)}</b>${tr(sent.ok ? '' : (sent.why ? tr`（没成功：${sent.why}）` : tr('（没成功）')))}` : html`<span style="color:var(--text-3)">还没有指令</span>`}
     </div>
 
-    <div class="m-heard">${mode === 'board' ? '它听到' : '听到你说'}</div>
+    <div class="m-heard">${mode === 'board' ? tr('它听到') : tr('听到你说')}</div>
     <div class=${'m-heard-text' + (isInterim ? ' interim' : '')}>${heard ? `「${heard}」` : '—'}</div>
     ${isInterim ? html`<div class="m-tip" style="margin-top:2px">
-      板子在认… 已经 ${asrSec} 秒${asrSec >= 4 ? '（第一次要先把模型读进内存，慢一次，之后快）' : ''}
+      板子在认… 已经 ${asrSec} 秒${asrSec >= 4 ? tr('（第一次要先把模型读进内存，慢一次，之后快）') : ''}
     </div>` : null}
 
-    ${err ? html`<div class="m-banner bad" style="text-align:left">${err}</div>` : null}
+    ${err ? html`<div class="m-banner bad" style="text-align:left">${tr(err)}</div>` : null}
 
     <form class="m-type" onSubmit=${submitTyped}>
-      <input id="m-type" placeholder=${ai.enabled ? "也可以打字和鸭子聊天" : "也可以打字：站起来"} value=${typed} enterkeyhint="send"
+      <input id="m-type" placeholder=${ai.enabled ? tr("也可以打字和鸭子聊天") : tr("也可以打字：站起来")} value=${typed} enterkeyhint="send"
         onInput=${(e) => setTyped(e.currentTarget.value)} />
       <button class="m-btn primary" type="submit" disabled=${ai.busy || !typed.trim()}>发送</button>
     </form>
@@ -690,7 +691,7 @@ export function VoicePage({ st, pad, live, name, say }) {
       <div class="m-card m-pad" style="text-align:left">
         <ul class="m-log">
           ${history.map((h) => html`<li class=${h.ok ? '' : 'bad'}>
-            <span class="who">${h.ok ? '✓' : '×'}</span><span class="what">${h.cn}</span>
+            <span class="who">${h.ok ? '✓' : '×'}</span><span class="what">${tr(h.cn)}</span>
             <span class="when">${new Date(h.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
           </li>`)}
         </ul>

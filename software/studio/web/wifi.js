@@ -1,3 +1,4 @@
+import { t as tr } from './i18n/core.js';
 // 总览的「连 WiFi」卡片、设置里的 WiFi 一栏（任务 10b）。
 // 鸭子开着热点时，手机连热点、打开 Studio，选家里的 WiFi、填密码；Studio 先关热点，再让 configd net.connect。
 // 热点开关、net.* 都在后端（studio/net.py）；这里只管选网、确认、把「断开以后还能看」的话留在屏幕上。
@@ -5,7 +6,7 @@
 // 连接发出去、页面跟鸭子断了以后自己去找鸭子的新地址（任务 17，用户 10-21：「连 WiFi 弄了三下」）：每 2 秒用 new Image()
 // 加载 duck-xxxx / duck-xxxx.local 上的 probe.svg（跨域加载图片不要 CORS），哪个先加载成功就跳过去；最多找 3 分钟。
 // 探测逻辑（findUrls / probeImage / startFind）不碰页面，tests/wifi_find.mjs 在 Node 里用假时钟跑它。
-import { html, useState, useEffect } from './vendor/preact-htm.module.js';
+import { html, useState, useEffect } from './i18n/ui.js';
 import { ConfirmBox } from './confirm.js';
 
 const CSS = `
@@ -75,15 +76,15 @@ if (typeof document !== 'undefined' && !document.getElementById('wifi-css')) {  
   document.head.appendChild(s);
 }
 
-const SEC = { open: '开放', wep: 'WEP', wpa_psk: 'WPA2', wpa3_sae: 'WPA3', enterprise: '企业认证' };
-const secLabel = (sec) => SEC[sec] || (sec ? '加密' : '');
+const SEC = { open: tr('开放'), wep: 'WEP', wpa_psk: 'WPA2', wpa3_sae: 'WPA3', enterprise: tr('企业认证') };
+const secLabel = (sec) => SEC[sec] || (sec ? tr('加密') : '');
 const pskFormatOk = (v) => v === '' || (v.length >= 8 && v.length <= 63) || /^[0-9a-fA-F]{64}$/.test(v);
 const pskOk = (v) => v !== '' && pskFormatOk(v);
 
 function Bars({ signal }) {
   const n = typeof signal === 'number' ? (signal >= 75 ? 4 : signal >= 50 ? 3 : signal >= 25 ? 2 : 1) : 0;
-  return html`<span class="wifi-bars" title=${typeof signal === 'number' ? '信号 ' + signal : '信号不知道'}
-    aria-label=${typeof signal === 'number' ? '信号 ' + signal : '信号不知道'}>
+  return html`<span class="wifi-bars" title=${typeof signal === 'number' ? tr('信号 ') + signal : tr('信号不知道')}
+    aria-label=${typeof signal === 'number' ? tr('信号 ') + signal : tr('信号不知道')}>
     ${[1, 2, 3, 4].map((i) => html`<i class=${i <= n ? 'on' : ''}></i>`)}</span>`;
 }
 
@@ -98,10 +99,10 @@ export function openLines(net) {
   const host = net.hostname || 'duck-xxxx';
   const proto = typeof location !== 'undefined' && location.protocol === 'https:' ? 'https' : 'http';
   return [
-    `Windows 电脑：${net.url_host || `${proto}://${host}:8000/`}（开着代理也能打开）`,
-    `苹果手机、Mac：${net.url_local || `${proto}://${host}.local:8000/`}`,
-    `安卓手机，或者上面都打不开：去路由器的设备列表找 ${host}，用它的 IP 打开`,
-    '电脑开着 Clash 的 TUN 模式还打不开：在 Clash 里把局域网（192.168.0.0/16）设成直连',
+    tr`Windows 电脑：${net.url_host || `${proto}://${host}:8000/`}（开着代理也能打开）`,
+    tr`苹果手机、Mac：${net.url_local || `${proto}://${host}.local:8000/`}`,
+    tr`安卓手机，或者上面都打不开：去路由器的设备列表找 ${host}，用它的 IP 打开`,
+    tr('电脑开着 Clash 的 TUN 模式还打不开：在 Clash 里把局域网（192.168.0.0/16）设成直连'),
   ];
 }
 
@@ -173,12 +174,12 @@ export function startFind({ urls, onFound, onGiveUp, probe = probeImage, every =
 // 确认框里的几行：热点卡片和设置里的「换一个 WiFi」只在第一句不同
 function confirmLines(net, ssid, variant) {
   const back = variant === 'switch'
-    ? '没连上：这个页面会断开；热点马上就回来，手机重新连鸭子热点就能看到原因。'
-    : `没连上：热点马上就回来，手机重新连 ${net.hotspot && net.hotspot.ssid ? net.hotspot.ssid : '鸭子自己的热点'} 就能看到原因。`;
+    ? tr('没连上：这个页面会断开；热点马上就回来，手机重新连鸭子热点就能看到原因。')
+    : tr`没连上：热点马上就回来，手机重新连 ${net.hotspot && net.hotspot.ssid ? net.hotspot.ssid : tr('鸭子自己的热点')} 就能看到原因。`;
   const first = variant === 'switch'
-    ? `鸭子会断开现在的 WiFi 去连「${ssid}」，这个页面会断开。`
-    : `鸭子会关掉热点，去连「${ssid}」。你的手机会断开。`;
-  return [first, '连上以后，手机（或电脑）连回家里的 WiFi，按设备打开：', ...openLines(net).map((l) => `· ${l}`), back];
+    ? tr`鸭子会断开现在的 WiFi 去连「${ssid}」，这个页面会断开。`
+    : tr`鸭子会关掉热点，去连「${ssid}」。你的手机会断开。`;
+  return [first, tr('连上以后，手机（或电脑）连回家里的 WiFi，按设备打开：'), ...openLines(net).map((l) => `· ${l}`), back];
 }
 
 // 复制一个地址。鸭子的局域网地址是 http，不算安全上下文，navigator.clipboard 用不了：退回老办法（选中一个看不见的输入框再 copy）
@@ -203,16 +204,16 @@ async function copyText(text) {
 function LastTry({ net }) {
   const lt = net.last_try;
   if (!lt || lt.ok !== false) return null;
-  const why = lt.reason_text || '没连上';
-  const ssid = net.hotspot && net.hotspot.ssid ? net.hotspot.ssid : '鸭子热点';
-  return html`<div class="wifi-last-try" role="alert">上次连「${lt.ssid || '这个 WiFi'}」没成功：${why}
+  const why = lt.reason_text || tr('没连上');
+  const ssid = net.hotspot && net.hotspot.ssid ? net.hotspot.ssid : tr('鸭子热点');
+  return html`<div class="wifi-last-try" role="alert">上次连「${lt.ssid || tr('这个 WiFi')}」没成功：${tr(why)}
     ${net.mode === 'hotspot' ? html`<div>热点马上就回来，手机重新连 ${ssid} 就能看到原因。</div>` : null}</div>`;
 }
 
 function Switching({ net, ssid, variant }) {
   return html`<div class="wifi-switching" role="status">
     <b>正在切换……手机马上会断开</b>
-    ${confirmLines(net, ssid || '这个 WiFi', variant).map((line) => html`<p>${line}</p>`)}
+    ${confirmLines(net, ssid || tr('这个 WiFi'), variant).map((line) => html`<p>${line}</p>`)}
   </div>`;
 }
 
@@ -221,7 +222,7 @@ const linkGone = (link) => link.status !== 'open' || (link.lastAt > 0 && perform
 
 // 页面跟鸭子断了以后：在找鸭子的新地址（每 2 秒探一次，找到就跳过去）；3 分钟没找到就换回原来那段说明
 function Finding({ net, find, variant }) {
-  const ssid = find.ssid || '这个 WiFi';
+  const ssid = find.ssid || tr('这个 WiFi');
   if (find.phase === 'timeout') {
     return html`<div class="wifi-switching wifi-finding" role="status" data-phase="timeout">
       <b>找了 3 分钟还没找到鸭子：自己打开吧</b>
@@ -231,7 +232,7 @@ function Finding({ net, find, variant }) {
   return html`<div class="wifi-switching wifi-finding" role="status" data-phase="finding">
     <b>鸭子正在连「${ssid}」……</b>
     <p>请把这台设备连回「${ssid}」（电脑插着网线的不用管），找到鸭子会自动打开。</p>
-    <ul class="wifi-open wifi-find-urls">${find.urls.map((u) => html`<li><a href=${u}>${u}</a>${/\.local[:/]/.test(u) ? '（苹果手机、Mac）' : '（Windows 电脑）'}</li>`)}</ul>
+    <ul class="wifi-open wifi-find-urls">${find.urls.map((u) => html`<li><a href=${u}>${u}</a>${/\.local[:/]/.test(u) ? tr('（苹果手机、Mac）') : tr('（Windows 电脑）')}</li>`)}</ul>
     <p>找不到时：去路由器设备列表找 ${net.hostname || 'duck-xxxx'} 的 IP。</p>
   </div>`;
 }
@@ -260,7 +261,7 @@ export function WifiFlow({ net, link, variant = 'card' }) {
     setScan((s) => ({ ...s, loading: true, error: null }));
     const r = await link.cmd('net.op', { op: 'scan' }, 25000);
     if (!r.ok) {
-      setScan({ networks: [], loading: false, error: r.reason || r.error || '读不到 WiFi 列表', cached: false, scan_at: null });
+      setScan({ networks: [], loading: false, error: r.reason || r.error || tr('读不到 WiFi 列表'), cached: false, scan_at: null });
       return;
     }
     const d = r.data || {};
@@ -313,9 +314,9 @@ export function WifiFlow({ net, link, variant = 'card' }) {
     setSel(n.ssid); setPsk(''); setShow(false); setMsg(null);
   };
   const ask = (ssid, pass, locked = false) => {
-    if (!ssid) { setMsg('先填 WiFi 名字'); return; }
-    if (locked && !pass) { setMsg('这个 WiFi 加密了，要填密码'); return; }
-    if (!pskFormatOk(pass)) { setMsg('WiFi 密码要 8–63 个字符，或者 64 位十六进制'); return; }
+    if (!ssid) { setMsg(tr('先填 WiFi 名字')); return; }
+    if (locked && !pass) { setMsg(tr('这个 WiFi 加密了，要填密码')); return; }
+    if (!pskFormatOk(pass)) { setMsg(tr('WiFi 密码要 8–63 个字符，或者 64 位十六进制')); return; }
     setMsg(null);
     setConfirm({ ssid, psk: pass });
   };
@@ -328,7 +329,7 @@ export function WifiFlow({ net, link, variant = 'card' }) {
     const r = await link.cmd('net.op', { op: 'connect', ssid, psk: pass }, 20000);
     // Studio 明说不行、本来就没连着、或者连着却没回话：没发出去。回执路上连接断了：多半已经开始切换，接着找鸭子
     if (!r.ok && (r.reason || !wasOpen || link.status === 'open')) {
-      setSwitching(false); setFind(null); setMsg(r.reason || r.error || '没发出去');
+      setSwitching(false); setFind(null); setMsg(r.reason || r.error || tr('没发出去'));
     }
   };
 
@@ -338,7 +339,7 @@ export function WifiFlow({ net, link, variant = 'card' }) {
   return html`<div class="wifi-flow">
     ${find && find.phase !== 'wait' ? html`<${Finding} net=${net} find=${find} variant=${variant} />`
       : busy ? html`<${Switching} net=${net} ssid=${trying || (net.last_try && net.last_try.ssid)} variant=${variant} />` : null}
-    ${scan.error ? html`<div class="wifi-msg">${scan.error}</div>` : null}
+    ${scan.error ? html`<div class="wifi-msg">${tr(scan.error)}</div>` : null}
     <div class="wifi-list">
       ${nets.map((n) => {
         const on = sel === n.ssid;
@@ -348,7 +349,7 @@ export function WifiFlow({ net, link, variant = 'card' }) {
         return html`<div class=${'wifi-net' + (on ? ' on' : '')} data-ssid=${n.ssid}>
           <button class="wifi-net-head" type="button" aria-expanded=${on ? 'true' : 'false'} onClick=${() => pick(n)}>
             <${Bars} signal=${n.signal} />
-            <span class="wifi-name"><b>${n.ssid}</b><span class="wifi-sub">${secLabel(n.security)}${n.saved ? ' · 已保存' : ''}</span></span>
+            <span class="wifi-name"><b>${n.ssid}</b><span class="wifi-sub">${secLabel(n.security)}${n.saved ? tr(' · 已保存') : ''}</span></span>
             ${n.saved ? html`<span class="wifi-badge">已保存</span>` : null}
             ${open ? null : html`<span class="wifi-lock" title="${secLabel(n.security)}">🔒</span>`}
           </button>
@@ -367,7 +368,7 @@ export function WifiFlow({ net, link, variant = 'card' }) {
     </div>
     <div class="wifi-manual">
       <button class="wifi-manual-head" type="button" aria-expanded=${manual ? 'true' : 'false'} onClick=${() => setManual(!manual)}>
-        ${manual ? '收起' : '其他网络（手动输入名字）'}
+        ${manual ? tr('收起') : tr('其他网络（手动输入名字）')}
       </button>
       ${manual ? html`<div class="wifi-row-body">
         <input class="wifi-manual-name" value=${manualName} placeholder="WiFi 名字" onInput=${(e) => setManualName(e.target.value)} />
@@ -380,12 +381,12 @@ export function WifiFlow({ net, link, variant = 'card' }) {
     </div>
     <div class="wifi-actions">
       <button class="wifi-btn wifi-rescan" type="button" disabled=${scan.loading || busy} onClick=${rescan}>
-        ${scan.loading ? '正在扫描…' : '重新扫描'}</button>
+        ${scan.loading ? tr('正在扫描…') : tr('重新扫描')}</button>
       ${ago ? html`<span class="wifi-note">这是 ${ago} 分钟前扫的</span>` : null}
     </div>
-    ${msg ? html`<div class="wifi-msg">${msg}</div>` : null}
+    ${msg ? html`<div class="wifi-msg">${tr(msg)}</div>` : null}
     ${confirm ? html`<div class="wifi-confirm-wrap"><${ConfirmBox} cls="wifi-confirm" lines=${confirmLines(net, confirm.ssid, variant)}
-      confirmLabel=${'断开去连「' + confirm.ssid + '」'} onCancel=${() => setConfirm(null)} onConfirm=${start} /></div>` : null}
+      confirmLabel=${tr('断开去连「') + confirm.ssid + '」'} onCancel=${() => setConfirm(null)} onConfirm=${start} /></div>` : null}
   </div>`;
 }
 
@@ -422,11 +423,11 @@ export function WifiSettings({ net, link }) {
   const doForget = async (ssid) => {
     setForget(null); setMsg(null);
     const r = await link.cmd('net.op', { op: 'forget', ssid }, 15000);
-    if (!r.ok) { setMsg(r.reason || r.error || '没忘掉'); return; }
-    setMsg(r.data && r.data.removed === false ? `鸭子本来就没记着「${ssid}」` : `忘掉了「${ssid}」`);
+    if (!r.ok) { setMsg(r.reason || r.error || tr('没忘掉')); return; }
+    setMsg(r.data && r.data.removed === false ? tr`鸭子本来就没记着「${ssid}」` : tr`忘掉了「${ssid}」`);
     load();
   };
-  const current = net.mode === 'hotspot' ? '鸭子自己的热点' : (net.ssid || '没连着 WiFi');
+  const current = net.mode === 'hotspot' ? tr('鸭子自己的热点') : (net.ssid || tr('没连着 WiFi'));
   return html`<div class="board wifi-settings" aria-label="WiFi 设置">
     <h2>WiFi</h2>
     <${LastTry} net=${net} />
@@ -438,21 +439,21 @@ export function WifiSettings({ net, link }) {
       <div class="wifi-note">打开 Studio 的地址见上面「这只鸭子的地址」（按设备挑一个，能复制）。</div>
     </div>
     <div class="wifi-actions"><button class="wifi-btn primary" type="button" onClick=${() => setFlow(!flow)}>
-      ${flow ? '收起' : '换一个 WiFi'}</button></div>
+      ${flow ? tr('收起') : tr('换一个 WiFi')}</button></div>
     ${flow ? html`<div class="wifi-flow"><${WifiFlow} net=${net} link=${link} variant="switch" /></div>` : null}
     <div>
       <div class="wifi-note">已保存的网络</div>
-      ${scan && scan.error ? html`<div class="wifi-msg">${scan.error}</div>` : null}
+      ${scan && scan.error ? html`<div class="wifi-msg">${tr(scan.error)}</div>` : null}
       ${saved.length ? saved.map((n) => html`<div class="wifi-saved-row">
         <span class="wifi-name">${n.ssid}</span>
         ${n.ssid === net.ssid ? html`<span class="wifi-badge">正在用</span>` : null}
         <button class="wifi-btn wifi-forget" type="button" data-ssid=${n.ssid}
           onClick=${() => n.ssid === net.ssid ? setForget(n.ssid) : doForget(n.ssid)}>忘掉</button>
-      </div>`) : html`<div class="wifi-note">${scan ? '还没有已保存的 WiFi。' : '读取中…'}</div>`}
+      </div>`) : html`<div class="wifi-note">${scan ? tr('还没有已保存的 WiFi。') : tr('读取中…')}</div>`}
     </div>
-    ${msg ? html`<div class="wifi-note">${msg}</div>` : null}
+    ${msg ? html`<div class="wifi-note">${tr(msg)}</div>` : null}
     ${forget ? html`<div class="wifi-confirm-wrap"><${ConfirmBox} cls="wifi-confirm"
-      lines=${[`忘掉「${forget}」以后鸭子会断开；没有别的 WiFi 可连的话，1 分钟后开热点。`]}
+      lines=${[tr`忘掉「${forget}」以后鸭子会断开；没有别的 WiFi 可连的话，1 分钟后开热点。`]}
       confirmLabel="忘掉" onCancel=${() => setForget(null)} onConfirm=${() => doForget(forget)} /></div>` : null}
   </div>`;
 }
@@ -473,17 +474,17 @@ export function DuckAddresses({ net }) {
   const copy = async (url) => setCopied({ url, ok: await copyText(url) });
   return html`<div class="board wifi-settings duck-addr" aria-label="这只鸭子的地址">
     <h2>这只鸭子的地址</h2>
-    <p class="wifi-lead">${net.mode === 'hotspot' ? '现在是鸭子自己的热点：连着热点的手机用 IP 那一个。'
-      : '跟鸭子在同一个 WiFi 里，按设备挑一个。'}</p>
+    <p class="wifi-lead">${net.mode === 'hotspot' ? tr('现在是鸭子自己的热点：连着热点的手机用 IP 那一个。')
+      : tr('跟鸭子在同一个 WiFi 里，按设备挑一个。')}</p>
     ${urls.map((u) => html`<div class="duck-addr-row" data-kind=${u.kind}>
-      <span class="wifi-name"><a href=${u.url}>${u.url}</a><span class="wifi-sub">${u.note}</span></span>
+      <span class="wifi-name"><a href=${u.url}>${u.url}</a><span class="wifi-sub">${tr(u.note)}</span></span>
       <button class="wifi-btn duck-addr-copy" type="button" onClick=${() => copy(u.url)}>
-        ${copied && copied.url === u.url ? (copied.ok ? '已复制' : '复制不了，长按地址复制') : '复制'}</button>
+        ${copied && copied.url === u.url ? (copied.ok ? tr('已复制') : tr('复制不了，长按地址复制')) : tr('复制')}</button>
     </div>`)}
     ${hasIp || https ? null
       : html`<div class="wifi-note">现在不知道 IP（没连上 WiFi，或者读不到配网程序）：去路由器的设备列表找 ${net.hostname || 'duck-xxxx'}。</div>`}
     <div class="wifi-note">${https && !hasIp
-      ? 'HTTPS 请使用上方的主机名。手机无法解析主机名时，可以连接鸭子热点，再用热点地址。'
-      : '安卓手机打不开带名字的地址就用 IP。'} 电脑开着 Clash 的 TUN 模式还打不开：在 Clash 里把局域网（192.168.0.0/16）设成直连。</div>
+      ? tr('HTTPS 请使用上方的主机名。手机无法解析主机名时，可以连接鸭子热点，再用热点地址。')
+      : tr('安卓手机打不开带名字的地址就用 IP。')} 电脑开着 Clash 的 TUN 模式还打不开：在 Clash 里把局域网（192.168.0.0/16）设成直连。</div>
   </div>`;
 }

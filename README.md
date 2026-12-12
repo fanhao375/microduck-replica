@@ -1,6 +1,6 @@
 # Microduck 复刻
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [Русский](README.ru.md)
 
 基于 [Pollen Robotics Microduck](https://pollen-robotics.com/microduck/) 的第三方整机复刻项目。**飞特 HD-1910 + Radxa ZERO 3W 主线已完成整机复刻并通过实机验证**，提供采购、打印、装配、标定、控制和训练资料。[查看实机动作](#鸭子现在的样子) · [当前完成范围](#现在做到哪了)。
 

@@ -1,7 +1,8 @@
+import { t as tr } from './i18n/core.js';
 import {AiCameraPreview} from './ai-camera-preview.js';
 import { AiTools } from './settings-tools.js';
 import { TtsSettings } from './settings-tts.js';
-import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
+import { html, useEffect, useRef, useState } from './i18n/ui.js';
 import { Maintenance } from './maintenance.js';
 import { CertificateDownload } from './certificate-download.js';
 import { ARK_URL, blankDraft, draftFrom, isDirty, missingFields, requestMessages } from './ai-ui-state.js';
@@ -30,11 +31,11 @@ export function AiSettings({ api }) {
       if (!alive.current) return;
       if (!response.ok) {
         if (response.code === 'stale') clearConversation();
-        setError(response.error || 'AI 请求未完成');return;
+        setError(response.error || tr('AI 请求未完成'));return;
       }
       done(response);
     } catch (error) {
-      if (alive.current) setError(error?.name === 'AbortError' ? 'AI 请求超时或已取消，请重试' : '网页连接中断，请重试');
+      if (alive.current) setError(error?.name === 'AbortError' ? tr('AI 请求超时或已取消，请重试') : tr('网页连接中断，请重试'));
     } finally {
       pending.current = false;
       if (alive.current) setBusy(false);
@@ -50,9 +51,9 @@ export function AiSettings({ api }) {
   const ready = !!saved?.ready && !dirty && !busy;
   const edit = (key,value) => {setForm({...form,[key]:value});setError('');clearConversation();};
   const choose = id => {setSelected(id);setForm(draftFrom(data.connections.find(item=>item.id === id)));setError('');clearConversation();};
-  const save = () => run({op:'save',connection:form},response=>{apply(response,response.saved_id);clearConversation();setNotice('连接已保存；保存不会联系提供商');});
-  const select = () => run({op:'select',id:selected},response=>{apply(response,selected);clearConversation();setNotice('已设为当前连接');});
-  const remove = () => run({op:'delete',id:selected},response=>{apply(response,'');clearConversation();setNotice('连接已删除');});
+  const save = () => run({op:'save',connection:form},response=>{apply(response,response.saved_id);clearConversation();setNotice(tr('连接已保存；保存不会联系提供商'));});
+  const select = () => run({op:'select',id:selected},response=>{apply(response,selected);clearConversation();setNotice(tr('已设为当前连接'));});
+  const remove = () => run({op:'delete',id:selected},response=>{apply(response,'');clearConversation();setNotice(tr('连接已删除'));});
   const test = () => {setTested(false);setNotice('');run({op:'test',id:selected,revision:saved.revision},response=>{
     if (response.id === selected && response.revision === saved.revision) {setTested(true);setNotice(response.text);}
   });};
@@ -63,7 +64,7 @@ export function AiSettings({ api }) {
     run({op:'chat',id:selected,revision:saved.revision,allow_camera:allowCamera,messages:messages.map(({role,content})=>({role,content}))},response=>{
       if (response.id === selected && response.revision === saved.revision) {
         setHistory([...messages,{role:'assistant',content:response.text,...(response.camera_image ? {camera_image:response.camera_image} : {})}].slice(-10));setInput('');
-        if(response.speech?.error)setError('文字回复已收到；语音：'+response.speech.error);
+        if(response.speech?.error)setError(tr('文字回复已收到；语音：')+response.speech.error);
         if(response.action?.error)setError(response.action.error);
       }
     });
@@ -74,13 +75,13 @@ export function AiSettings({ api }) {
     <${Maintenance} api=${api} />
     <h2>AI 对话</h2>
     <p>先保存提供商与模型配置，开通账号后再填写 Key。支持网页文字试聊与鸭子扬声器语音回复。可选择开启 AI 动作工具。</p>
-    ${error ? html`<p role="alert">${error}</p>` : null}
-    ${!data ? html`<p>${busy ? '读取 AI 设置中…' : 'AI 设置暂不可用。请先设置网页密码后刷新页面。'}</p>` : html`
+    ${error ? html`<p role="alert">${tr(error)}</p>` : null}
+    ${!data ? html`<p>${busy ? tr('读取 AI 设置中…') : tr('AI 设置暂不可用。请先设置网页密码后刷新页面。')}</p>` : html`
     <label>已保存连接<select aria-label="已保存连接" value=${selected} disabled=${busy} onChange=${e=>choose(e.target.value)}>
-      <option value="">新建连接</option>${data.connections.map(item=>html`<option value=${item.id}>${item.name || '未命名草稿'}${item.id === data.current_id ? '（当前）' : ''}</option>`)}
+      <option value="">新建连接</option>${data.connections.map(item=>html`<option value=${item.id}>${item.name || tr('未命名草稿')}${item.id === data.current_id ? tr('（当前）') : ''}</option>`)}
     </select></label>
     <p>手机语音对话会自动使用默认模型，切换默认模型后会保存在鸭子上。</p>
-    <p data-ai-current>语音默认模型：${data.connections.find(item=>item.id === data.current_id)?.name || '未选择'} · 已保存 ${data.connections.length}/10</p>
+    <p data-ai-current>语音默认模型：${data.connections.find(item=>item.id === data.current_id)?.name || tr('未选择')} · 已保存 ${data.connections.length}/10</p>
     <div class="ai-actions"><button type="button" class="btn" data-ai="new" disabled=${busy || data.connections.length >= 10} onClick=${()=>choose('')}>新建连接</button></div>
     <fieldset disabled=${busy} style="border:0;padding:0;margin:0;min-width:0" data-ai-connection=${selected || ''}>
       <div class="ai-fields">
@@ -90,7 +91,7 @@ export function AiSettings({ api }) {
         }}><option value="doubao_ark">豆包·方舟文字模型</option><option value="openai_compatible">其他 OpenAI 兼容接口</option></select></label>
         <label class="ai-wide">Base URL<input aria-label="Base URL" maxlength="500" value=${form.base_url} onInput=${e=>edit('base_url',e.target.value)} placeholder="https://服务地址/v1" spellcheck="false" /></label>
         <label class="ai-wide">Model ID<input aria-label="Model ID" maxlength="200" value=${form.model} onInput=${e=>edit('model',e.target.value)} placeholder="填写控制台提供的模型 ID 或接入点 ID" spellcheck="false" /></label>
-        <label class="ai-wide">API Key<input type="password" aria-label="API Key" value=${form.api_key} maxlength="4096" autocomplete="new-password" onInput=${e=>edit('api_key',e.target.value)} placeholder=${saved?.key_configured ? '已保存；留空保留同一提供商和地址的 Key' : '尚未配置，可先保存草稿'} /></label>
+        <label class="ai-wide">API Key<input type="password" aria-label="API Key" value=${form.api_key} maxlength="4096" autocomplete="new-password" onInput=${e=>edit('api_key',e.target.value)} placeholder=${saved?.key_configured ? tr('已保存；留空保留同一提供商和地址的 Key') : tr('尚未配置，可先保存草稿')} /></label>
         <label class="ai-check ai-wide"><input type="checkbox" checked=${form.clear_key} onChange=${e=>edit('clear_key',e.target.checked)} />清除已保存的 API Key</label>
         <label class="ai-check ai-wide"><input aria-label="无需 API Key（仅本地服务）" type="checkbox" checked=${form.auth_mode === 'none'} onChange=${e=>edit('auth_mode',e.target.checked ? 'none' : 'bearer')} />无需 API Key（仅本地服务）</label>
       </div>
@@ -105,11 +106,11 @@ export function AiSettings({ api }) {
     </div>
     <p>保存和选择不会请求云端；测试连接会发送一次简短文字请求，可能产生提供商费用。</p>
     ${busy ? html`<p role="status">正在处理…</p>` : null}
-    ${notice ? html`<p class="ai-result" role="status" data-ai-tested=${tested}>${tested ? '测试成功：' : ''}${notice}</p>` : null}
+    ${notice ? html`<p class="ai-result" role="status" data-ai-tested=${tested}>${tested ? tr('测试成功：') : ''}${notice}</p>` : null}
     <div class="ai-chat"><strong>文字试聊</strong><p>仅保留本页内存中的近期对话上下文（最多 5 轮、12000 字）；每条输入最多 2000 字。切换、修改连接或离开设置页会清空，不保存聊天记录。</p>
       <label class="ai-check"><input type="checkbox" checked=${allowCamera} disabled=${!ready} onChange=${e=>setAllowCamera(e.currentTarget.checked)} />允许本次对话向所选模型发送摄像头画面</label>
       ${allowCamera ? html`<${AiCameraPreview} api=${api} />` : null}
-      <div aria-live="polite" data-ai-history>${history.map(message=>html`<div class="ai-message"><strong>${message.role === 'user' ? '你' : '模型'}</strong>${message.camera_image ? html`<img class="ai-camera-image" src=${message.camera_image} alt="本次传给模型的摄像头画面" loading="lazy" />` : null}${message.content}</div>`)}</div>
+      <div aria-live="polite" data-ai-history>${history.map(message=>html`<div class="ai-message"><strong>${message.role === 'user' ? tr('你') : tr('模型')}</strong>${message.camera_image ? html`<img class="ai-camera-image" src=${message.camera_image} alt="本次传给模型的摄像头画面" loading="lazy" />` : null}${message.content}</div>`)}</div>
       <label>试聊内容<textarea aria-label="试聊内容" rows="3" maxlength="2000" disabled=${busy} value=${input} onInput=${e=>setInput(e.target.value)} placeholder="开通服务并测试后，可以在这里试聊" /></label>
       <div class="ai-actions"><button class="btn primary" type="button" data-ai="send" disabled=${!ready || !input.trim()} onClick=${send}>发送</button><button class="btn" type="button" data-ai="clear" disabled=${busy || (!history.length && !input)} onClick=${()=>{setAllowCamera(false);setHistory([]);setInput('');}}>清空对话</button></div>
     </div>

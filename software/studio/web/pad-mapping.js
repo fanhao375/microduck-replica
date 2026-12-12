@@ -1,15 +1,16 @@
-import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
+import { t as tr } from './i18n/core.js';
+import { html, useEffect, useRef, useState } from './i18n/ui.js';
 
-const BUTTONS=[['south','A（下）'],['east','B（右）'],['west','X（左）'],['north','Y（上）'],['lb','LB'],['rb','RB'],
-  ['select','Select／返回'],['start','Start／开始'],['du','十字上'],['dd','十字下'],['dl','十字左'],['dr','十字右'],
-  ['l3','L3（左摇杆按下）'],['r3','R3（右摇杆按下）'],['home','Home']];
-const AXES=[['lx','左摇杆左右'],['ly','左摇杆上下'],['rx','右摇杆左右'],['ry','右摇杆上下'],['lt','LT'],['rt','RT']];
+const BUTTONS=[['south',tr('A（下）')],['east',tr('B（右）')],['west',tr('X（左）')],['north',tr('Y（上）')],['lb','LB'],['rb','RB'],
+  ['select',tr('Select／返回')],['start',tr('Start／开始')],['du',tr('十字上')],['dd',tr('十字下')],['dl',tr('十字左')],['dr',tr('十字右')],
+  ['l3',tr('L3（左摇杆按下）')],['r3',tr('R3（右摇杆按下）')],['home','Home']];
+const AXES=[['lx',tr('左摇杆左右')],['ly',tr('左摇杆上下')],['rx',tr('右摇杆左右')],['ry',tr('右摇杆上下')],['lt','LT'],['rt','RT']];
 const ALL=[...BUTTONS,...AXES], NAMES=Object.fromEntries(ALL), REQUIRED=new Set(['select','start','lx','ly','rx','ry']);
 const instruction=role=>{
-  if(['lx','rx'].includes(role))return '先向右推到底，再向左推到底，最后松手回中，点击“确认本轴”。只操作这一根轴。';
-  if(['ly','ry'].includes(role))return '先向下推到底，再向上推到底，最后松手回中，点击“确认本轴”。只操作这一根轴。';
-  if(['lt','rt'].includes(role))return '把目标扳机按到底，再完全松开，点击“确认本轴”。数字扳机按一下即可识别。';
-  return `按一下你想作为“${NAMES[role]}”的实体键，然后松开。`;
+  if(['lx','rx'].includes(role))return tr('先向右推到底，再向左推到底，最后松手回中，点击“确认本轴”。只操作这一根轴。');
+  if(['ly','ry'].includes(role))return tr('先向下推到底，再向上推到底，最后松手回中，点击“确认本轴”。只操作这一根轴。');
+  if(['lt','rt'].includes(role))return tr('把目标扳机按到底，再完全松开，点击“确认本轴”。数字扳机按一下即可识别。');
+  return tr`按一下你想作为“${NAMES[role]}”的实体键，然后松开。`;
 };
 
 export function PadMapping({ mapping, link, active, Diagram, onClose }) {
@@ -24,16 +25,16 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
     try{
       const r=await link.cmd('pad.op',{op:'mapping',action,...extra},8000);
       if(closed.current)return null;
-      if(!r.ok){setError(r.reason||r.error||'操作没有完成，请重试');return null}
+      if(!r.ok){setError(r.reason||r.error||tr('操作没有完成，请重试'));return null}
       if(r.data)setView(r.data);
       return r.data;
-    }catch{if(!closed.current)setError('与鸭子的连接断开，请恢复连接后重试');return null}
+    }catch{if(!closed.current)setError(tr('与鸭子的连接断开，请恢复连接后重试'));return null}
     finally{if(!closed.current)setBusy(false)}
   };
   const learn=(role,auto=false)=>{if(!auto)setAutomatic(false);return call('learn',{role})};
   const begin=async()=>{
     setReset(false);const next=await call('begin');
-    if(next?.mine){setName(next.profile?.name||next.device?.name||'我的手柄');setAutomatic(true);await learn('south',true)}
+    if(next?.mine){setName(next.profile?.name||next.device?.name||tr('我的手柄'));setAutomatic(true);await learn('south',true)}
   };
   const nextRole=role=>{
     const index=ALL.findIndex(([r])=>r===role);
@@ -76,25 +77,25 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
   const row=([target,label])=>html`<div class=${'map-control-row'+(AXES.some(([r])=>r===target)?' map-axis-row':'')+(role===target?' selected':'')}>
     <button type="button" class="map-target" data-map-role=${target} data-bound=${!!draft[target]}
       disabled=${!canLearn} onClick=${()=>learn(target)} aria-pressed=${role===target}>
-      <span>${label}${REQUIRED.has(target)?html`<small>必需</small>`:null}</span><span class="map-binding">${draft[target]?'✓ 已设置':'未设置'}</span></button>
-    ${canLearn&&draft[target]?html`<button type="button" class="map-text-button" data-map-clear=${target} aria-label=${'清除'+label}
+      <span>${label}${REQUIRED.has(target)?html`<small>必需</small>`:null}</span><span class="map-binding">${draft[target]?tr('✓ 已设置'):tr('未设置')}</span></button>
+    ${canLearn&&draft[target]?html`<button type="button" class="map-text-button" data-map-clear=${target} aria-label=${tr('清除')+label}
       onClick=${()=>{setAutomatic(false);call('clear',{role:target})}}>清除</button>`:null}
-    ${canLearn&&draft[target]?.kind==='axis'?html`<button type="button" class="map-text-button" onClick=${()=>call('invert',{role:target})}>${draft[target].invert?'反向 ✓':'反向'}</button>`:null}
+    ${canLearn&&draft[target]?.kind==='axis'?html`<button type="button" class="map-text-button" onClick=${()=>call('invert',{role:target})}>${draft[target].invert?tr('反向 ✓'):tr('反向')}</button>`:null}
     ${canLearn&&draft[target]?.kind==='axis'?html`<label class="map-axis-deadzone"><span>死区</span><select data-map-deadzone=${target}
-      aria-label=${label+'死区'} disabled=${busy} value=${String(draft[target].deadzone)}
+      aria-label=${label+tr('死区')} disabled=${busy} value=${String(draft[target].deadzone)}
       onChange=${e=>call('deadzone',{role:target,value:Number(e.currentTarget.value)})}>
       ${[.02,.04,.08,.12,.18,.25,.3].map(value=>html`<option value=${String(value)}>${Math.round(value*100)}%</option>`)}</select></label>`:null}
   </div>`;
   return html`<section class="board pad-mapping" data-mine=${!!view.mine} aria-labelledby="pad-mapping-title">
     <header class="map-header"><div><span class="map-eyebrow">实体手柄 · 按键学习</span><h3 id="pad-mapping-title">重新映射／校准</h3></div>
-      <button type="button" class="map-button" disabled=${busy} onClick=${close}>${view.mine?'取消并关闭':'关闭'}</button></header>
+      <button type="button" class="map-button" disabled=${busy} onClick=${close}>${view.mine?tr('取消并关闭'):tr('关闭')}</button></header>
     <p class="map-lead">点击图上的标准键，再按实体手柄上想作为这个键的按钮。即使 A／B 印字和位置不同，也按你设置的对应关系使用。</p>
-    <div class="map-device" data-map-profile><b>${view.device?.name||'等待读到手柄'}</b><span>${view.profile?'已保存：'+view.profile.name:'默认识别 · 尚未保存自定义映射'}</span></div>
-    ${view.output_blocked?html`<p class="map-paused" role="status" data-map-blocked>手柄动作输出已暂停。${view.mine?'当前只学习和测试输入，鸭子不会执行测试动作。':'请松开所有键、让摇杆回中，等待恢复。'}网页卸力仍可使用。</p>`:null}
-    ${error||view.error?html`<p class="map-error" role="alert">${error||view.error}</p>`:null}
+    <div class="map-device" data-map-profile><b>${view.device?.name||tr('等待读到手柄')}</b><span>${view.profile?tr('已保存：')+view.profile.name:tr('默认识别 · 尚未保存自定义映射')}</span></div>
+    ${view.output_blocked?html`<p class="map-paused" role="status" data-map-blocked>手柄动作输出已暂停。${view.mine?tr('当前只学习和测试输入，鸭子不会执行测试动作。'):tr('请松开所有键、让摇杆回中，等待恢复。')}网页卸力仍可使用。</p>`:null}
+    ${error||view.error?html`<p class="map-error" role="alert">${tr(error||view.error)}</p>`:null}
     ${view.message?html`<p class="map-message" data-map-message role="status">${view.message}</p>`:null}
     ${!view.mine?html`<div class="map-start"><p>先让鸭子“停下（站好）”，再开始学习。已有配置可单独重录，重连后自动加载。</p>
-      <button class="map-button primary" type="button" data-map-begin disabled=${disabled} onClick=${begin}>${view.profile?'编辑已保存的映射':'开始按键学习'}</button>
+      <button class="map-button primary" type="button" data-map-begin disabled=${disabled} onClick=${begin}>${view.profile?tr('编辑已保存的映射'):tr('开始按键学习')}</button>
       ${view.owned?html`<p>另一个页面正在映射，请在原页面完成或取消。</p>`:null}
       ${!view.available?html`<button class="map-button" type="button" disabled=${busy} onClick=${()=>call('status')}>重试读取手柄服务</button>`:null}</div>`:null}
     <div class="map-layout"><div class="map-visual">
@@ -102,7 +103,7 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
       <p class="map-help">本图使用标准 Xbox 名称：A 在下、B 在右、X 在左、Y 在上。点击摇杆图先学习左右轴；上下轴、L3／R3 在右侧列表选择。</p>
       ${capture?html`<div class="map-capture" role="status" data-map-capture data-role=${role}>
         <span>正在学习</span><b>${NAMES[role]}</b><p>${instruction(role)}</p>
-        <small>${capture.state==='sweeping'?'已识别到轴，请完成两端行程并回中。':capture.state==='error'?'请点击同一目标重新学习。':'等待实体手柄输入…'}</small>
+        <small>${capture.state==='sweeping'?tr('已识别到轴，请完成两端行程并回中。'):capture.state==='error'?tr('请点击同一目标重新学习。'):tr('等待实体手柄输入…')}</small>
         <div class="map-actions">${AXES.some(([r])=>r===role)?html`<button type="button" class="map-button primary" data-map-confirm-axis disabled=${busy||capture.code==null||capture.state==='error'} onClick=${()=>call('confirm_axis')}>确认本轴</button>`:null}
           ${!REQUIRED.has(role)?html`<button type="button" class="map-button" disabled=${busy} onClick=${()=>skip(role)}>跳过此项</button>`:null}
           <button type="button" class="map-button" disabled=${busy} onClick=${()=>learn(role)}>重录此项</button></div>
