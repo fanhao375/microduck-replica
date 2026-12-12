@@ -4,7 +4,11 @@
 
 ## 2026-12-12 · preview6 RC1
 
-本次整卡候选版面向 **Cubie A7Z、kissqy HAT、HD-1910、总线 IMU 和 IMX219**，板载 UART 使用 `/dev/ttyS2`。系统从未标定模式启动，需要按本机完成舵机和 IMU 标定。
+[RC1 发布说明与全部附件](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1) · [下载镜像](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [SHA256 校验文件](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256)
+
+本版由 [@qianruiluo](https://github.com/qianruiluo) 提供，基于 [Liangjin 的 preview6](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)。新卡冷启动和实机标定待验收。
+
+本次整卡候选版面向 **Radxa Cubie A7Z**，支持飞特 HD-1910 舵机、总线 IMU 和 IMX219。舵机默认使用板载 UART `/dev/ttyS2`。系统从未标定模式启动，需要按本机完成舵机和 IMU 标定。
 
 - 首次启动支持整包电压回读，统一舵机方向表，修正站姿精校提交后的向导状态。
 - Studio 支持 `duck-xxxx.local` 与 `cubie-xxxx.local`。视觉页手动启动预览，画面与摇杆相邻。保留点按转头、随乐律动和手动遥控。
