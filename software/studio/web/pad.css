@@ -54,6 +54,15 @@
 
 /* ---- 手柄示意图 ---- */
 .pd-page .pd-svgbox { position: relative; width: 100%; max-width: 640px; margin: 4px auto 6px; }
+.pd-page .pd-wii { display: flex; align-items: center; justify-content: center; gap: 5%; margin: 12px auto; }
+.pd-page .pd-wii img { width: 32%; max-width: 142px; height: auto; }
+.pd-page .pd-wii dl { display: grid; grid-template-columns: max-content 1fr; gap: 18px 12px; align-items: center; font-size: 14px; }
+.pd-page .pd-wii dt { display: flex; gap: 4px; }
+.pd-page .pd-wii dd { margin: 0; }
+.pd-page .pd-wii kbd, .pd-page .pd-wii button { flex: 1; text-align: center; min-width: 28px; padding: 5px; border: 1px solid var(--line); border-radius: 7px; font: inherit; font-weight: 600; }
+.pd-page .pd-wii kbd.pd-on { color: white; background: var(--blue); }
+.pd-page .pd-wii button { color: var(--danger); border-color: currentColor; background: transparent; cursor: pointer; touch-action: none; }
+.pd-page .pd-wii button.pd-on, .pd-page .pd-wii button:active { color: white; background: var(--danger); }
 .pd-page .pd-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pd-page .pd-body { fill: #F2F2F7; stroke: #D1D1D6; stroke-width: 1.5; }
 .pd-page .pd-touch { fill: #E5E5EA; stroke: #D1D1D6; }
