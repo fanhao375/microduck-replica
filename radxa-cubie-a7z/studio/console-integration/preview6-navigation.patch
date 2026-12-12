@@ -1,0 +1,354 @@
+--- a/app.js
++++ b/app.js
+@@ -90,5 +90,5 @@
+
+   // pad_visible：手柄那一块现在在不在屏幕上（总览重排审查 O1）。后端只看它决定手柄快照 10 Hz 还是 1 Hz；
+-  // #/pad 现在是总览上的锚点，地址是它不代表看得到（往上滑回舞台，地址栏还是 #/pad）
++  // 遥控区和摄像头摇杆是否可见，由各自的观察器报告。
+   heartbeat() {
+     this.send({ t: 'hb', seq: ++this.seq, visible: document.visibilityState === 'visible', route: serverRoute(location.hash),
+@@ -243,5 +243,5 @@
+ }
+
+-// 换页、点导航时滚到哪：#/pad 滚到手柄那一块（scroll-margin-top 扣掉吸顶的顶栏），别的都回到顶上
++// 切换页面时回到顶部。
+
+ const PAD_HEAVY = ['skills','actions','combos','sounds'];
+@@ -282,8 +282,8 @@
+   else if(info.page==='settings')page=html`<${ConsoleSettings} section=${info.section} api=${api} csrf=${csrf} link=${link} st=${st} tune=${tune}/>`;
+   else if(info.page==='logs')page=html`<${ConsoleLogs} api=${api} link=${link}/>`;
+-  document.title=`${info.title} · ${duck?.label||'智能鸭'}`;
++  document.title=`${info.label===info.title?'':info.label+' · '}${info.title} · ${duck?.label||'智能鸭'}`;
+   return html`<${ConsoleLayout} route=${route} duck=${duck} st=${st} live=${live} open=${status==='open'} emergency=${html`<${EStop} st=${st} live=${live} open=${status==='open'}/>`}>
+     <${ServoBar} st=${st} onServos=${route==='/devices/servos'||route==='/overview'}/>
+-    <div hidden=${info.page!=='overview'}><${ConsoleOverview} api=${api} active=${info.page==='overview'} st=${st} sv=${sv} pad=${pd} tune=${tune} live=${live} guide=${startup.card}/></div>
++    <div hidden=${info.page!=='overview'}><${ConsoleOverview} st=${st} sv=${sv} tune=${tune} live=${live} guide=${startup.card}/></div>
+     ${startup.context(route)}${page}${startup.dialogs}
+   <//>`;
+--- a/audio-interaction.js
++++ b/audio-interaction.js
+@@ -32,10 +32,10 @@
+   };
+   const ready = active && link.status === 'open' && !pending;
+-  return html`<section id="audio-interaction" class="pd-motion" aria-label="语音与音乐互动">
+-    <div class="motion-heading"><h4>语音与音乐互动</h4>
++  return html`<section id="audio-interaction" class="pd-motion" aria-label="机身麦克风">
++    <div class="motion-heading"><h4>机身麦克风</h4>
+       <span class="motion-state" role="status" data-audio-listening=${!!status?.listening}>${audioLabel(status)}</span>
+     </div>
+     <div class="motion-toolbar">
+-      <a class="btn-light" href="#/settings" data-ai-link>配置 AI 对话（文字试聊）</a>
++      <a class="btn-light" href="#/settings/ai" data-ai-link>AI 文字对话设置</a>
+       ${'echo' in (status || {}) ? html`<button type="button" class=${status.echo ? 'btn-primary' : 'btn-light'} data-audio="echo"
+         aria-pressed=${!!status.echo} disabled=${!ready || !status?.available}
+@@ -59,12 +59,9 @@
+       <p class="pd-small-p">手机或音箱在旁边放歌，可以问“感觉怎么样”“喜欢这种歌吗”。
+       叫声按近期节奏感觉变化；低置信度时会用询问声回应。音乐模式暂不执行坐站口令或复读整首歌。</p>` : null}
+-    <p class="pd-small-p motion-note">R3 按一下开启并短叫一声，再按一下关闭；提示声后稍停再说话。
+-      日常口令是“坐下”“站起来”“停”“点头”“摇头”“歪头”“前滚翻”“低头捡东西”“叫一声”“打招呼”，
+-      执行后用叫声确认。${status?.echo ? '复读开着：不是口令的话，鸭子用变调的鸭子声复读一遍。'
+-        : '普通话语不会原样播放；想让鸭子学你说话，点「复读」打开。'}</p>
+-    <p class="pd-small-p motion-note">开启随乐律动会自动开启监听和音乐分析，关闭律动会自动关闭，无需单独开启。先关闭实体手柄、站稳并点“开始走”，
+-      再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部随机换段，嘴部随叫声张合。常规节拍每拍叫一次、4次换声；超过150 BPM时每2或4拍叫一次、2次换声。身体行走由同一网页手动控制。
+-      独立随乐律动开启后，失焦、切后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
+-      返回页面可停止律动。录制和录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。</p>
++    <p class="pd-small-p motion-note">小鸭使用机身麦克风接收口令。按实体手柄的 R3 开启或关闭监听，听到提示声后再说话。</p>
++    <details class="motion-help"><summary>口令与复读</summary>
++      <p class="pd-small-p">可以说“坐下”“站起来”“停”“点头”“摇头”“歪头”“前滚翻”“低头捡东西”“叫一声”或“打招呼”。</p>
++      <p class="pd-small-p">启用复读后，小鸭会用变调的声音重复没识别为口令的话。</p>
++    </details>
+   </section>`;
+ }
+--- a/console-devices.css
++++ b/console-devices.css
+@@ -1,9 +1,5 @@
+ @import url('./servo.css');
+-
+ .console-devices{--cd-accent:#00877e;--cd-soft:#e4f3ef;--cd-line:#e3e9ee;--cd-muted:#80919f;--cd-text:#233746;min-width:0;color:var(--cd-text)}
+ .console-devices:not(:where(.console-imu-original)) [hidden]{display:none!important}
+-.console-device-nav{display:flex;gap:26px;border-bottom:1px solid var(--cd-line);margin:0 0 22px;overflow-x:auto;white-space:nowrap}
+-.console-device-nav a{padding:12px 1px 14px;color:var(--cd-muted);border-bottom:2px solid transparent;font-size:13px;text-decoration:none}
+-.console-device-nav a.active{color:var(--cd-accent);border-color:var(--cd-accent);font-weight:600}
+ .console-devices:not(:where(.console-imu-original)) .board{border:1px solid var(--cd-line);border-radius:12px;box-shadow:none;background:#fff;min-width:0}
+ .console-devices:not(:where(.console-imu-original)) button,.console-devices:not(:where(.console-imu-original)) input,.console-devices:not(:where(.console-imu-original)) select{font:inherit}
+@@ -41,6 +37,5 @@
+ .console-diagnostic-stack>.imu-diagnostic p{font-size:12px;line-height:1.8;margin:8px 0}
+ @media(max-width:900px){.console-diagnostics-grid{grid-template-columns:1fr}}
+-@media(max-width:680px){.console-device-nav{gap:21px;margin-bottom:17px}.console-device-nav a{font-size:12px;padding-top:8px}.console-card-head{padding:17px 16px}.console-card-content{padding:3px 16px 17px}.console-card-head h2{font-size:14px}.console-stat-grid{grid-template-columns:1fr}.console-devices:not(:where(.console-imu-original)) .btn-light,.console-devices:not(:where(.console-imu-original)) .btn-dark,.console-devices:not(:where(.console-imu-original)) .btn-danger{min-height:38px;padding:8px 10px}.console-diagnostic-field{font-size:11px}.console-diagnostics-grid{gap:16px}}
+-
++@media(max-width:680px){.console-card-head{padding:17px 16px}.console-card-content{padding:3px 16px 17px}.console-card-head h2{font-size:14px}.console-stat-grid{grid-template-columns:1fr}.console-devices:not(:where(.console-imu-original)) .btn-light,.console-devices:not(:where(.console-imu-original)) .btn-dark,.console-devices:not(:where(.console-imu-original)) .btn-danger{min-height:38px;padding:8px 10px}.console-diagnostic-field{font-size:11px}.console-diagnostics-grid{gap:16px}}
+ /* The original IMU page keeps the upstream theme inside the console shell. */
+ .console-imu-original{--page:#F2F2F7;--board:#FFFFFF;--board-edge:rgba(0,0,0,.08);--line:#F0F0F2;--text:#1D1D1F;--text-2:#6E6E73;--link:#0066CC;--blue:#0071E3;color:var(--text);font-size:16px;line-height:1.5;background:var(--page)}
+--- a/console-devices.js
++++ b/console-devices.js
+@@ -59,5 +59,5 @@
+       ${field('运行模式', st?.mode || '—')}${field('当前阶段', st?.posture || '—')}${stage ? field('启动进度', stage.h) : null}
+       ${stage?.sub ? html`<p>${stage.sub}</p>` : null}${st?.start_error ? html`<p role="alert">${st.start_error}</p>` : null}
+-      <a class="btn-light" href="#/logs">运行日志</a><a class="btn-light" href="/api/diag">下载诊断包</a>
++      <a class="btn-light" href="#/logs">查看日志与导出诊断包</a>
+     </div></section>
+   </div><div class="console-diagnostic-stack"><${DiagnosticCard} st=${st} imu=${imu} live=${live} diagnosticElapsed=${diagnosticElapsed} />
+@@ -73,6 +73,5 @@
+ export function ConsoleDevices({ section = 'servos', sv, st, imu, link, live, age, diagnosticElapsed = 0, pd, leaveGuards }) {
+   const selected = ['servos','imu','diagnostics'].includes(section) ? section : 'servos';
+-  return html`<div class=${selected === 'imu' ? 'console-devices console-imu-original' : 'console-devices'}><nav class="console-device-nav" aria-label="设备分类">${[['servos','舵机与关节'],['imu','IMU 与姿态'],['diagnostics','运行诊断']].map(([key,label]) =>
+-    html`<a href=${'#/devices/' + key} class=${selected === key ? 'active' : ''} aria-current=${selected === key ? 'page' : undefined}>${label}</a>`)}</nav>
++  return html`<div class=${selected === 'imu' ? 'console-devices console-imu-original' : 'console-devices'}>
+     ${selected === 'servos' ? html`<${ServoPage} sv=${sv} st=${st} live=${live} link=${link} leaveGuards=${leaveGuards}
+       tracking=${html`<${TrackingAvailability} st=${st} link=${link} open=${sv?.state === 'open' && link.status === 'open' && !sv?.closing} />`} />`
+--- a/console-experience.js
++++ b/console-experience.js
+@@ -1,5 +1,4 @@
+-import {CameraControls} from './pad.js';
+ import { html, useEffect, useRef } from './vendor/preact-htm.module.js';
+-import { PadPage, padActivity } from './pad.js';
++import { CameraControls, PadPage, padActivity } from './pad.js';
+ import { VoicePage } from './voice.js';
+ import { CameraPage, TofPage } from './sensors.js';
+@@ -13,19 +12,9 @@
+ }
+
+-const REMOTE = [['control', '网页遥控'], ['recording', '录制与动作库'], ['gamepad', '实体手柄']];
+-const SENSING = [['camera', '摄像头'], ['tof', 'ToF 距离'], ['voice', '网页语音'], ['audio', '监听与音乐']];
+-function SectionTabs({ family, section, items }) {
+-  return html`<nav class="console-section-tabs" aria-label=${family === 'remote' ? '遥控分类' : '语音与视觉分类'}>
+-    ${items.map(([id, label]) => html`<a key=${id} href=${`#/${family}/${id}`} aria-current=${section === id ? 'page' : undefined}>${label}</a>`)}
+-  </nav>`;
+-}
+-
+ // This component keeps one PadPage below one fixed parent across all remote tabs.
+ export function ConsoleRemote({ section = 'control', st, pad, link, api, live }) {
+-  const current = REMOTE.some(([id]) => id === section) ? section : 'control';
+   useEffect(() => { padActivity.useStandaloneRoutes(); }, []);
+   return html`<div class="console-experience console-remote">
+-    <${SectionTabs} family="remote" section=${current} items=${REMOTE} />
+-    <${PadPage} section=${current} st=${st} pad=${pad} link=${link} api=${api} live=${live} previewActive=${false} />
++    <${PadPage} section=${section} st=${st} pad=${pad} link=${link} api=${api} live=${live} previewActive=${false} />
+   </div>`;
+ }
+@@ -54,17 +43,13 @@
+
+ export function ConsoleSensing({ section = 'camera', st, pad, link, api, live, open }) {
+-  const current = SENSING.some(([id]) => id === section) ? section : 'camera';
+-  const activity = useAudioActivity(current === 'audio');
++  const activity = useAudioActivity(section === 'audio');
+   let content;
+-  if (current === 'camera') content = html`<${CameraPage} api=${api} controls=${html`<${CameraControls} st=${st} pad=${pad} link=${link} />`} />`;
+-  else if (current === 'tof') content = html`<${TofPage} api=${api} />`;
+-  else if (current === 'voice') content = html`<${VoicePage} st=${st} live=${live} open=${open} link=${link} />`;
++  if (section === 'camera') content = html`<${CameraPage} api=${api} controls=${html`<${CameraControls} st=${st} pad=${pad} link=${link} />`} />`;
++  else if (section === 'tof') content = html`<${TofPage} api=${api} />`;
++  else if (section === 'voice') content = html`<${VoicePage} st=${st} live=${live} open=${open} link=${link} />`;
+   else content = html`<section class="console-audio-page">
+-    <header class="sensor-heading"><div><h1>监听与音乐</h1><p>使用小鸭上的麦克风。</p></div></header>
+     <${AudioInteraction} pad=${pad} link=${link} activity=${activity} />
+-    <section class="board console-audio-motion"><h2>随乐律动</h2><p>听音乐后，在遥控页站稳并开始走，再开启随乐律动。</p><a class="btn-light" href="#/remote/control">前往遥控</a></section>
++    <section class="board console-audio-motion"><h2>随乐律动</h2><p>在网页遥控中启动和停止律动。启动后自动收音并分析节拍，停止时自动关闭。</p><a class="btn-light" href="#/remote/control">前往网页遥控</a></section>
+   </section>`;
+-  return html`<div class="console-experience console-sensing">
+-    <${SectionTabs} family="sensing" section=${current} items=${SENSING} />${content}
+-  </div>`;
++  return html`<div class="console-experience console-sensing">${content}</div>`;
+ }
+--- a/console-overview.js
++++ b/console-overview.js
+@@ -1,5 +1,4 @@
+ import {servoFeedbackCopy,servoFeedbackSummary} from './servo-feedback.js';
+ import {html,useEffect,useRef,useState} from './vendor/preact-htm.module.js';
+-import {InlineCamera} from './sensors.js';
+ import {Duck3D} from './duck3d.js';
+ import {Icon} from './console-icons.js';
+@@ -27,10 +26,52 @@
+ }
+
+-export function ConsoleOverview({st,sv,pad,tune,live,guide,api,active}) {
++export function ConsoleOverview({st,sv,tune,live,guide}) {
+   const model=walkModel(tune),servo=st?.servos||{},cpu=st?.cpu||{};
+   const feedbackStatus=servoFeedbackSummary(sv,servo,live),feedback=servoFeedbackCopy(feedbackStatus);
+-  const metrics=[['device','舵机在线',live?`${feedbackStatus.online??'—'}`:'—',`/ ${feedbackStatus.total}`,html`<span class=${feedback.kind} role="status">${feedback.word}</span>${feedback.kind!=="ok"?html` <a href="#/devices/servos">查看舵机</a>`:live&&servo.hottest?` · 最热 ${servo.hottest.c}°C · ${servo.hottest.name}`:null}`],['imu','IMU 姿态',live?({ok:'正常',unverified:'待验证',frozen:'冻结',missing:'未连接'}[st?.imu?.status]||'—'):'—','',live&&st?.imu?.status==='ok'?'安装方向已确认':'安装方向与采集状态'],['activity','控制频率',live?num(st?.loop?.hz,'',1):'—','Hz','总线采集'],['thermometer','主板温度',live?num(cpu.c):'—','°C',cpu.throttle?.active?'正在降频':'主板回读']];
+-  const values=[['运行模式',({motion:'运动模式',commissioning:'标定模式',read_only:'只读模式'}[st?.mode]||'等待读回')],['动力状态',live&&st?.estop?.state==='confirmed'?'已卸力':live?POSE[st?.posture]||'未知':'未知'],['当前姿态',live?POSE[st?.posture]||'未知':'—'],['控制权',st?.servo_session?'设备维护':live?'主程序':'未知'],['行走模型',live&&model?`${model.name||'行走模型'} · ${model.loaded?'已加载':'未加载'}`:'等待读回'],['供电',live?num(st?.battery?.volts,' V'):'—'],['实体手柄',st?.pad?.attached||st?.pad?.active?'已连接':st?.pad?.known?'未连接':'状态未提供']];
+-  const todo=(st?.todo||[]).filter(item=>!['imu_unverified','servo_session','starting'].includes(item.key)).slice(0,2);
+-  return html`<div class="console-overview">${guide}<div class="console-overview-metrics">${metrics.map(([icon,label,value,unit,detail])=>html`<section class="board console-metric"><div class="console-metric-label"><${Icon} name=${icon} size=${15}/>${label}</div><div class="console-metric-value">${value}<small>${unit}</small></div><p>${detail}</p></section>`)}</div><div class="console-overview-grid"><${LiveDuck} st=${st} live=${live}/><section class="board"><div class="console-card-heading"><h2>设备状态</h2></div><div class="console-device-values">${values.map(([label,value])=>html`<div class="console-value-row"><strong>${label}</strong><span>${value}</span></div>`)}</div></section></div>${active ? html`<${InlineCamera} api=${api} active />` : null}${live&&todo.length?html`<section class="board console-attention"><h2>运行关注</h2>${todo.map(item=>html`<a href="#/logs">${item.msg}<small>${item.hint}</small></a>`)}</section>`:null}</div>`;
++  const metrics=[['device','舵机在线',live?`${feedbackStatus.online??'—'}`:'—',`/ ${feedbackStatus.total}`,html`<span class=${feedback.kind} role="status">${feedback.word}</span>${feedback.kind!=="ok"?html` <a href="#/devices/servos">查看舵机</a>`:live&&servo.hottest?` · 最热 ${servo.hottest.c}°C · ${servo.hottest.name}`:null}`],['imu','IMU 姿态',live?({ok:'正常',unverified:'待验证',frozen:'冻结',missing:'未连接'}[st?.imu?.status]||'—'):'—','',live&&st?.imu?.status==='ok'?'安装方向已确认':'安装方向与采集状态'],['activity','控制频率',live?num(st?.loop?.hz,'',1):'—','Hz','总线采集'],['thermometer','主板温度',live?num(cpu.c):'—','°C',live&&cpu.throttle?.active?'正在降频':'主板回读']];
++  const values = [
++    ['运行模式', live ? ({motion:'运动模式',commissioning:'标定模式',read_only:'只读模式'}[st?.mode] || '未知') : '—'],
++    ['控制权', st?.servo_session ? '设备维护' : live ? '主程序' : '未知'],
++    ['动力状态', live && st?.estop?.state==='confirmed' ? '已卸力' : live ? POSE[st?.posture] || '未知' : '未知'],
++    ['行走模型', live && model ? `${model.name||'行走模型'} · ${model.loaded?'已加载':'未加载'}` : '—', '/models/library'],
++    ['供电电压', live ? num(st?.battery?.volts,' V',2) : '—', '/settings/battery'],
++    ['实体手柄', !live ? '—' : st?.pad?.attached || st?.pad?.active ? '已连接' : st?.pad?.known ? '未连接' : '状态未提供', '/remote/gamepad'],
++  ];
++  const todo=(st?.todo||[]).filter(item=>!['imu_unverified','servo_session','starting'].includes(item.key));
++  const shortcuts = [
++    ['/remote/control', 'remote', '网页遥控', '行走与互动'],
++    ['/sensing/camera', 'camera', '查看画面', '预览与转头'],
++    ['/sensing/voice', 'mic', '按住说话', '网页麦克风'],
++    ['/remote/recording', 'record', '动作库', '录制与回放'],
++  ];
++  return html`<div class="console-overview">
++    ${guide}
++    ${live && todo.length ? html`<section class="board console-attention"><h2>需要关注</h2>
++      ${todo.map(item=>html`<a href="#/logs">${item.msg}<small>${item.hint}</small></a>`)}
++    </section>` : null}
++    <nav class="studio-shortcuts" aria-label="常用操作">
++      ${shortcuts.map(([path,icon,label,hint])=>html`<a key=${path} href=${'#'+path}>
++        <span><${Icon} name=${icon} size=${21}/></span>
++        <div>${label}<small>${hint}</small></div><${Icon} name="chevron" size=${15}/>
++      </a>`)}
++    </nav>
++    <div class="console-overview-grid">
++      <${LiveDuck} st=${st} live=${live}/>
++      <section class="board studio-summary">
++        <div class="console-card-heading"><h2>运行状态</h2>
++          <a href="#/devices/diagnostics">查看诊断 <${Icon} name="arrow" size=${14}/></a></div>
++        <div class="console-overview-metrics">
++          ${metrics.map(([icon,label,value,unit,detail])=>html`<div key=${label} class="console-metric">
++            <div class="console-metric-label"><${Icon} name=${icon} size=${15}/>${label}</div>
++            <div class="console-metric-value">${value}<small>${unit}</small></div><p>${detail}</p>
++          </div>`)}
++        </div>
++        <div class="console-device-values">
++          ${values.map(([label,value,path])=>html`<div class="console-value-row" key=${label}><strong>${label}</strong>
++            ${path ? html`<a href=${'#'+path}>${value} <${Icon} name="chevron" size=${13}/></a>` : html`<span>${value}</span>`}
++          </div>`)}
++        </div>
++      </section>
++    </div>
++  </div>`;
+ }
+--- a/motion-studio.js
++++ b/motion-studio.js
+@@ -123,4 +123,7 @@
+   const watching = motion?.idle_kind === 'watch_person' && motion.idle_running;
+   const watchLabel = watching ? (motion.idle_phase === 'tracking' ? '正在看人' : '等待人出现') : null;
++  // Keep stop controls available across tabs. In the library, interaction
++  // starts are only relevant when adding them to a live recording.
++  const interactive = view === 'compact' || state === 'recording';
+   const idleCanStart = !running || state === 'recording';
+   const hasDraft = state === 'draft' && !!motion?.draft;
+@@ -129,5 +132,5 @@
+
+   return html`<section id="motion-studio" class="pd-motion" data-state=${state} data-loop=${motion?.loop || 0} aria-label="动作录制与回放">
+-    <div class="motion-heading"><h4>${view === 'compact' ? '互动与录制' : '动作录制与回放'}</h4>
++    <div class="motion-heading"><h4>${view === 'compact' ? '互动动作' : '动作录制与回放'}</h4>
+       <span class=${`motion-state ${state === 'recording' ? 'is-recording' : ''}`} role="status">${watchLabel || musicMotionLabel(motion) || LABELS[state] || '状态待确认'}</span>
+     </div>
+@@ -137,7 +140,6 @@
+       ${motion.library_warning ? html`<p class="motion-library-warning" role="status">${motion.library_warning}</p>` : null}
+       <div class="motion-toolbar">
+-        ${!recording && !playing && state !== 'draft' ? view === 'compact'
+-          ? html`<a class="btn-light" href="#/remote/recording">录制与动作库</a>`
+-          : button('record_start', '开始录制', motion.record_available?.ok) : null}
++        ${!recording && !playing && state !== 'draft' && view !== 'compact'
++          ? button('record_start', '开始录制', motion.record_available?.ok) : null}
+         ${state === 'recording' ? button('record_pause', '暂停录制', owned) : null}
+         ${state === 'record_paused' ? button('record_resume', '继续录制', owned) : null}
+@@ -146,7 +148,7 @@
+         ${state === 'play_paused' ? button('resume', '继续回放', owned) : null}
+         ${motion.idle_running ? button('idle_stop', watching ? '停止看人' : motion.idle_kind === 'music' ? '停止律动' : '停止灵动', owned) :
+-          button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok)}
+-        ${!motion.idle_running && motion.watch_available ? button('idle_start', '看人', state === 'idle' && motion.watch_available.ok, {kind:'watch_person'}) : null}
+-        ${!motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
++          interactive ? button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok) : null}
++        ${view === 'compact' && !motion.idle_running && motion.watch_available ? button('idle_start', '看人', state === 'idle' && motion.watch_available.ok, {kind:'watch_person'}) : null}
++        ${interactive && !motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
+           && pad?.audio?.available, {kind:'music'}) : null}
+         ${running ? html`<button type="button" class="motion-stop" data-motion="stop" disabled=${!active || !owned || link.status !== 'open'}
+@@ -155,8 +157,8 @@
+       ${motion.posture_step ? html`<p class="motion-posture" data-motion-posture=${motion.posture_step.target} role="status">
+         ${motion.posture_step.label}</p>` : null}
+-      ${state === 'idle' && motion.watch_available?.why && motion.watch_available.why !== motion.record_available?.why
++      ${view === 'compact' && state === 'idle' && motion.watch_available?.why && motion.watch_available.why !== motion.record_available?.why
+         ? html`<p class="pd-small-p">看人：${motion.watch_available.why}</p>` : null}
+-      ${!running && !hasDraft && motion.record_available?.why ? html`<p class="pd-small-p pd-why">${motion.record_available.why}</p>` : null}
+-      ${!motion.idle_running && !motion.idle_available?.ok && motion.idle_available?.why && motion.idle_available.why !== motion.record_available?.why
++      ${view !== 'compact' && !running && !hasDraft && motion.record_available?.why ? html`<p class="pd-small-p pd-why">${motion.record_available.why}</p>` : null}
++      ${interactive && !motion.idle_running && !motion.idle_available?.ok && motion.idle_available?.why && motion.idle_available.why !== motion.record_available?.why
+         ? html`<p class="pd-small-p">灵动：${motion.idle_available.why}</p>` : null}
+       ${running ? html`<div class="motion-progress"><progress max=${max} value=${progress} aria-label="动作进度"></progress>
+@@ -197,12 +199,13 @@
+       </div>
+       ${motion.last_result ? html`<p class="pd-small-p motion-result" role="status">${motion.last_result}</p>` : null}
+-      <details class="motion-help"><summary>录制范围与持续运行</summary><p class="pd-small-p motion-note">每段最多 60 秒。录下控制指令与节奏，回放时实际路线可能变化。
++      <details class="motion-help"><summary>${view === 'compact' ? '互动说明与停止方式' : '录制范围与持续运行'}</summary><p class="pd-small-p motion-note">每段最多 60 秒。录下控制指令与节奏，回放时实际路线可能变化。
+         支持摇杆、头部、身体、嘴部、叫声，以及坐下和站起；踢腿、翻滚、捡取暂不录制。
+         坐站按目标姿态回放，等待状态确认后继续。普通停止会取消后续步骤，已经开始的坐站仍由主程序完成。
+         普通灵动只做头部和嘴部的小动作。离开遥控区、切后台、失焦或断线会停止后续输出，回来后需重新开始。</p>
+-      <p class="pd-small-p motion-note">随乐律动让头部小幅跟拍；身体跟随效果取决于运动模型。没有清晰节拍时等待，音乐或收音停止后回正。
++      <p class="pd-small-p motion-note">关闭实体手柄，站稳后点“开始走”，再开启随乐律动。头部随节拍活动，嘴部随叫声张合。没有清晰节拍时等待，音乐或收音停止后回正。
+         独立随乐律动开启后，失焦、切到后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
+         录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。返回页面可查看状态并停止律动。
+-        推网页摇杆、执行动作或实体手柄接管时，按现有控制规则停止律动。</p></details>
++        律动会自动开启监听和音乐分析，停止时自动关闭。可在同一页用摇杆手动行走。
++        <a href="#/sensing/audio">查看机身收音与降噪</a></p></details>
+     `}
+   </section>`;
+--- a/pad.js
++++ b/pad.js
+@@ -1,4 +1,4 @@
+ // 手柄区块（并进了总览，往下一刷就是：总览重排方案 §1.2）：看手柄现在怎么样、配新手柄（可视化向导）、测急停、
+-// 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。#/pad 是总览上的锚点，打开就滚到这一块。
++// 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。
+ //
+ // 数据全来自后端 studio/pad.py 推的 {t:'pad', …}（这一块在屏幕上时 10 Hz，不在 1 Hz）。
+@@ -1155,7 +1155,6 @@
+     </div>
+
+-    ${section ? html`<a class="pd-audio-link" href="#/sensing/audio">监听与音乐 ›</a>` : html`<${AudioInteraction} pad=${pad} link=${link} activity=${padActivity} />`}
++    ${section ? null : html`<${AudioInteraction} pad=${pad} link=${link} activity=${padActivity} />`}
+     <${MotionStudio} pad=${pad} link=${link} activity=${padActivity} view=${section === 'control' ? 'compact' : 'full'} />
+-    ${section === 'control' ? html`<${InlineCamera} api=${api} active />` : null}
+
+     <div class="pd-sec" hidden=${section === 'recording'}>
+--- a/sensors.js
++++ b/sensors.js
+@@ -213,6 +213,18 @@
+   const camera = useRef(null);
+   const [config, setConfig] = useState(null), [connection, setConnection] = useState({ state: 'loading' });
+-  const [wanted, setWanted] = useState(true), [attempt, setAttempt] = useState(0);
++  const [wanted, setWanted] = useState(inline), [attempt, setAttempt] = useState(0);
+   const visible = useVisible();
++  // A hidden foreground preview must not resume without a new user action.
++  useEffect(() => {
++    if (inline) return;
++    const stop = () => { camera.current?.stop(); setWanted(false); };
++    const hide = () => { if (document.hidden) stop(); };
++    document.addEventListener('visibilitychange', hide);
++    window.addEventListener('pagehide', stop);
++    return () => {
++      document.removeEventListener('visibilitychange', hide);
++      window.removeEventListener('pagehide', stop);
++    };
++  }, [inline]);
+   useEffect(() => {
+     if (!active || !visible || !wanted) {
+@@ -232,5 +244,5 @@
+         info = result?.ok ? result.data : { source: 'unknown', error: result?.error || '连接信息读取失败' };
+       } catch (error) { info = { source: 'unknown', error: error.name === 'AbortError' ? '连接信息读取超时' : '连接信息读取失败' }; }
+-      if (disposed) return;
++      if (disposed || abort.signal.aborted || document.hidden) return;
+       setConfig(info);
+       if (inline) {
+@@ -328,5 +340,13 @@
+   const video = useRef(null);
+   const { config, connection, wanted, reconnect, stop } = useCameraSession({ api, video });
+-  const detections = useCameraDetections(api);
++  const detections = useCameraDetections(api, wanted && connection.state === 'playing');
++  if (!wanted) return html`<section class="board studio-camera-idle" aria-labelledby="camera-title">
++    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
++      <rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>
++    </svg>
++    <h2 id="camera-title">摄像头预览已关闭</h2>
++    <p>开始后才接收画面。离开本页或切到后台，预览会自动停止。</p>
++    <button type="button" class="camera-start console-btn" onClick=${reconnect}>开始预览</button>
++  </section>`;
+   const source = cameraSource(config, connection.producer);
+   return html`<section class="sensor-page camera-page" aria-labelledby="camera-title">
+@@ -337,6 +357,5 @@
+       ${config?.error ? html`<p class="sensor-note">${config.error}；仍会尝试连接视频服务。</p>` : null}</div>
+     <div class="sensor-actions">
+-      <button type="button" class="camera-start sensor-primary" onClick=${reconnect} disabled=${wanted && connection.state !== 'error' && connection.state !== 'stopped'}>开始预览</button>
+-      <button type="button" class="camera-stop" onClick=${stop} disabled=${!wanted}>停止预览</button>
++      <button type="button" class="camera-stop sensor-primary" onClick=${stop}>停止预览</button>
+       <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>
+     </div>

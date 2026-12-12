@@ -32,6 +32,9 @@ class AudioRootfs(unittest.TestCase):
                 'usr/src/linux-headers-' + kernel + '/include/generated/autoconf.h': 'fixture',
                 'usr/bin/dtc': 'fixture', 'usr/sbin/dkms': 'fixture',
                 'usr/bin/pulseaudio': 'fixture',
+                'opt/duck-echo/asr-deps/vosk/__init__.py': 'fixture',
+                'opt/duck-echo/asr-deps/vosk/libvosk.so': 'fixture',
+                'opt/duck-echo/models/vosk-model-small-cn-0.22/am/final.mdl': 'fixture',
                 'usr/lib/aarch64-linux-gnu/alsa-lib/libasound_module_pcm_pulse.so': 'fixture',
                 'boot/extlinux/extlinux.conf': 'append root=UUID=unchanged console=ttyAS0 earlycon\n',
             }
@@ -49,10 +52,16 @@ class AudioRootfs(unittest.TestCase):
             build_image.apply_overlay(rootfs, entries, [], work)
             versions = prepare_audio.validate_base(build_image.tool('debugfs'), rootfs)
             self.assertEqual(set(versions), set(prepare_audio.PACKAGES))
+            build_image.debugfs(rootfs, ['rm /opt/duck-echo/asr-deps/vosk/libvosk.so'],
+                                directory, write=True)
+            with self.assertRaisesRegex(ValueError, 'libvosk.so'):
+                prepare_audio.validate_base(build_image.tool('debugfs'), rootfs)
+            # Snapshot builds supply their own validated ASR bundle.
+            prepare_audio.validate_base(build_image.tool('debugfs'), rootfs, check_voice=False)
             build_image.debugfs(rootfs, ['rm /usr/src/linux-headers-' + kernel + '/Module.symvers'],
                                 directory, write=True)
             with self.assertRaisesRegex(ValueError, 'inspection failed'):
-                prepare_audio.validate_base(build_image.tool('debugfs'), rootfs)
+                prepare_audio.validate_base(build_image.tool('debugfs'), rootfs, check_voice=False)
 
 
 if __name__ == '__main__':

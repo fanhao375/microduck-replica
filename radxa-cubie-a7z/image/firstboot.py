@@ -80,7 +80,7 @@ def main():
     result = {'release': release['release'], 'setup_complete': True,
               'boot_mode': 'commissioning', 'motion_autostart': False,
               'speaker_verified': False, 'microphone_verified': False,
-              'audio_profile': 'i2s0-kissqy-hat', 'audio_route_check': 'a7z-audio-session.service'}
+              'audio_profile': release['audio']['profile'], 'hat_status': '/var/lib/cubie-duck/hat-status.json', 'audio_route_check': 'a7z-audio-session.service'}
     temporary = DONE.with_suffix('.tmp')
     temporary.write_text(json.dumps(result, indent=2) + '\n')
     temporary.replace(DONE)

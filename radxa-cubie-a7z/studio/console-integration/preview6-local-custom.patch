@@ -1,0 +1,1272 @@
+--- a/studio/audio_interaction.py
++++ b/studio/audio_interaction.py
+@@ -2,11 +2,17 @@
+ import copy
+ import json
+ import math
++import random
++import os
++from pathlib import Path
+ import socket
++import tempfile
+ import threading
+ import time
+
+ HEAD_ZERO = {'neck_pitch': 0., 'head_pitch': 0., 'head_yaw': 0., 'head_roll': 0.}
++MICROPHONE_SOURCES = ('onboard', 'external_j2', 'external_j9', 'external', 'both', 'bluetooth')
++DENOISE_LEVELS = ('off', 'low', 'moderate', 'high', 'very-high')
+
+
+ def _number(value, lo, hi):
+@@ -15,14 +21,52 @@
+     return value
+
+
++def _microphone_fields(value):
++    source, level = value.get('microphone_source'), value.get('microphone_level_dbfs')
++    if source is not None and source not in MICROPHONE_SOURCES:
++        raise ValueError('invalid microphone source')
++    if level is not None:
++        _number(level, -96., 0.)
++    listening, error = value.get('listening'), value.get('error')
++    if type(listening) is not bool:
++        raise ValueError('invalid listening state')
++    if error is not None and (not isinstance(error, str) or len(error) > 240):
++        raise ValueError('invalid audio error')
++    if type(value.get('self_test', False)) is not bool:
++        raise ValueError('invalid microphone self-test state')
++    capture = value.get('capture_state','unknown')
++    if capture not in ('off','starting','active','recovering','failed','unknown'):
++        raise ValueError('invalid capture state')
++    notice = value.get('notice')
++    if notice is not None and (not isinstance(notice, str) or len(notice) > 240):
++        raise ValueError('invalid microphone notice')
++    if type(value.get('microphone_fallback', False)) is not bool:
++        raise ValueError('invalid microphone fallback state')
++    data = {'self_test': value.get('self_test', False), 'capture_state':capture,
++            'microphone_source': source, 'microphone_level_dbfs': level if listening else None,
++            'listening': listening, 'error': error}
++    # 耳机掉线临时用板载（新版 duck-echo 才报）：有就原样带给页面，老版本没有这两项
++    for name in ('notice', 'microphone_fallback'):
++        if name in value:
++            data[name] = value[name]
++    return data
++
++
+ def validate_status(value):
+-    if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready'}:
++    if not isinstance(value, dict) or set(value)-{'listening','music','rhythm','error','runtime_root','voice_ready','last',
++                                                  'microphone_source','microphone_level_dbfs','echo','denoise','self_test','capture_state',
++                                                  'notice','microphone_fallback'}:
+         raise ValueError('invalid audio status fields')
++    _microphone_fields(value)
++    if 'echo' in value and type(value['echo']) is not bool:
++        raise ValueError('invalid echo switch')
++    if 'denoise' in value and value['denoise'] not in DENOISE_LEVELS:
++        raise ValueError('invalid denoise level')
+     if 'voice_ready' in value and type(value['voice_ready']) is not bool:
+         raise ValueError('invalid voice readiness')
+     if 'runtime_root' in value and (not isinstance(value['runtime_root'],str) or len(value['runtime_root'])>512):
+         raise ValueError('invalid voice runtime')
+-    if type(value.get('listening')) is not bool or type(value.get('music')) is not bool:
++    if type(value.get('music')) is not bool:
+         raise ValueError('invalid audio switches')
+     rhythm = value.get('rhythm')
+     if not isinstance(rhythm, dict) or set(rhythm)-{'bpm','confidence','feel','last_beat','age','level'}:
+@@ -35,16 +79,31 @@
+     for name in ('last_beat','age','level'):
+         if rhythm.get(name) is not None:
+             _number(rhythm[name], 0, 1e12)
+-    error = value.get('error')
+-    if error is not None and (not isinstance(error,str) or len(error)>240):
+-        raise ValueError('invalid audio error')
++    # 「最近一次认出的指令」（新版 duck-echo 才有）。只带指令名、成没成、失败原因、
++    # 多久之前、第几次：整句原话不落这里，所以校验也只放这几样
++    last = value.get('last')
++    if last is not None:
++        if not isinstance(last, dict) or set(last)-{'command','accepted','age','seq','reason'}:
++            raise ValueError('invalid voice result shape')
++        command = last.get('command')
++        if not isinstance(command, str) or not 0 < len(command) <= 32:
++            raise ValueError('invalid voice command')
++        accepted = last.get('accepted')
++        if accepted is not None and type(accepted) is not bool:
++            raise ValueError('invalid voice acceptance')
++        reason = last.get('reason')
++        if reason is not None and (not isinstance(reason, str) or len(reason) > 200):
++            raise ValueError('invalid voice reason')
++        _number(last.get('age'), 0, 1e9)
++        if type(last.get('seq')) is not int or last['seq'] < 0:
++            raise ValueError('invalid voice sequence')
+     return copy.deepcopy(value)
+
+
+-def audio_request(message, path='/run/duck-echo/control.sock'):
++def audio_request(message, path='/run/duck-echo/control.sock', timeout=.4):
+     encoded = json.dumps(message,allow_nan=False,separators=(',',':')).encode()+b'\n'
+     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as connection:
+-        connection.settimeout(.4)
++        connection.settimeout(timeout)
+         connection.connect(path)
+         connection.sendall(encoded)
+         data = bytearray()
+@@ -58,10 +117,68 @@
+         return json.loads(bytes(data).split(b'\n',1)[0])
+
+
++def microphone_request(message):
++    """Return only settings-page fields. A mode must be confirmed before saving it."""
++    try:
++        reply = audio_request(message, timeout=5. if message['method'] in ('microphone', 'self-test') else .4)
++        if not isinstance(reply, dict):
++            raise ValueError()
++        if reply.get('ok') is not True:
++            reason = reply.get('error')
++            raise RuntimeError(reason[:240] if isinstance(reason, str) and reason else '语音服务未完成请求')
++        status = reply.get('status')
++        if not isinstance(status, dict):
++            raise ValueError()
++        if 'microphone_source' not in status:
++            raise RuntimeError('当前语音服务未报告麦克风输入源，请更新控制器软件。')
++        data = _microphone_fields(status)
++        if message['method'] == 'microphone' and data['microphone_source'] != message['source']:
++            raise RuntimeError(data['error'] or '语音服务未确认所选输入源，请查看当前状态。')
++        return data
++    except OSError:
++        raise RuntimeError('连接不到语音服务，请检查 duck-echo。') from None
++    except (ValueError, RecursionError, OverflowError):
++        raise RuntimeError('语音服务返回的麦克风状态无效。') from None
++
++
++def save_echo(path, on):
++    """记下遥控页「复读」开关（duck-echo 开机时读 install.ECHO_FILE）。先写临时文件再换名。"""
++    _save_small(path, {'echo': bool(on)})
++
++
++def save_denoise(path, level):
++    """记下遥控页「降噪」档位（duck-echo 开机时读 install.DENOISE_FILE）。"""
++    if level not in DENOISE_LEVELS:
++        raise ValueError('invalid denoise level')
++    _save_small(path, {'level': level})
++
++
++def _save_small(path, data):
++    path = Path(path)
++    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.voice-', delete=False,
++                                     encoding='utf-8') as tmp:
++        scratch = Path(tmp.name)
++        try:
++            json.dump(data, tmp)
++            tmp.write('\n')
++            tmp.flush()
++            os.fsync(tmp.fileno())
++        except BaseException:
++            tmp.close()
++            scratch.unlink(missing_ok=True)
++            raise
++    try:
++        os.replace(scratch, path)
++    finally:
++        scratch.unlink(missing_ok=True)
++
++
+ class AudioClient:
+     """Network operations are background/command work; snapshots only copy cache."""
+-    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True):
++    def __init__(self, request=audio_request, clock=time.monotonic, autostart=True, echo_path=None,
++                 denoise_path=None):
+         self.request,self.clock,self.autostart = request,clock,autostart
++        self.echo_path, self.denoise_path = echo_path, denoise_path
+         self.lock = threading.Lock()
+         self.stop = threading.Event()
+         self.thread = None
+@@ -86,9 +203,22 @@
+             raise
+
+     def set(self, **switches):
+-        if not switches or set(switches)-{'listening','music'} or any(type(v) is not bool for v in switches.values()):
+-            raise ValueError('监听和音乐开关必须为布尔值')
+-        return self._call({'method':'set',**switches})
++        if (not switches or set(switches)-{'listening','music','echo','denoise'}
++                or any(type(v) is not bool for k, v in switches.items() if k != 'denoise')
++                or switches.get('denoise', 'off') not in DENOISE_LEVELS):
++            raise ValueError('监听、音乐和复读开关必须为布尔值，降噪是固定几档')
++        status = self._call({'method':'set',**switches})
++        if 'denoise' in switches:
++            if status.get('denoise') != switches['denoise']:
++                raise ValueError('语音服务没确认降噪档位（duck-echo 太旧？）')
++            if self.denoise_path is not None:
++                save_denoise(self.denoise_path, switches['denoise'])
++        if 'echo' in switches:
++            if status.get('echo') is not switches['echo']:
++                raise ValueError('语音服务没确认复读开关（duck-echo 太旧？）')
++            if self.echo_path is not None:
++                save_echo(self.echo_path, switches['echo'])     # 存不下来抛 OSError：页面说「没完成」
++        return status
+
+     def snapshot(self):
+         with self.lock:
+@@ -130,11 +260,47 @@
+
+ class MusicRhythm:
+     """Same generator interface as Lively; the caller owns motion arbitration."""
+-    def __init__(self, snapshot):
++    def __init__(self, snapshot, rng=None, linear_limit=.15, angular_limit=.5):
+         self.snapshot = snapshot
++        self.rng = rng or random.Random()
++        # Keep constructor compatibility; body motion is disabled in music mode.
++        self.sound_tag = None
++        self.sound_count = 0
++        self.sound_fast = None
++        self.sound_last_emit = None
++        self.sound_ready_at = 0.
++        self.sound_beat = None
++        self.sound_divisor = 1
++        self.mouth_started = None
++        self.mouth_duration = 0.
+         self.moving = False
+         self.source_active = False
+         self.started = None
++        self.last_time = None
++        self.beats = 0.
++        self.phrase_start = self.phrase_end = 0.
++        self.head_kind = self.body_kind = self.mouth_kind = None
++
++    def _choose_phrase(self, bpm, now):
++        # Independent choices permit head-only, body-only and mixed phrases.
++        def choose(options, previous):
++            return self.rng.choice([v for v in options if v != previous])
++        self.head_kind = choose(('nod', 'shake', 'tilt', 'circle', 'still'), self.head_kind)
++        self.body_kind = 'still'
++        self.mouth_kind = 'sound'
++        self.variant = self.rng.choice((1, 2))
++        self.sign = self.rng.choice((-1, 1))
++        # One full head cycle per effective beat; cap at 3 Hz, using powers of 2.
++        # This is command timing, not measured footfall control by the policy.
++        self.divisor = 1
++        while bpm / 60 / self.divisor > 3.:
++            self.divisor *= 2
++        self.phrase_start = math.floor(self.beats)
++        period = 60*self.divisor/bpm
++        self.half_duration = math.ceil((2.5 if self.variant == 1 else 3.)/period)*period
++        self.body_start = now
++        self.body_end = now+2*self.half_duration
++        self.phrase_end = self.beats+2*self.half_duration*bpm/60
+
+     def sample(self, now, head_limit, mouth_percent):
+         state = self.snapshot()
+@@ -149,21 +315,102 @@
+                  and type(rhythm.get('confidence')) in (int,float) and .55 <= rhythm['confidence'] <= 1)
+         if not valid:
+             self.started = None
++            self.mouth_started = None
++            self.last_time = None
++            self.sound_beat = None
++            self.sound_last_emit = None
++            self.sound_count = 0
++            self.sound_fast = None
+             if self.moving:
+                 self.moving = False
+-                return [('robot.head',dict(HEAD_ZERO)),('robot.pose',{'active':False})]
++                return [('robot.head',dict(HEAD_ZERO)),
++                        ('robot.mouth', {'open':0.})]
+             return []
+         if self.started is None:
+             self.started = now
++            self.beats = (now-beat)*bpm/60
++            self._choose_phrase(bpm, now)
++        elif self.last_time is not None:
++            # Unwrapped clock: last_beat advances every beat, so using it directly
++            # would reset a half-time or multi-beat movement before it finishes.
++            self.beats += max(0., now-self.last_time)*bpm/60
++            # Gently track detector phase without jumping at each new last_beat.
++            error = ((now-beat)*bpm/60-self.beats+.5) % 1-.5
++            self.beats += max(-.02, min(.02, error))
++        self.last_time = now
++        if now >= self.body_end:
++            self._choose_phrase(bpm, now)
+         self.moving = True
+         fade = min(1.,max(0.,now-self.started))
+-        amount = {'lively':1.,'mellow':.55,'sway':.75}.get(rhythm.get('feel'),.5)*fade
+-        phase = 2*math.pi*(now-beat)*bpm/60
++        local = (self.beats-self.phrase_start)/self.divisor
++        length = (self.phrase_end-self.phrase_start)/self.divisor
++        # Fade through neutral at phrase boundaries, including mouth and velocity.
++        envelope = math.sin(math.pi*min(1., local/length))**2
++        amount = {'lively':1.,'mellow':.55,'sway':.75}.get(rhythm.get('feel'),.5)*fade*envelope
++        phase = 2*math.pi*local
+         sway, nod = math.sin(phase), math.cos(phase)
+-        limit = min(.18,max(0.,head_limit))
+-        head = {'neck_pitch':.06*amount*nod,'head_pitch':-.08*amount*nod,
+-                'head_yaw':limit*amount*sway,'head_roll':.06*amount*sway}
+-        head = {key:max(-limit,min(limit,value)) for key,value in head.items()}
+-        return [('robot.head',head),
+-                ('robot.pose',{'active':True,'roll':.025*amount*sway,
+-                               'pitch':.018*amount*nod,'z':.0015*amount*nod})]
++        limit = min(.32,max(0.,head_limit))
++        heads = {'nod': (.12*nod, -.16*nod, 0., .04*sway),
++                 'shake': (0., .06*nod, .32*sway, .06*sway),
++                 'tilt': (.04*nod, 0., .14*sway, .18*sway),
++                 'circle': (.08*nod, -.12*nod, .24*sway, .12*nod),
++                 'still': (0., 0., 0., 0.)}
++        gain = amount*(1. if self.variant == 1 else .7)
++        head = {key:max(-limit,min(limit,value*gain*self.sign))
++                for key,value in zip(HEAD_ZERO, heads[self.head_kind])}
++        sounds = self._sound(now, bpm)
++        mouth = self._mouth(now, mouth_percent)
++        # Queue mouth and sound in the same sample; no random silent-mouth phrase.
++        return [('robot.head',head), ('robot.mouth',{'open':mouth})]+sounds
++
++    def _mouth(self, now, mouth_percent):
++        if self.mouth_started is None:
++            return 0.
++        t = now-self.mouth_started
++        if t < 0 or t >= self.mouth_duration:
++            return 0.
++        attack = min(1., t/.06)
++        attack = .25+.75*attack*attack*(3-2*attack)
++        release = min(1., (self.mouth_duration-t)/min(.15,self.mouth_duration*.35))
++        release = release*release*(3-2*release)
++        # Gentle articulation during long calls, closing fully between calls.
++        articulation = .9+.1*math.cos(4*math.pi*t/self.mouth_duration)
++        return min(.8,max(0.,mouth_percent/100))*attack*release*articulation
++
++    def _sound(self, now, bpm):
++        durations = {'chirp':.32, 'greet':.87, 'inquire':.61,
++                     'coo':1.28, 'alarm':.30, 'peck':.24}
++        beat = math.floor(self.beats+1e-8)
++        previous = self.sound_beat
++        self.sound_beat = beat
++        fast = bpm > 150.
++        if self.sound_fast != fast:
++            self.sound_fast = fast
++            self.sound_count = 0
++            self.sound_divisor = self.rng.choice((2,4)) if fast else 1
++        # No startup call, late-beat replay, or catch-up burst.
++        if (previous is None or beat <= previous
++                or (self.beats-beat)*60/bpm > .12 or now < self.sound_ready_at
++                or (self.sound_last_emit is not None
++                    and beat-self.sound_last_emit < self.sound_divisor)):
++            return []
++        quota = 2 if fast else 4
++        if self.sound_count >= quota:
++            self.sound_count = 0
++        eligible = [tag for tag,duration in durations.items()
++                    if duration+.06 <= self.sound_divisor*60/bpm]
++        if self.sound_count == 0 or self.sound_tag not in eligible:
++            # Short calls at full rate; longer calls only when they fit the interval.
++            choices = [tag for tag in eligible if tag != self.sound_tag]
++            self.sound_tag = self.rng.choice(choices or eligible)
++            self.sound_count = 0
++        self.mouth_started = now
++        self.mouth_duration = durations[self.sound_tag]
++        self.sound_ready_at = now+durations[self.sound_tag]+.06
++        self.sound_last_emit = beat
++        self.sound_count += 1
++        if self.sound_count == quota:
++            self.sound_divisor = self.rng.choice((2,4)) if fast else 1
++            if fast and self.sound_divisor*60/bpm < durations[self.sound_tag]+.06:
++                self.sound_divisor = 4
++        return [('robot.sound', {'tag':self.sound_tag})]
+--- a/studio/motion_studio.py
++++ b/studio/motion_studio.py
+@@ -114,8 +114,11 @@
+         self._storage_busy = False
+         self._skill_pending, self._skill_reset_seen = False, False
+         self._skill_fence = 0
++        self._tracked_skill = None
+         self._request_local = threading.local()
+         self.posture = PostureTracker()
++        self._music_audio_owned = False
++        self._audio_retry_at = 0.
+         self.person_source = None
+
+     def watching_person(self):
+@@ -149,11 +152,11 @@
+     def _heartbeat_expired(self, s, now):
+         return not self.background_music() and now - s["heartbeat"] > HEARTBEAT_S
+
+-    def _music_ready_why(self, now):
++    def _music_ready_why(self, now, check_source=True):
+         p = self.pad
+         audio = getattr(p, "audio", None)
+         source = audio.snapshot() if audio is not None else {}
+-        if (source.get("available") is not True or source.get("listening") is not True
++        if check_source and (source.get("available") is not True or source.get("listening") is not True
+                 or source.get("music") is not True or source.get("error")):
+             return "监听、音乐模式或语音服务已关闭；重新开启后请再点「随乐律动」"
+         try:
+@@ -266,12 +269,17 @@
+         if origin is not None:
+             origin.update(epoch=self.epoch, session=self.session)
+
+-    def note_skill(self):
+-        with self.pad._lk:
++    def note_skill(self, *, tracked=False, skill=None):
++        with self.pad._lk:
++            if not tracked:
++                self._tracked_skill = ({"start": self.pad.clock(), "seen": False}
++                                       if skill == "idle_chest" else None)
+             previous = self._skill_pending, self._skill_reset_seen
+             self._skill_fence += 1
+             self._skill_pending, self._skill_reset_seen = True, False
+-            self.invalidate("模型技能已发出，但没有可验证的完成状态")
++            if not tracked:
++                self.invalidate("抖一抖已开始，等待完成回读" if skill == "idle_chest"
++                                else "模型技能已发出，但没有可验证的完成状态")
+             return self._skill_fence, previous
+
+     def rejected_skill(self, fence):
+@@ -315,6 +323,20 @@
+         why = self._posture_why(view, self.pad.clock())
+         if why:
+             self.invalidate(why)
++        tracked = self._tracked_skill
++        if tracked and self._skill_pending:
++            now = self.pad.clock()
++            at = view.get("state_at")
++            phase = (view.get("state") or {}).get("policy")
++            if (isinstance(at, (int, float)) and 0 <= now - at <= 1.5
++                    and at > tracked["start"] and view.get("present") is True
++                    and not view.get("paused")):
++                if phase not in ("walk", "stand", "sit", "rise", None):
++                    tracked["seen"] = True
++                if (tracked["seen"] and phase in ("walk", "stand")
++                        and at > tracked["start"] + 3.1):
++                    self._skill_pending, self._skill_reset_seen = False, False
++                    self._tracked_skill = None
+         if not self._skill_pending:
+             return
+         p = view.get("policies") or {}
+@@ -329,6 +351,7 @@
+         elif (self._skill_reset_seen and p.get("enabled") is True and p.get("homed") is True
+                 and b.get("policy_enabled") is True and b.get("homed") is True):
+             self._skill_pending, self._skill_reset_seen = False, False
++            self._tracked_skill = None
+
+     @contextmanager
+     def _ordered(self):
+@@ -337,7 +360,55 @@
+                 yield
+             finally:
+                 # Callers have left their state-lock context before this runs.
+-                self._flush_outputs()
++                try:
++                    self._flush_outputs()
++                finally:
++                    self._release_music_audio()
++
++    def _release_music_audio(self):
++        # Called under the send lock, never under the state lock. Stop output first.
++        with self.pad._lk:
++            s = self.session
++            active = bool(s and s.get("lively") and s.get("idle_kind") == "music" and not s.get("invalid"))
++            if not self._music_audio_owned or active or self.pad.clock() < self._audio_retry_at:
++                return
++        try:
++            self.pad.audio.set(listening=False, music=False)
++        except (OSError, ValueError, TypeError):
++            self._audio_retry_at = self.pad.clock()+1.
++            self.error = "律动已停止，但监听关闭失败，正在重试"
++            self.pad._tick_evt.set()
++        else:
++            self._music_audio_owned = False
++            self._audio_retry_at = 0.
++
++    def _start_music_audio(self, conn, entry_session, entry_epoch, supplied_token):
++        # Validate before enabling capture, then recheck all gates in handle after I/O.
++        with self.pad._lk:
++            if self.session is not entry_session or self.epoch != entry_epoch:
++                return False
++            if supplied_token is not None and (not self.session or self.session["id"] != supplied_token):
++                return False
++            self._own(conn)
++            if self.draft or self._storage_busy:
++                raise Refused("先处理草稿或等待保存结束")
++            s = self.session
++            if s and (self.state != "recording" or s.get("lively") or s.get("invalid")):
++                raise Refused("已有动作会话：先停止")
++            why = self.ready_why(conn, self.pad.clock(), starting=True)
++            if not s:
++                why = why or self._music_ready_why(self.pad.clock(), check_source=False)
++            if why:
++                raise Refused(why)
++            if self.pad.audio is None:
++                raise Refused("语音服务尚未配置")
++            self._music_audio_owned = True
++            self._audio_retry_at = 0.
++        try:
++            self.pad.audio.set(listening=True, music=True)
++        except (OSError, ValueError, TypeError):
++            raise Refused("自动开启监听和音乐分析失败，请检查 duck-echo") from None
++        return True
+
+     def _flush_outputs(self):
+         outputs, self._outputs = self._outputs, []
+@@ -428,7 +499,9 @@
+         allow_posture = posture_start or (not starting and self.posture_allowed())
+         if self.posture.pending and (starting or not allow_posture):
+             return self.posture.error or "当前坐站仍会完成：等新鲜回读确认，或手动停下策略再开始走"
+-        if self._skill_pending:
++        if self._skill_pending and not (self.session and self.session.get("chest_pending")):
++            if self._tracked_skill and not self._skill_reset_seen:
++                return "抖一抖正在执行，等待完成回读"
+             if self._skill_reset_seen:
+                 return "已确认策略停下：点击上方「开始走」，等新鲜回读确认「准备好走」后再开始"
+             return "上个模型技能没有可验证的完成状态：先手动停下策略、再重新开始走，等新鲜回读确认准备好"
+@@ -654,6 +727,11 @@
+                     self._refresh_request()
+                     return
+                 self._own(conn)
++                if (s.get("idle_kind") == "music" and s.get("lively") and not s.get("invalid")
++                        and self.state in ("idle_motion", "recording")) and (op == "move" or
++                        (op in ("sticks", "stop") and self.pad._mode_of(conn) == "drive"
++                         and args.get("mode", "drive") == "drive")):
++                    return
+                 if self._storage_busy:
+                     raise Refused("正在保存或整理动作文件，等它完成")
+                 if self.state == "record_paused":
+@@ -683,11 +761,6 @@
+         if action == "idle_start":
+             if idle_kind not in ("lively", "music", "watch_person"):
+                 raise Refused("不支持的灵动类型")
+-            if idle_kind == "music":
+-                audio = getattr(self.pad, "audio", None)
+-                status = audio.snapshot() if audio is not None else {}
+-                if not status.get("available") or not status.get("listening") or not status.get("music"):
+-                    raise Refused("先在语音面板开启「听音乐」，等待服务连接")
+         supplied_token = args.get("session_id")
+         with self.pad._lk:
+             entry_session, entry_epoch = self.session, self.epoch
+@@ -730,6 +803,9 @@
+                 if args.get("loops", 1) > 1 and postures and postures[-1] != "stand":
+                     raise Refused("多次循环需要最后录回站姿；请补录站起后再循环")
+         with self._ordered():
++            if action == "idle_start" and idle_kind == "music":
++                if not self._start_music_audio(conn, entry_session, entry_epoch, supplied_token):
++                    return {"dropped": "动作会话已经改变"}
+             with self.pad._lk:
+                 # Starts/resumes can hash large models without locks. Their target must
+                 # remain the exact session/epoch that existed when the request arrived.
+@@ -782,7 +858,7 @@
+                             # Starting a producer is a new request generation even
+                             # when the recording keeps its public session token.
+                             self._boundary(record=True)
+-                            s["lively"] = MusicRhythm(self.pad.audio.snapshot) if idle_kind == "music" else Lively()
++                            s["lively"] = MusicRhythm(self.pad.audio.snapshot, linear_limit=self.pad._limits["v"], angular_limit=self.pad._limits["w"]) if idle_kind == "music" else Lively()
+                             s["idle_kind"] = idle_kind
+                         return {"session_id": s["id"]}
+                     self._boundary(conn=conn, head_only=action == "idle_start" and idle_kind == "watch_person")
+@@ -793,7 +869,7 @@
+                     elif action == "idle_start":
+                         self.state = "idle_motion"
+                         s["lively"] = (PersonAttention(self.person_source, s["anchor"]) if idle_kind == "watch_person" else
+-                                       MusicRhythm(self.pad.audio.snapshot) if idle_kind == "music" else Lively())
++                                       MusicRhythm(self.pad.audio.snapshot, linear_limit=self.pad._limits["v"], angular_limit=self.pad._limits["w"]) if idle_kind == "music" else Lively())
+                         s["idle_kind"] = idle_kind
+                     else:
+                         self.state = "playing"
+@@ -885,6 +961,48 @@
+             self._storage_busy = False
+         return {"saved": action == "save", "recordings": rows}
+
++    def _lively_skill_tick(self, s, now):
++        # Only standalone lively sessions may run full-body skills.
++        if self.state != "idle_motion" or s.get("idle_kind") != "lively":
++            return False
++        view = self.pad._robot or {}
++        at = view.get("state_at")
++        phase = (view.get("state") or {}).get("policy")
++        pending = s.get("chest_pending")
++        fresh = isinstance(at, (float, int)) and 0 <= now - at <= 1.5
++        if pending:
++            if not self._skill_pending:
++                s.pop("chest_pending", None)
++                s["chest_due"] = now + random.uniform(8., 15.)
++                return True
++            if not fresh or now - pending["start"] > 10:
++                self._stop("抖一抖完成状态未确认，请先停下策略再开始")
++                return True
++            if at > pending["start"] and phase not in ("walk", "stand", "sit", "rise", None):
++                pending["seen"] = True
++            if pending["seen"] and at > pending["start"] + 3.1 and phase in ("walk", "stand"):
++                self._skill_pending = False
++                self._tracked_skill = None
++                s.pop("chest_pending", None)
++                s["chest_due"] = now + random.uniform(8., 15.)
++            return True
++        if "idle_chest" not in (self.pad._known_skills() or []):
++            return False
++        due = s.setdefault("chest_due", now + random.uniform(8., 15.))
++        if now < due:
++            return False
++        if not fresh or phase not in ("walk", "stand") or self.pad._web_driving or self.pad._action is not None:
++            return False
++        if self.pad._pad_attached(now)[0] is not False:
++            return False
++        s["chest_pending"] = {"start": now, "seen": False}
++        self._tracked_skill = s["chest_pending"]
++        self.note_skill(tracked=True)
++        self._send("robot.head", dict(HEAD_ZERO))
++        self._send("robot.mouth", {"open": 0.})
++        self._send("robot.do", {"skill": "idle_chest"})
++        return True
++
+     def tick(self):
+         p = self.pad
+         with self._ordered():
+@@ -924,6 +1042,8 @@
+                 if self.posture.pending:
+                     return
+                 if self.state in ("recording", "idle_motion") and s.get("lively"):
++                    if self._lively_skill_tick(s, now):
++                        return
+                     producer = s["lively"]
+                     outputs = producer.sample(now, p._inputs["head"], p._inputs["mouth"])
+                     if self.state == "idle_motion" and s.get("idle_kind") == "music" and not producer.source_active:
+--- a/studio/pad.py
++++ b/studio/pad.py
+@@ -449,10 +449,12 @@
+             return execute_voice(self, args, conn, by)
+         if op == "audio":
+             values = {key:value for key,value in args.items() if key != "op"}
+-            if not values or set(values)-{"listening","music"} or any(type(value) is not bool for value in values.values()):
+-                raise Refused("语音只支持监听和音乐两个开关")
+-            if conn is None or conn in self._gone or conn in self._closed:
+-                raise Refused("请先回到手柄遥控区操作语音")
++            if (not values or set(values)-{"listening","music","echo","denoise"}
++                    or any(type(value) is not bool for key, value in values.items() if key != "denoise")
++                    or values.get("denoise", "off") not in ("off","low","moderate","high","very-high")):
++                raise Refused("语音只支持监听、音乐、复读三个开关和降噪档位")
++            if conn is None or conn in self._gone:
++                raise Refused("页面连接已断开，请刷新后操作语音")
+             if self.audio is None:
+                 raise Refused("语音服务尚未配置，请检查 duck-echo")
+             if values.get("listening") is False or values.get("music") is False:
+--- a/studio/pad_combo.py
++++ b/studio/pad_combo.py
+@@ -57,6 +57,7 @@
+ # robot.do 的技能名 → 中文。robotd 实际有哪些看 robot.policies 的 skills（lib.rs:2338-2346）；
+ # ground_pick、sit_toggle 不在 skills 里，看 sitstand / ground_pick 两个槽装没装（robotd main.rs:4136-4156）
+ SKILL_CN = {
++    "idle_chest": "抖一抖",
+     "ground_pick": "低头捡",
+     "roulade": "前滚翻",
+     "kick_left": "左脚踢",
+--- a/studio/pad_drive.py
++++ b/studio/pad_drive.py
+@@ -1292,7 +1292,7 @@
+     # ================= 后台线程：按住的键、看门狗、清理（25 Hz，没事做就睡） =================
+
+     def _tick_work(self):
+-        return bool(self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
++        return bool(self.motion_studio._music_audio_owned or self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
+                     or (self._latch["head"] or {}).get("nonzero") or (self._latch["body"] or {}).get("nonzero"))
+
+     def _tick_loop(self):
+@@ -1731,7 +1731,7 @@
+                 raise Refused("动作会话已经改变，旧命令请求已丢弃")
+         if method == "robot.sound":
+             record_origin = self.motion_studio.recording_origin()
+-        skill_fence = self.motion_studio.note_skill() if method == "robot.do" and posture_token is None else None
++        skill_fence = self.motion_studio.note_skill(skill=(params or {}).get("skill")) if method == "robot.do" and posture_token is None else None
+         stand = stand or method == 'robot.init'
+         if stand:
+             with self._lk:
+@@ -1979,7 +1979,7 @@
+     def _notify_output(self, method, params):
+         if self._update_blocked() and not neutral_robot_command(method,params):return False
+         if method == "robot.do":
+-            self.motion_studio.note_skill()
++            self.motion_studio.note_skill(skill=(params or {}).get("skill"))
+         self.robot.notify(method, params)
+         self.motion_studio.accepted(method, params)
+         return True
+--- a/web/app.js
++++ b/web/app.js
+@@ -1,7 +1,7 @@
+ // Live console shell: preserve the installed transport, authentication and command safety.
+ import {html,render,useState,useEffect,useRef,useCallback} from './vendor/preact-htm.module.js';
+ import {HandBackButton} from './servo.js?v=20261120-servo-feedback';
+-import {padActivity} from './pad.js';
++import {padActivity, cameraActivity} from './pad.js';
+ import {ConsoleLayout} from './console-layout.js';
+ import {ConsoleOverview} from './console-overview.js?v=20261120-servo-feedback';
+ import {ConsoleDevices} from './console-devices.js?v=20261120-servo-feedback';
+@@ -92,7 +92,7 @@
+   // #/pad 现在是总览上的锚点，地址是它不代表看得到（往上滑回舞台，地址栏还是 #/pad）
+   heartbeat() {
+     this.send({ t: 'hb', seq: ++this.seq, visible: document.visibilityState === 'visible', route: serverRoute(location.hash),
+-      pad_visible: padActivity.active || this.padCapture });
++      pad_visible: padActivity.active || cameraActivity.active || this.padCapture });
+   }
+
+   // 模型改键只读旁路：请求快照，不改变 padActivity，也不接管网页遥控。
+--- a/web/audio-interaction.js
++++ b/web/audio-interaction.js
+@@ -1,5 +1,10 @@
+ import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
+ import { audioLabel, rhythmLabel } from './audio-ui-state.js';
++
++const DENOISE = [['off', '关'], ['low', '低'], ['moderate', '中'], ['high', '高'], ['very-high', '最高']];
++const CMD_CN = { sit: '坐下', stand: '站起来', walk: '走一小步', stop: '停下',
++  roulade: '前滚翻', ground_pick: '低头捡东西', chirp: '叫一声', greet: '打招呼',
++  nod: '点头', shake: '摇头', tilt: '歪头' };
+
+ export function AudioInteraction({ pad, link, activity }) {
+   const status = pad?.audio;
+@@ -31,23 +36,35 @@
+       <span class="motion-state" role="status" data-audio-listening=${!!status?.listening}>${audioLabel(status)}</span>
+     </div>
+     <div class="motion-toolbar">
+-      <a class="btn-light" href="#/settings/ai" data-ai-link>AI 对话设置</a>
+-      <button type="button" class=${status?.listening ? 'motion-stop' : 'btn-primary'} data-audio="listening"
+-        disabled=${!ready || !status?.available} onClick=${() => change({listening:!status?.listening})}>
+-        ${status?.listening ? '关闭监听' : '开启监听'}</button>
+-      <button type="button" class="btn-light" data-audio="music" disabled=${!ready || !status?.available}
+-        onClick=${() => change({music:!status?.music})}>${status?.music ? '退出音乐模式' : '听音乐'}</button>
++      <a class="btn-light" href="#/settings" data-ai-link>配置 AI 对话（文字试聊）</a>
++      ${'echo' in (status || {}) ? html`<button type="button" class=${status.echo ? 'btn-primary' : 'btn-light'} data-audio="echo"
++        aria-pressed=${!!status.echo} disabled=${!ready || !status?.available}
++        title="开着：没认出口令的话，鸭子用变调的鸭子声复读一遍；口令照常执行"
++        onClick=${() => change({echo:!status.echo})}>${status.echo ? '复读：开' : '复读：关'}</button>` : null}
++      ${'denoise' in (status || {}) ? html`<label class="audio-denoise" title="麦克风降噪：越高底噪越小，人声也越容易发闷；口令认不准就往低调">
++        降噪 <select data-audio="denoise" value=${status.denoise} disabled=${!ready || !status?.available}
++          onChange=${event => change({denoise:event.target.value})}>
++          ${DENOISE.map(([value, label]) => html`<option value=${value} selected=${status.denoise === value}>${label}</option>`)}
++        </select></label>` : null}
+     </div>
+     ${error || status?.error ? html`<p class="motion-error" role="alert">${error || status.error}</p>` : null}
+     ${!status?.available ? html`<p class="pd-small-p">${status?.why || '等待语音服务连接'}</p>` : null}
+-    ${status?.listening && status?.music ? html`<p class="pd-small-p" data-audio-rhythm>${rhythmLabel(status.rhythm)}</p>` : null}
+-    <details class="motion-help"><summary>口令、音乐与持续运行</summary>
+-    <p class="pd-small-p">音乐模式可问“感觉怎么样”“喜欢这种歌吗”，暂不执行坐站口令或复读整首歌。</p>
++    ${status?.available && status?.voice_ready === false && !status?.error
++      ? html`<p class="motion-error" role="alert">语音识别还没准备好（模型加载中或没装好；稍等十几秒，一直这样就看一眼 duck-echo 日志）。</p>`
++      : null}
++    ${status?.last?.accepted === false
++      ? html`<p class="motion-error" role="alert">最近一次「${CMD_CN[status.last.command] || status.last.command}」没成功${status.last.reason ? `：${status.last.reason}` : ''}</p>`
++      : null}
++    ${status?.listening && status?.music ? html`<p class="pd-small-p" data-audio-rhythm>${rhythmLabel(status.rhythm)}</p>
++      <p class="pd-small-p">手机或音箱在旁边放歌，可以问“感觉怎么样”“喜欢这种歌吗”。
++      叫声按近期节奏感觉变化；低置信度时会用询问声回应。音乐模式暂不执行坐站口令或复读整首歌。</p>` : null}
+     <p class="pd-small-p motion-note">R3 按一下开启并短叫一声，再按一下关闭；提示声后稍停再说话。
+-      日常口令是“坐下”“站起来”，执行后用叫声确认，普通话语不会原样播放。录音复读单独保留，专门按键以后再设。</p>
+-    <p class="pd-small-p motion-note">监听会持续到关闭。听音乐后，先关闭实体手柄、站稳并点“开始走”，
+-      再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部会小幅跟拍；身体跟随效果取决于运动模型。
++      日常口令是“坐下”“站起来”“停”“点头”“摇头”“歪头”“前滚翻”“低头捡东西”“叫一声”“打招呼”，
++      执行后用叫声确认。${status?.echo ? '复读开着：不是口令的话，鸭子用变调的鸭子声复读一遍。'
++        : '普通话语不会原样播放；想让鸭子学你说话，点「复读」打开。'}</p>
++    <p class="pd-small-p motion-note">开启随乐律动会自动开启监听和音乐分析，关闭律动会自动关闭，无需单独开启。先关闭实体手柄、站稳并点“开始走”，
++      再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部随机换段，嘴部随叫声张合。常规节拍每拍叫一次、4次换声；超过150 BPM时每2或4拍叫一次、2次换声。身体行走由同一网页手动控制。
+       独立随乐律动开启后，失焦、切后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
+-      返回页面可停止律动。录制和录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。</p></details>
++      返回页面可停止律动。录制和录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。</p>
+   </section>`;
+ }
+--- a/web/console-experience.js
++++ b/web/console-experience.js
+@@ -1,3 +1,4 @@
++import {CameraControls} from './pad.js';
+ import { html, useEffect, useRef } from './vendor/preact-htm.module.js';
+ import { PadPage, padActivity } from './pad.js';
+ import { VoicePage } from './voice.js';
+@@ -55,7 +56,7 @@
+   const current = SENSING.some(([id]) => id === section) ? section : 'camera';
+   const activity = useAudioActivity(current === 'audio');
+   let content;
+-  if (current === 'camera') content = html`<${CameraPage} api=${api} />`;
++  if (current === 'camera') content = html`<${CameraPage} api=${api} controls=${html`<${CameraControls} st=${st} pad=${pad} link=${link} />`} />`;
+   else if (current === 'tof') content = html`<${TofPage} api=${api} />`;
+   else if (current === 'voice') content = html`<${VoicePage} st=${st} live=${live} open=${open} link=${link} />`;
+   else content = html`<section class="console-audio-page">
+--- a/web/motion-studio.js
++++ b/web/motion-studio.js
+@@ -148,7 +148,7 @@
+           button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok)}
+         ${!motion.idle_running && motion.watch_available ? button('idle_start', '看人', state === 'idle' && motion.watch_available.ok, {kind:'watch_person'}) : null}
+         ${!motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
+-          && pad?.audio?.available && pad?.audio?.listening && pad?.audio?.music, {kind:'music'}) : null}
++          && pad?.audio?.available, {kind:'music'}) : null}
+         ${running ? html`<button type="button" class="motion-stop" data-motion="stop" disabled=${!active || !owned || link.status !== 'open'}
+           onClick=${() => command('stop', { session_id: motion.session_id })}>停止当前动作</button>` : null}
+       </div>
+--- a/web/pad.js
++++ b/web/pad.js
+@@ -182,7 +182,7 @@
+ const ROLE_HELD = { lt: 'lt', rt: 'rt', west: 'x' };
+ const MODE_CN = { drive: '走路', head: '头模式', body: '身体模式' };
+ const DRIVE_CN = { walk: '走路', roller: '轮滑' };
+-const SKILL_CN = { ground_pick: '低头捡', roulade: '前滚翻', kick_left: '左脚踢', kick_right: '右脚踢', sit_toggle: '坐下 ↔ 站起', roller_stand: '轮滑起身' };
++const SKILL_CN = { ground_pick: '低头捡', roulade: '前滚翻', kick_left: '左脚踢', kick_right: '右脚踢', sit_toggle: '坐下 ↔ 站起', roller_stand: '轮滑起身', idle_chest: '抖一抖' };
+ // 官方默认的按键绑定（fork robotd-params lib.rs:175-215，后端 pad_drive.DEFAULT_BIND 同一份）；robotd 的 pad.bindings 改过的以它为准
+ const DEFAULT_BIND = { a: 'ground_pick', x: 'roulade', lb: 'kick_left', rb: 'kick_right', dpad_down: 'sit_toggle' };
+ const BIND_ROLE = { a: 'south', x: 'west', lb: 'lb', rb: 'rb', dpad_down: 'dd' };
+@@ -611,7 +611,7 @@
+ // - 触屏防误触（审查 O2）：摇杆只认从图上圆帽附近的起手区按下；页面刚滚过 0.5 秒内的按下不认；图上的键按下 0.12 秒没动才算按下。
+ //   Select 例外：按下就卸力，什么时候都能按（三 V3）。
+ // - 模式以后端为准（V6）：后端替这个页面退出了模式（卸力、策略停了、超时……），页面跟着回到走路，按着的摇杆要松开重按。
+-function useVpad({ pad, st, link }) {
++function useVpad({ pad, st, link, activity = padActivity }) {
+   const v = pad?.virtual || {};
+   const m = pad?.motion || {};
+   const mirror = !!v.mirror;
+@@ -641,7 +641,7 @@
+
+   // ---- 摇杆 ----
+   const frame = () => {
+-    const f = { lx: S.sticks.l.x, ly: S.sticks.l.y, rx: S.sticks.r.x, ry: S.sticks.r.y };
++    const f = S.mode === 'head' && S.look ? {...S.look} : { lx: S.sticks.l.x, ly: S.sticks.l.y, rx: S.sticks.r.x, ry: S.sticks.r.y };
+     if (S.mode === 'drive') for (const code of S.kb.keys()) { const [axis, val] = KEYMAP[code]; f[axis] = val; }
+     return f;
+   };
+@@ -671,6 +671,7 @@
+     if (!S.timer) { S.timer = setInterval(send, SEND_MS); send(); }
+   }
+   const voidSticks = () => {
++    S.look = null;
+     for (const side of ['l', 'r']) { const s = S.sticks[side]; if (s.pid != null) s.void = true; s.x = 0; s.y = 0; }
+     S.kb.clear();
+     kick();
+@@ -683,7 +684,7 @@
+     if (e.button > 0) return;
+     // 触屏：只认从中间圆帽起手的（底座上起手的多半是在滚页面），页面刚滚过的不认（审查 O2）。不 preventDefault：让它滚
+     if (isTouch(e) && (!center || scrolledRecently())) return;
+-    if (!ACT.active) return;                      // 手柄这一块不在屏幕上（切走了、滚走了）：不收
++    if (!activity.active) return;                      // 手柄这一块不在屏幕上（切走了、滚走了）：不收
+     e.preventDefault(); focusZone(e);
+     if (!S.usable) { say(whyNot(), false); return; }
+     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* 有的浏览器没有 */ }
+@@ -715,7 +716,7 @@
+     if (!S.held.size && S.keysTimer) { clearInterval(S.keysTimer); S.keysTimer = null; }
+   };
+   const holdKey = (k) => {
+-    if (!ACT.active) return;
++    if (!activity.active) return;
+     S.held.add(k); setHeldView(new Set(S.held));
+     sendKeys([k]);
+     if (!S.keysTimer) S.keysTimer = setInterval(() => { if (S.held.size) sendKeys(); }, HOLD_MS);
+@@ -750,6 +751,7 @@
+
+   // ---- 全部松开 ----
+   function releaseAll(why, keep) {
++    S.look = null; S.lookRequest = (S.lookRequest || 0) + 1;
+     if (S.touchOff) { const f = S.touchOff; S.touchOff = null; f(); }     // 触屏上还没算按下的那一下：作废
+     if (S.driveTimer) { clearTimeout(S.driveTimer); S.driveTimer = null; }  // 十字上还没按够 3 秒：不切
+     S.kb.clear();
+@@ -847,7 +849,7 @@
+     return { ok: false, why: '没有作用' };
+   };
+   const fire = (role) => {
+-    if (!ACT.active) return;                      // 手柄这一块不在屏幕上：不收（Select 不走这里）
++    if (!activity.active) return;                      // 手柄这一块不在屏幕上：不收（Select 不走这里）
+     const x = info(role);
+     if (!x.ok) { say(x.why, false); return; }
+     press(role);
+@@ -868,7 +870,7 @@
+     }
+     if (isTouch(e)) {
+       // 触屏：按下 0.12 秒没动、没被浏览器取消才算按下；0.12 秒内松手 = 点一下（按下再松开）。页面刚滚过不认（审查 O2）
+-      if (scrolledRecently() || !ACT.active) return;
++      if (scrolledRecently() || !activity.active) return;
+       if (S.touchOff) S.touchOff();
+       S.touchOff = touchHold(e, { press: () => fire(role), release: () => up(role), tap: () => { fire(role); up(role); } });
+       return;
+@@ -891,7 +893,7 @@
+       const km = KEYMAP[e.code];
+       if (!km || typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
+       // 用滚轮把遥控区滚出去以后焦点还留在里面：那时按着的键早就松开了（离开手柄区），按住重复来的按下也不收（审查 O1）
+-      if (!ACT.active) return;
++      if (!activity.active) return;
+       e.preventDefault();
+       // 浏览器的自动重复只续「已经按着的」：任何「全部松开」（滚出手柄区、失焦、卸力……）之后都要真按一次，
+       // 滚回来、切回窗口时手还按着 W，重复来的按下不能让鸭子接着走（代码审查 C3；摇杆也是松开重按）
+@@ -915,21 +917,21 @@
+   useEffect(() => {
+     S.alive = true;
+     // 进手柄区（这一块到了屏幕上）：只解开「离开了」，不拿方向盘（审查三 V5）。等连接建好再发；发之前再看一眼还在不在
+-    const open = () => link.whenOpen().then(() => { if (S.alive && ACT.active) cmd({ op: 'drive', open: true, seq: nextSeq() }, 3000); });
++    const open = () => link.whenOpen().then(() => { if (S.alive && activity.active) cmd({ op: 'drive', open: true, seq: nextSeq() }, 3000); });
+     // 离开手柄区（切页、滚走、转后台）：全部松开，后端记「离开了」，晚到的帧都丢（审查 O1）
+     const leave = (why) => {
+       releaseAll(why);
+       link.cmd('pad.op', { op: 'drive', on: false, seq: nextSeq(), why }, 3000);
+     };
+-    const offAct = padActivity.subscribe(({ active, changed, routeChanged }, why) => {
++    const offAct = activity.subscribe(({ active, changed, routeChanged }, why) => {
+       // A remote subpage keeps the recording lease, but never a held stick or key.
+       if (routeChanged && !changed) releaseAll(why);
+       if (!changed) return;
+       if (active) open(); else leave(why);
+     });
+-    if (ACT.active) open();
++    if (activity.active) open();
+     // 断线重连以后是新的连接，后端默认它「不在手柄区」（审查 O1）：还在就再 open 一次
+-    const offLink = link.on((m) => { if (m.t === '_status' && m.status === 'open' && ACT.active) open(); });
++    const offLink = link.on((m) => { if (m.t !== '_status') return; if (m.status === 'open' && activity.active) open(); else if (m.status !== 'open') releaseAll('????'); });
+     const blur = () => releaseAll('窗口失焦');
+     const vis = () => { if (document.visibilityState !== 'visible') releaseAll('页面转到后台'); };
+     // Esc：全部松开输入，保留扭矩。
+@@ -941,7 +943,7 @@
+       for (const [c, at] of S.kb) if (now - at > KEY_STALE_MS) { S.kb.delete(c); changed = true; }
+       if (changed) kick();
+     }, 200);
+-    const beat = setInterval(() => { if (S.mode !== 'drive' && document.visibilityState === 'visible') beatMode(); }, MODE_HB_MS);
++    const beat = setInterval(() => { if (activity.active && S.mode !== 'drive' && document.visibilityState === 'visible') beatMode(); }, MODE_HB_MS);
+     window.addEventListener('blur', blur);
+     document.addEventListener('visibilitychange', vis);
+     window.addEventListener('keydown', keyCap, true);
+@@ -961,6 +963,7 @@
+   useEffect(() => { if (!usable) releaseAll(mirror ? '实体手柄连上了' : locked ? '别的页面在遥控' : '读不到状态'); }, [usable]);
+   // 模式以后端为准：后端替这个页面退出了（卸力、策略停了、心跳超时……），页面跟着回到走路
+   useEffect(() => {
++    if (!activity.active) return;
+     const sm = v.mode;
+     if (!sm || sm === S.mode || performance.now() - S.modeAt < MODE_GRACE_MS) return;
+     adopt(sm, v.mode_exit ? `退出了${MODE_CN[S.mode]}：${v.mode_exit.why}` : null);
+@@ -971,12 +974,27 @@
+     return () => clearTimeout(t);
+   }, [msg]);
+
++
++  const lookAt = (x, y) => {
++    const request = S.lookRequest = (S.lookRequest || 0) + 1;
++    S.lookTask = (S.lookTask || Promise.resolve()).then(async () => {
++      if (!S.alive || !activity.active || !S.usable || request !== S.lookRequest) return;
++      if (Math.abs(x) < .15 && Math.abs(y) < .15) { releaseAll('点按画面中央'); return; }
++      await setMode('head');
++      if (!S.alive || !activity.active || !S.usable || S.mode !== 'head' || request !== S.lookRequest) return;
++      S.look = cameraLookAxes(x, y, S.pad?.virtual?.inputs?.head);
++      kick();
++      say('头朝点按方向转；点中央回正，推摇杆恢复行走控制。', false);
++    }).catch(() => { if (S.alive) releaseAll('转头请求失败'); });
++    return S.lookTask;
++  };
++
+   const liveWeb = { buttons: Object.fromEntries([...pressedView].map((r) => [r, true])),
+     axes: { ...axes, lt: heldView.has('lt') ? 1 : 0, rt: heldView.has('rt') ? 1 : 0 } };
+-  return { mode, axes, msg, kbOn, mirror, locked, usable, liveWeb, zoneProps, info, down, up, stickDown, stickMove, stickUp, say,
+-    chooseMode: next => { if (ACT.active && S.usable && ['drive','head','body'].includes(next)) setMode(next); },
++  return { lookAt, mode, axes, msg, kbOn, mirror, locked, usable, liveWeb, zoneProps, info, down, up, stickDown, stickMove, stickUp, say,
++    chooseMode: next => { if (activity.active && S.usable && ['drive','head','body'].includes(next)) setMode(next); },
+     release: () => releaseAll('点了摇杆归中'),
+-    estop: () => estop(true) };
++    stop: () => releaseAll('??????'), estop: () => estop(true) };
+ }
+
+ // 按住才做的按钮：按下发 action_start，按着每 0.15 秒 action_hold，松手 / 移开 / 失焦 / 页面转后台 / 滚出手柄这一块
+@@ -1386,3 +1404,84 @@
+     </div>
+   </section>`;
+ }
++
++// Camera controls share the virtual pad protocol and sequence counter.
++export const cameraActivity = {
++  active: false, subs: new Set(),
++  subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); },
++  set(active) {
++    if (active === this.active) return;
++    this.active = active;
++    for (const fn of this.subs) fn({active, changed:true}, '离开摄像头遥控区');
++  },
++};
++
++export function cameraLookAxes(x, y, head = 2.5) {
++  const limit = Number.isFinite(head) && head > 0 ? head : 2.5;
++  const axis = (v, maxRad) => {
++    if (!Number.isFinite(v) || Math.abs(v) < .15) return 0;
++    const cap = Math.min(1, maxRad / limit);
++    return Math.sign(v) * Math.min(cap, .11 + (cap - .11) * Math.min(1, Math.abs(v)));
++  };
++  return {lx:axis(x,.6), ly:axis(y,.4), rx:0, ry:0};
++}
++
++export function CameraControls({st, pad, link}) {
++  const root = useRef(null);
++  const vp = useVpad({st, pad, link, activity:cameraActivity});
++  const current = useRef(vp); current.current = vp;
++  useEffect(() => {
++    const tap = e => current.current.lookAt(e.detail.x, e.detail.y);
++    window.addEventListener('camera-look', tap);
++    return () => window.removeEventListener('camera-look', tap);
++  }, []);
++  useEffect(() => {
++    let inView = false; const visible = new Set();
++    const sync = () => {
++      cameraActivity.set(inView && document.visibilityState === 'visible' && ['#/camera', '#/sensing/camera'].includes(location.hash));
++      link.heartbeat();
++    };
++    const observer = new IntersectionObserver(entries => { for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); } inView = visible.size > 0; sync(); });
++    observer.observe(root.current);
++    const screen = root.current.closest('.camera-page')?.querySelector('.camera-screen');
++    if (screen) observer.observe(screen);
++    document.addEventListener('visibilitychange', sync);
++    window.addEventListener('hashchange', sync);
++    return () => {
++      observer.disconnect(); document.removeEventListener('visibilitychange', sync);
++      window.removeEventListener('hashchange', sync); cameraActivity.set(false); link.heartbeat();
++    };
++  }, [link]);
++  const stick = (side, title) => {
++    const x = vp.axes[side === 'l' ? 'lx' : 'rx'], y = vp.axes[side === 'l' ? 'ly' : 'ry'];
++    return html`<div class="camera-stick-wrap"><strong>${title}</strong>
++      <div class="camera-stick" aria-label=${title}>
++        <span class="camera-stick-guides">↑<br/>← · →<br/>↓</span>
++        <button type="button" class="camera-stick-cap" aria-label=${`拖动${title}`} disabled=${!vp.usable}
++          style=${{transform:`translate(${x * 40}px, ${y * 40}px)`}}
++          onPointerDown=${e => { if (vp.mode !== 'drive') vp.stop(); vp.stickDown(side, e, 40); }} onPointerMove=${e => vp.stickMove(side, e)}
++          onPointerUp=${e => vp.stickUp(side, e)} onPointerCancel=${e => vp.stickUp(side, e)}
++          onLostPointerCapture=${e => vp.stickUp(side, e)}></button>
++      </div></div>`;
++  };
++  const start = pad?.motion?.start;
++  return html`<section class="board camera-controls" ref=${root} aria-label="摄像头网页摇杆">
++    <div class="camera-control-head"><h2>网页摇杆</h2><span>${pad?.motion?.posture_cn || '等待状态'}</span></div>
++    <p>点按画面朝对应方向转头，点中央回正。左杆前后／平移，右杆转弯。</p>
++    <div class="camera-sticks pd-zone" ...${vp.zoneProps}>
++      ${stick('l', '前后 / 平移')}${stick('r', '转弯')}
++    </div>
++    <div class="sensor-actions">
++      <button type="button" onClick=${vp.stop}>头部回正</button>
++      <button type="button" disabled=${!start?.ok || vp.mirror || vp.locked} onClick=${() => {vp.down('start', {button:0, preventDefault(){}}); vp.up('start');}}>${start?.label || '等待状态'}</button>
++      <button type="button" disabled=${!pad?.motion?.buttons?.sit?.ok || vp.locked} onClick=${async () => {
++        const r = await link.cmd('pad.op', {op:'sit'}, 10000); if (!r.ok) vp.say(r.reason || r.error || '坐下失败');
++      }}>坐下</button>
++      <button type="button" onClick=${vp.stop}>停止移动</button>
++      <button type="button" class="estop" onClick=${vp.estop}>卸力</button>
++    </div>
++    ${vp.msg ? html`<p role="status">${vp.msg.text}</p>` : null}
++    ${vp.mirror ? html`<p>实体手柄已连接，网页摇杆暂停。</p>` : vp.locked ? html`<p>其他页面正在遥控，等待它释放控制权。</p>` : null}
++    <p class="sensor-note">点击摇杆区域后也可用 W/S/A/D/Q/E。切页、失焦或滚出遥控区会停止；卸力会让机器人松软。</p>
++  </section>`;
++}
+--- a/web/sensors.css
++++ b/web/sensors.css
+@@ -60,3 +60,36 @@
+   .tof-zone { font-size: 11px; border-radius: 4px; }
+   .camera-screen { border-radius: 12px; }
+ }
++
++.camera-page { container-type: inline-size; }
++.camera-page > :is(.sensor-heading, .sensor-actions, .camera-workspace) { order: -1; }
++.camera-workspace { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
++.camera-workspace > .camera-screen { margin-inline: auto; }
++.camera-controls { padding: 18px; margin: 0; min-width: 0; }
++.camera-control-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
++.camera-control-head h2 { margin:0; font-size:20px; }
++.camera-sticks { display:flex; justify-content:space-around; gap:16px; padding:12px 0; }
++.camera-stick-wrap { text-align:center; }
++.camera-stick { position:relative; width:140px; height:140px; border-radius:50%; background:#e8edf2; margin:10px auto; border:1px solid #c7d1dc; }
++.camera-stick-guides { position:absolute; inset:12px; color:#657688; line-height:38px; pointer-events:none; }
++.camera-stick-cap { position:absolute; width:56px; height:56px; top:42px; left:42px; border-radius:50%; border:2px solid #fff; background:#2676bd; box-shadow:0 3px 12px #0003; touch-action:none; cursor:grab; padding:0; }
++.camera-stick-cap:disabled { background:#9aa6b2; }
++.camera-controls .sensor-actions { flex-wrap:wrap; }
++@container (min-width: 540px) {
++  .camera-workspace:has(> .camera-controls) { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 390px); }
++}
++@container (max-width: 539px) {
++  .camera-workspace { gap: 10px; }
++  .camera-workspace:has(> .camera-controls) > .camera-screen { width: min(100%, 28vh); }
++  .camera-controls { padding: 12px; display: flex; flex-direction: column; }
++  .camera-control-head, .camera-sticks { order: -1; }
++  .camera-controls p { font-size: 13px; margin: 6px 0; }
++  .camera-sticks { gap: 4px; padding: 4px 0; }
++  .camera-stick-wrap { min-width: 0; }
++  .camera-stick { margin: 6px auto; }
++}
++@container (max-width: 310px) {
++  .camera-stick { zoom: .85; }
++}
++
++.camera-page .camera-screen[data-playing="true"] { cursor: crosshair; }
+--- a/web/sensors.js
++++ b/web/sensors.js
+@@ -13,9 +13,18 @@
+ const emptyTof = (state, reason, extra = {}) => ({ ...extra, state, reason, zones: [], valid_count: null, nearest_mm: null, farthest_mm: null });
+ const finite = n => typeof n === 'number' && Number.isFinite(n);
+
++const OFF_HINT = { camera: '摄像头已关闭，开机也不会自动打开。要用的时候点「打开摄像头」。',
++  tof: 'ToF 已关闭，开机也不会自动打开。要用的时候点「打开 ToF」。' };
++// 没扫到：服务停着，但不是你关的，下次开机会重新扫
++const MISSING_HINT = { camera: '没扫到摄像头，视频服务没开。接好后重启，或点「打开摄像头」再扫一次。',
++  tof: '没扫到 ToF，ToF 服务没开。接好后重启，或点「打开 ToF」再扫一次。' };
++const MISSING_BAND = { state: 'absent', word: '没扫到', small: '点开可以再扫一次' };
++
++const TOF_FRESH_MS = 3000;
++
+ export function tofSnapshot(data) {
+   if (!data || !['ready', 'waiting', 'unavailable', 'error'].includes(data.state)) return emptyTof('error', 'ToF 返回的数据无效。');
+-  const info = { sensor: typeof data.sensor === 'string' ? data.sensor : null, simulated: data.simulated === true,
++  const info = { sensor: typeof data.sensor === 'string' ? data.sensor : null, simulated: data.simulated === true, connected: data.connected === true,
+     hz: finite(data.hz) ? data.hz : null, seq: data.seq, age_ms: data.age_ms };
+   if (data.state !== 'ready') return emptyTof(data.state, data.reason || '', info);
+   if (data.rows !== 8 || data.cols !== 8 || !Array.isArray(data.distance_mm) || data.distance_mm.length !== 64 ||
+@@ -23,7 +32,7 @@
+     !data.status.every(n => Number.isInteger(n) && n >= 0 && n <= 255) || !finite(data.age_ms) || data.age_ms < 0) {
+     return emptyTof('error', 'ToF 帧格式无效，等待下一份完整的 8 × 8 读数。', info);
+   }
+-  if (data.age_ms >= 3000) return emptyTof('stale', '读数已过期，等待新的 ToF 帧。', info);
++  if (data.age_ms >= TOF_FRESH_MS) return emptyTof('stale', '读数已过期，等待新的 ToF 帧。', info);
+   const zones = data.status.map((status, i) => {
+     const raw_mm = data.distance_mm[i];
+     const kind = status === 255 ? 'no_target' : (status === 5 || status === 9) && raw_mm > 0 ? 'range' : 'unusable';
+@@ -40,6 +49,7 @@
+   return { label: simulated ? `${configured} · 运行端为模拟设备` : configured, verified: false,
+     note: config?.source === 'test' ? '当前配置使用测试图案；视频播放成功也不代表真实摄像头已连接。'
+       : simulated ? '运行端明确标记为模拟设备。'
++      : config?.auto?.camera_present === true ? '开机时内核已识别 IMX219，预览中可以确认实际画面。'
+         : '来源依据只读配置；真实摄像头是否正常，需要查看实际画面确认。' };
+ }
+
+@@ -56,6 +66,16 @@
+       if (!active || current !== generation) return;
+       if (!result?.ok) throw Error(typeof result?.error === 'string' ? result.error : 'ToF 读取失败。');
+       const data = result.data;
++      if (data?.power === 'off') {
++        clearTimeout(staleTimer);
++        onValue(emptyTof('off', OFF_HINT.tof));
++        return;
++      }
++      if (data?.power === 'absent') {
++        clearTimeout(staleTimer);
++        onValue(emptyTof('absent', MISSING_HINT.tof));
++        return;
++      }
+       const serverAge = data?.age_ms;
+       const received = finite(serverAge) && serverAge >= 0
+         ? { ...data, age_ms: serverAge + Math.max(0, now() - requestStartedAt) } : data;
+@@ -91,6 +111,8 @@
+ const checkingBand = () => ({ state: 'checking', word: '检测中', small: '只读取状态' });
+
+ export function cameraBandStatus(data) {
++  if (data?.power === 'off') return { state: 'off', word: '已关闭', small: '点开可以重新打开' };
++  if (data?.power === 'absent') return MISSING_BAND;
+   if (data?.service_state === 'offline') return { state: 'offline', word: '未连接', small: '视频服务未响应' };
+   if (data?.service_state !== 'online') return uncheckedBand();
+   if (data.source === 'test') return { state: 'test', word: '测试画面', small: '视频服务在线' };
+@@ -98,10 +120,17 @@
+ }
+
+ export function tofBandStatus(data) {
++  if (data?.power === 'off') return { state: 'off', word: '已关闭', small: '点开可以重新打开' };
++  if (data?.power === 'absent') return MISSING_BAND;
+   const view = tofSnapshot(data);
+-  if (view.state === 'ready') return view.simulated ? { state: 'simulated', word: '模拟数据', small: '点开查看距离图' }
+-    : { state: 'online', word: '在线', small: '点开查看距离图' };
+-  if (view.state === 'unavailable') return { state: 'offline', word: '未连接', small: '传感器或服务不可用' };
++  if (view.state === 'ready') {
++    if (view.simulated) return { state: 'simulated', word: '模拟数据', small: '点开查看距离图' };
++    if (!view.valid_count) return { state: 'waiting', word: '无有效距离', small: '已收到帧 · 0/64 有效' };
++    return { state: 'online', word: `${view.nearest_mm} mm`, small: `最近距离 · ${view.valid_count}/64 有效` };
++  }
++  if (view.state === 'unavailable') return view.connected
++    ? { state: 'waiting', word: '服务在线', small: '传感器暂无读数' }
++    : { state: 'offline', word: '未连接', small: 'ToF 服务未连接' };
+   if (view.state === 'waiting') return { state: 'waiting', word: '等待数据', small: '服务已响应' };
+   if (view.state === 'stale') return uncheckedBand('上次读数已过期');
+   return { state: 'error', word: '读取失败', small: '点开查看详情' };
+@@ -121,14 +150,21 @@
+   };
+   const readOne = async (kind, current) => {
+     const controller = new AbortController(), started = now(); controllers.add(controller);
+-    let value;
++    let value, expiresIn = staleMs;
+     try {
+       const result = await request(kind, controller.signal);
+       if (!active || current !== generation) return;
+       if (!result?.ok) throw Error('读取失败');
+       const elapsed = Math.max(0, now() - started), data = result.data;
+-      value = kind === 'camera' ? (elapsed >= staleMs ? uncheckedBand('检查结果已过期') : cameraBandStatus(data))
+-        : tofBandStatus(finite(data?.age_ms) && data.age_ms >= 0 ? { ...data, age_ms: data.age_ms + elapsed } : data);
++      if (kind === 'camera') {
++        value = elapsed >= staleMs ? uncheckedBand('检查结果已过期') : cameraBandStatus(data);
++      } else {
++        const received = finite(data?.age_ms) && data.age_ms >= 0 ? { ...data, age_ms: data.age_ms + elapsed } : data;
++        value = tofBandStatus(received);
++        if (received?.state === 'ready' && finite(received.age_ms)) {
++          expiresIn = Math.max(0, Math.min(staleMs, TOF_FRESH_MS - received.age_ms));
++        }
++      }
+     } catch {
+       if (!active || current !== generation) return;
+       value = { state: 'error', word: '读取失败', small: '点开查看详情' };
+@@ -137,7 +173,7 @@
+     clearTimeout(expiry.get(kind)); emit(kind, value);
+     expiry.set(kind, setTimeout(() => {
+       if (active && current === generation) emit(kind, uncheckedBand('状态已过期，等待检查'));
+-    }, staleMs));
++    }, expiresIn));
+   };
+   const read = async current => {
+     await Promise.allSettled(['camera', 'tof'].map(kind => readOne(kind, current)));
+@@ -214,7 +250,8 @@
+     stop: () => { camera.current?.stop(); setWanted(false); } };
+ }
+
+-function CameraScreen({ connection, video, detections, compact = false }) {
++function CameraScreen({ connection, video, detections, compact = false, look = false }) {
++  const tap = useRef(null);
+   const screen = useRef(null), [viewport, setViewport] = useState({ width: 0, height: 0 });
+   const [freshVideo, setFreshVideo] = useState(false);
+   useEffect(() => {
+@@ -245,7 +282,19 @@
+   const height = connection.height || connection.metadata?.height || 480;
+   const sideways = rotate === 90 || rotate === 270;
+   return html`<div ref=${screen} class="camera-screen" data-playing=${connection.state === 'playing'}
+-    style=${compact ? null : { aspectRatio: sideways ? `${height} / ${width}` : `${width} / ${height}` }}>
++    onPointerDown=${e => { if (look && connection.state === 'playing' && e.button === 0 && e.isPrimary !== false) tap.current = {id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()}; }}
++    onPointerCancel=${() => {tap.current = null;}}
++    onPointerUp=${e => {
++      const start = tap.current; tap.current = null;
++      if (!look || connection.state !== 'playing' || !start || start.id !== e.pointerId || performance.now() - start.at > 600 || Math.hypot(e.clientX-start.x,e.clientY-start.y)>10) return;
++      const r = screen.current.getBoundingClientRect();
++      const x = 2*(e.clientX-r.left)/r.width-1, y = 2*(e.clientY-r.top)/r.height-1;
++      if (Math.abs(x)>1 || Math.abs(y)>1) return;
++      window.dispatchEvent(new CustomEvent('camera-look', {detail:{x,y}}));
++    }}
++    title=${look ? '点按方向转头，点中央回正' : undefined}
++    style=${compact ? null : { aspectRatio: sideways ? `${height} / ${width}` : `${width} / ${height}`,
++      maxWidth: `min(100%, ${72 * (sideways ? height / width : width / height)}vh)` }}>
+     <video class=${compact ? 'inline-camera-video' : 'camera-video'} ref=${video} muted playsInline autoPlay aria-label="鸭子摄像头画面"
+       style=${{ width: sideways ? `${100 / ratio}%` : '100%', height: sideways ? `${100 * ratio}%` : '100%', transform: `translate(-50%, -50%) rotate(${rotate}deg)` }}></video>
+     ${detections && freshVideo && playing ? html`<${DetectionOverlay} value=${detections} connection=${connection} viewport=${viewport} />` : null}
+@@ -275,7 +324,7 @@
+   </section>`;
+ }
+
+-export function CameraPage({ api }) {
++export function CameraPage({ api, controls }) {
+   const video = useRef(null);
+   const { config, connection, wanted, reconnect, stop } = useCameraSession({ api, video });
+   const detections = useCameraDetections(api);
+@@ -291,7 +340,10 @@
+       <button type="button" class="camera-stop" onClick=${stop} disabled=${!wanted}>停止预览</button>
+       <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>
+     </div>
+-    <${CameraScreen} connection=${connection} video=${video} detections=${detections} />
++    <div class="camera-workspace">
++      <${CameraScreen} connection=${connection} video=${video} detections=${detections} look=${!!controls} />
++      ${controls || null}
++    </div>
+     <${CameraInspection} api=${api} video=${video} config=${config} connection=${connection} detections=${detections} />
+     <div class="board sensor-board sensor-metrics"><div><span>实际画面</span><b class="camera-size">${connection.state === 'playing' ? `${connection.width} × ${connection.height}` : '—'}</b></div>
+       <div><span>接收情况</span><b class="camera-received">${connection.state === 'playing' ? `画面正在更新${connection.frames != null ? ` · ${connection.frames} 帧` : ''}` : '等待有效画面'}</b></div></div>
+--- a/studio/auth.py
++++ b/studio/auth.py
+@@ -28,6 +28,7 @@
+ import ipaddress
+ import json
+ import os
++import re
+ import secrets
+ import socket
+ import threading
+@@ -257,6 +258,8 @@
+     def __init__(self, names=None):
+         hn = socket.gethostname().lower()
+         self.names = {"localhost", hn, f"{hn}.local"} | {n.lower() for n in (names or [])}
++        if re.fullmatch(r"cubie-[0-9a-f]{4}", hn):
++            self.names.add(f"duck-{hn[-4:]}.local")
+
+     def host_ok(self, host_header, local_ip=None):
+         name, _ = _split_host(host_header)

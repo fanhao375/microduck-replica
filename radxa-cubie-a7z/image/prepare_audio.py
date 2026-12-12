@@ -46,7 +46,7 @@ def debugfs(tool, rootfs, command):
     return result.stdout
 
 
-def validate_base(tool, rootfs):
+def validate_base(tool, rootfs, *, check_voice=True):
     versions = validate_status(debugfs(tool, rootfs, 'cat /var/lib/dpkg/status'))
     listing = debugfs(tool, rootfs, 'ls -p /lib/modules')
     kernels = {line.split('/')[5] for line in listing.splitlines()
@@ -64,11 +64,12 @@ def validate_base(tool, rootfs):
     link = debugfs(tool, rootfs, 'stat /lib/modules/' + KERNEL + '/build')
     if 'Type: symlink' not in link or headers not in link:
         raise ValueError('kernel build link must point to ' + headers)
-    for path in ('/opt/duck-echo/asr-deps/vosk/__init__.py',
-                 '/opt/duck-echo/asr-deps/vosk/libvosk.so',
-                 '/opt/duck-echo/models/vosk-model-small-cn-0.22/am/final.mdl'):
-        if 'Type: regular' not in debugfs(tool, rootfs, 'stat ' + path):
-            raise ValueError('base lacks prepared Mandarin speech assets: ' + path)
+    if check_voice:
+        for path in ('/opt/duck-echo/asr-deps/vosk/__init__.py',
+                     '/opt/duck-echo/asr-deps/vosk/libvosk.so',
+                     '/opt/duck-echo/models/vosk-model-small-cn-0.22/am/final.mdl'):
+            if 'Type: regular' not in debugfs(tool, rootfs, 'stat ' + path):
+                raise ValueError('base lacks prepared Mandarin speech assets: ' + path)
     boot = debugfs(tool, rootfs, 'cat /boot/extlinux/extlinux.conf')
     # Refuse an already conflicting boot configuration; do not guess how to repair it.
     if any('i2s0' in line.lower() for line in boot.splitlines()
@@ -84,7 +85,7 @@ def write(root, name, content, mode=0o644):
     path.chmod(mode)
 
 
-def stage(root, versions):
+def stage(root, versions, profile='auto'):
     hashes = {}
     for name in MODULE_FILES:
         content = (SOURCE / 'module' / name).read_bytes()
@@ -102,12 +103,12 @@ def stage(root, versions):
         write(root, 'etc/systemd/system/' + name + '.service.d/95-i2s0-audio.conf',
               (SOURCE / '95-i2s0-audio.conf').read_bytes())
     from prepare_hat_services import stage as stage_hat
-    stage_hat(root)
-    report = {'profile': 'i2s0-kissqy-hat', 'device': 'robot_i2s',
+    stage_hat(root, profile)
+    report = {'profile': 'auto-pollen-d1' if profile == 'auto' else profile, 'hardware_baseline': '6de86283297e4c49a9da8312cd3395ab83c437e3', 'device': 'robot_i2s',
               'kernel': KERNEL, 'dkms_version': VERSION, 'source_sha256': hashes,
               'base_packages': versions, 'build': 'offline DKMS install at first boot',
               'speaker_verified': False, 'microphone_verified': False,
-              'pending_validation': ['fresh-image boot', 'audible robot.sound', 'kissqy HAT capture on fresh image', 'music rhythm on hardware']}
+              'pending_validation': ['fresh-image boot', 'audible robot.sound', 'Pollen D1 audio and capture on fresh image', 'music rhythm on hardware']}
     write(root, 'usr/share/cubie-duck/audio-manifest.json',
           (json.dumps(report, indent=2) + '\n').encode())
     return report

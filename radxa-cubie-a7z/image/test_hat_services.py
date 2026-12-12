@@ -39,7 +39,8 @@ class HatServices(unittest.TestCase):
             source=(root/'opt/duck-echo/audio_control.py').read_text(encoding='utf-8')
             self.assertNotIn("'last': last",source)
             compile(source,'audio_control.py','exec')
-            self.assertIn('(16,40)',(root/'usr/local/sbin/a7z-hat-mic-init.py').read_text(encoding='utf-8'))
+            self.assertEqual((root/'etc/default/a7z-hat-audio').read_text().strip(), 'A7Z_HAT_PROFILE=auto')
+            self.assertIn('EnvironmentFile=-/etc/default/a7z-hat-audio', (root/'etc/systemd/system/a7z-hat-mic.service').read_text())
             self.assertIn('alternate-sample-rate = 48000',(root/'etc/pulse/daemon.conf.d/90-a7z-rate.conf').read_text(encoding='utf-8'))
 
 if __name__=='__main__': unittest.main()

@@ -1,0 +1,155 @@
+--- a/studio/battery.py
++++ b/studio/battery.py
+@@ -385,7 +385,7 @@
+
+     # ---- 喂数据 ----
+
+-    def feed(self, now, volts=None, fresh=None, cls=None, key=None, source="robotd"):
++    def feed(self, now, volts=None, fresh=None, cls=None, key=None, source="robotd", pack=False):
+         """每秒调一次。volts=None 或 key 跟上次一样 = 这一秒没有新数据（照样走计时：读不到 10 秒要重新起步）。
+         回这一拍要记的日志事件（log_events 去记）。"""
+         events = []
+@@ -394,10 +394,16 @@
+             new = False             # 没给 key 时按时间去重：同一秒喂两次只算一次
+         if new:
+             self.last_key, self.last_feed_t = key, now
+-            v, n, valid = trimmed(volts, fresh)
++            if pack:
++                v = float(volts) if _num(volts) and V_MIN <= float(volts) <= V_MAX else None
++                valid = [(0, v)] if v is not None else []
++                n, listed = len(valid), ([v] if v is not None else [])
++            else:
++                v, n, valid = trimmed(volts, fresh)
++                listed = volts
+             self.n_used = n
+             if v is not None:
+-                events += self._add(now, v, cls, valid, volts, source)
++                events += self._add(now, v, cls, valid, listed, source)
+         if self.last_valid_t is not None and now - self.last_valid_t > GAP_S:
+             if self.started_at is not None:
+                 events.append(_ev("warn", f"15 颗舵机都读不到电压超过 {GAP_S:.0f} 秒：电量重新估算",
+@@ -609,7 +615,7 @@
+
+     def _spread(self, names):
+         sp = self.spread
+-        if not sp:
++        if not sp or self.source == "health":
+             return None
+         nm = lambda i: names[i] if names and i < len(names) else f"第 {i + 1} 颗"
+         return {"min": round(sp["min"], 2), "min_name": nm(sp["min_i"]), "max": round(sp["max"], 2),
+@@ -621,7 +627,10 @@
+         lines = []
+         cal = f"校准 {self.off:+.2f} V"
+         if self.mode == "no_data":
+-            lines.append("读不到舵机电压：舵机没电（没接电池？）或者主程序没在跑")
++            if rd_v is not None:
++                lines.append(f"还没攒够估算样本。主程序报的电池电压是 {rd_v:.2f} V")
++            else:
++                lines.append("读不到舵机电压：舵机没电（没接电池？）或者主程序没在跑")
+         elif self.mode == "estimating":
+             left = max(0, int(math.ceil(ESTIMATING_S - (now - self.started_at))))
+             lines.append(f"刚开始读电压，{left} 秒后出数（头 {ESTIMATING_S} 秒的读数可能正好落在迈步的低谷上，先不算）")
+@@ -632,8 +641,13 @@
+             if kind == "calm":
+                 ago = int(now - t)
+                 when = "现在" if ago < 5 else f"{ago // 60} 分钟前" if ago >= 60 else f"{ago} 秒前"
+-                lines.append(f"最近 5 分钟最轻松的那会儿（{CLS_CN.get(c, c)}，{when}）：{vv:.2f} V"
+-                             f"（15 颗去掉最高最低各 3 颗的平均，{cal}）→ 每芯 {vv / CELLS:.2f} V → 约 {pct:.0f}%")
++                if self.source == "health":
++                    lines.append(f"主程序报的电池电压（{CLS_CN.get(c, c)}，{when}）：{vv:.2f} V"
++                                 f"（{cal}）→ 每芯 {vv / CELLS:.2f} V → 约 {pct:.0f}%")
++                    lines.append("这一版主程序不把每颗舵机的电压放进状态里，电量用它自己报的电池电压")
++                else:
++                    lines.append(f"最近 5 分钟最轻松的那会儿（{CLS_CN.get(c, c)}，{when}）：{vv:.2f} V"
++                                 f"（15 颗去掉最高最低各 3 颗的平均，{cal}）→ 每芯 {vv / CELLS:.2f} V → 约 {pct:.0f}%")
+                 if c == "light":
+                     lines.append("站着、坐着时舵机在用电，电压比卸力低一点，所以这个数偏低一点；卸力静置 30 秒以上最准")
+             else:
+@@ -651,7 +665,7 @@
+             src = f"{rd_v:.2f} V，" if rd_v is not None else ""
+             lines.append(f"主程序自己的算法：{rd_pct:.0f}%（{src}6.6–8.2 V 直线，低电量偏高）")
+         sp = self._spread(names)
+-        if sp and self.mode != "no_data":
++        if sp and self.mode != "no_data" and self.source != "health":
+             lines.append(f"{sp['n']} 颗电压：最低 {sp['min']:.1f} V（{sp['min_name']}）· 最高 {sp['max']:.1f} V（{sp['max_name']}）")
+         if self.mode == "bench":
+             return lines                # 台架电源：没有电池，不说充电、保养
+--- a/studio/battery_svc.py
++++ b/studio/battery_svc.py
+@@ -60,25 +60,50 @@
+             return vs, fr, B.classify_servo_session(rows), ("servo", int(now)), "servo", names
+         bus = self.rd.bus.value
+         age = self.rd.bus.age(now)
+-        if bus is None or age is None or age > BUS_STALE_S:
++        if bus is not None and age is not None and age <= BUS_STALE_S:
++            vs, fr = B.robotd_volts(bus)
++            if vs is not None and any(B._num(v) for v in vs):
++                st_age = self.rd.state.age(now)
++                st = self.rd.state.value if st_age is not None and st_age <= MAX_AGE["state"] else None
++                joints = ((bus.get("native") or {}).get("joints") or []) if isinstance(bus.get("native"), dict) else []
++                names = [JOINT_CN.get(j.get("name"), j.get("name")) if isinstance(j, dict) else None for j in joints]
++                cls = B.classify_robotd(bus, st) if st is not None else None
++                if cls is None and st is None and isinstance(bus.get("native"), dict):
++                    # 状态流没在推（没人看页面时 robotd 不推 robot.state）：只看 busStatus。卸力就是卸力；
++                    # 扭矩开着、策略没开 = 保持 HOME（不会走）；策略开着可能在走，算不知道
++                    torque = bus["native"].get("torque_state_confirmed")
++                    if torque is False:
++                        cls = "rest"
++                    elif torque is True and bus.get("policy_enabled") is False:
++                        cls = "light"
++                return vs, fr, cls, ("bus", self.rd.bus.at), "robotd", names
++        pack = self._health_pack(now)
++        if pack is None:
+             return None
+-        vs, fr = B.robotd_volts(bus)
+-        if vs is None:
++        volts, cls = pack
++        return ("pack", volts, cls, ("health", int(now)))
++
++    def _health_pack(self, now):
++        """v0.23 的 busStatus / robot.state 没有逐颗电压。robot.health 的 battery.volts 是主程序自己的电池电压。"""
++        health_s = self.rd.health
++        age = health_s.age(now)
++        health = health_s.value if age is not None and age <= MAX_AGE["health"] else None
++        bat = health.get("battery") if isinstance(health, dict) else None
++        volts = bat.get("volts") if isinstance(bat, dict) else None
++        if not B._num(volts):
+             return None
+         st_age = self.rd.state.age(now)
+         st = self.rd.state.value if st_age is not None and st_age <= MAX_AGE["state"] else None
+-        joints = ((bus.get("native") or {}).get("joints") or []) if isinstance(bus.get("native"), dict) else []
+-        names = [JOINT_CN.get(j.get("name"), j.get("name")) if isinstance(j, dict) else None for j in joints]
+-        cls = B.classify_robotd(bus, st) if st is not None else None
+-        if cls is None and st is None and isinstance(bus.get("native"), dict):
+-            # 状态流没在推（没人看页面时 robotd 不推 robot.state）：只看 busStatus。卸力就是卸力；
+-            # 扭矩开着、策略没开 = 保持 HOME（不会走）；策略开着可能在走，算不知道
+-            torque = bus["native"].get("torque_state_confirmed")
+-            if torque is False:
+-                cls = "rest"
+-            elif torque is True and bus.get("policy_enabled") is False:
+-                cls = "light"
+-        return vs, fr, cls, ("bus", self.rd.bus.at), "robotd", names
++        # preview6 has no state.project_bus. Classify only confirmed torque
++        # from a current control frame; voltage remains usable without it.
++        cls = None
++        if isinstance(st, dict):
++            loop, safety = st.get("loop"), st.get("safety")
++            hz = loop.get("hz") if isinstance(loop, dict) else None
++            if B._num(hz) and hz > 0 and isinstance(safety, dict) and "limp" in safety:
++                native = {"torque_state_confirmed": safety.get("torqued")}
++                cls = B.classify_robotd({"native": native}, st)
++        return float(volts), cls
+
+     def tick(self, now=None):
+         now = time.monotonic() if now is None else now
+@@ -86,6 +111,10 @@
+         t = self.clock(now)
+         if s is None:
+             events = self.est.feed(t, None)
++        elif s[0] == "pack":
++            _tag, volts, cls, key = s
++            self.names = None
++            events = self.est.feed(t, volts, None, cls, key=key if self.speed == 1.0 else None, source="health", pack=True)
+         else:
+             vs, fr, cls, key, source, names = s
+             self.names = names

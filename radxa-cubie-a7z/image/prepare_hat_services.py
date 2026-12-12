@@ -1,9 +1,12 @@
-"""Stage kissqy HAT capture and read-only pad status into a new A7Z image."""
+"""Stage Pollen D1-compatible HAT discovery and read-only pad status."""
 from pathlib import Path
 from prepare_audio import SOURCE, write
 
 
-def stage(root):
+def stage(root, profile='auto'):
+    from media_inputs import stage_tools, stage_profile
+    stage_tools(root)
+    stage_profile(root, profile)
     for path in sorted((SOURCE / 'hat-module').iterdir()):
         if path.is_file():
             write(root, 'usr/src/a7z-hat-twi7-1.0/' + path.name, path.read_bytes())
