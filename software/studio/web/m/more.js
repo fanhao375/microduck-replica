@@ -25,7 +25,7 @@ const PAGES = [
   { href: '/#/servos', label: tr('舵机'), desc: tr('15 颗的位置和温度') },
   { href: '/#/imu', label: 'IMU', desc: tr('姿态与倾斜') },
   { href: '/#/logs', label: tr('日志'), desc: tr('Studio 最近干了什么') },
-  { href: '/#/settings', label: tr('设置'), desc: tr('密码、WiFi、软件更新、AI') },
+  { href: '/#/settings', label: tr('设置'), desc: tr('语言、密码、WiFi、软件更新、AI') },
 ];
 
 const SOURCES = [

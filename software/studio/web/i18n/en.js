@@ -3472,5 +3472,7 @@ export default {
   "出厂动作「抖一抖」没放进动作库：本机没有可信模型运行器，无法执行 ONNX 预检": "Built-in action “Shake” could not be added. No trusted ONNX runtime for validation.",
   "出厂动作「深蹲」没放进动作库：本机没有可信模型运行器，无法执行 ONNX 预检": "Built-in action “Squat” could not be added. No trusted ONNX runtime for validation.",
   "动作「跳跃」没放进动作库：本机没有可信模型运行器，无法执行 ONNX 预检": "Action “Jump” could not be added. No trusted ONNX runtime for validation.",
-  "动作「倒立」没放进动作库：本机没有可信模型运行器，无法执行 ONNX 预检": "Action “Handstand” could not be added. No trusted ONNX runtime for validation."
+  "动作「倒立」没放进动作库：本机没有可信模型运行器，无法执行 ONNX 预检": "Action “Handstand” could not be added. No trusted ONNX runtime for validation.",
+  "界面语言": "Interface language",
+  "语言、密码、WiFi、软件更新、AI": "Language, password, Wi-Fi, updates, AI"
 };

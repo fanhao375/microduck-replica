@@ -37,6 +37,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'),'ru');
   assert.equal(await page.locator('.duckid .name').innerText(),'设置','user-chosen device names must not be translated');
   assert.ok((await page.locator('body').innerText()).includes('Первоначальная настройка'));
+  assert.equal(await page.locator('.language-picker').count(),0);
   await page.waitForSelector('.pd-pose b');
   const checkLabels = async (selector) => {
     const untranslated = await page.locator(selector).evaluateAll(nodes => nodes.flatMap(node =>
@@ -49,15 +50,17 @@ try {
   await page.locator('.topbar button.estop').click();
   await page.waitForTimeout(300);
   assert.ok(commands.slice(before).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
-  await page.locator('.language-picker select').selectOption('zh-CN');
+  await page.locator('.nav a[href="#/settings"]').click();
+  await page.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('zh-CN');
   await page.waitForURL(/lang=zh-CN/);
+  assert.equal(new URL(page.url()).hash,'#/settings');
   await page.waitForFunction(()=>document.documentElement.lang==='zh-CN'&&document.querySelector('.topbar button.estop:not(:disabled)'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'zh-CN');
   assert.ok((await page.locator('.topbar').innerText()).includes('卸力'));
   const zhBefore=commands.length;
   await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
   assert.ok(commands.slice(zhBefore).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
-  await page.locator('.language-picker select').selectOption('en');
+  await page.getByRole('combobox',{name:'界面语言'}).selectOption('en');
   await page.waitForURL(/lang=en/);
   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('.topbar button.estop:not(:disabled)'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'en');
@@ -66,7 +69,7 @@ try {
   const enBefore=commands.length;
   await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
   assert.ok(commands.slice(enBefore).some(command=>command.name==='relax'&&JSON.stringify(command.args)==='{}'));
-  await page.locator('.language-picker select').selectOption('ru');
+  await page.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
   await page.waitForURL(/lang=ru/);
   await page.waitForFunction(()=>document.documentElement.lang==='ru');
   for(const route of ['settings','actions','imu','servos','camera','tof','microphone','logs']) {
@@ -83,6 +86,7 @@ try {
     await page.goto(`${base}/m.html#${route}`); // no query: persisted preference
     await page.waitForSelector('.m-tabs');
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    assert.equal(await page.locator('.language-picker').count(),0);
     assert.ok((await page.locator('.m-tabs').innerText()).includes('Обзор'));
     assert.ok(await page.locator('.m-estop').isVisible());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`mobile overflow on ${route}`);
@@ -102,6 +106,7 @@ try {
     assert.ok((await enPage.locator('body').innerText()).includes('Settings'));
   }
   // Persist English explicitly and verify it survives navigation without ?lang.
+  await enPage.goto(base+'/#/settings');
   await enPage.locator('.language-picker select').selectOption('ru');
   await enPage.waitForURL(/lang=ru/);
   await enPage.locator('.language-picker select').selectOption('en');
@@ -119,6 +124,24 @@ try {
     assert.deepEqual(await enPage.locator('.m-key').evaluateAll(buttons=>buttons.filter(button=>button.scrollHeight>button.clientHeight+1).map(button=>button.textContent.trim())),[],`English button text overflow on ${route}`);
   }
   if(process.env.I18N_SHOTS)await enPage.screenshot({path:path.join(process.env.I18N_SHOTS,'mobile-en.png')});
+  await enPage.goto(base+'/m.html#/more');
+  await enPage.locator('a[href="/#/settings"]').click();
+  await enPage.waitForSelector('.language-settings select');
+  assert.equal(await enPage.locator('.language-picker').count(),1);
+  await enPage.waitForFunction(()=>document.querySelector('.topbar .meta')?.textContent.includes('Motion'));
+  const dimensions = await enPage.evaluate(()=>({
+    viewport: innerWidth, content: document.documentElement.scrollWidth,
+    cropped: [...document.querySelectorAll('.tabbar a, .language-picker select')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent),
+  }));
+  assert.ok(dimensions.content<=dimensions.viewport+1, JSON.stringify(dimensions));
+  assert.deepEqual(dimensions.cropped,[]);
+  // Language choice must also be available before authentication.
+  await enPage.route('**/api/session',route=>route.fulfill({status:401,json:{ok:false}}));
+  for(const path of ['/m.html','/']) {
+    await enPage.goto(base+path);
+    await enPage.waitForSelector('form .language-picker select');
+    assert.equal(await enPage.locator('.language-picker').count(),1);
+  }
   await english.close();
   assert.deepEqual(errors,[]);
   console.log('Passed: RU/EN/ZH switching, English detection, persistence, real rendering, mobile layout, user names and unchanged emergency-stop commands.');

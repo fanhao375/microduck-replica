@@ -832,6 +832,7 @@ function Settings({ st, tune }) {
   const pick = (x) => { setV(x); applyStage(x); try { localStorage.setItem('studio.stage', x); } catch { /* 隐私模式 */ } };
   return html`<div style="display:flex;flex-direction:column;gap:16px;max-width:640px">
     <h1 style="margin:0;font-size:28px;font-weight:600">设置</h1>
+    <section class="board language-settings"><${LanguagePicker} /></section>
     <${AiSshEntry} />
     <${UpdateSettings} api=${api} csrf=${csrf} />
     <${AiSettings} api=${api} />
@@ -1068,6 +1069,7 @@ function Login({ onDone, duck, noPassword }) {
   };
   return html`<form class="login board" onSubmit=${submit} autocomplete="on">
     <h1>${duck?.label || 'Microduck Studio'}</h1>
+    <${LanguagePicker} />
     <input type="text" name="username" autocomplete="username" value="admin" hidden readOnly />
     <label>管理员密码
       <input type="password" name="password" autocomplete="current-password" value=${pw} onInput=${(e) => setPw(e.target.value)} required autoFocus />
@@ -1094,4 +1096,4 @@ function App() {
   return html`<${Main} duck=${sess.duck} />`;
 }
 
-render(html`<div class="language-bar"><${LanguagePicker} /></div><${App} />`, document.getElementById('app'));
+render(html`<${App} />`, document.getElementById('app'));

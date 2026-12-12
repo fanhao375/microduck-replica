@@ -1,5 +1,5 @@
 import { html, useState } from '../vendor/preact-htm.module.js';
-import { getLocale, setLocale, locales } from './core.js';
+import { getLocale, setLocale, locales, t as tr } from './core.js';
 export function LanguagePicker() {
   const [locale, update] = useState(getLocale());
   const choose = (event) => {
@@ -11,8 +11,8 @@ export function LanguagePicker() {
     url.searchParams.set('lang', getLocale());
     location.replace(url.href);
   };
-  return html`<label class="language-picker"><span aria-hidden="true">🌐</span>
-    <select aria-label="Language / Язык / 语言" value=${locale} onChange=${choose}>
+  return html`<label class="language-picker"><span><span aria-hidden="true">🌐</span> ${tr('界面语言')}</span>
+    <select value=${locale} onChange=${choose}>
       ${Object.entries(locales).map(([code, label]) => html`<option value=${code}>${label}</option>`)}
     </select></label>`;
 }
