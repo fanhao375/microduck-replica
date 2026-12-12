@@ -187,7 +187,7 @@ export function GamepadPage({ st, live, say }) {
     const out = await runAction(link, key, ctxRef.current);
     setBusy(null);
     autoAt.current = 0;                     // 手动点过按钮，下次推摇杆允许再自动补一次
-    if (out.ok) say(out.note || tr`已发送：${out.cn}`); else say(out.error || tr`${out.cn}没发出去`, true);
+    if (out.ok) say(out.note || tr`已发送：${out.cn}`); else say(tr(out.error) || tr`${out.cn}没发出去`, true);
   }, [busy, say]);
 
   const m = MODES.find((x) => x.id === mode) || MODES[0];

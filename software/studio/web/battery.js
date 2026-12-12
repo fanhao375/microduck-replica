@@ -128,7 +128,7 @@ export function BatteryCell({ b }) {
     </button>
     ${open ? html`<div class="bat-pop board" role="dialog" aria-label=${title}>
       <h3>${title}</h3>
-      <ul>${(b.detail || [tr('还没有读数')]).map((line) => html`<li>${line}</li>`)}</ul>
+      <ul>${(b.detail || [tr('还没有读数')]).map((line) => html`<li>${tr(line)}</li>`)}</ul>
       <div class="bat-foot"><a href="#/settings" onClick=${() => setOpen(false)}>电池设置 ›</a>
         <a href="#/logs" onClick=${() => setOpen(false)}>看日志</a></div>
     </div>` : null}

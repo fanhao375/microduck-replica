@@ -415,7 +415,7 @@ function Numbering({ open, op, rows, found, setFound, missing, setMissing }) {
       </select>
       <button class="btn-danger sv-write-id" disabled=${!open || from === '' || to === '' || from === to} onClick=${write}>写 ID</button>
     </div>` : null}
-    ${note ? html`<span></span><p class="sv-out sv-number-note">${note}</p>` : null}
+    ${note ? html`<span></span><p class="sv-out sv-number-note">${tr(note)}</p>` : null}
   </section>`;
 }
 
@@ -482,7 +482,7 @@ function Tools({ open, op, selected, onSelect, sv, dirs }) {
 }
 
 function ToolOut({ out }) {
-  if (out.op === 'note') return html`<p class="sv-small">${out.text}</p>`;
+  if (out.op === 'note') return html`<p class="sv-small">${tr(out.text)}</p>`;
   if (out.op === 'timing') return html`<p class="sv-out num">时序：${out.n} 次 × ${out.ids} 颗 · 最快 ${out.min_ms} ms · 平均 ${out.avg_ms} ms · p99 ${out.p99_ms} ms · 最慢 ${out.max_ms} ms · 漏读 ${out.fails}</p>`;
   if (out.op === 'scan' || out.op === 'scan_all') return html`<p class="sv-out">在线 ${out.found.length} 颗：${out.found.join('、') || tr('无')}${out.lost?.length ? tr`；不在线：${out.lost.join('、')}` : ''}</p>`;
   if (out.op === 'set_id') return html`<p class="sv-out">${out.ok ? tr('改好了，新 ID ping 得通') : tr('新 ID ping 不通')}</p>`;

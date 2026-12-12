@@ -848,7 +848,7 @@ function useVpad({ pad, st, link }) {
     if (s.op === 'stand' && typeof tilt === 'number' && tilt > 30
       && !window.confirm(tr`它现在是躺着的（倾斜 ${Math.round(tilt)}°）。站起来时腿会突然用力：确定托好了吗？`)) { unpress('start'); return; }
     const r = await cmd({ op: 'start', expect: s.op, src: 'svg' }, 10000);
-    if (S.alive) say(r.ok ? `✓ Start → ${s.label}${r.data?.reason ? `：${tr(r.data.reason)}` : ''}` : (r.reason || r.error || tr('没成功')), !r.ok);
+    if (S.alive) say(r.ok ? `✓ Start → ${tr(s.label)}${r.data?.reason ? `：${tr(r.data.reason)}` : ''}` : (r.reason || r.error || tr('没成功')), !r.ok);
   };
   // 十字右：照官方按一下就发（主程序先全身卸力），这边跟 Select 一样先全部松开
   const rebootKey = async () => {
@@ -891,7 +891,7 @@ function useVpad({ pad, st, link }) {
       const s = mm.start;
       if (!s || S.mirror) return { ok: false, why: whyNot() };
       if (S.locked && s.op !== 'walk_stop') return { ok: false, why: whyNot() };   // 「停下（站好）」谁都能按
-      return s.ok ? { ok: true, does: tr`现在按：${s.label}` } : { ok: false, why: s.why };
+      return s.ok ? { ok: true, does: tr`现在按：${tr(s.label)}` } : { ok: false, why: s.why };
     }
     if (!S.usable) return { ok: false, why: whyNot() };
     if (role === 'du') {
@@ -1235,7 +1235,7 @@ function Remote({ st, pad, link, vp }) {
         ${(m.combos || []).map((a) => html`<${HoldButton} key=${a.id} item=${a} link=${link} onErr=${setErr} locked=${locked} quiet=${!!comboWhy} />`)}
       </div>
       ${m.running ? html`<p class="pd-small-p">正在做「${m.running.name}」：第 ${m.running.step + 1} / ${m.running.steps} 步${m.running.by ? `（${m.running.by}）` : ''}</p>`
-        : la ? html`<p class=${cx('pd-small-p', !la.ok && 'pd-bad-t')}>「${la.name}」${la.result}</p>` : null}
+        : la ? html`<p class=${cx('pd-small-p', !la.ok && 'pd-bad-t')}>「${la.name}」${tr(la.result)}</p>` : null}
       <p class="pd-small-p">自己编组合动作：下一版加编辑界面（编好的存在鸭子的 state 目录里）。</p>
     </div>
     <p class="pd-small-p">安全：按住才动。松手、滚出手柄这一块、切到别的页、窗口失焦、页面转到后台都会马上停（头、身体也回正）；网页断了，鸭子 0.5 秒收不到指令也会自己停。同一时间只有一个页面能遥控。手机上从手柄图的空白处、按钮上起手往下刷是在滚页面，不会让鸭子动。</p>

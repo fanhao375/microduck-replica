@@ -83,7 +83,7 @@ function Login({ onDone }) {
     setBusy(true); setErr(null);
     const r = await login(pw, true);
     setBusy(false);
-    if (r.ok) onDone(); else setErr(r.error);
+    if (r.ok) onDone(); else setErr(tr(r.error));
   };
   return html`<form class="m-login" onSubmit=${submit}>
     <h1>登录这只鸭子</h1>
@@ -113,7 +113,7 @@ function App() {
   const toastTimer = useRef(null);
 
   const say = useCallback((text, bad = false) => {
-    setToast({ text, bad });
+    setToast({ text: bad ? tr(text) : text, bad });
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), bad ? 3600 : 2200);
   }, []);

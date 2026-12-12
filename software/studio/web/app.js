@@ -228,7 +228,7 @@ function EStop({ st, live, open }) {
         title="上次 Studio 退出时舵机会话开着、这次没接管上：先去舵机页接管总线，才能在总线上卸力">卸力 · 先去舵机页接管</button></span>`;
   }
   if (es.state === 'unavailable') {
-    return html`<span class="estop-wrap">${note(err || es.why || fallback)}
+    return html`<span class="estop-wrap">${note(err || tr(es.why) || fallback)}
       <button class="estop unavailable" onClick=${click}>卸力 · 不一定有效</button></span>`;
   }
   if (live && es.state === 'confirmed') {
@@ -342,7 +342,7 @@ function ServoBar({ st, onServos }) {
   if (st?.servo_orphan) {
     return html`<div class="banner bad servo-bar" role="alert"><b>上次退出时可能还有舵机保持着，去舵机页接管后才能卸力</b>
       ${onServos ? null : html`<a href="#/servos">去舵机页接管</a>`}
-      <span class="more sb-more">Studio 重启时没接管上${tr(st.servo_orphan.why ? `（${st.servo_orphan.why}）` : '')}；急的话关电源</span></div>`;
+      <span class="more sb-more">Studio 重启时没接管上${tr(st.servo_orphan.why ? `（${tr(st.servo_orphan.why)}）` : '')}；急的话关电源</span></div>`;
   }
   // 交还了、主程序还没连上：一直提示到主程序连上为止（后端连上后清掉，不再 10 分钟自己消失：审查 D12）
   if (st?.servo_handback_s != null) {
@@ -375,10 +375,10 @@ function stageCopy(st, live, name, age) {
       // 连续报启动阶段超过 30 秒：不再说「通常 10 秒内完成」，给「去日志页」（10-20 真机：旧 fork 的标定模式永远报 configuring_bus）
       if (st.starting_long) {
         return { h: tr('主程序一直报「启动中」'), act: { href: '#/logs', label: tr('去日志页') },
-          sub: st.start_error ? tr`已经 ${st.starting_s} 秒了，卡在：${st.start_error}。去日志页看主程序最后说了什么。`
+          sub: st.start_error ? tr`已经 ${st.starting_s} 秒了，卡在：${tr(st.start_error)}。去日志页看主程序最后说了什么。`
             : tr`已经 ${st.starting_s} 秒了。主程序可能其实起来了、只是状态没更新（旧版主程序的毛病），也可能卡在启动：去日志页看主程序最后说了什么。` };
       }
-      return { h: tr('主程序正在启动'), sub: st.start_error ? tr`卡在：${st.start_error}` : tr('通常 10 秒内完成。') };
+      return { h: tr('主程序正在启动'), sub: st.start_error ? tr`卡在：${tr(st.start_error)}` : tr('通常 10 秒内完成。') };
     case 'commissioning': return { h: tr('标定模式'), sub: tr('出厂第一次：先粗校 IMU、再一键中位，第 3 步写进主程序会自动切到运动模式。') };
     case 'limp': return { h: tr`${name}软着`, sub: tr('双手托起它，往下滑到「遥控」点「站起来」（或者按手柄 +）。') };
     case 'homing': return { h: tr('正在站起来…'), sub: tr('扶着它，别松手。') };
@@ -443,7 +443,7 @@ function Stage({ st, live, age, name }) {
 // ≥ 80 °C 橙（带回差，77 °C 以下才收），读不到写「—」加原因。我们的 80 °C 是自己定的，所以只用橙色、不当成错误
 function boardCell(cpu) {
   const mhz = (k) => (typeof k === 'number' ? Math.round(k / 1000) : '?');
-  if (typeof cpu?.c !== 'number') return { big: '—', small: cpu?.why || tr('读不到'), kind: null };
+  if (typeof cpu?.c !== 'number') return { big: '—', small: tr(cpu?.why) || tr('读不到'), kind: null };
   const studio = cpu.src === 'studio' ? tr(' · Studio 自己读的') : '';
   if (cpu.throttled) return { big: Math.round(cpu.c), small: tr`降频了：${mhz(cpu.khz)} / ${mhz(cpu.max_khz)} MHz${studio}`, kind: 'bad' };
   if (cpu.hot) return { big: Math.round(cpu.c), small: tr`有点热（80 °C 起提醒）${studio}`, kind: 'warn' };
@@ -635,14 +635,14 @@ function Onboard({ st, live }) {
   const markBtn = (row, kind, label, cls) => {
     const ask = (row.mark || {})[kind]?.ask || (frozen ? fa[kind] : null);
     const args = { op: kind, step: row.key };
-    return ask ? html`<${TwoStep} label=${label} ask=${ask} cls=${'btn-light ' + cls} askCls="btn-light onb-skip-arm"
+    return ask ? html`<${TwoStep} label=${label} ask=${tr(ask)} cls=${'btn-light ' + cls} askCls="btn-light onb-skip-arm"
         onConfirm=${() => op({ ...args, confirmed: true })} />`
       : html`<button class=${'btn-light ' + cls} onClick=${() => op(args)}>${label}</button>`;
   };
   const undoBtn = (row) => {
     const args = { op: row.marked === 'skip' ? 'unskip' : 'undone', step: row.key };
     const label = row.marked === 'skip' ? tr('取消跳过') : tr('取消');
-    return frozen ? html`<${TwoStep} label=${label} ask=${fa.undo || tr('确定取消？')} cls="btn-light onb-unskip" askCls="btn-light onb-skip-arm"
+    return frozen ? html`<${TwoStep} label=${label} ask=${tr(fa.undo) || tr('确定取消？')} cls="btn-light onb-unskip" askCls="btn-light onb-skip-arm"
         onConfirm=${() => op({ ...args, confirmed: true })} />`
       : html`<button class="btn-light onb-unskip" onClick=${() => op(args)}>${label}</button>`;
   };
@@ -704,7 +704,7 @@ function Onboard({ st, live }) {
               ${job && job.phase === 'running' ? html`<div class="onb-commit-job" role="status"><span class="onb-spin">⋯</span>${tr(job.msg || tr('在写…'))}</div>` : null}
               ${job && job.phase !== 'running' && job.reason ? html`<div class=${'onb-commit-msg ' + (job.ok ? 'ok' : 'bad')}>${tr(job.reason)}</div>` : null}
               ${cprev ? html`<div class="onb-preview">
-                <div class="onb-preview-imu"><b>IMU</b> ${tr(cprev.imu?.label || '')} · ${tr(cprev.imu?.text || '')}${cprev.imu?.default ? tr`（按默认装法写：${cprev.imu.default}）` : ''}</div>
+                <div class="onb-preview-imu"><b>IMU</b> ${tr(cprev.imu?.label || '')} · ${tr(cprev.imu?.text || '')}${cprev.imu?.default ? tr`（按默认装法写：${tr(cprev.imu.default)}）` : ''}</div>
                 <table class="onb-preview-table"><thead><tr><th>关节</th><th>中位</th><th>方向</th><th>限位</th></tr></thead><tbody>
                   ${(cprev.joints || []).map((j) => html`<tr><td>${tr(j.cn) || j.name}</td><td class="num">${j.zero_raw}</td><td>${j.direction > 0 ? '+1' : '−1'}</td><td class="num">${j.min_deg == null ? tr("未设置") : `${j.min_deg}° ~ ${j.max_deg}°`}</td></tr>`)}
                 </tbody></table>

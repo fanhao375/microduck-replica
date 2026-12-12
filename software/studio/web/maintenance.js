@@ -53,5 +53,5 @@ export function Maintenance({api}){
  <p>备份包含舵机/IMU标定、手柄映射、已保存的连接设置、相机设备树及 ToF 启动配置，并附当前程序源码供离线救援。包含 API Key，请妥善保管，勿公开分享。登录密码和浏览器会话不在备份内。</p>
  <label>导入备份文件<input style="display:block;width:100%;max-width:100%" aria-label="导入备份文件" type="file" accept=".zip" disabled=${busy} onChange=${e=>upload(e.target.files?.[0])}/></label>
  ${preview?html`<div><p>来源：${preview.hostname} · ${preview.created}</p><details><summary>将恢复 ${preview.files.length} 份配置</summary><ul>${preview.files.map(n=>html`<li>${n.replace(/^config\//,'/')}</li>`)}</ul></details><p>导入只恢复配置；附带源码不由网页执行或覆盖。${preview.skipped&&preview.skipped.length?tr('相机设备树只导出，不通过网页恢复，如需恢复请手动处理。'):''}</p><label>恢复前请再输入网页登录密码<input type="password" autocomplete="current-password" value=${password} onInput=${e=>setPassword(e.target.value)} /></label><button type="button" class="m-btn btn" disabled=${busy||!password} onClick=${restore}>确认恢复配置</button></div>`:null}
- ${busy?html`<p role="status">正在处理，请勿断电…</p>`:null}${note?html`<p role="status">${note}</p>`:null}${error?html`<p role="alert">${tr(error)}</p>`:null}</section>`;
+ ${busy?html`<p role="status">正在处理，请勿断电…</p>`:null}${note?html`<p role="status">${tr(note)}</p>`:null}${error?html`<p role="alert">${tr(error)}</p>`:null}</section>`;
 }

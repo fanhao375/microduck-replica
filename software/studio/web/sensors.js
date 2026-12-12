@@ -326,7 +326,7 @@ export function CameraPage({ api }) {
       <span class="sensor-pill camera-status" role="status" data-state=${connection.state}>${CAMERA_STATES[connection.state] || connection.state}</span></header>
     <div class="board sensor-board camera-source"><strong>${tr(source.label)}</strong><p>${tr(source.note)}</p>
       ${config?.error ? html`<p class="sensor-note">${tr(config.error)}；仍会尝试连接视频服务。</p>` : null}
-      ${config?.auto?.note ? html`<p class="sensor-note camera-auto">${config.auto.note}</p>` : null}</div>
+      ${config?.auto?.note ? html`<p class="sensor-note camera-auto">${tr(config.auto.note)}</p>` : null}</div>
     <div class="sensor-actions">
       ${stopped ? null : html`<button type="button" class="camera-start sensor-primary" onClick=${reconnect} disabled=${wanted && connection.state !== 'error' && connection.state !== 'stopped'}>开始预览</button>
       <button type="button" class="camera-stop" onClick=${stop} disabled=${!wanted}>停止预览</button>

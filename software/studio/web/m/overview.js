@@ -64,7 +64,7 @@ export function Overview({ st, live, age, name }) {
     <div class="m-caption">
       <h1>${c.h}</h1>
       <p>${c.sub}</p>
-      ${st?.start_error ? html`<p class="deal">${st.start_error}</p>` : null}
+      ${st?.start_error ? html`<p class="deal">${tr(st.start_error)}</p>` : null}
     </div>
 
     <h2 class="m-h2">它现在怎么样</h2>
@@ -81,7 +81,7 @@ export function Overview({ st, live, age, name }) {
 
     ${st?.todo?.length ? html`<div class="m-card m-pad" style="margin-top:12px">
       <div class="m-sub" style="margin-bottom:6px">鸭子自己说要先处理这些</div>
-      <ul class="m-log">${st.todo.slice(0, 4).map((t) => html`<li><span class="what">${tr(typeof t === 'string' ? t : t.text || t.why || '')}</span></li>`)}</ul>
+      <ul class="m-log">${st.todo.slice(0, 4).map((t) => html`<li><span class="what">${tr(typeof t === 'string' ? t : t.text || t.msg || t.why || '')}</span></li>`)}</ul>
     </div>` : null}
 
     <p class="m-tip">想让它动，去<b>手柄</b>页点「站起来」「开始走」，或在<b>语音</b>页用手机麦克风说「<b>走一小步</b>」。

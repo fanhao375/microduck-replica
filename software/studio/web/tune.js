@@ -135,7 +135,7 @@ function RunCard({ run }) {
       ${st && st.known ? html`<div class="group"><b>启动四步</b>
         <div class="steps">${(st.rows || []).map((r) => html`<div class="step">
           <${StepMark} status=${r.status} /><span>${r.name}</span>
-          ${r.detail ? html`<span class="dt">${r.detail}</span>` : null}
+          ${r.detail ? html`<span class="dt">${tr(r.detail)}</span>` : null}
           ${r.at_s !== null && r.at_s !== undefined ? html`<span class="dt">（开机 ${num(r.at_s)} s）</span>` : null}
         </div>`)}</div>
         ${st.unsupported ? html`<div class="foot">${st.unsupported}</div>` : null}

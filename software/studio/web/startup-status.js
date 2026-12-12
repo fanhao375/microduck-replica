@@ -9,7 +9,7 @@ export function servoReplyStatus(row) {
 
 export function startupStageCopy(st) {
   if (st?.posture !== 'starting' || !st.start_wait?.text) return null;
-  return { h: st.start_wait.text,
+  return { h: tr(st.start_wait.text),
     sub: tr`${st.starting_long ? tr`已经 ${st.starting_s} 秒了。` : ''}${st.start_error ? tr`原文：${st.start_error}。` : ''}去日志页看主程序最后说了什么。`,
     act: { href: '#/logs', label: tr('去日志页') } };
 }

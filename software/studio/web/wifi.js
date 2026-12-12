@@ -477,7 +477,7 @@ export function DuckAddresses({ net }) {
     <p class="wifi-lead">${net.mode === 'hotspot' ? tr('现在是鸭子自己的热点：连着热点的手机用 IP 那一个。')
       : tr('跟鸭子在同一个 WiFi 里，按设备挑一个。')}</p>
     ${urls.map((u) => html`<div class="duck-addr-row" data-kind=${u.kind}>
-      <span class="wifi-name"><a href=${u.url}>${u.url}</a><span class="wifi-sub">${u.note}</span></span>
+      <span class="wifi-name"><a href=${u.url}>${u.url}</a><span class="wifi-sub">${tr(u.note)}</span></span>
       <button class="wifi-btn duck-addr-copy" type="button" onClick=${() => copy(u.url)}>
         ${copied && copied.url === u.url ? (copied.ok ? tr('已复制') : tr('复制不了，长按地址复制')) : tr('复制')}</button>
     </div>`)}

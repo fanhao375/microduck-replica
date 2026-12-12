@@ -174,3 +174,45 @@ test('voice options translate all names, languages and categories', async () => 
     }
   } finally { setLocale('zh-CN'); }
 });
+
+test('startup, servo and IMU messages render on the checklist and in the header', async () => {
+  const { startupStageCopy } = await import('../web/startup-status.js');
+  const start = '主程序还在启动，只能关电源';
+  const checks = '还差主程序模式、舵机零位、IMU 方向：标定模式，等待总线设备响应';
+  const raw = 'bus transaction failed: torque readback at register 40: bus transaction failed: Feetech Sync Read timeout; missing IDs [10, 21]; rx_bytes=0';
+  const messages = [
+    start, checks, checks + '（phase=waiting_for_bus）：' + raw,
+    '第 2/4 步（舵机总线和 IMU）：' + raw + '　原文：' + raw,
+    '标定模式，等待 IMU 数据（来源：bno08x）（phase=waiting_for_imu）',
+    '主程序说 15 颗还没标：左髋转向、左髋横滚、左髋俯仰、左膝…',
+    '还有 15 颗没在一键中位校过：左髋转向、左髋横滚、左髋俯仰、左膝、左踝、脖子…',
+    '左髋转向、头俯仰、右髋转向 读数没更新',
+    '15 颗都是 −1（舵机页没改过方向，沿用主程序文件里的）',
+    '总线 IMU 协议与安装方向标定不匹配：去 IMU 页重新标定，并交给主程序验证',
+    '确定标成已完成？主程序说标定没做完：标成已完成鸭子也站不起来',
+    '确定跳过？主程序没确认 IMU 方向：跳过了鸭子也站不起来',
+    '确定跳过？只用网页的话急停是空格 / 顶上红按钮，以后配了手柄要再测',
+    '按了 8 秒还没确认卸力，只能关电源',
+    '读不到舵机电压：舵机没电（没接电池？）或者主程序没在跑',
+    '检查 IMU 模块的接线', '主程序在线', '去看日志页', '舵机页没开着总线',
+    '苹果手机、Mac 用这个', 'Windows 电脑用这个：开着代理也能打开',
+  ];
+  const state = { posture: 'starting', start_wait: { text: '等待总线设备响应' } };
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const source of messages) assert.doesNotMatch(t(source), /\p{Script=Han}/u, source);
+    assert.equal(startupStageCopy(state).h, t('等待总线设备响应'));
+    assert.match(t(messages[2]), /phase=waiting_for_bus/);
+    assert.match(t(messages[2]), /\[10, 21\].*rx_bytes=0/);
+    assert.ok(t(messages[3]).endsWith(raw));
+    assert.ok(t(messages[5]).endsWith('…'));
+    assert.ok(t('等待 IMU 数据（来源：设置）').includes('设置'));
+    assert.ok(t('删除「设置」？').includes('设置'));
+  }
+  setLocale('ru');
+  assert.equal(t(start), 'Основная программа ещё запускается. Пока можно только отключить питание.');
+  assert.match(t(checks), /Режим основной программы.*Нулевые положения приводов.*Ориентация IMU.*Ожидание ответа устройств на шине/);
+  setLocale('zh-CN');
+  for (const source of messages) assert.equal(t(source), source);
+  assert.equal(startupStageCopy(state).h, state.start_wait.text);
+});

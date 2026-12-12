@@ -535,7 +535,7 @@ function StatusCard({ st, imu, live, age, diagnosticElapsed }) {
   const src = imu?.source;
   const guard = st?.guard;
   return html`<section class=${'board imu-card' + (F.live ? '' : ' imu-stale')}>
-    <h3>控制与安装方向${F.live ? '' : html` <span class="sv-small">（姿态读数：${F.text}）</span>`}</h3>
+    <h3>控制与安装方向${F.live ? '' : html` <span class="sv-small">（姿态读数：${tr(F.text)}）</span>`}</h3>
     <div class="imu-kv">
       <span>方向</span><b class=${'imu-word ' + (S.kind || '')}>${S.kind === 'warn' || S.kind === 'bad' ? html`<span class=${'badge ' + S.kind}>${S.kind === 'bad' ? '×' : '!'}</span>` : S.kind === 'ok' ? '✓ ' : ''}${S.word}</b>
       <span></span><span class="sv-small">${tr(S.hint)}</span>
@@ -551,7 +551,7 @@ function StatusCard({ st, imu, live, age, diagnosticElapsed }) {
       <span>倾角</span><b class="num">${fmt(st?.tilt_deg)}°<small> 跟竖直比；主程序 ${guard?.tilt_tolerance_deg ?? 10}° 以内才让走</small></b>
       <span>站姿</span><b class="num">${st?.hold ? html`离 HOME 最多差 ${fmt(st.hold.max_error_deg)}°<small> ${st.hold.stage === 'holding' && st.hold.imu_calibration_ready !== false ? tr('站姿已停稳') : tr('等关节停稳')}</small>`
         : guard?.max_joint_error_deg != null ? html`离 HOME 最多差 ${fmt(guard.max_joint_error_deg)}°<small> ${imu?.coarse_sampling?.hold_ready ? tr('站姿已停稳，可标定。') : ''} 走路要求 ${guard.joint_tolerance_deg ?? 5}° 以内</small>` : '—'}</b>
-      <span>读数</span><b class=${'num' + (F.live ? '' : ' imu-dim')}>${F.text}${imu?.reader?.errors ? html`<small> 读错 ${imu.reader.errors} 次</small>` : null}</b>
+      <span>读数</span><b class=${'num' + (F.live ? '' : ' imu-dim')}>${tr(F.text)}${imu?.reader?.errors ? html`<small> 读错 ${imu.reader.errors} 次</small>` : null}</b>
     </div>
     ${src === 'bus' && imu?.imu_bus?.protocol === 'dxl2' ? html`<p class="sv-small">这类板卡不提供采样序号、状态位和传感器读数年龄；主程序按主机接收新鲜度和原始字节是否冻结检查读数。</p>` : null}
     ${imu?.mount?.quat ? html`<details class="imu-details"><summary>安装方向（四元数 w, x, y, z）</summary>
@@ -606,7 +606,7 @@ function ChipCard({ imu, link, live, diagnosticElapsed }) {
         title=${tr(reason)} busyLabel="正在保存类型并重连…" /></div>
       <p class="sv-small">先扶稳并卸力。保存后主程序会重启进入标定模式，旧安装方向失效；验证通过后才完成。取消可恢复原参数；启动失败恢复时会停留标定模式。</p>
       ${reason ? html`<p class="sv-warn">${tr(reason)}</p>` : null}
-      ${message ? html`<p role="status" class="sv-small">${message}</p>` : null}` : null}
+      ${message ? html`<p role="status" class="sv-small">${tr(message)}</p>` : null}` : null}
     <p class="sv-small">I²C 模块要在第一次开机前接好。之后才接的，用 SSH 在鸭子上运行</p>
     <p><code class="num">sudo microduck-firstboot --detect-imu-only --force</code></p>
     <p class="sv-small">它会重新检测 IMU 并补上启动配置；跑完重启一次主程序。</p>
@@ -621,7 +621,7 @@ function blockReason(st, imu, live) {
   if (imu?.redo?.active) return tr('正在重新标定安装方向：先完成主程序验证，或取消并恢复原参数');
   if (st.posture === 'servo_session') return tr('舵机页还占着总线（有舵机保持着时不会自动交还）：点顶上的「交还主程序」');
   if (st.posture === 'absent') return tr('鸭子主程序没在跑');
-  if (st.posture === 'starting') return tr`主程序还在启动${st.start_error ? `：${st.start_error}` : ''}`;
+  if (st.posture === 'starting') return tr`主程序还在启动${st.start_error ? `：${tr(st.start_error)}` : ''}`;
   if (st.mode === 'commissioning') {
     // 标定模式也能站（fork hold-home，用户 10-21）：站住了就能站着校，方向没确认过也能校（算出整份新方向，第 3 步写进去）
     if (!st.hold) return tr('标定模式软着：先点上面的「站姿使能」让它站起来（双手扶着）');
@@ -817,7 +817,7 @@ function ResultCard({ res, imu, link, live, onRedo }) {
     ${res.ok && Q.grade !== 'coarse' ? html`<p class="sv-small">自检：前后两次差 ${fmt(Q.fb_pair_deg)}°、左右两次差 ${fmt(Q.lr_pair_deg)}°、前后和左右差 ${fmt(Q.cross_deg)}°、
       最斜的一步 ${fmt(Q.max_skew_deg)}°（越小越好；每步斜 ≤${R.good_skew_deg ?? 10}°、两对差 ≤${R.good_cross_deg ?? 6}° 评「好」，
       斜 >${R.skew_max_deg ?? 20}° 或两对差 >${R.cross_max_deg ?? 12}° 判失败）</p>` : null}
-    ${res.standard ? html`<p class="sv-small">新方向：${res.standard.text}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}</p>` : null}
+    ${res.standard ? html`<p class="sv-small">新方向：${tr(res.standard.text)}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}</p>` : null}
     ${res.mount ? html`<details class="imu-details"><summary>新安装方向（四元数 w, x, y, z）</summary><code class="num">${res.mount.map((x) => fmt(x, 6)).join(', ')}</code></details>` : null}`;
   return html`<section class="board imu-card">
     <h3>结果 ${res.ok ? html`<span class=${'imu-grade ' + gk}>${gw}</span>` : html`<span class="imu-grade bad">没过</span>`}</h3>
@@ -832,7 +832,7 @@ function ResultCard({ res, imu, link, live, onRedo }) {
       </div>`}
     ${res.check ? html`<p class=${res.check.ok ? 'sv-small imu-check' : 'sv-warn imu-check'}>${tr(res.check.ok
       ? tr`✓ 跟主程序现在用的方向只差 ${fmt(res.check.diff_deg)}°、站姿倾斜 ${fmt(res.check.tilt_deg)}°：${res.check.recorded ? tr('记下了「核对过」（总览上手清单第 2 步）') : tr('够近，但没记上（看日志）')}`
-      : tr`这次不算「核对过」：${res.check.why}`)}</p>` : null}
+      : tr`这次不算「核对过」：${tr(res.check.why)}`)}</p>` : null}
     ${(res.notes || []).map((n) => html`<p class="sv-small">· ${n}</p>`)}
     ${res.ok ? html`<details class="imu-details"><summary>详细数据</summary>${detail}</details>` : detail}
     ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]} onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${c}</label>`)}
@@ -845,7 +845,7 @@ function ResultCard({ res, imu, link, live, onRedo }) {
       <span class="sv-small">这里只记下方向；第 3 步「写进主程序」才会重启主程序、切到运动模式</span>
     </div>` : null}
     ${!res.mount && res.ok ? html`<p class="sv-warn">算不出新方向（不知道现在的方向），不能写</p>` : null}
-    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><b>${out.ok ? tr('写好了') : tr('没写成')}</b><span class="more">${out.text}</span></div>` : null}
+    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><b>${out.ok ? tr('写好了') : tr('没写成')}</b><span class="more">${tr(out.text)}</span></div>` : null}
   </section>`;
 }
 
@@ -1000,7 +1000,7 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
       </div>
     </div>` : null}
     ${nowStep === 'confirm' && res ? html`<div class="imu-coarse-step">
-      <p class="sv-small">粗校算出来：${res.standard ? `${res.standard.text}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}` : tr('方向已算出')}。
+      <p class="sv-small">粗校算出来：${res.standard ? `${tr(res.standard.text)}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}` : tr('方向已算出')}。
         这次只采静止和前倾，左右还没验；之后再做下面的「站着校准」精校一次。</p>
       <div class="imu-parts num">
         <div><span>俯仰</span><b>${sgn(res.parts?.pitch_deg)}°</b><small>+ = 静止时读数前倾</small></div>
@@ -1028,7 +1028,7 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
       <button class="btn-dark" onClick=${reset}>重做</button>
       <span class="sv-small">按下面的具体原因处理；重标定会话可以取消并恢复原参数。</span>
     </div>` : null}
-    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><span>${out.text}</span></div>` : null}
+    ${out ? html`<div class=${'banner ' + (out.ok ? 'warn' : 'bad')} role="status"><span>${tr(out.text)}</span></div>` : null}
   </div>`;
 }
 
@@ -1075,7 +1075,7 @@ function ImportCard({ link, live }) {
     const r = await link.cmd('imu.op', { op: 'import-mount', source: mount.source, quat: mount.quat }, 15000);
     setBusy(false);
     setOut(r.ok
-      ? { ok: true, text: tr`导入好了${r.data?.standard?.text ? `（${r.data.standard.text}）` : ''}，还没生效：去总览上手清单第 3 步点「写进主程序」。` }
+      ? { ok: true, text: tr`导入好了${r.data?.standard?.text ? `（${tr(r.data.standard.text)}）` : ''}，还没生效：去总览上手清单第 3 步点「写进主程序」。` }
       : { ok: false, text: tr`没导入：${r.reason || r.error || tr('没说原因')}` });
   };
   return html`<section class="board imu-card imu-import">
@@ -1085,7 +1085,7 @@ function ImportCard({ link, live }) {
       <input ref=${input} class="imu-import-file" type="file" accept=".json,application/json" hidden onChange=${pick} />
       <span class="sv-small">文件里的方向要是这只鸭子、这种装法的；装法不一样，写进去站起来会往一边倒。</span>
     </div>
-    ${out ? html`<p class=${out.ok ? 'sv-small imu-import-out' : 'sv-warn imu-import-out'} role="status">${out.text}
+    ${out ? html`<p class=${out.ok ? 'sv-small imu-import-out' : 'sv-warn imu-import-out'} role="status">${tr(out.text)}
       ${out.ok ? html` <a href="#/" onClick=${() => setTimeout(() => document.querySelector('[data-step="commit"]')?.scrollIntoView({ block: 'center' }), 300)}>去上手清单</a>` : null}</p>` : null}
   </section>`;
 }
@@ -1179,7 +1179,7 @@ export function ImuPage({ st, imu, link, live, age, diagnosticElapsed = 0, pd })
       <h1>IMU</h1>
       <span class="sv-metrics num">
         <span>方向 <b>${S.word}</b></span>
-        <span>倾角 <b>${fmt(st?.tilt_deg)}°</b>${F.live ? '' : `（${F.text}）`}</span>
+        <span>倾角 <b>${fmt(st?.tilt_deg)}°</b>${F.live ? '' : `（${tr(F.text)}）`}</span>
         <span>芯片 <b>${chipLabel(imu, live, diagnosticElapsed)}</b></span>
       </span>
     </header>

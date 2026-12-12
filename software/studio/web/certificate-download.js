@@ -12,5 +12,5 @@ export async function downloadCa(){
 export function CertificateDownload(){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const click=async()=>{setBusy(true);setError('');setMessage('');try{await downloadCa();setMessage(tr('证书已读取，请在浏览器下载列表中查看 Microduck-Local-CA.crt。'));}catch(e){setError(e.message||tr('下载未完成，请使用右侧单独打开入口。'));}finally{setBusy(false);}};
- return html`<div data-certificate-download style="margin:12px 0"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="m-btn btn" disabled=${busy} onClick=${click}>${busy?tr('读取证书中…'):tr('下载 HTTPS 证书')}</button><a href="/ca.crt" target="_blank" rel="noopener">单独打开证书</a></div>${message?html`<p role="status">${message}</p>`:null}${error?html`<p role="alert">${tr(error)}</p>`:null}</div>`;
+ return html`<div data-certificate-download style="margin:12px 0"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="m-btn btn" disabled=${busy} onClick=${click}>${busy?tr('读取证书中…'):tr('下载 HTTPS 证书')}</button><a href="/ca.crt" target="_blank" rel="noopener">单独打开证书</a></div>${message?html`<p role="status">${tr(message)}</p>`:null}${error?html`<p role="alert">${tr(error)}</p>`:null}</div>`;
 }
