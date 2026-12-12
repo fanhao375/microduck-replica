@@ -2,15 +2,15 @@
 
 提供 **Radxa Cubie A7Z + 飞特 HD-1910 舵机 / 总线 IMU** 的配网、控制、Studio、音频、相机、温控与镜像构建源码。
 
-## 最新进展：2026-12-03～04
+## 2026-12-12 · preview6 RC1
 
-- **HAT 音频**：扬声器恢复出声，初始化配置已持久化并同步源码。
-- **随乐交互**：鸭叫按拍换声、头嘴同步，自动管理监听，支持同一网页手动行走。
-- **IMX219**：独立 WebRTC 预览输出 960×720、目标 15 fps，显示旋转 90°；真实解码与浏览器预览验证通过。
+本次整卡候选版面向 **Cubie A7Z、kissqy HAT、HD-1910、总线 IMU 和 IMX219**，板载 UART 使用 `/dev/ttyS2`。系统从未标定模式启动，需要按本机完成舵机和 IMU 标定。
 
-[成果与部署记录](devlog/2026-12-03.md) · [本轮验证](devlog/2026-12-04.md) · [构建与更新](BUILD-AND-UPDATE.md)
+- 首次启动支持整包电压回读，统一舵机方向表，修正站姿精校提交后的向导状态。
+- Studio 支持 `duck-xxxx.local` 与 `cubie-xxxx.local`。视觉页手动启动预览，画面与摇杆相邻。保留点按转头、随乐律动和手动遥控。
+- 包含 HAT 音频初始化、板载麦克风、离线中文识别和 IMX219 相机运行环境。其他 HAT 请先查看[硬件适配说明](audio/HARDWARE-PROFILES.md)。
 
-下一阶段：整机重启恢复、音频与运动体验复核，以及最新 Studio 功能和相机服务的镜像集成。
+[本版变更与验证](devlog/2026-12-12.md) · [页面导航](studio/console-integration/NAVIGATION.md) · [整卡构建](image/ORIGIN-SYNC.md) · [其他更新方式](BUILD-AND-UPDATE.md)
 
 ## 目录导航
 
@@ -25,7 +25,7 @@
 | [image/](image/README.md) | 镜像准备、构建、首启与标定 |
 | `devlog/` | 按日期记录成果、验证与回退方法 |
 
-## 2026-11-27 · A7Z Studio 与行走模型 preview6
+## 上游历史版本 · 2026-11-27 preview6
 
 [下载烧录镜像](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz) · [SHA256 校验文件](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz.sha256) · [全部附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)
 
@@ -33,7 +33,7 @@
 
 ## 镜像与重建
 
-[A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) 基于 2026-11-09 源码，摄像头默认关闭。后续修复与本轮成果以当前分支源码及开发日志为准，包含本分支最新 HAT 与随乐功能的整卡镜像待构建验收。
+[A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) 基于 2026-11-09 源码，摄像头默认关闭。本分支 RC1 的功能和验收进度见上方记录。
 
 重建需要官方 A7Z 基础系统、固定 R17 动作/声音/推理库、A7Z robotd、Studio Python 安装归档和固定版本源码。按 [镜像说明](image/README.md) 准备版本、摘要与目录，再执行 [构建步骤](BUILD-AND-UPDATE.md)。系统镜像、模型和运行时下载归档单独管理，Git 保存源码与配置。
 
