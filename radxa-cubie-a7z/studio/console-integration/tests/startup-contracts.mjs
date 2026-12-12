@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {hardwareProblem, startupStep, startupToken} from '../workspace/studio/web/startup-state.js';
-import {normalizeRoute, serverRoute, routeInfo, PAGES, SEARCH} from '../workspace/studio/web/console-routes.js';
+import {hardwareProblem, startupStep, startupToken} from '../web/startup-state.js';
+import {normalizeRoute, serverRoute, routeInfo, PAGES, SEARCH} from '../web/console-routes.js';
 
-const WEB = new URL('../workspace/studio/web/', import.meta.url);
+const WEB = new URL('../web/', import.meta.url);
 function fixture() {
   return {
     st: {

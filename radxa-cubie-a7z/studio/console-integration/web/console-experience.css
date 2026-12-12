@@ -4,9 +4,6 @@
   --radius-board: 12px; --danger: #b34b49; color: var(--text); min-width: 0;
 }
 .console-experience [hidden] { display: none !important; }
-.console-section-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 5px; width: fit-content; max-width: 100%; background: #edf1f4; border: 1px solid var(--line); border-radius: 10px; }
-.console-section-tabs a { padding: 10px 18px; border: 1px solid transparent; border-radius: 7px; color: #748593; text-decoration: none; font-size: 14px; line-height: 1.3; white-space: nowrap; }
-.console-section-tabs a[aria-current="page"] { color: #00877e; background: #fff; border-color: var(--line); box-shadow: 0 1px 3px #23374606; font-weight: 600; }
 .console-experience .board, .console-experience .pd-motion { border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 3px 18px #23374603; }
 .console-experience .btn-light, .console-experience .btn-dark, .console-experience .btn-primary { border-radius: 7px; font-size: 13px; min-height: 36px; height: auto; padding: 8px 14px; line-height: 1.4; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .console-experience .btn-light { background: #f6f9fa; border: 1px solid var(--line); color: #526c7b; }
@@ -41,7 +38,6 @@
 .console-experience .pd-act small { font-size: 11px; }
 .console-experience .pd-act small:empty { display: none; }
 .console-experience .pd-other-actions { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.console-experience .pd-audio-link { display: block; margin-top: 16px; color: #00877e; font-size: 12px; text-decoration: none; }
 .console-experience .pd-remote > .pd-motion { box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 0; }
 .console-drive-zone { padding: 4px 0; }
 .console-mode-tabs { display: flex; padding: 4px; gap: 4px; background: #f2f5f6; border-radius: 8px; width: fit-content; }
@@ -118,8 +114,6 @@
   .console-experience .pd-main > .pd-live, .console-experience .pd-main > .pd-remote { grid-column: 1; grid-row: auto; position: static; }
 }
 @media (max-width: 700px) {
-  .console-section-tabs { gap: 2px; padding: 4px; margin-bottom: 18px; width: 100%; }
-  .console-section-tabs a { flex: 1 1 auto; text-align: center; padding: 10px 8px; font-size: 12px; }
   .console-experience .pd-head h2, .console-experience .sensor-heading h1, .console-experience .vc-heading h1 { font-size: 22px; }
   .console-experience .pd-card, .console-experience .sensor-board { padding: 16px 14px; }
   .console-experience .pd-main, .console-experience .pd-more { gap: 14px; }

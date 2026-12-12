@@ -65,3 +65,36 @@
   .tof-zone { font-size: 11px; border-radius: 4px; }
   .camera-screen { border-radius: 12px; }
 }
+
+.camera-page { container-type: inline-size; }
+.camera-page > :is(.sensor-heading, .sensor-actions, .camera-workspace) { order: -1; }
+.camera-workspace { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.camera-workspace > .camera-screen { margin-inline: auto; }
+.camera-controls { padding: 18px; margin: 0; min-width: 0; }
+.camera-control-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.camera-control-head h2 { margin:0; font-size:20px; }
+.camera-sticks { display:flex; justify-content:space-around; gap:16px; padding:12px 0; }
+.camera-stick-wrap { text-align:center; }
+.camera-stick { position:relative; width:140px; height:140px; border-radius:50%; background:#e8edf2; margin:10px auto; border:1px solid #c7d1dc; }
+.camera-stick-guides { position:absolute; inset:12px; color:#657688; line-height:38px; pointer-events:none; }
+.camera-stick-cap { position:absolute; width:56px; height:56px; top:42px; left:42px; border-radius:50%; border:2px solid #fff; background:#2676bd; box-shadow:0 3px 12px #0003; touch-action:none; cursor:grab; padding:0; }
+.camera-stick-cap:disabled { background:#9aa6b2; }
+.camera-controls .sensor-actions { flex-wrap:wrap; }
+@container (min-width: 540px) {
+  .camera-workspace:has(> .camera-controls) { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 390px); }
+}
+@container (max-width: 539px) {
+  .camera-workspace { gap: 10px; }
+  .camera-workspace:has(> .camera-controls) > .camera-screen { width: min(100%, 28vh); }
+  .camera-controls { padding: 12px; display: flex; flex-direction: column; }
+  .camera-control-head, .camera-sticks { order: -1; }
+  .camera-controls p { font-size: 13px; margin: 6px 0; }
+  .camera-sticks { gap: 4px; padding: 4px 0; }
+  .camera-stick-wrap { min-width: 0; }
+  .camera-stick { margin: 6px auto; }
+}
+@container (max-width: 310px) {
+  .camera-stick { zoom: .85; }
+}
+
+.camera-page .camera-screen[data-playing="true"] { cursor: crosshair; }

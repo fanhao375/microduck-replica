@@ -1,7 +1,7 @@
 [Unit]
 Description=Cubie boot Wi-Fi provisioning
-After=NetworkManager.service
-Wants=NetworkManager.service
+After=NetworkManager.service avahi-daemon.service
+Wants=NetworkManager.service avahi-daemon.service
 
 [Service]
 Type=simple

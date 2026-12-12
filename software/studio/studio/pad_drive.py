@@ -1836,7 +1836,7 @@ class DriveMixin:
                 raise Refused("动作会话已经改变，旧命令请求已丢弃")
         if method == "robot.sound":
             record_origin = self.motion_studio.recording_origin()
-        skill_fence = self.motion_studio.note_skill() if method == "robot.do" and posture_token is None else None
+        skill_fence = self.motion_studio.note_skill(skill=(params or {}).get("skill")) if method == "robot.do" and posture_token is None else None
         with log_cmd(self.log, what, method, who=by, args=params or None, ctx=ctx) as t:
             try:
                 r = self.robot.call(method, params, CMD_TIMEOUT_S)
@@ -2103,7 +2103,7 @@ class DriveMixin:
     def _notify_output(self, method, params):
         if self._update_blocked() and not neutral_robot_command(method,params):return False
         if method == "robot.do":
-            self.motion_studio.note_skill()
+            self.motion_studio.note_skill(skill=(params or {}).get("skill"))
         self.robot.notify(method, params)
         self.motion_studio.accepted(method, params)
         return True

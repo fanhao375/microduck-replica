@@ -113,6 +113,7 @@ class MotionStudio:
         self._storage_busy = False
         self._skill_pending, self._skill_reset_seen = False, False
         self._skill_fence = 0
+        self._tracked_skill = None
         self._request_local = threading.local()
         self.posture = PostureTracker()
         self._music_audio_owned = False
@@ -246,12 +247,17 @@ class MotionStudio:
         if origin is not None:
             origin.update(epoch=self.epoch, session=self.session)
 
-    def note_skill(self):
+    def note_skill(self, *, tracked=False, skill=None):
         with self.pad._lk:
+            if not tracked:
+                self._tracked_skill = ({"start": self.pad.clock(), "seen": False}
+                                       if skill == "idle_chest" else None)
             previous = self._skill_pending, self._skill_reset_seen
             self._skill_fence += 1
             self._skill_pending, self._skill_reset_seen = True, False
-            self.invalidate("模型技能已发出，但没有可验证的完成状态")
+            if not tracked:
+                self.invalidate("抖一抖已开始，等待完成回读" if skill == "idle_chest"
+                                else "模型技能已发出，但没有可验证的完成状态")
             return self._skill_fence, previous
 
     def rejected_skill(self, fence):
@@ -295,6 +301,20 @@ class MotionStudio:
         why = self._posture_why(view, self.pad.clock())
         if why:
             self.invalidate(why)
+        tracked = self._tracked_skill
+        if tracked and self._skill_pending:
+            now = self.pad.clock()
+            at = view.get("state_at")
+            phase = (view.get("state") or {}).get("policy")
+            if (isinstance(at, (int, float)) and 0 <= now - at <= 1.5
+                    and at > tracked["start"] and view.get("present") is True
+                    and not view.get("paused")):
+                if phase not in ("walk", "stand", "sit", "rise", None):
+                    tracked["seen"] = True
+                if (tracked["seen"] and phase in ("walk", "stand")
+                        and at > tracked["start"] + 3.1):
+                    self._skill_pending, self._skill_reset_seen = False, False
+                    self._tracked_skill = None
         if not self._skill_pending:
             return
         p = view.get("policies") or {}
@@ -309,6 +329,7 @@ class MotionStudio:
         elif (self._skill_reset_seen and p.get("enabled") is True and p.get("homed") is True
                 and b.get("policy_enabled") is True and b.get("homed") is True):
             self._skill_pending, self._skill_reset_seen = False, False
+            self._tracked_skill = None
 
     @contextmanager
     def _ordered(self):
@@ -448,7 +469,9 @@ class MotionStudio:
         allow_posture = posture_start or (not starting and self.posture_allowed())
         if self.posture.pending and (starting or not allow_posture):
             return self.posture.error or "当前坐站仍会完成：等新鲜回读确认，或手动停下策略再开始走"
-        if self._skill_pending:
+        if self._skill_pending and not (self.session and self.session.get("chest_pending")):
+            if self._tracked_skill and not self._skill_reset_seen:
+                return "抖一抖正在执行，等待完成回读"
             if self._skill_reset_seen:
                 return "已确认策略停下：点击上方「开始走」，等新鲜回读确认「准备好走」后再开始"
             return "上个模型技能没有可验证的完成状态：先手动停下策略、再重新开始走，等新鲜回读确认准备好"
@@ -898,6 +921,48 @@ class MotionStudio:
             self._storage_busy = False
         return {"saved": action == "save", "recordings": rows}
 
+    def _lively_skill_tick(self, s, now):
+        # Only standalone lively sessions may run full-body skills.
+        if self.state != "idle_motion" or s.get("idle_kind") != "lively":
+            return False
+        view = self.pad._robot or {}
+        at = view.get("state_at")
+        phase = (view.get("state") or {}).get("policy")
+        pending = s.get("chest_pending")
+        fresh = isinstance(at, (float, int)) and 0 <= now - at <= 1.5
+        if pending:
+            if not self._skill_pending:
+                s.pop("chest_pending", None)
+                s["chest_due"] = now + random.uniform(8., 15.)
+                return True
+            if not fresh or now - pending["start"] > 10:
+                self._stop("抖一抖完成状态未确认，请先停下策略再开始")
+                return True
+            if at > pending["start"] and phase not in ("walk", "stand", "sit", "rise", None):
+                pending["seen"] = True
+            if pending["seen"] and at > pending["start"] + 3.1 and phase in ("walk", "stand"):
+                self._skill_pending = False
+                self._tracked_skill = None
+                s.pop("chest_pending", None)
+                s["chest_due"] = now + random.uniform(8., 15.)
+            return True
+        if "idle_chest" not in (self.pad._known_skills() or []):
+            return False
+        due = s.setdefault("chest_due", now + random.uniform(8., 15.))
+        if now < due:
+            return False
+        if not fresh or phase not in ("walk", "stand") or self.pad._web_driving or self.pad._action is not None:
+            return False
+        if self.pad._pad_attached(now)[0] is not False:
+            return False
+        s["chest_pending"] = {"start": now, "seen": False}
+        self._tracked_skill = s["chest_pending"]
+        self.note_skill(tracked=True)
+        self._send("robot.head", dict(HEAD_ZERO))
+        self._send("robot.mouth", {"open": 0.})
+        self._send("robot.do", {"skill": "idle_chest"})
+        return True
+
     def tick(self):
         p = self.pad
         with self._ordered():
@@ -935,6 +1000,8 @@ class MotionStudio:
                 if self.posture.pending:
                     return
                 if self.state in ("recording", "idle_motion") and s.get("lively"):
+                    if self._lively_skill_tick(s, now):
+                        return
                     producer = s["lively"]
                     outputs = producer.sample(now, p._inputs["head"], p._inputs["mouth"])
                     if self.state == "idle_motion" and s.get("idle_kind") == "music" and not producer.source_active:

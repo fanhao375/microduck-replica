@@ -10,7 +10,7 @@ import { Duck3D } from './duck3d.js';
 import { ServoPage, HandBackButton } from './servo.js';
 import { RuntimeDiagnostics } from './runtime-diagnostics.js';
 import { ImuPage } from './imu.js';
-import { PadPage, padActivity, padGo } from './pad.js';
+import { PadPage, padActivity, padGo, CameraControls, cameraActivity } from './pad.js';
 import { BatteryCell } from './battery.js';
 import { BatterySettings } from './settings-battery.js';
 import { MicrophonePage } from './microphone.js';
@@ -111,7 +111,7 @@ class Link {
   heartbeat() {
     const route=location.hash.replace(/^#/, '') || '/';
     this.send({ t: 'hb', seq: ++this.seq, visible: document.visibilityState === 'visible', route,
-      pad_visible: padActivity.active || this.padCapture,
+      pad_visible: padActivity.active || cameraActivity.active || this.padCapture,
       diagnostics_visible: !!this.diagnosticsVisible && (route==='/' || route==='/pad') });
   }
 
@@ -1027,7 +1027,7 @@ function Main({ duck }) {
   if (OVERVIEW(route)) page = null;
   else if (route === '/logs') page = html`<${LogsPage} />`;
   else if (route === '/microphone') page = html`<${MicrophonePage} api=${api} />`;
-  else if (route === '/camera') page = html`<${CameraPage} api=${api} />`;
+  else if (route === '/camera') page = html`<${CameraPage} api=${api} controls=${html`<${CameraControls} st=${st} pad=${pd} link=${link} />`} />`;
   else if (route === '/tof') page = html`<${TofPage} api=${api} />`;
   else if (route === '/servos') page = html`<${ServoPage} sv=${sv} link=${link} leaveGuards=${leaveGuards} />`;
   else if (['/settings','/settings/ssh','/settings/updates'].includes(route)) page = html`<${Settings} st=${st} tune=${tune} />`;

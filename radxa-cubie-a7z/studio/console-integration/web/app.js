@@ -89,7 +89,7 @@ class Link {
   }
 
   // pad_visible：手柄那一块现在在不在屏幕上（总览重排审查 O1）。后端只看它决定手柄快照 10 Hz 还是 1 Hz；
-  // #/pad 现在是总览上的锚点，地址是它不代表看得到（往上滑回舞台，地址栏还是 #/pad）
+  // 遥控区和摄像头摇杆是否可见，由各自的观察器报告。
   heartbeat() {
     this.send({ t: 'hb', seq: ++this.seq, visible: document.visibilityState === 'visible', route: serverRoute(location.hash),
       pad_visible: padActivity.active || this.padCapture });
@@ -259,7 +259,7 @@ function useRoute() {
   return r;
 }
 
-// 换页、点导航时滚到哪：#/pad 滚到手柄那一块（scroll-margin-top 扣掉吸顶的顶栏），别的都回到顶上
+// 切换页面时回到顶部。
 
 const PAD_HEAVY = ['skills','actions','combos','sounds'];
 function Main({duck}) {
@@ -298,10 +298,10 @@ function Main({duck}) {
   else if(info.page==='models')page=html`<${ConsoleModels} section=${info.section} api=${api} csrf=${csrf} link=${link} live=${live} tune=${tune}/>`;
   else if(info.page==='settings')page=html`<${ConsoleSettings} section=${info.section} api=${api} csrf=${csrf} link=${link} st=${st} tune=${tune}/>`;
   else if(info.page==='logs')page=html`<${ConsoleLogs} api=${api} link=${link}/>`;
-  document.title=`${info.title} · ${duck?.label||'智能鸭'}`;
+  document.title=`${info.label===info.title?'':info.label+' · '}${info.title} · ${duck?.label||'智能鸭'}`;
   return html`<${ConsoleLayout} route=${route} duck=${duck} st=${st} live=${live} open=${status==='open'} emergency=${html`<${EStop} st=${st} live=${live} open=${status==='open'}/>`}>
     <${ServoBar} st=${st} onServos=${route==='/devices/servos'||route==='/overview'}/>
-    <div hidden=${info.page!=='overview'}><${ConsoleOverview} st=${st} pad=${pd} tune=${tune} live=${live} guide=${startup.card}/></div>
+    <div hidden=${info.page!=='overview'}><${ConsoleOverview} st=${st} tune=${tune} live=${live} guide=${startup.card}/></div>
     ${startup.context(route)}${page}${startup.dialogs}
   <//>`;
 }

@@ -7,6 +7,7 @@
 
 import html
 import json
+import logging
 import os
 import subprocess
 import threading
@@ -14,6 +15,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
+
+from console_entry import ConsoleEntry, ConsoleEntryError
 
 HOTSPOT_CON = "Cubie-Hotspot"
 HOTSPOT_ADDRESS = "10.42.0.1"
@@ -448,9 +451,15 @@ def main():
     set_hostname()
     ensure_captive_dns()
     print("cubie provision %s" % hotspot_ssid(), flush=True)
+    entry = ConsoleEntry()
     while True:
         device = wifi_device()
-        action = decide(time.time(), boot_at, saved_wifi(), lan_ip(device), hold_until())
+        address = lan_ip(device)
+        action = decide(time.time(), boot_at, saved_wifi(), address, hold_until())
+        try:
+            entry.sync(address if action == "client" else "", hotspot_ssid())
+        except (ConsoleEntryError, OSError) as exc:
+            logging.error("Could not publish console alias: %s", exc)
         if action == "hotspot":
             if ensure_hotspot(device, hotspot_ssid()):
                 bind_servers()

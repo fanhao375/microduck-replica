@@ -682,7 +682,7 @@ function readout(mode, f, lim, head) {
 // - 触屏防误触（审查 O2）：摇杆只认从图上圆帽附近的起手区按下；页面刚滚过 0.5 秒内的按下不认；图上的键按下 0.12 秒没动才算按下。
 //   Select 例外：按下就卸力，什么时候都能按（三 V3）。
 // - 模式以后端为准（V6）：后端替这个页面退出了模式（卸力、策略停了、超时……），页面跟着回到走路，按着的摇杆要松开重按。
-function useVpad({ pad, st, link }) {
+function useVpad({ pad, st, link, activity = padActivity }) {
   const v = pad?.virtual || {};
   const m = pad?.motion || {};
   const mirror = !!v.mirror;
@@ -712,7 +712,7 @@ function useVpad({ pad, st, link }) {
 
   // ---- 摇杆 ----
   const frame = () => {
-    const f = { lx: S.sticks.l.x, ly: S.sticks.l.y, rx: S.sticks.r.x, ry: S.sticks.r.y };
+    const f = S.mode === 'head' && S.look ? {...S.look} : { lx: S.sticks.l.x, ly: S.sticks.l.y, rx: S.sticks.r.x, ry: S.sticks.r.y };
     if (S.mode === 'drive') for (const code of S.kb.keys()) { const [axis, val] = KEYMAP[code]; f[axis] = val; }
     return f;
   };
@@ -742,6 +742,7 @@ function useVpad({ pad, st, link }) {
     if (!S.timer) { S.timer = setInterval(send, SEND_MS); send(); }
   }
   const voidSticks = () => {
+    S.look = null;
     for (const side of ['l', 'r']) { const s = S.sticks[side]; if (s.pid != null) s.void = true; s.x = 0; s.y = 0; }
     S.kb.clear();
     kick();
@@ -754,7 +755,7 @@ function useVpad({ pad, st, link }) {
     if (e.button > 0) return;
     // 触屏：只认从中间圆帽起手的（底座上起手的多半是在滚页面），页面刚滚过的不认（审查 O2）。不 preventDefault：让它滚
     if (isTouch(e) && (!center || scrolledRecently())) return;
-    if (!ACT.active) return;                      // 手柄这一块不在屏幕上（切走了、滚走了）：不收
+    if (!activity.active) return;                      // 手柄这一块不在屏幕上（切走了、滚走了）：不收
     e.preventDefault(); focusZone(e);
     if (!S.usable) { say(whyNot(), false); return; }
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* 有的浏览器没有 */ }
@@ -786,7 +787,7 @@ function useVpad({ pad, st, link }) {
     if (!S.held.size && S.keysTimer) { clearInterval(S.keysTimer); S.keysTimer = null; }
   };
   const holdKey = (k) => {
-    if (!ACT.active) return;
+    if (!activity.active) return;
     S.held.add(k); setHeldView(new Set(S.held));
     sendKeys([k]);
     if (!S.keysTimer) S.keysTimer = setInterval(() => { if (S.held.size) sendKeys(); }, HOLD_MS);
@@ -821,6 +822,7 @@ function useVpad({ pad, st, link }) {
 
   // ---- 全部松开 ----
   function releaseAll(why, keep) {
+    S.look = null; S.lookRequest = (S.lookRequest || 0) + 1;
     if (S.touchOff) { const f = S.touchOff; S.touchOff = null; f(); }     // 触屏上还没算按下的那一下：作废
     if (S.driveTimer) { clearTimeout(S.driveTimer); S.driveTimer = null; }  // 十字上还没按够 3 秒：不切
     S.kb.clear();
@@ -918,7 +920,7 @@ function useVpad({ pad, st, link }) {
     return { ok: false, why: '没有作用' };
   };
   const fire = (role) => {
-    if (!ACT.active) return;                      // 手柄这一块不在屏幕上：不收（Select 不走这里）
+    if (!activity.active) return;                      // 手柄这一块不在屏幕上：不收（Select 不走这里）
     const x = info(role);
     if (!x.ok) { say(x.why, false); return; }
     press(role);
@@ -939,7 +941,7 @@ function useVpad({ pad, st, link }) {
     }
     if (isTouch(e)) {
       // 触屏：按下 0.12 秒没动、没被浏览器取消才算按下；0.12 秒内松手 = 点一下（按下再松开）。页面刚滚过不认（审查 O2）
-      if (scrolledRecently() || !ACT.active) return;
+      if (scrolledRecently() || !activity.active) return;
       if (S.touchOff) S.touchOff();
       S.touchOff = touchHold(e, { press: () => fire(role), release: () => up(role), tap: () => { fire(role); up(role); } });
       return;
@@ -962,7 +964,7 @@ function useVpad({ pad, st, link }) {
       const km = KEYMAP[e.code];
       if (!km || typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       // 用滚轮把遥控区滚出去以后焦点还留在里面：那时按着的键早就松开了（离开手柄区），按住重复来的按下也不收（审查 O1）
-      if (!ACT.active) return;
+      if (!activity.active) return;
       e.preventDefault();
       // 浏览器的自动重复只续「已经按着的」：任何「全部松开」（滚出手柄区、失焦、卸力……）之后都要真按一次，
       // 滚回来、切回窗口时手还按着 W，重复来的按下不能让鸭子接着走（代码审查 C3；摇杆也是松开重按）
@@ -986,19 +988,19 @@ function useVpad({ pad, st, link }) {
   useEffect(() => {
     S.alive = true;
     // 进手柄区（这一块到了屏幕上）：只解开「离开了」，不拿方向盘（审查三 V5）。等连接建好再发；发之前再看一眼还在不在
-    const open = () => link.whenOpen().then(() => { if (S.alive && ACT.active) cmd({ op: 'drive', open: true, seq: nextSeq() }, 3000); });
+    const open = () => link.whenOpen().then(() => { if (S.alive && activity.active) cmd({ op: 'drive', open: true, seq: nextSeq() }, 3000); });
     // 离开手柄区（切页、滚走、转后台）：全部松开，后端记「离开了」，晚到的帧都丢（审查 O1）
     const leave = (why) => {
       releaseAll(why);
       link.cmd('pad.op', { op: 'drive', on: false, seq: nextSeq(), why }, 3000);
     };
-    const offAct = padActivity.subscribe(({ active, changed }, why) => {
+    const offAct = activity.subscribe(({ active, changed }, why) => {
       if (!changed) return;
       if (active) open(); else leave(why);
     });
-    if (ACT.active) open();
+    if (activity.active) open();
     // 断线重连以后是新的连接，后端默认它「不在手柄区」（审查 O1）：还在就再 open 一次
-    const offLink = link.on((m) => { if (m.t === '_status' && m.status === 'open' && ACT.active) open(); });
+    const offLink = link.on((m) => { if (m.t !== '_status') return; if (m.status === 'open' && activity.active) open(); else if (m.status !== 'open') releaseAll('????'); });
     const blur = () => releaseAll('窗口失焦');
     const vis = () => { if (document.visibilityState !== 'visible') releaseAll('页面转到后台'); };
     // 空格是顶上的卸力（app.js 在捕获阶段截住）、Esc：顺手全部松开
@@ -1010,7 +1012,7 @@ function useVpad({ pad, st, link }) {
       for (const [c, at] of S.kb) if (now - at > KEY_STALE_MS) { S.kb.delete(c); changed = true; }
       if (changed) kick();
     }, 200);
-    const beat = setInterval(() => { if (S.mode !== 'drive' && document.visibilityState === 'visible') beatMode(); }, MODE_HB_MS);
+    const beat = setInterval(() => { if (activity.active && S.mode !== 'drive' && document.visibilityState === 'visible') beatMode(); }, MODE_HB_MS);
     window.addEventListener('blur', blur);
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('keydown', keyCap, true);
@@ -1030,6 +1032,7 @@ function useVpad({ pad, st, link }) {
   useEffect(() => { if (!usable) releaseAll(mirror ? '实体手柄连上了' : locked ? '别的页面在遥控' : '读不到状态'); }, [usable]);
   // 模式以后端为准：后端替这个页面退出了（卸力、策略停了、心跳超时……），页面跟着回到走路
   useEffect(() => {
+    if (!activity.active) return;
     const sm = v.mode;
     if (!sm || sm === S.mode || performance.now() - S.modeAt < MODE_GRACE_MS) return;
     adopt(sm, v.mode_exit ? `退出了${MODE_CN[S.mode]}：${v.mode_exit.why}` : null);
@@ -1040,10 +1043,25 @@ function useVpad({ pad, st, link }) {
     return () => clearTimeout(t);
   }, [msg]);
 
+
+  const lookAt = (x, y) => {
+    const request = S.lookRequest = (S.lookRequest || 0) + 1;
+    S.lookTask = (S.lookTask || Promise.resolve()).then(async () => {
+      if (!S.alive || !activity.active || !S.usable || request !== S.lookRequest) return;
+      if (Math.abs(x) < .15 && Math.abs(y) < .15) { releaseAll('点按画面中央'); return; }
+      await setMode('head');
+      if (!S.alive || !activity.active || !S.usable || S.mode !== 'head' || request !== S.lookRequest) return;
+      S.look = cameraLookAxes(x, y, S.pad?.virtual?.inputs?.head);
+      kick();
+      say('头朝点按方向转；点中央回正，推摇杆恢复行走控制。', false);
+    }).catch(() => { if (S.alive) releaseAll('转头请求失败'); });
+    return S.lookTask;
+  };
+
   const liveWeb = { buttons: Object.fromEntries([...pressedView].map((r) => [r, true])),
     axes: { ...axes, lt: heldView.has('lt') ? 1 : 0, rt: heldView.has('rt') ? 1 : 0 } };
-  return { mode, axes, msg, kbOn, mirror, locked, usable, liveWeb, zoneProps, info, down, up, stickDown, stickMove, stickUp, say,
-    estop: () => estop(true) };
+  return { lookAt, mode, axes, msg, kbOn, mirror, locked, usable, liveWeb, zoneProps, info, down, up, stickDown, stickMove, stickUp, say,
+    stop: () => releaseAll('??????'), estop: () => estop(true) };
 }
 
 // 按住才做的按钮：按下发 action_start，按着每 0.15 秒 action_hold，松手 / 移开 / 失焦 / 页面转后台 / 滚出手柄这一块
@@ -1440,5 +1458,86 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
       <${EStopTest} pad=${pad} op=${op} />
       <${KnownPads} pad=${pad} op=${op} />
     </div>
+  </section>`;
+}
+
+// Camera controls share the virtual pad protocol and sequence counter.
+export const cameraActivity = {
+  active: false, subs: new Set(),
+  subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); },
+  set(active) {
+    if (active === this.active) return;
+    this.active = active;
+    for (const fn of this.subs) fn({active, changed:true}, '离开摄像头遥控区');
+  },
+};
+
+export function cameraLookAxes(x, y, head = 2.5) {
+  const limit = Number.isFinite(head) && head > 0 ? head : 2.5;
+  const axis = (v, maxRad) => {
+    if (!Number.isFinite(v) || Math.abs(v) < .15) return 0;
+    const cap = Math.min(1, maxRad / limit);
+    return Math.sign(v) * Math.min(cap, .11 + (cap - .11) * Math.min(1, Math.abs(v)));
+  };
+  return {lx:axis(x,.6), ly:axis(y,.4), rx:0, ry:0};
+}
+
+export function CameraControls({st, pad, link}) {
+  const root = useRef(null);
+  const vp = useVpad({st, pad, link, activity:cameraActivity});
+  const current = useRef(vp); current.current = vp;
+  useEffect(() => {
+    const tap = e => current.current.lookAt(e.detail.x, e.detail.y);
+    window.addEventListener('camera-look', tap);
+    return () => window.removeEventListener('camera-look', tap);
+  }, []);
+  useEffect(() => {
+    let inView = false; const visible = new Set();
+    const sync = () => {
+      cameraActivity.set(inView && document.visibilityState === 'visible' && ['#/camera', '#/sensing/camera'].includes(location.hash));
+      link.heartbeat();
+    };
+    const observer = new IntersectionObserver(entries => { for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); } inView = visible.size > 0; sync(); });
+    observer.observe(root.current);
+    const screen = root.current.closest('.camera-page')?.querySelector('.camera-screen');
+    if (screen) observer.observe(screen);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      observer.disconnect(); document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('hashchange', sync); cameraActivity.set(false); link.heartbeat();
+    };
+  }, [link]);
+  const stick = (side, title) => {
+    const x = vp.axes[side === 'l' ? 'lx' : 'rx'], y = vp.axes[side === 'l' ? 'ly' : 'ry'];
+    return html`<div class="camera-stick-wrap"><strong>${title}</strong>
+      <div class="camera-stick" aria-label=${title}>
+        <span class="camera-stick-guides">↑<br/>← · →<br/>↓</span>
+        <button type="button" class="camera-stick-cap" aria-label=${`拖动${title}`} disabled=${!vp.usable}
+          style=${{transform:`translate(${x * 40}px, ${y * 40}px)`}}
+          onPointerDown=${e => { if (vp.mode !== 'drive') vp.stop(); vp.stickDown(side, e, 40); }} onPointerMove=${e => vp.stickMove(side, e)}
+          onPointerUp=${e => vp.stickUp(side, e)} onPointerCancel=${e => vp.stickUp(side, e)}
+          onLostPointerCapture=${e => vp.stickUp(side, e)}></button>
+      </div></div>`;
+  };
+  const start = pad?.motion?.start;
+  return html`<section class="board camera-controls" ref=${root} aria-label="摄像头网页摇杆">
+    <div class="camera-control-head"><h2>网页摇杆</h2><span>${pad?.motion?.posture_cn || '等待状态'}</span></div>
+    <p>点按画面朝对应方向转头，点中央回正。左杆前后／平移，右杆转弯。</p>
+    <div class="camera-sticks pd-zone" ...${vp.zoneProps}>
+      ${stick('l', '前后 / 平移')}${stick('r', '转弯')}
+    </div>
+    <div class="sensor-actions">
+      <button type="button" onClick=${vp.stop}>头部回正</button>
+      <button type="button" disabled=${!start?.ok || vp.mirror || vp.locked} onClick=${() => {vp.down('start', {button:0, preventDefault(){}}); vp.up('start');}}>${start?.label || '等待状态'}</button>
+      <button type="button" disabled=${!pad?.motion?.buttons?.sit?.ok || vp.locked} onClick=${async () => {
+        const r = await link.cmd('pad.op', {op:'sit'}, 10000); if (!r.ok) vp.say(r.reason || r.error || '坐下失败');
+      }}>坐下</button>
+      <button type="button" onClick=${vp.stop}>停止移动</button>
+      <button type="button" class="estop" onClick=${vp.estop}>卸力</button>
+    </div>
+    ${vp.msg ? html`<p role="status">${vp.msg.text}</p>` : null}
+    ${vp.mirror ? html`<p>实体手柄已连接，网页摇杆暂停。</p>` : vp.locked ? html`<p>其他页面正在遥控，等待它释放控制权。</p>` : null}
+    <p class="sensor-note">点击摇杆区域后也可用 W/S/A/D/Q/E。切页、失焦或滚出遥控区会停止；卸力会让机器人松软。</p>
   </section>`;
 }
