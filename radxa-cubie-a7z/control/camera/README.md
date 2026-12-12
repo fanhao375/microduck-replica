@@ -1,5 +1,11 @@
 # Cubie A7Z IMX219 摄像头预览
 
+## 当前 HAT 实机方案（2026-12-03）
+
+采用 [独立 Python WebRTC 预览服务](runtime-preview/README.md)，使用运行时 DKMS overlay 和系统 VIN/ISP 管线，输出 960×720、目标 15 fps，显示顺时针 90°。两次连接各解码 12 帧，用户确认浏览器预览正常。整机重启恢复与镜像集成待验证。
+
+以下保留原 mediad 适配方案及其版本依赖，供对应运行环境使用。
+
 此目录提供可选的 A7Z 源码适配。开发者报告已在适配板上用桌面和手机查看 960×720、15 fps 的完整 4:3 WebRTC 画面，配置起始码率为 3 Mbps。已发布的 A7Z 整卡为 preview1，摄像头在该镜像上默认关闭。preview2 摄像头整卡未公开发布，空白 SD 卡冷启动仍待验收。[A7Z preview1 镜像及附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1)
 
 ## 准备板端运行时

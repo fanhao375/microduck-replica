@@ -96,7 +96,7 @@ class ReviewedPayloadChecks(unittest.TestCase):
                                     for j in settings["joints"]))
             config = tomllib.loads((output / runtime.CONFIG / "robotd.toml").read_text())
             self.assertTrue(config["policy"]["enabled"])
-            self.assertEqual(config["audio"]["device"], "default")
+            self.assertEqual(config["audio"]["device"], "robot_i2s")
             self.assertEqual(config["audio"]["bank"], "/var/lib/robot/sounds")
             self.assertEqual((output / "etc/robot/robotd.toml").resolve(),
                              (output / runtime.CONFIG / "robotd.toml").resolve())
@@ -106,7 +106,9 @@ class ReviewedPayloadChecks(unittest.TestCase):
             self.assertIn(" --commissioning\n", dropin.read_text())
             unit = (output / "etc/systemd/system/robotd.service").read_text()
             self.assertIn("/var/lib/cubie-duck/firstboot.done", unit)
-            self.assertIn("cubie-servo-uart.py", unit)
+            self.assertNotIn("ExecStartPre=", unit)
+            self.assertEqual(config["bus"]["port"], "/dev/ttyACM0")
+            self.assertEqual(report["servo_port"], "/dev/ttyACM0")
             self.assertNotIn("uart-service.py", unit)
             for name, digest in report["files"].items():
                 self.assertEqual(runtime.sha256(output / name), digest, name)

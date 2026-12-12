@@ -500,8 +500,8 @@ class PadOps(DriveMixin):
                     or any(type(value) is not bool for key, value in values.items() if key != "denoise")
                     or values.get("denoise", "off") not in ("off","low","moderate","high","very-high")):
                 raise Refused("语音只支持监听、音乐、复读三个开关和降噪档位")
-            if conn is None or conn in self._gone or conn in self._closed:
-                raise Refused("请先回到手柄遥控区操作语音")
+            if conn is None or conn in self._gone:
+                raise Refused("页面连接已断开，请刷新后操作语音")
             if self.audio is None:
                 raise Refused("语音服务尚未配置，请检查 duck-echo")
             if values.get("listening") is False or values.get("music") is False:

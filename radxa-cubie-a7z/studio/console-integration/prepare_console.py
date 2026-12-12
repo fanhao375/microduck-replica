@@ -45,6 +45,9 @@ def main():
     for relative, expected in VERIFIED.items():
         if digest(args.output / relative) != expected:
             raise SystemExit('unexpected A7Z baseline: ' + relative)
+    from audio_page_fix import apply
+    pad = args.output / 'studio/pad.py'
+    pad.write_text(apply(pad.read_text(encoding='utf-8')), encoding='utf-8')
     hashes = {str(p.relative_to(args.output)): digest(p) for p in (args.output / 'web').rglob('*') if p.is_file()}
     (args.output.parent / 'baseline-web.json').write_text(json.dumps(hashes, indent=2) + '\n')
     if (HERE / 'web').exists():

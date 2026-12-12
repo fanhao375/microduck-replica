@@ -1,0 +1,16 @@
+[Unit]
+Description=Detect and initialize Pollen-compatible HAT audio on Cubie A7Z
+Requires=a7z-i2s0-audio.service
+After=a7z-i2s0-audio.service
+Before=microduck-studio.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/a7z-hat-audio
+ExecStart=/sbin/modprobe hat_twi7_runtime
+ExecStart=/usr/bin/python3 /usr/local/sbin/a7z-hat-mic-init.py
+RemainAfterExit=yes
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

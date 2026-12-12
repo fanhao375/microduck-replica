@@ -57,6 +57,7 @@ SOUNDS = {
 # robot.do 的技能名 → 中文。robotd 实际有哪些看 robot.policies 的 skills（lib.rs:2338-2346）；
 # ground_pick、sit_toggle 不在 skills 里，看 sitstand / ground_pick 两个槽装没装（robotd main.rs:4136-4156）
 SKILL_CN = {
+    "idle_chest": "抖一抖",
     "ground_pick": "低头捡",
     "roulade": "前滚翻",
     "kick_left": "左脚踢",

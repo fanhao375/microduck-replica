@@ -1,0 +1,15 @@
+[Unit]
+Description=Prepare shared A7Z PulseAudio output
+After=cubie-duck-firstboot.service a7z-i2s0-audio.service
+Requires=a7z-i2s0-audio.service
+Before=robotd.service microduck-studio.service
+ConditionPathExists=/var/lib/cubie-duck/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cubie-duck/audio_setup.py session
+RemainAfterExit=yes
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

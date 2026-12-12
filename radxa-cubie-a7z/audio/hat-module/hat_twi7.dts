@@ -1,0 +1,3 @@
+/dts-v1/;
+/plugin/;
+&twi7 { clock-frequency=<100000>; pinctrl-0=<&twi7_pins_default>; pinctrl-1=<&twi7_pins_sleep>; pinctrl-names="default", "sleep"; twi_drv_used=<1>; status="okay"; };

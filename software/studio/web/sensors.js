@@ -268,7 +268,8 @@ function useCameraSession({ api, video, active = true, inline = false }) {
     stop: () => { camera.current?.stop(); setWanted(false); } };
 }
 
-function CameraScreen({ connection, video, compact = false }) {
+function CameraScreen({ connection, video, compact = false, look = false }) {
+  const tap = useRef(null);
   const screen = useRef(null), [ratio, setRatio] = useState(16 / 9);
   useEffect(() => {
     const measure = () => {
@@ -284,6 +285,17 @@ function CameraScreen({ connection, video, compact = false }) {
   const height = connection.height || connection.metadata?.height || 480;
   const sideways = rotate === 90 || rotate === 270;
   return html`<div ref=${screen} class="camera-screen" data-playing=${connection.state === 'playing'}
+    onPointerDown=${e => { if (look && connection.state === 'playing' && e.button === 0 && e.isPrimary !== false) tap.current = {id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()}; }}
+    onPointerCancel=${() => {tap.current = null;}}
+    onPointerUp=${e => {
+      const start = tap.current; tap.current = null;
+      if (!look || connection.state !== 'playing' || !start || start.id !== e.pointerId || performance.now() - start.at > 600 || Math.hypot(e.clientX-start.x,e.clientY-start.y)>10) return;
+      const r = screen.current.getBoundingClientRect();
+      const x = 2*(e.clientX-r.left)/r.width-1, y = 2*(e.clientY-r.top)/r.height-1;
+      if (Math.abs(x)>1 || Math.abs(y)>1) return;
+      window.dispatchEvent(new CustomEvent('camera-look', {detail:{x,y}}));
+    }}
+    title=${look ? '点按方向转头，点中央回正' : undefined}
     style=${compact ? { '--camera-display-aspect': String(sideways ? height / width : width / height) } : { aspectRatio: sideways ? `${height} / ${width}` : `${width} / ${height}`,
       maxWidth: `min(100%, ${72 * (sideways ? height / width : width / height)}vh)` }}>
     <video class=${compact ? 'inline-camera-video' : 'camera-video'} ref=${video} muted playsInline autoPlay aria-label="鸭子摄像头画面"
@@ -315,7 +327,7 @@ export function InlineCamera({ api, active = false }) {
   </section>`;
 }
 
-export function CameraPage({ api }) {
+export function CameraPage({ api, controls }) {
   const video = useRef(null);
   const { config, connection, wanted, reconnect, stop } = useCameraSession({ api, video });
   const source = cameraSource(config, connection.producer);
@@ -332,7 +344,10 @@ export function CameraPage({ api }) {
       <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>`}
       <${PowerButton} api=${api} kind="camera" off=${stopped} onDone=${reconnect} />
     </div>
-    <${CameraScreen} connection=${connection} video=${video} />
+    <div class="camera-workspace">
+      <${CameraScreen} connection=${connection} video=${video} look=${!!controls} />
+      ${controls || null}
+    </div>
     <div class="board sensor-board sensor-metrics"><div><span>实际画面</span><b class="camera-size">${connection.state === 'playing' ? `${connection.width} × ${connection.height}` : '—'}</b></div>
       <div><span>接收情况</span><b class="camera-received">${connection.state === 'playing' ? `画面正在更新${connection.frames != null ? ` · ${connection.frames} 帧` : ''}` : '等待有效画面'}</b></div></div>
     ${connection.error ? html`<p class="sensor-error" role="alert">${connection.error}</p>` : null}

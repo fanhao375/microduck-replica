@@ -1,0 +1,75 @@
+--- a/studio/imu.py
++++ b/studio/imu.py
+@@ -719,6 +719,11 @@
+         if hook is not None and old and old_verified and isinstance(diff, (int, float)):
+             try:
+-                out["recorded"] = bool(hook({"source": view["source"], "quat": old, "verified": True,
+-                                             "diff_deg": diff, "tilt_deg": tilt, "ok": ok, "by": by}))
++                check = {"source": view["source"], "quat": old, "verified": True,
++                         "diff_deg": diff, "tilt_deg": tilt, "ok": ok, "by": by,
++                         "imu_bus": view.get("imu_bus")}
++                if (ok and res.get("ok") and res.get("mode") == "full" and not res.get("confirm")
++                        and (res.get("quality") or {}).get("grade") in ("good", "ok")):
++                    check["solved_quat"] = res.get("mount")
++                out["recorded"] = bool(hook(check))
+             except Exception as e:  # noqa: BLE001 —— 记不上不影响算方向
+                 self.log.error("记「IMU 核对过」时出错", cat="IMU", raw=f"{type(e).__name__}: {e}", exc=True,
+--- a/studio/onboard.py
++++ b/studio/onboard.py
+@@ -56,5 +56,6 @@
+
+ from .estop import STARTING_LONG_S, STARTING_PHASES
+-from .imu import mount_of
++from .commit import CalibError, normalize_quat, pending_matches
++from .imu import bus_protocol_mismatch, mount_of
+ from .robotd import fresh_calib
+ from .state import JOINT_CN, MAX_AGE, STILL_STARTING, posture, starting_secs
+@@ -385,4 +386,14 @@
+
+
++def same_mount_rotation(a, b):
++    # robotd normalizes on write. Both signs encode the same rotation.
++    try:
++        left, right = normalize_quat(a), normalize_quat(b)
++    except CalibError:
++        return False
++    return any(sum((x - sign * y) ** 2 for x, y in zip(left, right)) <= 1e-12
++               for sign in (1, -1))
++
++
+ def imu_row(inp, rec, head):
+     bus = inp.get("bus") or {}
+@@ -406,4 +417,12 @@
+         return _row("imu", "unk", "这次连上以后还没读到主程序存的 IMU 方向（calibration-status）", actions=[("imu", "去 IMU 页")])
+     chk = rec.get("imu_check") if isinstance(rec.get("imu_check"), dict) else None
++    if chk and ("imu_bus" in chk or "solved_quat" in chk) and (not pending_matches(chk, source, bus)
++                                      or bus_protocol_mismatch(bus, calib, source)):
++        return _row("imu", "todo", "IMU 来源或总线板卡与采样时不一致，请核对设备后再校准",
++                    actions=[("imu", "去 IMU 页")])
++    if (chk and chk.get("source") == source and chk.get("ok") is True and mount.get("verified") is True
++            and same_mount_rotation(chk.get("solved_quat"), mount.get("quat"))):
++        return _row("imu", "ok", "五项站姿采样已通过，主程序读回的安装方向与精校结果一致",
++                    when=chk.get("at"))
+     if chk and chk.get("source") == source and chk.get("mount_fp") == mfp:
+         d, t = chk.get("diff_deg"), chk.get("tilt_deg")
+@@ -889,4 +908,8 @@
+         rec = {"at": self.wall(), "source": c.get("source"), "mount_fp": mount_fp(c.get("source"), c.get("quat")),
+                "diff_deg": c.get("diff_deg"), "tilt_deg": c.get("tilt_deg"), "ok": bool(c.get("ok")), "by": c.get("by")}
++        if c.get("imu_bus") is not None:
++            rec["imu_bus"] = c["imu_bus"]
++        if c.get("solved_quat") is not None:
++            rec["solved_quat"] = normalize_quat(c["solved_quat"])
+         if rec["mount_fp"] is None:
+             return False
+--- a/web/startup-state.js
++++ b/web/startup-state.js
+@@ -28,7 +28,8 @@
+   if (!servoReady) return step('servos',2,'校准舵机零位',`已记录 ${st?.commit?.centered??0} / 15。照零位参考，逐颗点“中位”。`,'前往舵机标定','/devices/servos');
+   const pendingImu = st?.commit?.pending === true && item(st,'imu')?.ok === true && !item(st,'imu')?.default;
+   if (!pendingImu && (imu?.mount?.verified === false || st?.imu?.status === 'unverified')) return step('imu-direction',3,'确认 IMU 安装方向','先做静止与前倾采样，再交给主程序验证。','前往 IMU 校准','/devices/imu');
+-  if (!pendingImu && !verified(row(st,'imu'))) return step('imu-fine',3,'完成站姿校准','使能站姿后，采集静止与前后左右五项。','继续站姿校准','/devices/imu');
++  if (!pendingImu && row(st,'imu')?.state === 'unk') return {...step('imu-readback',3,'等待读回 IMU 标定',row(st,'imu').text,'等待读回'),disabled:true};
++  if (!pendingImu && !verified(row(st,'imu'))) return step('imu-fine',3,'完成站姿校准','扶稳站姿，先静止，再分别前倾、后倾、左倾和右倾。五项通过后提交一次。','继续站姿校准','/devices/imu');
+   if (!verified(row(st,'commit')) || st?.commit?.dirty) return step('commit',4,'统一写进主程序',job?.ok===false ? job.reason||'上次提交未确认，可以查看原因后重试。' : '预览标定，卸力后统一保存并读回。','预览并提交','','commit');
+   const model = walkModel(tune);
+   if (!model?.loaded || model.error) return step('models',4,'确认行走模型',model?.error||'需要主程序已加载；仅“已选用”还不能走。','查看行走模型','/models/library');

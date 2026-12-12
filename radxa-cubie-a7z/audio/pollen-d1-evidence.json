@@ -1,0 +1,599 @@
+{
+  "repository": "https://github.com/pollen-robotics/elec_RPI_Robot_HAT",
+  "commit": "6de86283297e4c49a9da8312cd3395ab83c437e3",
+  "hardware_revision": "D1",
+  "pcb_sha256": "2f0bdb3d8bd0ef862219f2978d4c28722892c63b7d88885875a72cfde957da6f",
+  "footprints": {
+    "C10": {
+      "value": "1u",
+      "pads": {
+        "1": {
+          "net": "Net-(C10-Pad1)",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(U2-MIC2R{slash}LINE2R)",
+          "function": null
+        }
+      }
+    },
+    "R30": {
+      "value": "0R",
+      "pads": {
+        "1": {
+          "net": "GND",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(U12-SDO{slash}SA0)",
+          "function": null
+        }
+      }
+    },
+    "R27": {
+      "value": "10k",
+      "pads": {
+        "1": {
+          "net": "/Schematic/Audio/IO_14",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(Q1-B)",
+          "function": null
+        }
+      }
+    },
+    "Q1": {
+      "value": "MMBT3906",
+      "pads": {
+        "1": {
+          "net": "Net-(Q1-B)",
+          "function": "B"
+        },
+        "2": {
+          "net": "+3V3",
+          "function": "E"
+        },
+        "3": {
+          "net": "/Schematic/Dynamixel/Dynamixel_dir",
+          "function": "C"
+        }
+      }
+    },
+    "MK1": {
+      "value": "Microphone_MEMS",
+      "pads": {
+        "1": {
+          "net": "Net-(C10-Pad1)",
+          "function": "-"
+        },
+        "2": {
+          "net": "GND",
+          "function": "-"
+        },
+        "3": {
+          "net": "GND",
+          "function": "-"
+        },
+        "4": {
+          "net": "+3V3",
+          "function": "+"
+        }
+      }
+    },
+    "U12": {
+      "value": "LSM6DSV16XTR",
+      "pads": {
+        "1": {
+          "net": "Net-(U12-SDO{slash}SA0)",
+          "function": "SDO/SA0"
+        },
+        "2": {
+          "net": "Net-(U12-SDX)",
+          "function": "SDX"
+        },
+        "3": {
+          "net": "Net-(U12-SCX)",
+          "function": "SCX"
+        },
+        "4": {
+          "net": "Net-(U12-INT1)",
+          "function": "INT1"
+        },
+        "5": {
+          "net": "Net-(U12-VDD)",
+          "function": "VDDIO"
+        },
+        "6": {
+          "net": "GND",
+          "function": "GND"
+        },
+        "7": {
+          "net": "GND",
+          "function": "GND"
+        },
+        "8": {
+          "net": "Net-(U12-VDD)",
+          "function": "VDD"
+        },
+        "9": {
+          "net": "Net-(U12-INT2)",
+          "function": "INT2"
+        },
+        "10": {
+          "net": "unconnected-(U12-OCS_Aux-Pad10)",
+          "function": "OCS_Aux"
+        },
+        "11": {
+          "net": "unconnected-(U12-SDO_Aux-Pad11)",
+          "function": "SDO_Aux"
+        },
+        "12": {
+          "net": "+3V3",
+          "function": "CS"
+        },
+        "13": {
+          "net": "/Schematic/Audio/IO_03",
+          "function": "SCL"
+        },
+        "14": {
+          "net": "/Schematic/Audio/IO_02",
+          "function": "SDA"
+        }
+      }
+    },
+    "J4": {
+      "value": "Female Header 2x20 SMD",
+      "pads": {
+        "1": {
+          "net": "+3V3",
+          "function": "Pin_1"
+        },
+        "2": {
+          "net": "+5V",
+          "function": "Pin_2"
+        },
+        "3": {
+          "net": "/Schematic/Audio/IO_02",
+          "function": "Pin_3"
+        },
+        "4": {
+          "net": "+5V",
+          "function": "Pin_4"
+        },
+        "5": {
+          "net": "/Schematic/Audio/IO_03",
+          "function": "Pin_5"
+        },
+        "6": {
+          "net": "GND",
+          "function": "Pin_6"
+        },
+        "7": {
+          "net": "/Schematic/Audio/IO_04",
+          "function": "Pin_7"
+        },
+        "8": {
+          "net": "/Schematic/Audio/IO_14",
+          "function": "Pin_8"
+        },
+        "9": {
+          "net": "GND",
+          "function": "Pin_9"
+        },
+        "10": {
+          "net": "/Schematic/Audio/IO_15",
+          "function": "Pin_10"
+        },
+        "11": {
+          "net": "unconnected-(J4-Pin_11-Pad11)",
+          "function": "Pin_11"
+        },
+        "12": {
+          "net": "/Schematic/Audio/IO_18",
+          "function": "Pin_12"
+        },
+        "13": {
+          "net": "unconnected-(J4-Pin_13-Pad13)",
+          "function": "Pin_13"
+        },
+        "14": {
+          "net": "GND",
+          "function": "Pin_14"
+        },
+        "15": {
+          "net": "/Schematic/Audio/IO_22",
+          "function": "Pin_15"
+        },
+        "16": {
+          "net": "unconnected-(J4-Pin_16-Pad16)",
+          "function": "Pin_16"
+        },
+        "17": {
+          "net": "+3V3",
+          "function": "Pin_17"
+        },
+        "18": {
+          "net": "unconnected-(J4-Pin_18-Pad18)",
+          "function": "Pin_18"
+        },
+        "19": {
+          "net": "/Schematic/Audio/IO_10",
+          "function": "Pin_19"
+        },
+        "20": {
+          "net": "GND",
+          "function": "Pin_20"
+        },
+        "21": {
+          "net": "/Schematic/Audio/IO_09",
+          "function": "Pin_21"
+        },
+        "22": {
+          "net": "unconnected-(J4-Pin_22-Pad22)",
+          "function": "Pin_22"
+        },
+        "23": {
+          "net": "/Schematic/Audio/IO_11",
+          "function": "Pin_23"
+        },
+        "24": {
+          "net": "/Schematic/Audio/IO_08",
+          "function": "Pin_24"
+        },
+        "25": {
+          "net": "GND",
+          "function": "Pin_25"
+        },
+        "26": {
+          "net": "unconnected-(J4-Pin_26-Pad26)",
+          "function": "Pin_26"
+        },
+        "27": {
+          "net": "/Schematic/Audio/ID_SD",
+          "function": "Pin_27"
+        },
+        "28": {
+          "net": "/Schematic/Audio/ID_SC",
+          "function": "Pin_28"
+        },
+        "29": {
+          "net": "/Schematic/Audio/IO_05",
+          "function": "Pin_29"
+        },
+        "30": {
+          "net": "GND",
+          "function": "Pin_30"
+        },
+        "31": {
+          "net": "/Schematic/Audio/IO_06",
+          "function": "Pin_31"
+        },
+        "32": {
+          "net": "unconnected-(J4-Pin_32-Pad32)",
+          "function": "Pin_32"
+        },
+        "33": {
+          "net": "unconnected-(J4-Pin_33-Pad33)",
+          "function": "Pin_33"
+        },
+        "34": {
+          "net": "GND",
+          "function": "Pin_34"
+        },
+        "35": {
+          "net": "/Schematic/Audio/IO_19",
+          "function": "Pin_35"
+        },
+        "36": {
+          "net": "unconnected-(J4-Pin_36-Pad36)",
+          "function": "Pin_36"
+        },
+        "37": {
+          "net": "unconnected-(J4-Pin_37-Pad37)",
+          "function": "Pin_37"
+        },
+        "38": {
+          "net": "/Schematic/Audio/IO_20",
+          "function": "Pin_38"
+        },
+        "39": {
+          "net": "GND",
+          "function": "Pin_39"
+        },
+        "40": {
+          "net": "/Schematic/Audio/IO_21",
+          "function": "Pin_40"
+        },
+        "MP": {
+          "net": "GND",
+          "function": "MountPin"
+        }
+      }
+    },
+    "C2": {
+      "value": "1u",
+      "pads": {
+        "1": {
+          "net": "Net-(U2-RIGHT_LOP)",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(C2-Pad2)",
+          "function": null
+        }
+      }
+    },
+    "U8": {
+      "value": "GM3088ENA",
+      "pads": {
+        "1": {
+          "net": "Net-(U8-RO)",
+          "function": "RO"
+        },
+        "2": {
+          "net": "Net-(U8-~{RE})",
+          "function": "~{RE}"
+        },
+        "3": {
+          "net": "/Schematic/Dynamixel/Dynamixel_dir",
+          "function": "DE"
+        },
+        "4": {
+          "net": "/Schematic/Audio/IO_14",
+          "function": "DI"
+        },
+        "5": {
+          "net": "GND",
+          "function": "GND"
+        },
+        "6": {
+          "net": "Net-(J11-Pin_3)",
+          "function": "A"
+        },
+        "7": {
+          "net": "Net-(J11-Pin_4)",
+          "function": "B"
+        },
+        "8": {
+          "net": "+3V3",
+          "function": "VCC"
+        }
+      }
+    },
+    "R2": {
+      "value": "10k",
+      "pads": {
+        "1": {
+          "net": "Net-(C2-Pad2)",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(U1-INR)",
+          "function": null
+        }
+      }
+    },
+    "C1": {
+      "value": "1u",
+      "pads": {
+        "1": {
+          "net": "Net-(U2-LEFT_LOP)",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(C1-Pad2)",
+          "function": null
+        }
+      }
+    },
+    "R1": {
+      "value": "10k",
+      "pads": {
+        "1": {
+          "net": "Net-(C1-Pad2)",
+          "function": null
+        },
+        "2": {
+          "net": "Net-(U1-INL)",
+          "function": null
+        }
+      }
+    },
+    "U2": {
+      "value": "TLV320AIC3104IRHBR",
+      "pads": {
+        "1": {
+          "net": "Net-(U2-MCLK)",
+          "function": "MCLK"
+        },
+        "2": {
+          "net": "/Schematic/Audio/IO_18",
+          "function": "BCLK"
+        },
+        "3": {
+          "net": "/Schematic/Audio/IO_19",
+          "function": "WCLK"
+        },
+        "4": {
+          "net": "/Schematic/Audio/IO_21",
+          "function": "DIN"
+        },
+        "5": {
+          "net": "/Schematic/Audio/IO_20",
+          "function": "DOUT"
+        },
+        "6": {
+          "net": "GND",
+          "function": "DVSS"
+        },
+        "7": {
+          "net": "+3V3",
+          "function": "IOVDD"
+        },
+        "8": {
+          "net": "/Schematic/Audio/IO_03",
+          "function": "SCL"
+        },
+        "9": {
+          "net": "/Schematic/Audio/IO_02",
+          "function": "SDA"
+        },
+        "10": {
+          "net": "Net-(U2-MIC1LP{slash}LINE1LP)",
+          "function": "MIC1LP/LINE1LP"
+        },
+        "11": {
+          "net": "GND",
+          "function": "MIC1LM/LINE1LM"
+        },
+        "12": {
+          "net": "Net-(U2-MIC1RP{slash}LINE1RP)",
+          "function": "MIC1RP/LINE1RP"
+        },
+        "13": {
+          "net": "GND",
+          "function": "MIC1RM/LINE1RM"
+        },
+        "14": {
+          "net": "Net-(U2-MIC2L{slash}LINE2L{slash}MICDET)",
+          "function": "MIC2L/LINE2L/MICDET"
+        },
+        "15": {
+          "net": "Net-(U2-MICBIAS)",
+          "function": "MICBIAS"
+        },
+        "16": {
+          "net": "Net-(U2-MIC2R{slash}LINE2R)",
+          "function": "MIC2R/LINE2R"
+        },
+        "17": {
+          "net": "GND",
+          "function": "AVSS1"
+        },
+        "18": {
+          "net": "+3V3",
+          "function": "DRVDD"
+        },
+        "19": {
+          "net": "unconnected-(U2-HPLOUT-Pad19)",
+          "function": "HPLOUT"
+        },
+        "20": {
+          "net": "unconnected-(U2-HPLCOM-Pad20)",
+          "function": "HPLCOM"
+        },
+        "21": {
+          "net": "GND",
+          "function": "DRVSS"
+        },
+        "22": {
+          "net": "unconnected-(U2-HPRCOM-Pad22)",
+          "function": "HPRCOM"
+        },
+        "23": {
+          "net": "unconnected-(U2-HPROUT-Pad23)",
+          "function": "HPROUT"
+        },
+        "24": {
+          "net": "+3V3",
+          "function": "DRVDD"
+        },
+        "25": {
+          "net": "+3V3",
+          "function": "AVDD"
+        },
+        "26": {
+          "net": "GND",
+          "function": "AVSS2"
+        },
+        "27": {
+          "net": "Net-(U2-LEFT_LOP)",
+          "function": "LEFT_LOP"
+        },
+        "28": {
+          "net": "unconnected-(U2-LEFT_LOM-Pad28)",
+          "function": "LEFT_LOM"
+        },
+        "29": {
+          "net": "Net-(U2-RIGHT_LOP)",
+          "function": "RIGHT_LOP"
+        },
+        "30": {
+          "net": "unconnected-(U2-RIGHT_LOM-Pad30)",
+          "function": "RIGHT_LOM"
+        },
+        "31": {
+          "net": "Net-(U2-~{RESET})",
+          "function": "~{RESET}"
+        },
+        "32": {
+          "net": "+1V8",
+          "function": "DVDD"
+        },
+        "33": {
+          "net": "GND",
+          "function": "EP"
+        }
+      }
+    },
+    "U4": {
+      "value": "DNP-CAT24C32HU4",
+      "pads": {
+        "1": {
+          "net": "GND",
+          "function": "A0"
+        },
+        "2": {
+          "net": "GND",
+          "function": "A1"
+        },
+        "3": {
+          "net": "GND",
+          "function": "A2"
+        },
+        "4": {
+          "net": "GND",
+          "function": "GND"
+        },
+        "5": {
+          "net": "/Schematic/Audio/ID_SD",
+          "function": "SDA"
+        },
+        "6": {
+          "net": "/Schematic/Audio/ID_SC",
+          "function": "SCL"
+        },
+        "7": {
+          "net": "unconnected-(U4-WP-Pad7)",
+          "function": "WP"
+        },
+        "8": {
+          "net": "+3V3",
+          "function": "VCC"
+        }
+      }
+    },
+    "Y1": {
+      "value": "12 MHz",
+      "pads": {
+        "1": {
+          "net": "+3V3",
+          "function": "Tri-State"
+        },
+        "2": {
+          "net": "GND",
+          "function": "GND"
+        },
+        "3": {
+          "net": "Net-(U2-MCLK)",
+          "function": "OUT"
+        },
+        "4": {
+          "net": "+3V3",
+          "function": "VDD"
+        }
+      }
+    }
+  }
+}

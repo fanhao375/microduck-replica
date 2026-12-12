@@ -1,6 +1,7 @@
 """Music input never starts the motion core and expires with its evidence."""
 import json
 import math
+import random
 import tempfile
 import unittest
 from pathlib import Path
@@ -176,7 +177,7 @@ class RhythmTests(unittest.TestCase):
     def setUp(self):
         self.status = {'available': True, 'listening': True, 'music': True,
             'rhythm': {'bpm': 120., 'confidence': .9, 'feel': 'lively', 'last_beat': 10., 'age': .02}}
-        self.rhythm = audio.MusicRhythm(lambda: self.status)
+        self.rhythm = audio.MusicRhythm(lambda: self.status, rng=random.Random(1))
 
     def test_music_produces_small_head_and_body_intents_only(self):
         sends = []
@@ -184,9 +185,9 @@ class RhythmTests(unittest.TestCase):
             now = 10+n*.04
             self.status['rhythm']['last_beat'] = 10 + math.floor((now-10)/.5)*.5
             sends += self.rhythm.sample(now, 2.5, 100)
-        self.assertEqual({method for method, _ in sends}, {'robot.head', 'robot.pose'})
-        self.assertTrue(all(abs(value) <= .2 for _, params in sends for key, value in params.items() if key != 'active'))
-        self.assertTrue(any(abs(params.get('head_yaw',0)) > .01 for _, params in sends))
+        self.assertEqual({method for method, _ in sends}, {'robot.head', 'robot.mouth', 'robot.sound'})
+        self.assertTrue(all(abs(value) <= (.8 if method == "robot.mouth" else .32) for method, params in sends if method != "robot.sound" for value in params.values()))
+        self.assertTrue(any(abs(params.get('head_yaw',0)) > .001 for _, params in sends))
 
     def test_music_does_not_invent_a_beat_and_cleans_once_on_silence(self):
         self.status['rhythm']['confidence'] = 0
@@ -195,7 +196,8 @@ class RhythmTests(unittest.TestCase):
         self.rhythm.sample(10, 2.5, 100)
         self.status['rhythm']['age'] = .8
         stopped = self.rhythm.sample(10.8, 2.5, 100)
-        self.assertIn(('robot.pose', {'active': False}), stopped)
+        self.assertIn(('robot.mouth', {'open': 0.}), stopped)
+        self.assertNotIn('robot.move', dict(stopped))
         self.assertEqual(self.rhythm.sample(10.9, 2.5, 100), [])
 
     def test_user_head_limit_caps_every_head_axis(self):
@@ -209,7 +211,7 @@ class RhythmTests(unittest.TestCase):
                        {'rhythm': {**self.status['rhythm'], 'last_beat': 1.}}):
             with self.subTest(change=change):
                 self.status.update(change)
-                self.rhythm = audio.MusicRhythm(lambda: self.status)
+                self.rhythm = audio.MusicRhythm(lambda: self.status, rng=random.Random(1))
                 self.assertEqual(self.rhythm.sample(10, 2.5, 100), [])
                 self.setUp()
 
@@ -228,12 +230,27 @@ class AudioApiTests(PadTestBase):
         self.ops.audio = Audio()
         conn = self.ops.new_conn()
         self.ops.handle({'op':'drive','open':True},conn=conn)
+        self.ops.handle({'op':'drive','open':False},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.ops.handle({'op':'audio','listening':True},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.assertTrue(self.ops.snapshot(conn=conn)['audio']['listening'])
+        self.ops.handle({'op':'audio','echo':True,'denoise':'moderate'},conn=conn)
+        status = self.ops.snapshot(conn=conn)['audio']
+        self.assertTrue(status['echo'])
+        self.assertEqual(status['denoise'], 'moderate')
+        self.assertIn(conn, self.ops._closed)
         self.assertFalse(any(method in ('robot.enable','robot.init') for method,_ in self.robot.calls))
         for values in ({'listening':'yes'},{'path':'/tmp/arbitrary'},{'method':'robot.init'}):
             with self.subTest(values=values), self.assertRaises(Refused):
                 self.ops.handle({'op':'audio',**values},conn=conn)
+
+    def test_disconnected_media_page_cannot_switch_audio(self):
+        conn = self.ops.new_conn()
+        self.ops._gone[conn] = 0
+        for missing in (None, conn):
+            with self.assertRaises(Refused):
+                self.ops.handle({'op': 'audio', 'listening': True}, conn=missing)
 
     def test_missing_audio_service_is_actionable(self):
         conn = self.ops.new_conn()

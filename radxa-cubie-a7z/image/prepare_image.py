@@ -11,6 +11,10 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import sys
+import prepare_audio
+
+from serial_config import DEFAULT_SERVO_PORT, SERVO_PORTS, validate_port, deploy_serial_source
 
 HERE = Path(__file__).resolve().parent
 BOARD = HERE.parent
@@ -19,7 +23,7 @@ STUDIO_SHA256 = 'db8bcde8d9823c3e10abce1a015cd2422b81c25b279ac4f6a516d51c1fd1059
 STUDIO = BOARD / 'studio/artifacts/cubie-studio.tar.gz'
 SOURCE = PROJECT.parent / '10fanhao_duck/studio-replica'
 BACKEND = {
-    'studio/pad.py': '27bbe0ae137b6e827f5b1d1b8a40a62ae57e670b19d9c36cc498ca884eaf2b5f',
+    'studio/pad.py': '3bfb9e353b06452f308e98e9c79da8e043c15d5803c738a508c44744e236b133',
     'studio/robotd.py': '8f3f4412901756fdd29fb6305b89421cbf1a9fa45e33df73e413faaef69c2750',
     'studio/state.py': 'fba77fae1068faed81267bd86687e81bf6851a62e93d1ce860d4ede61fc38c77',
 }
@@ -35,14 +39,15 @@ RequiresMountsFor=/config
 Type=oneshot
 ExecStart=/usr/bin/python3 /usr/local/lib/cubie-duck/firstboot.py
 RemainAfterExit=yes
-TimeoutStartSec=300
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target
 '''
 STUDIO_UNIT = '''[Unit]
 Description=Microduck Studio on Cubie A7Z
-After=network.target cubie-duck-firstboot.service
+After=network.target cubie-duck-firstboot.service a7z-pad-status.service
+Wants=a7z-pad-status.service
 Requires=cubie-duck-firstboot.service
 
 [Service]
@@ -51,7 +56,7 @@ User=radxa
 Group=radxa
 SupplementaryGroups=robot dialout audio
 WorkingDirectory=/opt/microduck-studio/app
-ExecStart=/opt/microduck-studio/python/bin/python3.13 -I run.py --listen 0.0.0.0:8000 --state-dir /var/lib/microduck-studio --log-dir /var/log/microduck-studio --configd none --tof none --camera-socket none
+ExecStart=/opt/microduck-studio/python/bin/python3.13 -I run.py --listen 0.0.0.0:8000 --state-dir /var/lib/microduck-studio --log-dir /var/log/microduck-studio --configd unix:/run/a7z-pad-status/control.sock --tof none --camera-socket none
 Restart=on-failure
 RestartSec=5
 Nice=10
@@ -134,29 +139,56 @@ def unpack_studio(archive, root):
                 raise ValueError('unsupported Studio archive entry: ' + member.name)
 
 
+def studio_unit(servo_port=DEFAULT_SERVO_PORT):
+    validate_port(servo_port)
+    return STUDIO_UNIT.replace(" --camera-socket none\n", " --camera-socket none --servo-port " + servo_port + "\n")
+
+
 def prepare(args):
+    servo_port = validate_port(getattr(args, 'servo_port', DEFAULT_SERVO_PORT))
     if args.output.exists() or args.output.is_symlink():
         raise ValueError('output exists; choose a new directory')
+    snapshot = getattr(args, 'device_snapshot', None)
+    if snapshot:
+        import snapshot_input
+        snapshot_input.verify_snapshot(snapshot, args.snapshot_sha256)
+        snapshot_input.verify_voice(args.voice_resources, args.voice_manifest_sha256)
+        audio_packages = prepare_audio.validate_base(args.debugfs, args.rootfs, check_voice=False)
+    else:
+        audio_packages = prepare_audio.validate_base(args.debugfs, args.rootfs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='.image-overlay-', dir=args.output.parent))
     root = work / 'root'
     try:
-        # The runtime builder checks upstream and A7Z binary hashes independently.
-        subprocess.run(['python3', str(HERE / 'prepare_runtime.py'), '--output', str(root)], check=True)
-        unpack_studio(args.studio_archive, root)
-        rebuilt = work / 'studio'
-        subprocess.run(['python3', str(BOARD / 'studio/console-integration/prepare_console.py'),
-                        str(args.studio_source), '--output', str(rebuilt)], check=True,
-                       capture_output=True, text=True)
-        app = root / 'opt/microduck-studio/app'
-        # A clean pinned export prevents local development state entering the image.
-        for directory in ('studio', 'web', 'deploy'):
-            shutil.rmtree(app / directory)
-            shutil.copytree(rebuilt / directory, app / directory,
-                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for relative, expected in BACKEND.items():
-            if digest(app / relative) != expected:
-                raise ValueError('A7Z Studio backend mismatch: ' + relative)
+        if snapshot:
+            snapshot_input.stage(args, root, servo_port)
+            app = root / 'opt/microduck-studio/app'
+        else:
+            # The runtime builder checks upstream and A7Z binary hashes independently.
+            subprocess.run([sys.executable, str(HERE / 'prepare_runtime.py'), '--output', str(root),
+                            '--servo-port', servo_port], check=True)
+            unpack_studio(args.studio_archive, root)
+            rebuilt = work / 'studio'
+            subprocess.run([sys.executable, str(BOARD / 'studio/console-integration/prepare_console.py'),
+                            str(args.studio_source), '--output', str(rebuilt)], check=True,
+                           capture_output=True, text=True)
+            app = root / 'opt/microduck-studio/app'
+            # A clean pinned export prevents local development state entering the image.
+            for directory in ('studio', 'web', 'deploy'):
+                shutil.rmtree(app / directory)
+                shutil.copytree(rebuilt / directory, app / directory,
+                                ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+            for relative, expected in BACKEND.items():
+                if digest(app / relative) != expected:
+                    raise ValueError('A7Z Studio backend mismatch: ' + relative)
+        import hd1910_directions
+        hd1910_directions.stage(root)
+        import console_inputs
+        console_inputs.stage(root)
+        # Preserve the reviewed source export; customize only the staged image.
+        for relative, kind in (('deploy/microduck-helper', 'helper'), ('deploy/native_update.py', 'updater')):
+            target = app / relative
+            target.write_text(deploy_serial_source(target.read_text(), servo_port, kind))
         for path in ('/boot/extlinux/extlinux.conf', '/etc/kernel/cmdline'):
             text = read_rootfs(args.debugfs, args.rootfs, path)
             if 'console=ttyAS0' not in text or 'earlycon' not in text:
@@ -166,7 +198,7 @@ def prepare(args):
         link(root, 'var/lib/dbus/machine-id', '/etc/machine-id')
         write(root, 'usr/local/lib/cubie-duck/firstboot.py', (HERE / 'firstboot.py').read_text(), 0o755)
         write(root, 'etc/systemd/system/cubie-duck-firstboot.service', FIRSTBOOT)
-        write(root, 'etc/systemd/system/microduck-studio.service', STUDIO_UNIT)
+        write(root, 'etc/systemd/system/microduck-studio.service', studio_unit(servo_port))
         # Wait for stock user creation and partition growth to finish before setup.
         write(root, 'etc/systemd/system/rsetup.service.d/10-cubie-duck.conf',
               '[Service]\nType=oneshot\nRemainAfterExit=yes\nTimeoutStartSec=300\n')
@@ -196,13 +228,23 @@ def prepare(args):
               (app / 'deploy/zzzz-studio-bus.conf').read_text())
         write(root, 'etc/sudoers.d/microduck-studio',
               'radxa ALL=(root) NOPASSWD: /usr/local/sbin/microduck-helper\n', 0o440)
+        audio = prepare_audio.stage(root, audio_packages, getattr(args, 'hat_profile', 'auto'))
+        if snapshot:
+            snapshot_input.finalize(root)
         release = {'release': args.release, 'board': 'radxa,cubie-a7z',
                    'studio_release': '20261109-console1', 'boot_mode': 'commissioning',
+                   'servo_port': servo_port,
                    'network_setup': 'qiqilong_<unique suffix> / http://10.42.0.1/',
                    'studio_url': 'http://cubie-<unique suffix>.local:8000/',
                    'physical_validation': 'pending: board unreachable during image build',
                    'features': ['walk', 'sit_stand', 'ground_pick', 'roulade', 'kick_left', 'kick_right', 'quack'],
-                   'audio': 'ALSA default; physical output requires board verification'}
+                   'audio': audio}
+        if snapshot:
+            release.update(studio_release='device-snapshot-' + args.snapshot_sha256[:12],
+                           studio_source='captured-deployed-application',
+                           physical_validation='pending: fresh image boot not tested',
+                           snapshot_sha256=args.snapshot_sha256,
+                           voice_manifest_sha256=args.voice_manifest_sha256)
         write(root, 'usr/share/cubie-duck/image-release.json', json.dumps(release, ensure_ascii=False, indent=2) + '\n')
         manifest = {}
         for file in sorted(root.rglob('*')):
@@ -228,6 +270,9 @@ def main():
     parser.add_argument('--studio-source', type=Path, default=SOURCE)
     parser.add_argument('--debugfs', type=Path, default=Path('/opt/homebrew/opt/e2fsprogs/sbin/debugfs'))
     parser.add_argument('--release', default='20261109-a7z-duck-preview1')
+    parser.add_argument('--servo-port', choices=SERVO_PORTS, default=DEFAULT_SERVO_PORT)
+    from media_inputs import HAT_PROFILES
+    parser.add_argument('--hat-profile', choices=HAT_PROFILES, default='auto')
     args = parser.parse_args()
     args.output = args.output.absolute()
     print(json.dumps(prepare(args), ensure_ascii=False, indent=2))

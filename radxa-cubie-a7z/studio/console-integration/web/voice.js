@@ -59,7 +59,7 @@ export function VoicePage({st, live, open, link}) {
   else if(!notice && !navigator.mediaDevices?.getUserMedia)notice='这个浏览器暂时不能收音，请换个浏览器试试';
   if(!notice && view.state==='idle')notice='先扶稳鸭哥，再按住说动作口令，松开发送';
   return html`<section class="vc-page" aria-labelledby="voice-title" data-state=${view.state}>
-    <header class="vc-heading"><div><h1 id="voice-title">鸭哥，听我说</h1><p>叫声、坐站、走一小步，按住说话就能控制。</p></div>
+    <header class="vc-heading"><div><h1 id="voice-title">网页麦克风</h1><p>使用手机或电脑收音，松开后发送一条口令。</p></div>
       <span class="vc-connection" data-online=${connection.connected}><i></i>${connection.label}</span></header>
     <div class="vc-stage">
       <div class="vc-orbit" data-active=${available && supported}>

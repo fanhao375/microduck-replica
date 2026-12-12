@@ -302,22 +302,11 @@ export function ModelSettings({ tune, link }) {
 
   const slots = tune?.models?.slots || [];
   const rollers = tune?.models?.rollers || [];
-  return html`<div class="board mmod" aria-label="模型">
-    <h2>模型与机器档案</h2>
-    <a href="#/models/library" style="font-size:12px;color:var(--blue)">返回模型库 →</a>
-    <details class="console-help"><summary>模型、执行参数与版本信息</summary>
-    ${slots.map((s) => html`<div class=${'slot' + (s.error ? ' err' : '')}>
-      <div><span class="nm">${s.label}</span>${s.active ? ' · 在用' : s.loaded ? ' · 已加载' : ' · 没装'}${s.rounds ? ` · ${s.rounds} 轮` : ''}</div>
-      <div class="meta">${s.name ? s.name : '—'}${s.task ? ` · ${s.task}` : ''}${s.sha12 ? ` · ${s.sha12}` : ''}${s.commit ? ` · ${s.commit}` : ''}</div>
-      ${s.exec ? html`<div class="meta">执行配置：幅度 ${num(s.exec.action_scale, 2)} · 头 ${num(s.exec.head_lowpass, 2)} · 腿 ${num(s.exec.legs_lowpass, 2)}</div>` : null}
-      ${s.error ? html`<div class="meta" style="color:var(--danger)">${s.error}</div>` : null}
-    </div>`)}
-    ${rollers.length ? html`<div class="rol">${rollers.map((r) => html`<span>${r.label}：${r.installed ? (r.rounds ? `${r.rounds} 轮` : '已装') : '没装'}</span>`)}</div>` : null}
-    </details>
-
+  return html`<div class="board mmod" aria-label="机器档案">
+    <h2>机身参数</h2>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-      <a class="btn primary" href="/api/profile" style="display:inline-flex;align-items:center;text-decoration:none">导出鸭子档案（JSON）</a>
-      <span class="msg" style="color:var(--text-2)">给训练用：鸭子的 IMU 方向、舵机零位、P/D/限力、走路模型和下面的重量</span>
+      <a class="btn primary" href="/api/profile" style="display:inline-flex;align-items:center;text-decoration:none">导出机器档案</a>
+      <span class="msg" style="color:var(--text-2)">JSON 包含 IMU 方向、舵机零位、控制参数、行走模型和已保存的重量。</span>
     </div>
 
     <div class="body">
@@ -334,13 +323,23 @@ export function ModelSettings({ tune, link }) {
       <span><input type="text" maxlength="200" value=${form ? form.note : ''} aria-label="备注"
         onInput=${(e) => setForm({ ...form, note: e.target.value })} /></span>
       <span></span>
-      <div class="note">重量在导出的档案里，读不到就写 null（不写 0）。填个大概就行，训练用。</div>
+      <div class="note">重量用于训练，未填写的项目导出为 null。</div>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-      <button class="btn primary" type="button" disabled=${!form || busy} onClick=${save}>保存重量</button>
+      <button class="btn primary" type="button" disabled=${!form || busy} onClick=${save}>保存参数</button>
       ${msg ? html`<span class=${'msg ' + msg.kind}>${msg.text}</span>` : null}
       ${!form ? html`<button class="btn" onClick=${load}>重新读取档案</button>` : null}
     </div>
+    <details class="console-help"><summary>模型、执行参数与版本信息</summary>
+    ${slots.map((s) => html`<div class=${'slot' + (s.error ? ' err' : '')}>
+      <div><span class="nm">${s.label}</span>${s.active ? ' · 在用' : s.loaded ? ' · 已加载' : ' · 没装'}${s.rounds ? ` · ${s.rounds} 轮` : ''}</div>
+      <div class="meta">${s.name ? s.name : '—'}${s.task ? ` · ${s.task}` : ''}${s.sha12 ? ` · ${s.sha12}` : ''}${s.commit ? ` · ${s.commit}` : ''}</div>
+      ${s.exec ? html`<div class="meta">执行配置：幅度 ${num(s.exec.action_scale, 2)} · 头 ${num(s.exec.head_lowpass, 2)} · 腿 ${num(s.exec.legs_lowpass, 2)}</div>` : null}
+      ${s.error ? html`<div class="meta" style="color:var(--danger)">${s.error}</div>` : null}
+    </div>`)}
+    ${rollers.length ? html`<div class="rol">${rollers.map((r) => html`<span>${r.label}：${r.installed ? (r.rounds ? `${r.rounds} 轮` : '已装') : '没装'}</span>`)}</div>` : null}
+    <a href="#/models/library">查看运动模型 →</a>
+    </details>
   </div>`;
 }

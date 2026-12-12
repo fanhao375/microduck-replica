@@ -1,5 +1,5 @@
 // 手柄区块（并进了总览，往下一刷就是：总览重排方案 §1.2）：看手柄现在怎么样、配新手柄（可视化向导）、测急停、
-// 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。#/pad 是总览上的锚点，打开就滚到这一块。
+// 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。
 //
 // 数据全来自后端 studio/pad.py 推的 {t:'pad', …}（这一块在屏幕上时 10 Hz，不在 1 Hz）。
 // 页面发的指令统一是 link.cmd('pad.op', {op, …})：
@@ -1136,7 +1136,7 @@ function Remote({ st, pad, link, vp, section }) {
       ${last ? html`<p class=${cx('pd-small-p', !last.ok && 'pd-bad-t')}>${last.ok ? '✓' : '×'} ${last.what}${last.by ? `（${last.by}）` : ''}：${last.ok ? (last.reason || '主程序收到了') : last.reason}</p>` : null}
     </div>
 
-    ${section ? html`<a class="pd-audio-link" href="#/sensing/audio">监听与音乐 ›</a>` : html`<${AudioInteraction} pad=${pad} link=${link} activity=${padActivity} />`}
+    ${section ? null : html`<${AudioInteraction} pad=${pad} link=${link} activity=${padActivity} />`}
     <${MotionStudio} pad=${pad} link=${link} activity=${padActivity} view=${section === 'control' ? 'compact' : 'full'} />
 
     <div class="pd-sec" hidden=${section === 'recording'}>
