@@ -67,6 +67,42 @@ class OverlayStatic(unittest.TestCase):
             for name in dirs + files:
                 self.assertFalse(os.path.islink(os.path.join(root, name)), name)
 
+    def test_thermal_power_tuning_overlay(self):
+        script = REAL_OVERLAY / "usr/local/sbin/microduck-cpufreq-tune"
+        script_text = script.read_text(encoding="utf-8")
+        self.assertIn("schedutil", script_text)
+        self.assertIn("1800000", script_text)
+        self.assertIn("fde40000.npu", script_text)
+        self.assertIn("[follow]", script_text)
+
+        unit = REAL_OVERLAY / "etc/systemd/system/microduck-cpufreq-tune.service"
+        unit_text = unit.read_text(encoding="utf-8")
+        self.assertIn("After=armbian-hardware-optimize.service", unit_text)
+        self.assertNotIn("After=multi-user.target", unit_text)
+        self.assertIn("ExecStart=/usr/local/sbin/microduck-cpufreq-tune", unit_text)
+
+        enable_lines = [line.strip() for line in
+                        (REAL_OVERLAY / "enable.list").read_text(encoding="utf-8").splitlines()]
+        self.assertIn("microduck-cpufreq-tune.service", enable_lines)
+
+        mode_lines = [line.strip() for line in
+                      (REAL_OVERLAY / "modes.list").read_text(encoding="utf-8").splitlines()]
+        self.assertIn("usr/local/sbin/microduck-cpufreq-tune 0755", mode_lines)
+
+        blacklist = REAL_OVERLAY / "etc/modprobe.d/blacklist-panfrost.conf"
+        self.assertIn("blacklist panfrost", blacklist.read_text(encoding="utf-8"))
+
+        apply_text = (BASE / "apply-rootfs.sh").read_text(encoding="utf-8")
+        for link in (
+            "multi-user.target.wants/nfcd.service",
+            "multi-user.target.wants/rsyslog.service",
+            "getty.target.wants/getty@tty1.service",
+            "multi-user.target.wants/systemd-networkd.service",
+            "sockets.target.wants/systemd-networkd.socket",
+        ):
+            self.assertIn(link, apply_text)
+        self.assertNotIn("multi-user.target.wants/btd.service", apply_text)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
