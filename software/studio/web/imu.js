@@ -703,7 +703,7 @@ function StanceCard({ st, imu, pd, link, live }) {
     <h3>站姿 <span class="sv-small">站着校准要它先站住</span></h3>
     <div class="imu-actions">
       <button class="btn-dark imu-stand" disabled=${!!standWhy || busy} onClick=${stand}
-        title=${standWhy || tr('跟遥控卡上的「站起来」同一条路')}>${busy ? tr('等它回话…') : tr('站姿使能')}</button>
+        title=${tr(standWhy) || tr('跟遥控卡上的「站起来」同一条路')}>${busy ? tr('等它回话…') : tr('站姿使能')}</button>
       <button class="btn-light imu-relax" disabled=${!open} onClick=${relax}
         title="跟顶上的「卸力」同一条路：15 颗舵机全部卸力">失能（卸力）</button>
       <span class="sv-small imu-stance-now">现在：<b>${now}</b></span>

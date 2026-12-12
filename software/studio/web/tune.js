@@ -122,7 +122,7 @@ function RunCard({ run }) {
   return html`<section class="board card tn-run" aria-label="运行状态">
     <button style=${'all:unset;display:block;width:100%;cursor:pointer'} onClick=${toggle} aria-expanded=${shown}>
       <div class="summary">
-        <span class=${'ph ' + (ph.kind || '')}>${txt(ph.word)}</span>
+        <span class=${'ph ' + (ph.kind || '')}>${txt(tr(ph.word))}</span>
         <span>·</span>
         <span class="num">${num(hz)} Hz</span>
         ${can !== null ? html`<span>·</span><span>${can ? tr('能开始走') : tr('还不能走')}</span>` : null}
@@ -201,7 +201,7 @@ function FeelCard({ feel, cap }) {
       ${wv('head_lowpass', tr('头平滑'), walk.default?.head_lowpass)}
       ${wv('legs_lowpass', tr('腿平滑'), walk.default?.legs_lowpass)}
       ${active ? row(tr('这一拍实际用的'), `${num(active.action_scale, 2)} · ${num(active.head_lowpass, 2)} · ${num(active.legs_lowpass, 2)}`,
-        tr`幅度 · 头 · 腿${active.use ? `（${active.use}）` : ''}`) : null}
+        tr`幅度 · 头 · 腿${active.use ? `（${tr(active.use)}）` : ''}`) : null}
       ${row(tr('嘴巴开度'), `${num(cur.mouth_percent, 0)}%`,
         pad.mouth_warn ? tr('几乎张不开：网页手柄 LT / RT 张嘴会乘这个比例；「张嘴」动作不受影响') : '', pad.mouth_warn ? 'warn' : '')}
       ${row(tr('头部幅度'), `${num(cur.head_rad, 1)} rad`, '')}
@@ -209,11 +209,11 @@ function FeelCard({ feel, cap }) {
     <div class="fold">
       <button onClick=${() => setAdv(!adv)} aria-expanded=${adv}>${adv ? '▾' : '▸'} 舵机软硬 · 高级</button>
       ${adv ? html`<div class="tbl" style="margin-top:8px">
-        ${row('P', rnd(eff.kp), servo.src ? tr`生效来源：${servo.src}` : '')}
+        ${row('P', rnd(eff.kp), servo.src ? tr`生效来源：${tr(servo.src)}` : '')}
         ${row('D', rnd(eff.kd), '')}
         ${row(tr('限力'), rnd(eff.torque_limit), '')}
         ${servo.written_p ? row(tr('上力时写入的 P'), servo.written_p.p != null ? rnd(servo.written_p.p) : '—',
-          `${servo.written_p.src || ''}${servo.written_p.applied ? tr(' · 已写入') : ''}`) : null}
+          `${tr(servo.written_p.src) || ''}${servo.written_p.applied ? tr(' · 已写入') : ''}`) : null}
         ${servo.regs ? row(tr('上力前舵机里'), '', `RAM ${pdi(servo.regs.ram_before_arm)} · EEPROM ${pdi(servo.regs.eeprom)}`) : null}
         ${(servo.warn || []).map((w) => row('', '', w, 'warn'))}
       </div>` : null}
@@ -281,7 +281,7 @@ export function ModelSettings({ tune, link }) {
       setBody(b);
       setForm(Object.fromEntries(BODY_FIELDS.map(([k]) => [k, b[k] ?? '']).concat([['foot', b.foot ?? ''], ['note', b.note ?? '']])));
     } else {
-      setMsg({ kind: 'bad', text: tr`读不到重量：${r.reason || r.error}` });
+      setMsg({ kind: 'bad', text: tr`读不到重量：${tr(r.reason || r.error)}` });
     }
   };
   useEffect(() => { load(); }, []);
@@ -298,7 +298,7 @@ export function ModelSettings({ tune, link }) {
     const r = await link.cmd('tune.op', { op: 'save_body', body: b }, 8000);
     setBusy(false);
     if (r.ok) { setBody(r.data); setMsg({ kind: 'ok', text: tr('已保存（只存在 Studio 里，导出档案时带上）') }); }
-    else setMsg({ kind: 'bad', text: tr`没存：${r.reason || r.error}` });
+    else setMsg({ kind: 'bad', text: tr`没存：${tr(r.reason || r.error)}` });
   };
 
   const slots = tune?.models?.slots || [];

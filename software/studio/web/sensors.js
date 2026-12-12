@@ -324,7 +324,7 @@ export function CameraPage({ api }) {
   return html`<section class="sensor-page camera-page" aria-labelledby="camera-title">
     <header class="sensor-heading"><div><h1 id="camera-title">摄像头</h1><p>查看鸭子当前的视频画面。</p></div>
       <span class="sensor-pill camera-status" role="status" data-state=${connection.state}>${CAMERA_STATES[connection.state] || connection.state}</span></header>
-    <div class="board sensor-board camera-source"><strong>${tr(source.label)}</strong><p>${source.note}</p>
+    <div class="board sensor-board camera-source"><strong>${tr(source.label)}</strong><p>${tr(source.note)}</p>
       ${config?.error ? html`<p class="sensor-note">${tr(config.error)}；仍会尝试连接视频服务。</p>` : null}
       ${config?.auto?.note ? html`<p class="sensor-note camera-auto">${config.auto.note}</p>` : null}</div>
     <div class="sensor-actions">

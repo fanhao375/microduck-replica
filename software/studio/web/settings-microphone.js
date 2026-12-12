@@ -86,7 +86,7 @@ export function MicrophoneSettings({ api, blocked = false }) {
     ${data ? html`<p class="num">${data.capture_state === 'failed' ? tr('录音已中断，可在下方重试自测')
       : data.capture_state === 'recovering' ? tr('正在恢复收音…') : !data.listening ? tr('监听已关闭') : Number.isFinite(level)
       ? tr`输入电平 ${level.toFixed(1)} dBFS` : tr('监听中，等待输入电平…')}</p>` : null}
-    ${(writeError || readError || data?.error) && html`<p role="alert">${[...new Set([writeError, readError, data?.error].filter(Boolean))].join(' ')}</p>`}
+    ${(writeError || readError || data?.error) && html`<p role="alert">${[...new Set([writeError, readError, data?.error].filter(Boolean).map(msg => tr(msg)))].join(' ')}</p>`}
     <p>只接一颗外置麦克风时，选择它所在的 J2 或 J9；另一个接口会关闭。两口都需要时再选 J2＋J9。蓝牙耳机需先完成配对并连接通话麦克风。选择会在重启后保留。</p>
     <details><summary>比较收音距离</summary>
       <p>在总览的「语音与音乐互动」开启监听。外接麦放在壳外，避开风扇出风口。保持风扇正常运转，先看不说话时的电平，再在 0.5 米、1 米、2 米处用平常音量说“叫一声”。每处试 5 次，两次间等鸭子回应完。</p>

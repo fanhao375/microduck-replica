@@ -79,7 +79,7 @@ export function CameraPage({ live, say }) {
       <div class="m-kv"><span class="k">状态</span><span class="v">${WORD[state.state] || state.state}</span></div>
       <div class="m-kv"><span class="k">分辨率</span><span class="v">${state.width && state.height ? `${state.width} × ${state.height}` : '—'}</span></div>
       <div class="m-kv"><span class="k">累计帧</span><span class="v">${typeof state.frames === 'number' ? state.frames : '—'}</span></div>
-      <div class="m-kv"><span class="k">视频来源</span><span class="v">${info?.source_label || '—'}</span></div>
+      <div class="m-kv"><span class="k">视频来源</span><span class="v">${tr(info?.source_label) || '—'}</span></div>
       <div class="m-kv"><span class="k">信令端口</span><span class="v">${info?.signaling_port ?? '—'}</span></div>
     </div>
 

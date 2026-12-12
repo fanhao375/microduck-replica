@@ -40,7 +40,7 @@ export function TtsSettings({ api }) {
   const dirty=!!data&&(providerChanged||speaker!==data.speaker||enabled!==data.enabled||!!key||clear);
   const active=['connecting','playing','stopping'].includes(data?.status?.state);
   const voiceMeta = value => value.split(/[,、]/).map(part => tr(part.trim())).join(', ');
-  const filtered=voices.filter(v=>`${v.name} ${v.id} ${voiceMeta(v.category)} ${voiceMeta(v.language)}`.toLowerCase().includes(query.toLowerCase()));
+  const filtered=voices.filter(v=>`${v.name} ${tr(v.name)} ${v.id} ${voiceMeta(v.category)} ${voiceMeta(v.language)}`.toLowerCase().includes(query.toLowerCase()));
   const states={idle:tr('待机'),connecting:tr('连接语音服务中'),playing:tr('鸭子正在说话'),stopping:tr('正在停止'),done:tr('播放完成'),error:tr('播放失败')};
   return html`<div class="ai-chat" data-tts-settings>
     <h3>鸭子语音回复</h3>
@@ -57,8 +57,8 @@ export function TtsSettings({ api }) {
       <label class="ai-check"><input type="checkbox" checked=${clear} onChange=${e=>setClear(e.target.checked)} />清除已保存的语音 Key</label>
       <label>搜索音色<input aria-label="搜索音色" value=${query} onInput=${e=>setQuery(e.target.value)} placeholder="名称、语言或音色 ID" /></label>
       <label>选择音色<select aria-label="选择音色" value=${speaker} onChange=${e=>setSpeaker(e.target.value)}>
-        ${!filtered.some(v=>v.id===speaker)?html`<option value=${speaker}>${voices.find(v=>v.id===speaker)?.name||speaker}（当前）</option>`:null}
-        ${filtered.map(v=>html`<option key=${v.id} value=${v.id}>${v.name} · ${voiceMeta(v.category)} · ${voiceMeta(v.language)}</option>`)}
+        ${!filtered.some(v=>v.id===speaker)?html`<option value=${speaker}>${tr(voices.find(v=>v.id===speaker)?.name)||speaker}（当前）</option>`:null}
+        ${filtered.map(v=>html`<option key=${v.id} value=${v.id}>${tr(v.name)} · ${voiceMeta(v.category)} · ${voiceMeta(v.language)}</option>`)}
       </select></label>
       <label>音色 ID<input aria-label="音色 ID" value=${speaker} maxlength="160" onInput=${e=>setSpeaker(e.target.value)} /></label>
       <label class="ai-check"><input type="checkbox" checked=${enabled} onChange=${e=>setEnabled(e.target.checked)} />自动朗读 AI 回复</label>

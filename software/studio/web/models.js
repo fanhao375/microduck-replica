@@ -18,16 +18,16 @@ const BUTTONS = [
 ];
 const SKILL_SLOTS = ['sitstand', 'ground_pick', 'kick_left', 'kick_right', 'roulade'];
 const CAPTURE_ROLES = { south: 'a', west: 'x', lb: 'lb', rb: 'rb', dd: 'dpad_down' };
-const taskLabel = (item) => item?.task_label || ({ walk: tr('走路 / 保持'), sitstand: tr('坐下 / 站起'),
+const taskLabel = (item) => tr(item?.task_label) || ({ walk: tr('走路 / 保持'), sitstand: tr('坐下 / 站起'),
   ground_pick: tr('低头捡东西'), kick_left: tr('左脚踢'), kick_right: tr('右脚踢'), roulade: tr('前滚翻'),
   stand: tr('独立站立') }[item?.suggested_slot || item?.task]) || item?.task || tr('用途待确认');
 const keyLabel = (button) => BUTTONS.find(b => b.button === button)?.label || button;
 const itemName = (view, id) => view?.items?.find(item => item.id === id)?.name || '';
-const slotName = (view, slot) => view?.slots?.find(s => s.slot === slot)?.label || slot;
+const slotName = (view, slot) => tr(view?.slots?.find(s => s.slot === slot)?.label) || slot;
 const actionLabel = (view, slot) => {
   const s = view?.slots?.find(s => s.slot === slot);
   const name = itemName(view, s?.model_id);
-  return name ? `${s.label} · ${name}` : s?.label || slot || tr('未绑定');
+  return name ? `${tr(s.label)} · ${name}` : tr(s?.label) || slot || tr('未绑定');
 };
 
 export function modelState(item) {
@@ -178,7 +178,7 @@ function ModelItem({ item, view, cap, busy, onOp, onConfirm, onBind }) {
       </select></label>` : null}
       <button class=${`models-btn ${current ? '' : 'primary'}`} type="button" data-model-action="select" aria-label=${tr`使用 ${item.name}`}
         disabled=${busy || !cap.select || !item.installed || !selectedSlot || current}
-        title=${tr(!cap.select ? cap.reason : current ? tr('这个用途当前已经选用了此模型') : !selectedSlot ? tr('没有可用的兼容用途') : tr`用作${selectedSlot.label}`)}
+        title=${tr(!cap.select ? cap.reason : current ? tr('这个用途当前已经选用了此模型') : !selectedSlot ? tr('没有可用的兼容用途') : tr`用作${tr(selectedSlot.label)}`)}
         onClick=${() => onOp({ op: 'select', id: item.id, slot: selectedSlot.slot }, tr`已选用「${item.name}」；不会自动开始动作`)}>${current ? tr('已选用') : tr('使用此模型')}</button>
       <button class="models-btn" type="button" aria-label=${tr`重命名 ${item.name}`} disabled=${busy || !cap.rename} onClick=${() => setRenaming(!renaming)}>改名</button>
       ${bindable.length ? html`<button class="models-btn" type="button" data-model-action="bind" aria-label=${tr`设置按键 ${item.name}`} disabled=${busy || !cap.select}
@@ -462,7 +462,7 @@ export function ModelsPage({ api, csrf, link, live }) {
     </header>
     ${loadError || view?.error ? html`<div class="models-notice bad" role="alert">${tr(loadError || view.error)}</div>` : null}
     ${view && !cap.select && cap.reason !== (loadError || view.error) ? html`<div class="models-notice warn" role="status">${tr(cap.reason)}</div>` : null}
-    ${message ? html`<div class=${`models-notice ${message.kind}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>${message.text}</div>` : null}
+    ${message ? html`<div class=${`models-notice ${message.kind}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>${tr(message.text)}</div>` : null}
     ${busy ? html`<div class="models-notice progress" role="status">${pending}${upload != null && upload < 100 ? ` ${upload}%` : ''}
       ${upload != null ? html`<progress max="100" value=${upload} aria-label="模型上传进度"></progress>` : null}</div>` : null}
     <div ref=${confirmArea}>${confirm ? html`<${ConfirmBox} lines=${[confirm.title, ...confirm.lines]} confirmLabel=${tr(confirm.label)} cancelLabel="取消"
@@ -495,12 +495,12 @@ export function ModelsPage({ api, csrf, link, live }) {
       <h2>当前用途</h2><p class="models-note">「当前选用」是为这个用途准备好的模型；只有执行动作时才显示「正在执行」。切换模型不会自动上力。</p>
       <div class="models-slot-list">${(view.slots || []).map(slot => html`<div class="models-slot" data-slot=${slot.slot}>
         <div><strong>${tr(slot.label)}</strong><p class="models-note">${itemName(view, slot.model_id) || (slot.path ? tr('当前模型未收录在库中') : tr('未安装'))}${slot.error ? html`<br /><span class="models-error">${tr(slot.error)}</span>` : null}</p></div>
-        <button class="models-btn" type="button" data-model-action="restore" aria-label=${tr`恢复内置 ${slot.label}`} disabled=${busy || !cap.select || !slot.default_id || slot.is_default || slot.default_id === slot.model_id}
+        <button class="models-btn" type="button" data-model-action="restore" aria-label=${tr`恢复内置 ${tr(slot.label)}`} disabled=${busy || !cap.select || !slot.default_id || slot.is_default || slot.default_id === slot.model_id}
           title=${tr(!cap.select ? cap.reason : !slot.default_id ? tr('未保存这个用途的默认配置') : slot.is_default ? tr('已经使用默认配置') : undefined)}
-          onClick=${() => setConfirm({ title: slot.default_disabled ? tr`恢复「${slot.label}」的默认停用状态？` : tr`恢复「${slot.label}」的内置模型？`,
+          onClick=${() => setConfirm({ title: slot.default_disabled ? tr`恢复「${tr(slot.label)}」的默认停用状态？` : tr`恢复「${tr(slot.label)}」的内置模型？`,
             lines: [slot.default_disabled ? tr('该用途原来未加载模型。恢复后停用这个用途，自行导入的模型仍留在库里。') : tr('自行导入的模型会留在库里，手柄按键分配保持当前设置。')],
             label: slot.default_disabled ? tr('恢复默认停用') : tr('恢复内置模型'), args: { op: 'restore', slot: slot.slot },
-            success: tr`${slot.label} 已恢复${slot.default_disabled ? tr('默认停用状态') : tr('内置模型')}` })}>${slot.default_disabled ? tr('恢复默认停用') : tr('恢复内置')}</button>
+            success: tr`${tr(slot.label)} 已恢复${slot.default_disabled ? tr('默认停用状态') : tr('内置模型')}` })}>${slot.default_disabled ? tr('恢复默认停用') : tr('恢复内置')}</button>
       </div>`)}</div>
     </section>` : null}
 

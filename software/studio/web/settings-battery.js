@@ -49,7 +49,7 @@ export function BatterySettings({ link, st }) {
   const load = async () => {
     await link.whenOpen();
     const r = await link.cmd('battery.op', { op: 'get' }, 8000);
-    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); } else setMsg({ kind: 'bad', text: tr`读不到电池设置：${r.reason || r.error}` });
+    if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); } else setMsg({ kind: 'bad', text: tr`读不到电池设置：${tr(r.reason || r.error)}` });
   };
   useEffect(() => { load(); }, []);
 
@@ -69,7 +69,7 @@ export function BatterySettings({ link, st }) {
     const r = await link.cmd('battery.op', { op: 'set', values }, 8000);
     setBusy(false);
     if (r.ok) { setData(r.data); setForm({ ...r.data.settings }); setMsg({ kind: 'ok', text: tr('已保存，马上生效') }); setCal(null); return true; }
-    setMsg({ kind: 'bad', text: tr`没存：${r.reason || r.error}` });
+    setMsg({ kind: 'bad', text: tr`没存：${tr(r.reason || r.error)}` });
     return false;
   };
   const measure = async () => {

@@ -19,7 +19,19 @@ let locale = initialLocale();
 export const getLocale = () => locale;
 // Older servers send human-readable Chinese messages instead of message IDs.
 // Match only complete catalogued sentences at explicitly marked display sites.
-// Captures (addresses, names, measurements) are inserted verbatim, not translated.
+// Only these messages embed other Studio messages. Keep all other arguments
+// (addresses, names, measurements and user input) verbatim.
+const embeddedMessages = new Map([
+  ['还没真按一次 Select 测过（现在测不了：{0}）。只用网页的话：空格就是急停，跟顶上红按钮同一条路，不用测；可以跳过这步', [0]],
+  ['还没真按一次 Select 测过（现在测不了：{0}）', [0]],
+  ['测过，但现在急停不管用：{0}', [0]],
+  ['现在测不了：{0} 这一条没通过（{1}）', [0, 1]],
+  ['手柄连着：{0}', [0]],
+  ['主程序在跑（运动模式）：{0}', [0]],
+  ['padd 在跑（它把手柄的键转给主程序）：{0}', [0]],
+  ['没开 UDP 手柄（netpad）：{0}', [0]],
+  ['padd 打开了这个手柄（读得到按键）：{0}', [0]],
+]);
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const messagePatterns = [...new Set(Object.values(catalogs).flatMap(Object.keys))].filter(key => /\{\d+\}/.test(key)).map(key => {
   const indexes = [...key.matchAll(/\{(\d+)\}/g)].map(match => Number(match[1]));
@@ -37,7 +49,11 @@ function legacyMessage(source, catalog) {
     const match = pattern.regex.exec(source);
     if (!match) continue;
     const args = {};
-    pattern.indexes.forEach((index, i) => { args[index] = match[i + 1]; });
+    const embedded = embeddedMessages.get(pattern.key);
+    pattern.indexes.forEach((index, i) => {
+      const value = match[i + 1];
+      args[index] = embedded?.includes(index) ? t(value) : value;
+    });
     result = catalog[pattern.key].replace(/\{(\d+)\}/g, (all, index) => args[index] ?? all);
     break;
   }

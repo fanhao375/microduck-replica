@@ -194,7 +194,7 @@ function EStop({ st, live, open }) {
     if (performance.now() - sentAt < 200) return;           // 按住空格自动重复：最多每秒 5 次
     setSentAt(performance.now()); setErr(null);
     const r = await link.cmd('relax', {}, 7000);       // 后端最坏 3 + 0.1 + 3 秒
-    if (!r.ok) setErr(r.reason || r.error || tr('没发出去'));
+    if (!r.ok) setErr(tr(r.reason || r.error) || tr('没发出去'));
   }, [sentAt]);
 
   useEffect(() => {
@@ -273,7 +273,7 @@ function AutoToggle({ st, open, live }) {
     setInflight(true); setErr(null); setAsked(next);
     const r = await link.cmd('autonomous', { on: next }, 5000);
     setInflight(false);
-    if (!r.ok) setErr(r.reason || r.error || tr('没发出去'));
+    if (!r.ok) setErr(tr(r.reason || r.error) || tr('没发出去'));
   }, [open, known, inflight, on]);
   const word = known ? (on ? tr('开启') : tr('关闭')) : (supported ? tr('等待状态') : tr('主程序暂不支持'));
   const light = !supported ? '' : ((!open || !live || st?.autonomous == null) ? ' unk' : (on ? ' on' : ''));
@@ -292,7 +292,7 @@ function TopBar({ duck, st, live, age, open, hideEStop, imu }) {
   // 连续报启动阶段超过 30 秒（Studio 从这次连上算）：写「一直报启动中」（10-20 真机：旧 fork 的标定模式永远报 configuring_bus）
   const calibrationText = live && imu?.job?.phase === 'verify' ? tr('IMU 验证中')
     : live && st?.posture === 'homing' && imu?.coarse_sampling?.hold_ready ? tr('站姿已停稳') : null;
-  const postureText = st ? (calibrationText || { starting: st.start_wait?.text || (st.starting_long ? tr('一直报启动中') : tr('启动中')), absent: tr('主程序没在跑'), homing: tr('在站起来'),
+  const postureText = st ? (calibrationText || { starting: tr(st.start_wait?.text) || (st.starting_long ? tr('一直报启动中') : tr('启动中')), absent: tr('主程序没在跑'), homing: tr('在站起来'),
     servo_session: tr('调舵机中') }[st.posture] || WAS[st.posture] || tr('状态不明')) : null;
   const modeText = !st ? tr('连接中')
     : st.mode === 'commissioning' ? (st.posture === 'commissioning' ? tr('标定模式') : tr`标定模式 · ${postureText}`)
@@ -786,7 +786,7 @@ function Logs() {
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
       <h1 style="margin:0;font-size:28px;font-weight:600;flex:1">日志</h1>
       <select value=${cat} onChange=${(e) => setCat(e.target.value)} aria-label="按分类看">
-        <option value="">全部分类</option>${cats.map((c) => html`<option value=${c}>${c}</option>`)}
+        <option value="">全部分类</option>${cats.map((c) => html`<option value=${c}>${tr(c)}</option>`)}
       </select>
       <label style="font-size:14px"><input type="checkbox" checked=${onlyBad} onChange=${(e) => setOnlyBad(e.target.checked)} /> 只看警告和错误</label>
       <button onClick=${copy} style="height:34px;padding:0 14px;border:0;border-radius:999px;background:#E5E5EA">复制</button>
@@ -794,10 +794,10 @@ function Logs() {
     </div>
     <div class="board" style="padding:8px 16px;font-size:14px;line-height:1.7">
       ${shown.length ? shown.slice().reverse().map((e) => html`<div key=${e.n} style="padding:4px 0;border-top:1px solid var(--line)">
-        <span class="num" style="color:var(--text-2)">${e.t}</span> <span style="color:var(--text-2)">[${e.cat}]</span>
+        <span class="num" style="color:var(--text-2)">${e.t}</span> <span style="color:var(--text-2)">[${tr(e.cat)}]</span>
         ${e.level === 'warn' ? html` <${Badge} kind="warn" />` : e.level === 'error' ? html` <${Badge} kind="bad" />` : ''} ${tr(e.msg)}
         ${e.step || e.raw || e.hint ? html`<div style="font-size:13px;color:var(--text-2)">
-          ${e.step ? html`${e.level === 'info' ? tr('步骤') : tr('卡在')}：${e.step}　` : ''}${e.raw ? html`原文：${e.raw}　` : ''}${e.hint ? html`建议：${tr(e.hint)}` : ''}</div>` : null}
+          ${e.step ? html`${e.level === 'info' ? tr('步骤') : tr('卡在')}：${tr(e.step)}　` : ''}${e.raw ? html`原文：${e.raw}　` : ''}${e.hint ? html`建议：${tr(e.hint)}` : ''}</div>` : null}
       </div>`) : html`<div style="color:var(--text-2)">还没有日志。</div>`}
     </div>
   </div>`;

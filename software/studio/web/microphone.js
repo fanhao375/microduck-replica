@@ -196,7 +196,7 @@ export function MicrophonePage({ api }) {
           : connected?.microphone_ready ? btSelected && capture === 'active' ? tr('正在接收蓝牙音频') : tr('通话服务已连接，等待开启收音')
           : connected?.paired ? tr('耳机已配对，通话麦克风未连接') : tr('尚未连接蓝牙麦克风')}</span>
       </div>
-      ${btReadError ? html`<p role="alert">${btReadError}</p>` : null}
+      ${btReadError ? html`<p role="alert">${tr(btReadError)}</p>` : null}
       ${installing ? html`<p role="status">正在安装蓝牙录音组件，大约半分钟…</p>` : null}
       ${component && !componentReady && !installing ? html`
         <p>${component.state === 'stopped'
@@ -245,9 +245,9 @@ export function MicrophonePage({ api }) {
       <p class="num">${active && Number.isFinite(level) ? tr`输入电平 ${level.toFixed(1)} dBFS` : tr('开始自测后可查看收音电平')}</p>
       <p>说完一句，等待鸭子回放结束后再说下一句。停止自测或离开本页后恢复原来的语音设置。</p>
       ${audio?.error ? html`<p role="alert">${tr(audio.error)}</p>` : null}
-      ${audio?.notice && !audio?.error ? html`<p class="microphone-notice" role="status">${audio.notice}</p>` : null}
+      ${audio?.notice && !audio?.error ? html`<p class="microphone-notice" role="status">${tr(audio.notice)}</p>` : null}
     </section>
-    ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${notice}</p>` : null}
-    ${(error || readError) ? html`<p role="alert">${error || readError}</p>` : null}
+    ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${tr(notice)}</p>` : null}
+    ${(error || readError) ? html`<p role="alert">${tr(error || readError)}</p>` : null}
   </div>`;
 }

@@ -91,6 +91,22 @@ test('legacy server messages preserve inserted values and do not mutate payloads
   setLocale('zh-CN');
 });
 
+test('emergency stop checks explain why robotd is unavailable and preserve the mode name', () => {
+  const reasons = [
+    '在调舵机：主程序按计划停着', '主程序 robotd 没在跑', 'Studio 没收到主程序的回读',
+    '读不到主程序的状态', '主程序还在启动', '调试模式：Select 不经过主程序',
+  ];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const reason of reasons) assert.doesNotMatch(t(reason), /\p{Script=Han}/u);
+    assert.match(t('调试模式：Select 不经过主程序'), /Select/);
+    assert.match(t('主程序在 idle 模式'), /idle/);
+    assert.doesNotMatch(t('主程序在 idle 模式'), /\p{Script=Han}/u);
+  }
+  setLocale('zh-CN');
+  for (const reason of reasons) assert.equal(t(reason), reason);
+});
+
 test('catalog punctuation is text rather than HTM markup', () => {
   setLocale('ru');
   const saved=ru['设置'];
@@ -102,4 +118,59 @@ test('catalog punctuation is text rather than HTM markup', () => {
     assert.equal(node.props.children,ru['设置']);
     assert.equal(node.props.onClick,undefined);
   } finally { ru['设置']=saved; setLocale('zh-CN'); }
+});
+
+test('onboarding translates nested checks without interpreting names as messages', () => {
+  const sources = [
+    '还没真按一次 Select 测过（现在测不了：手柄连着：还没配手柄）。只用网页的话：空格就是急停，跟顶上红按钮同一条路，不用测；可以跳过这步',
+    '还没真按一次 Select 测过（现在测不了：主程序在跑（运动模式）：主程序在 idle 模式）',
+    '测过，但现在急停不管用：padd 在跑（它把手柄的键转给主程序）：padd 现在是 inactive',
+    '现在测不了：手柄连着 这一条没通过（配过的手柄都没开）',
+  ];
+  try {
+    for (const locale of ['ru', 'en']) {
+      setLocale(locale);
+      for (const source of sources) assert.doesNotMatch(t(source), /\p{Script=Han}/u);
+      assert.match(t(sources[0]), /Select/);
+      assert.match(t(sources[1]), /idle/);
+      assert.match(t(sources[2]), /inactive/);
+      assert.ok(t('删除「手柄连着：还没配手柄」？').includes('手柄连着：还没配手柄'));
+    }
+  } finally { setLocale('zh-CN'); }
+  for (const source of sources) assert.equal(t(source), source);
+});
+
+test('both catalogs cover system messages and keep hardware parameters intact', () => {
+  const messages = [
+    ['ToF 服务未在线：[Errno 2] No such file or directory', '[Errno 2]'],
+    ['语音蓝牙操作未完成：org.bluez.Error.Failed', 'org.bluez.Error.Failed'],
+    ['Studio 0.1.0-dev 启动 · Python 3.13.7 · duck-demo', 'duck-demo'],
+    ['电量估算起步：走路中 7.54 V（负载电压，偏低） → 约 41%', '41%'],
+    ['页面连上（手机 192.0.2.12，现在 2 个）', '192.0.2.12'],
+    ['现在的配套驱动（control.43）上东张西望一直开着、关不掉：在「设置 → 配套驱动」装新版（control.69）后默认关', 'control.43'],
+  ];
+  try {
+    for (const locale of ['ru', 'en']) {
+      setLocale(locale);
+      for (const [source, detail] of messages) {
+        assert.doesNotMatch(t(source), /\p{Script=Han}/u);
+        assert.ok(t(source).includes(detail), source);
+      }
+    }
+  } finally { setLocale('zh-CN'); }
+});
+
+test('voice options translate all names, languages and categories', async () => {
+  const { voices } = await import('../web/tts-voices.js');
+  try {
+    for (const locale of ['ru','en']) {
+      setLocale(locale);
+      for (const voice of voices) {
+        assert.doesNotMatch(t(voice.name), /\p{Script=Han}/u);
+        for (const field of [voice.category, voice.language]) {
+          for (const item of field.split(/[,、]/)) assert.doesNotMatch(t(item.trim()), /\p{Script=Han}/u);
+        }
+      }
+    }
+  } finally { setLocale('zh-CN'); }
 });

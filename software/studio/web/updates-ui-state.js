@@ -39,9 +39,9 @@ export function updateMessage(data){
   if(!data)return tr('正在读取更新状态…');
   if(!data.available)return tr('软件更新服务尚未安装或暂时不可用');
   const job=data.job;
-  if(job?.phase==='rolled_back')return tr('更新失败，已恢复旧版。')+(job.error||'');
-  if(job?.phase==='waiting_validation')return PHASES.waiting_validation+'。'+(job.error||'');
-  if(job?.phase==='failed'||job?.phase==='interrupted')return (PHASES[job.phase]||tr('任务未完成'))+'：'+(job.error||tr('请重试'));
+  if(job?.phase==='rolled_back')return tr('更新失败，已恢复旧版。')+(tr(job.error)||'');
+  if(job?.phase==='waiting_validation')return PHASES.waiting_validation+'。'+(tr(job.error)||'');
+  if(job?.phase==='failed'||job?.phase==='interrupted')return (PHASES[job.phase]||tr('任务未完成'))+'：'+(tr(job.error)||tr('请重试'));
   if(data.busy)return PHASES[job?.phase]||tr('更新任务进行中');
   if(job?.phase==='completed'&&['applied','already_current'].includes(job.result?.outcome)){
     const version=job.result.to||data.installed;
@@ -74,17 +74,17 @@ export const NATIVE_PHASES={prepared:tr('已备份，准备保护控制服务'),
 
 export function nativeMessage(native){
   if(!native)return tr('读取独立的主程序状态…');
-  if(native.active)return (NATIVE_PHASES[native.phase]||tr('主程序更新保护仍在，请核对或恢复'))+(native.reason?`。${native.reason}`:'');
+  if(native.active)return (NATIVE_PHASES[native.phase]||tr('主程序更新保护仍在，请核对或恢复'))+(native.reason?`。${tr(native.reason)}`:'');
   if(native.submitting)return tr('正在向独立小助手提交请求；请等待实际运行状态，刷新页面可继续查看。');
-  if(!native.service_available)return native.reason||tr('当前小助手未提供主程序更新服务，请先更新网页 / 语音。');
-  if(native.bundle_schema==='microduck-controller-payload/1'&&native.supported===true&&native.restorable===true&&!native.current&&native.phase==='completed'&&native.reason)return native.reason;
+  if(!native.service_available)return tr(native.reason)||tr('当前小助手未提供主程序更新服务，请先更新网页 / 语音。');
+  if(native.bundle_schema==='microduck-controller-payload/1'&&native.supported===true&&native.restorable===true&&!native.current&&native.phase==='completed'&&native.reason)return tr(native.reason);
   if(native.bundle_schema&&native.current&&native.restorable!==true)return tr('目标配套驱动的实际运行身份、映射接口和服务权限已核验。本机没有可恢复的旧配套驱动备份。');
   if(native.bundle_schema&&native.current)return tr('目标配套驱动的实际运行身份、映射接口和服务权限已核验。退回旧网页 / 语音前，请先恢复旧配套驱动。');
   if(native.bundle_schema&&native.phase==='restored')return tr('旧配套驱动与原服务配置已恢复并核验，可以退回旧网页 / 语音。手柄映射配置已保留。');
   if(native.current)return tr('目标主程序实际运行身份已核验。')+(native.mode==='commissioning'?tr('请继续 IMU 选择和方向验证。'):tr('秦墨实物仍待验收，使用前完成 IMU 方向验证。'));
   if(!native.available)return tr('本软件包没有可安装的主程序更新。');
-  if(!native.supported)return native.reason||tr('当前主程序实际运行身份未核验，不能自动安装，请联系维护者核对版本。');
-  if(native.phase==='rolled_back')return tr('安装失败，已恢复并核验旧主程序。')+(native.reason||'');
+  if(!native.supported)return tr(native.reason)||tr('当前主程序实际运行身份未核验，不能自动安装，请联系维护者核对版本。');
+  if(native.phase==='rolled_back')return tr('安装失败，已恢复并核验旧主程序。')+(tr(native.reason)||'');
   return native.bundle_schema?tr('配套驱动待安装；完成后启用手柄映射所需接口与服务权限。网页 / 语音版本不代表驱动已更新。'):tr('主程序更新待安装；网页 / 语音版本不代表主程序已更新。');
 }
 

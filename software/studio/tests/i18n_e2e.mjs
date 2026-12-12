@@ -37,6 +37,14 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'),'ru');
   assert.equal(await page.locator('.duckid .name').innerText(),'设置','user-chosen device names must not be translated');
   assert.ok((await page.locator('body').innerText()).includes('Первоначальная настройка'));
+  await page.waitForSelector('.pd-pose b');
+  const checkLabels = async (selector) => {
+    const untranslated = await page.locator(selector).evaluateAll(nodes => nodes.flatMap(node =>
+      [node.textContent, node.getAttribute('aria-label'), node.getAttribute('title')]
+        .filter(value => value && /\p{Script=Han}/u.test(value))));
+    assert.deepEqual(untranslated, [], selector);
+  };
+  await checkLabels('.onb-text, .pd-pose b, .pd-key-note, .pd-why, .pd-svgbox [data-role]');
   const before=commands.length;
   await page.locator('.topbar button.estop').click();
   await page.waitForTimeout(300);
@@ -65,6 +73,10 @@ try {
     await page.goto(`${base}/?lang=ru#/${route}`);
     await page.waitForFunction(()=>document.querySelector('.topbar .meta')?.textContent.includes('Режим движения'),{timeout:20000});
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    if(route==='servos') {
+      await page.waitForSelector('.sv-slider', {state:'attached'});
+      await checkLabels('.sv-slider, .sv-nudge');
+    }
   }
   await page.setViewportSize({width:390,height:844});
   for(const route of ['/','/more','/voice','/pad']) {
