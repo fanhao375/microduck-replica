@@ -337,3 +337,37 @@ test('IMU calibration localizes chip axes, offsets, notes and confirmation witho
   setLocale('zh-CN');
   for (const text of [axes, reverse, confirm('（再偏 2°）'), note, skew]) assert.equal(t(text), text);
 });
+
+test('commit checklist translates step status, joint directions and IMU module labels', () => {
+  const servo = '你标了第 1 步已完成：沿用主程序里每颗舵机原有的中位（方向照舵机页的写）';
+  const directions = '舵机页改过方向的会写进去：左膝 → +1、右膝 → −1；其余沿用主程序文件里的';
+  const imu = 'IMU 页校过了（总线小板（ID 200）），写的时候用这份新方向';
+  const preset = '你跳过了第 2 步：IMU 按默认装法写（总线小板（ID 200）：官方装法）。装得不一样的，站起来会往一边倒——写完以后在 IMU 页站着校一次，再写一次主程序';
+  const messages = [servo, servo.replace('你标了第 1 步已完成', '你跳过了第 1 步'), directions, imu, preset,
+    '你标了第 2 步已完成，但没法按默认装法写：主程序还没报用的是哪颗 IMU',
+    '要写成 +1 的有 左膝、右膝：核对一下方向对不对（舵机页没改过方向，沿用主程序文件里的）',
+    '主程序里的 IMU 方向已经确认过（LSM6DSV16X（I²C））', 'IMU 方向是导入的（BNO085（I²C）），写的时候用这份'];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const message of messages) assert.doesNotMatch(t(message), /\p{Script=Han}/u, message);
+    assert.ok(t(servo).startsWith(t('你标了第 1 步已完成')));
+    assert.ok(t(directions).includes(t('左膝') + ' → +1, ' + t('右膝') + ' → −1'));
+    for (const message of [imu, preset]) assert.ok(t(message).includes(t('总线小板（ID 200）')));
+  }
+  setLocale('zh-CN');
+  for (const message of messages) assert.equal(t(message), message);
+});
+
+test('motion prompts translate the reported posture and use the actual button labels', () => {
+  const hint = '现在软着：先站起来、点「开始走」';
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const label of ['软着', '站起来', '开始走']) assert.ok(t(hint).includes(t(label)));
+    for (const posture of ['软着', '坐着', '站着（保持）', '在站起来']) {
+      assert.ok(t(`现在${posture}，坐不了`).includes(t(posture)));
+      assert.ok(t(`读不出它现在的姿势（${posture}）`).includes(t(posture)));
+    }
+  }
+  setLocale('zh-CN');
+  assert.equal(t(hint), hint);
+});

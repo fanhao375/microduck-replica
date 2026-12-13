@@ -26,6 +26,21 @@ export function translatedNames(source) {
 // Only these messages embed other Studio messages. Keep all other arguments
 // (addresses, names, measurements and user input) verbatim.
 const embeddedMessages = new Map([
+  ['{0}：沿用主程序里每颗舵机原有的中位（方向照舵机页的写）', [0]],
+  ['IMU 页校过了（{0}），写的时候用这份新方向', [0]],
+  ['IMU 方向是导入的（{0}），写的时候用这份', [0]],
+  ['主程序里的 IMU 方向已经确认过（{0}）', [0]],
+  ['IMU 芯片换过了（现在用 {0}，记下来的是 {1}）：重校一次', [0]],
+  ['文件里是「{0}」的方向，这只鸭子现在用的是「{1}」：不能导入', [0, 1]],
+  ['{0}：IMU 按默认装法写（{1}：{2}）。装得不一样的，站起来会往一边倒——写完以后在 IMU 页站着校一次，再写一次主程序', [0, 1, 2]],
+  ['{0}，但没法按默认装法写：{1}', [0, 1]],
+  ['IMU 按默认装法写（{0}：{1}）：第 2 步标了已完成 / 跳过，主程序里方向没确认、IMU 页也没校过', [0, 1]],
+  ['现在{0}：先站起来、点「开始走」', [0]],
+  ['现在{0}，坐不了', [0]],
+  ['现在{0}，没在走', [0]],
+  ['现在{0}，「开始走」用不了', [0]],
+  ['策略停了（现在{0}）', [0]],
+  ['读不出它现在的姿势（{0}）', [0]],
   ['芯片 x {0}，芯片 y {1}，芯片 z {2}', [0, 1, 2]],
   ['芯片 x {0}，芯片 y {1}，芯片 z {2}（再偏 {3}°）', [0, 1, 2]],
   ['粗校算出来：{0}。对照模块实际怎么装的，对得上再写（做反了主程序验不出左右）', [0]],
@@ -97,6 +112,9 @@ const embeddedMessages = new Map([
 // Only these backend fields are enumerations of checklist items or joints.
 // The final ellipsis means the board sent a shortened list.
 const messageLists = new Map([
+  ['要写成 +1 的有 {0}：核对一下方向对不对（舵机页设过的用舵机页的，其余沿用主程序文件里的）', 0],
+  ['要写成 +1 的有 {0}：核对一下方向对不对（舵机页没改过方向，沿用主程序文件里的）', 0],
+  ['舵机页改过方向的会写进去：{0}；其余沿用主程序文件里的', 0],
   ['还差{0}：{1}', 0],
   ['{0} 读数没更新', 0],
   ['主程序说 {0} 颗还没标：{1}', 1],
@@ -105,7 +123,10 @@ const messageLists = new Map([
 ]);
 function translateList(value) {
   const suffix = value.endsWith('…') ? '…' : '';
-  return value.slice(0, value.length - suffix.length).split('、').map(item => t(item)).join(', ') + suffix;
+  return value.slice(0, value.length - suffix.length).split('、').map(item => {
+    const direction = item.match(/ → [−+]1$/)?.[0] || '';
+    return t(item.slice(0, item.length - direction.length)) + direction;
+  }).join(', ') + suffix;
 }
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const messagePatterns = [...new Set(Object.values(catalogs).flatMap(Object.keys))].filter(key => /\{\d+\}/.test(key)).map(key => {
