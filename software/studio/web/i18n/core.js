@@ -17,11 +17,17 @@ function initialLocale() {
 }
 let locale = initialLocale();
 export const getLocale = () => locale;
+// A saved name may have been entered in a different interface language.
+export function translatedNames(source) {
+  return [...new Set([t(source), source, ...Object.values(catalogs).map(c => c[source])].filter(Boolean))];
+}
 // Older servers send human-readable Chinese messages instead of message IDs.
 // Match only complete catalogued sentences at explicitly marked display sites.
 // Only these messages embed other Studio messages. Keep all other arguments
 // (addresses, names, measurements and user input) verbatim.
 const embeddedMessages = new Map([
+  ['读不到走路模型（{0}）：P 按主程序的默认 5，D0、限力 1000', [0]],
+  ['舵机参数文件 {0} 不合法（{1}）：主程序遇到它会停在「等总线」、不上力；Studio 先按主程序默认上力。改好或删掉这个文件', [1]],
   ['→ {0}', [0]],
   ['→ {0}（手机 {1}）', [0]],
   ['→ {0}（电脑 {1}）', [0]],

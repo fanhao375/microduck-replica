@@ -1,4 +1,4 @@
-import { t as tr } from './i18n/core.js';
+import { t as tr, translatedNames } from './i18n/core.js';
 // 舵机页：servo-web 整个收进 Studio（用户 10-18：「舵机这个工具就是把外部的工具合进去，一模一样」）。
 //
 // 布局（用户 10-18：「布局写得不好」「每个都没对齐乱乱的」「单颗中位校准就够了，别的用不上」）：
@@ -96,10 +96,10 @@ function ServoStage({ sv, pose, setPose, selected, onSelect }) {
 // 手动在寄存器面板改过、或者有上着力但不一样的，后面标黄说一句。后端 servo_ops.gains_view
 function GainsLine({ g }) {
   const man = g.manual || [], off = g.differ_on || [];
-  return html`<div class="sv-sub sv-gains" title=${g.detail + (g.warn ? '\n' + g.warn : '')}>
-    软硬：P${g.kp} · D${g.kd} · 限力 ${g.limit}（跟主程序一样 · ${g.source}）${
+  return html`<div class="sv-sub sv-gains" title=${[g.detail, g.warn].filter(Boolean).map(text => tr(text)).join('\n')}>
+    ${tr`软硬：P${g.kp} · D${g.kd} · 限力 ${g.limit}（跟主程序一样 · ${tr(g.source)}）`}${
     g.warn ? html` · <span class="sv-warn">参数文件不合法，先按主程序默认（看日志）</span>` : null}${
-    man.length ? html` · <span class="sv-warn">手动改过，跟主程序不一样：${man.map((m) => tr`#${m.id} ${m.what || tr('寄存器')}=${m.value}（寄存器 ${m.addr}）`).join('、')}</span>`
+    man.length ? html` · <span class="sv-warn">手动改过，跟主程序不一样：${man.map((m) => tr`#${m.id} ${tr(m.what || '寄存器')}=${m.value}（寄存器 ${m.addr}）`).join('、')}</span>`
       : off.length ? html` · <span class="sv-warn">${off.map((i) => '#' + i).join(' ')} 上着力但软硬不一样（先松开再保持就改成这个）</span>` : null}
   </div>`;
 }
@@ -270,13 +270,17 @@ function ServoPick({ selected, onSelect, rows, extra }) {
 // 照 servo-web 顶上那一排（用户 10-18：「跟 servo-web 一样，左边 3D、右边各种功能，对齐」）
 function Toolbar({ open, op, link, motion, setMotion, idle, setIdle, follow, setFollow, poses, setHint, syncSliders, main }) {
   const ms = { seconds: motion.seconds, mode: motion.mode, acc: motion.acc };
-  // 存的姿态里名字带这个词的（实机调好的）优先；站姿没有就用官方站姿
-  const named = (word) => poses.find((p) => p.name.includes(word));
   const goNamed = (word, fallbackKey) => {
-    const p = named(word);
+    const label = tr(word);
+    // Prefer the displayed name. Older Studio versions matched a Chinese
+    // keyword anywhere in the name. Never translate or reconstruct the file ID.
+    const names = translatedNames(word);
+    if (word === '缩起来') names.push('shrink up', 'shrink'); // previous English label and example
+    const p = names.map(name => poses.find(pose => pose.name.trim().toLowerCase() === name.toLowerCase()))
+      .find(Boolean) || poses.find(pose => pose.name.includes(word));
     if (p) op({ op: 'go_pose', file: p.file, ...ms });
     else if (fallbackKey) op({ op: 'official', key: fallbackKey, ...ms });
-    else setHint(tr`还没有叫「${word}」的姿态：先摆好，在「更多」里存一个叫「${word}」的`);
+    else setHint(tr`还没有叫「${label}」的姿态：先摆好，在「更多」里存一个叫「${label}」的`);
   };
   return html`<div class="sv-toolbar">
     <button class="btn-ok" disabled=${!open} onClick=${() => op({ op: 'torque', on: 1 })} title="先对准当前位置再上力，不会冲">全部扭矩开</button>
@@ -365,7 +369,7 @@ function Numbering({ open, op, rows, found, setFound, missing, setMissing }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [note, setNote] = useState(null);
-  const cn = Object.fromEntries((rows || []).map((r) => [r.id, r.cn]));
+  const cn = Object.fromEntries((rows || []).map((r) => [r.id, tr(r.cn)]));
   const fresh = (found || []).filter((f) => f.kind === 'servo' && !f.known);
   const find = async (keepNote) => {
     const r = await op({ op: 'find' }, 40000);
@@ -488,7 +492,7 @@ function ToolOut({ out }) {
   if (out.op === 'set_id') return html`<p class="sv-out">${out.ok ? tr('改好了，新 ID ping 得通') : tr('新 ID ping 不通')}</p>`;
   if (out.op === 'write_reg') return html`<p class="sv-out">原来 ${out.old} → 读回 ${out.new}${out.same ? ' ✓' : tr('（读回跟写的不一样）')}</p>`;
   if (out.op === 'dump') {
-    const md = [tr('| 地址 | 名称 | 区 | 值 |'), '|---|---|---|---|', ...out.rows.map((r) => `| ${r.addr} | ${r.name} | ${r.area} | ${r.value} |`)].join('\n');
+    const md = [tr('| 地址 | 名称 | 区 | 值 |'), '|---|---|---|---|', ...out.rows.map((r) => `| ${r.addr} | ${tr(r.name)} | ${tr(r.area)} | ${r.value} |`)].join('\n');
     const download = () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
@@ -497,7 +501,7 @@ function ToolOut({ out }) {
     return html`<div class="sv-out">
       <div class="sv-ctrl"><b>#${out.id} 寄存器</b><button class="btn-light" onClick=${download}>下载 JSON</button>
         <button class="btn-light" onClick=${() => navigator.clipboard?.writeText(md)}>复制 Markdown 表</button></div>
-      <div class="sv-dump">${out.rows.map((r) => html`<span class=${DANGER[r.addr] ? 'danger' : ''}><i>${r.addr}</i> ${r.name} <b class="num">${r.value}</b></span>`)}</div>
+      <div class="sv-dump">${out.rows.map((r) => html`<span class=${DANGER[r.addr] ? 'danger' : ''}><i>${r.addr}</i> ${tr(r.name)} <b class="num">${r.value}</b></span>`)}</div>
     </div>`;
   }
   return null;
@@ -510,7 +514,7 @@ function LogBox({ link }) {
   }), []);
   return html`<div class="sv-logwrap">
     <div class="sv-label">日志 <span class="sv-small">（总线、校准、安全；全部在左边「日志」页）</span></div>
-    <div class="sv-log">${items.length ? items.map((e) => html`<div key=${e.n} class=${e.level}><span class="num">${e.t}</span> [${e.cat}] ${tr(e.msg)}${e.raw ? html` <small>${e.raw}</small>` : null}</div>`)
+    <div class="sv-log">${items.length ? items.map((e) => html`<div key=${e.n} class=${e.level}><span class="num">${e.t}</span> [${tr(e.cat)}] ${tr(e.msg)}${e.raw ? html` <small>${e.raw}</small>` : null}</div>`)
       : html`<span class="sv-small">还没有</span>`}</div>
   </div>`;
 }

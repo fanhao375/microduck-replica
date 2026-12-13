@@ -40,16 +40,35 @@ try {
     const send = WebSocket.prototype.send;
     WebSocket.prototype.send = function (payload) {
       const request = typeof payload === 'string' && payload.startsWith('{') && JSON.parse(payload);
+      // Keep servo commands inside this browser fixture, including when the
+      // host cannot start a simulated bus during an update.
+      if (location.hash === '#/servos' && request?.name === 'servo.op') {
+        const {op, name, file} = request.args;
+        const poses = JSON.parse(sessionStorage.getItem('testPoses') || '[]');
+        if (op === 'save_pose') {
+          poses.push({name, file:'pose-' + poses.length + '.json'});
+          sessionStorage.setItem('testPoses', JSON.stringify(poses));
+        }
+        if (op === 'go_pose') window.lastPoseFile = file;
+        const data = JSON.stringify({t:'result', id:request.id, ok:true, data:{poses}});
+        queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', {data})));
+        return;
+      }
       if (request?.name !== 'battery.op' || request.args?.op !== 'get') return send.call(this, payload);
       const defaults = { preset: '2s_liion', warn_pct: 30, red_pct: 15, load_floor_v: 6.9, cal_offset_v: 0 };
       const data = { settings: defaults, defaults, presets: { '2s_liion': '2S 锂电（NP-F550 等）', bench: '台架电源（不算电量）' } };
       const result = JSON.stringify({ t: 'result', id: request.id, ok: true, data });
       queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: result })));
     };
-    if (location.hash || location.search) return;
     function withStartupDiagnostics(event) {
       const msg = JSON.parse(event.data);
-      if (msg.t === 'state' && window.simulateBusWait) {
+      if (location.hash === '#/servos') {
+        if (msg.t !== 'servo') return;
+        msg.state = 'open';
+        msg.gains = {kp:5, kd:0, limit:1000, source:'主程序默认',
+          detail:'读不到走路模型（没找到 robotd.toml）：P 按主程序的默认 5，D0、限力 1000'};
+      } else if (location.hash || location.search) return;
+      else if (msg.t === 'state' && window.simulateBusWait) {
         Object.assign(msg, {
           mode: 'commissioning', posture: 'starting', start_wait: { text: '等待总线设备响应' },
           estop: { state: 'unavailable', why: '主程序还在启动，只能关电源' },
@@ -168,7 +187,35 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
     if(route==='servos') {
       await page.waitForSelector('.sv-slider', {state:'attached'});
-      await checkLabels('.sv-slider, .sv-nudge');
+      await page.waitForSelector('.sv-gains');
+      await checkLabels('.sv-slider, .sv-nudge, .sv-toolbar button, .sv-gains');
+      assert.match(await page.locator('.sv-gains').innerText(), /Ограничение усилия 1000 \(как в основной программе · Настройки по умолчанию\)/);
+      const shortcut = name => page.locator('.sv-toolbar').getByRole('button', { name, exact: true });
+      const more = page.locator('.sv-more-area');
+      const curl = shortcut('Свернуться');
+      await curl.click();
+      await page.getByText('Поза «Свернуться» не найдена. Придайте утке нужную позу и сохраните её в разделе «Ещё» под именем «Свернуться».', {exact:true}).waitFor();
+      await more.locator('summary').first().click();
+      const save = async name => {
+        await more.getByPlaceholder('Название, например «Свернуться»').fill(name);
+        await more.getByRole('button', {name:'Сохранить текущие положения'}).click();
+        await more.getByRole('button', {name, exact:true}).waitFor();
+      };
+      const expectPose = async (label, file) => {
+        await page.evaluate(() => { window.lastPoseFile = null; });
+        await shortcut(label).click();
+        await page.waitForFunction(expected => window.lastPoseFile === expected, file, {timeout:3000});
+      };
+      await save('Моя 缩起来');
+      await expectPose('Свернуться', 'pose-0.json');
+      await save('Свернуться');
+      await expectPose('Свернуться', 'pose-1.json');
+      await save('Стойка');
+      await expectPose('Стойка', 'pose-2.json');
+      await page.goto(base+'/?lang=en#/servos');
+      await page.locator('.sv-more-area .sv-chip button').filter({hasText:'Свернуться'}).waitFor({state:'attached'});
+      await checkLabels('.sv-toolbar button, .sv-gains');
+      await expectPose('Curl up', 'pose-1.json');
     }
   }
   await page.setViewportSize({width:390,height:844});
