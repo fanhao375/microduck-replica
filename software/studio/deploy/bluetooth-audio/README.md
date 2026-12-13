@@ -31,3 +31,7 @@ Debian 13（trixie）arm64 官方仓库，原样下载，没有改过：
 换包时要同时改 `voice_components.py` 里的 `PACKAGES`（包名、版本、文件名、sha256）和这份说明；`tests/test_voice_components_helper.py` 会核对写死的 sha256 和这里的文件是否一致。
 
 本目录在 `.gitattributes` 里标成二进制：上面那条 `software/studio/deploy/** text eol=lf` 会把 `.deb` 当文本改换行，包就坏了。
+
+## AirPods 录不到声音
+
+这几个包里的 BlueALSA 只录音时不往耳机发包，AirPods 收不到包就不回传麦克风的声音。源码补丁和编译、替换方法见 [`software/firmware-overrides/bluez-alsa/`](../../../firmware-overrides/bluez-alsa/airpods-microphone.md)。上面这几个包没有改。
