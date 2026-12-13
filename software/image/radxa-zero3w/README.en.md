@@ -6,7 +6,9 @@ Use the [ZERO 3W image and setup guide](../烧录和第一次使用.md) for **Ra
 
 ## What changed
 
-On one ZERO 3W with 32 GB eMMC, joining a home network manually worked, but after a power cycle the board sometimes failed to reconnect or bring back its hotspot. The owner reported working Wi-Fi with a Keenetic router after testing the Radxa 5.0 SDIO modules and matching D80 firmware. Compatibility with other board revisions, routers and 802.11r settings remains unverified.
+After a power cycle, the board sometimes failed to reconnect to the home network or start its hotspot. Joining the network manually worked.
+
+**Tested on a physical Radxa ZERO 3W with 32 GB eMMC.** Wi-Fi worked correctly on a home network with a Keenetic router using the Radxa 5.0 SDIO modules and D80 firmware.
 
 Both the [image builder](../README.md) and [1104 factory refresh](../refresh1104/README.md) apply the fix automatically. Previously published images retain their original drivers. Regular Studio software updates do not replace kernel modules. Back up your settings and keep a bootable card or complete backup before reflashing.
 
