@@ -338,7 +338,7 @@ function ServoBar({ st, onServos }) {
       <b>调舵机中 · ${ss.holding ?? '?'} 颗保持着${unk} · 主程序停着（手柄、遥控、站走都不能用）</b>
       <span class="sb-acts"><a href="#/servos">回舵机页</a><${HandBackButton} link=${link} /></span>
       <span class="more sb-more">${ss.restored ? tr('Studio 重启过，接着上次的会话管着。') : ''}急停用顶上红按钮或空格（手柄 Select 这时不管用）；别手动起 robotd，先点「交还主程序」</span>
-      ${st.servo_marker_error ? html`<span class="more sb-more">${st.servo_marker_error}</span>` : null}</div>`;
+      ${st.servo_marker_error ? html`<span class="more sb-more">${tr(st.servo_marker_error)}</span>` : null}</div>`;
   }
   // 会话期间主程序被手动起来了（审查 D9）：它起来就把舵机全部松开、还跟 Studio 抢串口；Studio 已经关了总线（没写舵机）
   if (st?.servo_conflict_s != null) {
@@ -355,12 +355,12 @@ function ServoBar({ st, onServos }) {
   if (st?.servo_handback_s != null) {
     if (st.servo_giveback_error) {
       return html`<div class="banner bad servo-bar" role="alert"><b>已交还，但主程序没起来</b>
-        <span class="more sb-more">${st.servo_giveback_error}${st.servo_giveback_hint ? `：${st.servo_giveback_hint}` : ''}</span></div>`;
+        <span class="more sb-more">${tr(st.servo_giveback_error)}${st.servo_giveback_hint ? `：${tr(st.servo_giveback_hint)}` : ''}</span></div>`;
     }
     return html`<div class="banner warn servo-bar" role="status"><b>已交还。</b>
       ${st.servo_helper ? html`<span class="more">正在把主程序起回来…</span>`
         : html`<span class="more">主程序连上以后这条就收起。一直没连上（主程序是手动停的）就在鸭子上起来：<code>sudo systemctl start robotd</code></span>`}
-      ${st.servo_handback_note ? html`<span class="more sb-more">${st.servo_handback_note}</span>` : null}</div>`;
+      ${st.servo_handback_note ? html`<span class="more sb-more">${tr(st.servo_handback_note)}</span>` : null}</div>`;
   }
   return null;
 }
@@ -788,7 +788,7 @@ function Logs() {
   const shown = items.filter((e) => (!onlyBad || e.level !== 'info') && (!cat || e.cat === cat));
   const cats = [...new Set(items.map((e) => e.cat))];
   const copy = () => navigator.clipboard && navigator.clipboard.writeText(shown.map((e) =>
-    `${e.t} [${e.cat}]${e.level === 'info' ? '' : `[${e.level}]`} ${e.msg}${e.step ? ` · ${e.level === 'info' ? tr('步骤') : tr('卡在')}：${e.step}` : ''}${e.raw ? tr` · 原文：${e.raw}` : ''}${e.hint ? tr` · 建议：${e.hint}` : ''}`).join('\n'));
+    `${e.t} [${tr(e.cat)}]${e.level === 'info' ? '' : `[${e.level}]`} ${tr(e.msg)}${e.step ? ` · ${e.level === 'info' ? tr('步骤') : tr('卡在')}：${tr(e.step)}` : ''}${e.raw ? tr` · 原文：${e.raw}` : ''}${e.hint ? tr` · 建议：${tr(e.hint)}` : ''}`).join('\n'));
   return html`<div style="display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
       <h1 style="margin:0;font-size:28px;font-weight:600;flex:1">日志</h1>

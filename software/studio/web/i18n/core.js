@@ -22,6 +22,26 @@ export const getLocale = () => locale;
 // Only these messages embed other Studio messages. Keep all other arguments
 // (addresses, names, measurements and user input) verbatim.
 const embeddedMessages = new Map([
+  ['→ {0}', [0]],
+  ['→ {0}（手机 {1}）', [0]],
+  ['→ {0}（电脑 {1}）', [0]],
+  ['← {0} 成功 · {1} ms', [0]],
+  ['← {0} 成功 · {1} ms · {2}', [0, 2]],
+  ['← {0} 没成功：{1} · {2} ms', [0, 1]],
+  ['导出诊断包（{0}）', [0]],
+  ['页面 {0} 秒没消息且连接未确认，当作断了（{1}）', [1]],
+  ['（上一条「{0}」在 1 分钟内又出现了 {1} 次，已合并）', [0]],
+  ['尚未实际站稳：{0}', [0]],
+  ['语音蓝牙操作未完成：{0}', [0]],
+  ['蓝牙录音组件操作未完成：{0}', [0]],
+  ['蓝牙操作失败：{0}', [0]],
+  ['安装组件出错：{0}', [0]],
+  ['技能：{0}', [0]],
+  ['停了：{0}', [0]],
+  ['没做完：{0}', [0]],
+  ['动作「{0}」：{1}', [1]],
+  ['没改成：{0}', [0]],
+  ['没改成（{0}）', [0]],
   ['主程序还在启动，{0}', [0]],
   ['主程序不在，{0}', [0]],
   ['{0}，只能关电源', [0]],
@@ -39,6 +59,17 @@ const embeddedMessages = new Map([
   ['第 {0}/4 步（{1}）：{2}', [1, 2]],
   ['第 {0}/4 步（{1}）：{2}　原文：{3}', [1, 2]],
   ['该充电了；{0}', [0]],
+  ['该充电了。{0}', [0]],
+  ['{0}要是数字（收到 {1}）', [0]],
+  ['{0}要是整数（收到 {1}）', [0]],
+  ['{0}要在 {1}–{2} 之间（收到 {3}）', [0]],
+  ['连续 {0} 秒低于 {1} V；先停下、坐下，准备充电。{2}', [2]],
+  ['电量约 {0}%{1}', [1]],
+  ['现在：{0} V（{1}）', [1]],
+  ['主程序报的电池电压（{0}，{1}）：{2} V（{3}）→ 每芯 {4} V → 约 {5}%', [0, 1, 3]],
+  ['最近 5 分钟最轻松的那会儿（{0}，{1}）：{2} V（15 颗去掉最高最低各 3 颗的平均，{3}）→ 每芯 {4} V → 约 {5}%', [0, 1, 3]],
+  ['最近 5 分钟一直没停下来：按走路时的电压 {0} V（{1}）粗估约 {2}%。走路会把电压拉低，所以偏低；停下站一会儿（30 秒）就会按站着的电压重估', [1]],
+  ['{0} 颗电压：最低 {1} V（{2}）· 最高 {3} V（{4}）', [2, 4]],
   ['确定标成已完成？{0}', [0]],
   ['确定跳过？{0}', [0]],
   ['这一步现在读不到（{0}）：Studio 核对不了，就按你说的算', [0]],
@@ -70,7 +101,9 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const messagePatterns = [...new Set(Object.values(catalogs).flatMap(Object.keys))].filter(key => /\{\d+\}/.test(key)).map(key => {
   const indexes = [...key.matchAll(/\{(\d+)\}/g)].map(match => Number(match[1]));
   const parts = key.split(/\{\d+\}/);
-  return { key, prefix: parts[0], regex: new RegExp('^' + parts.map(escapeRegex).join('([\\s\\S]*?)') + '$'), indexes };
+  // The command can contain an SSID with parentheses. Match the final client suffix.
+  const capture = key.startsWith('→ ') ? '([\\s\\S]*)' : '([\\s\\S]*?)';
+  return { key, prefix: parts[0], regex: new RegExp('^' + parts.map(escapeRegex).join(capture) + '$'), indexes };
 }).sort((a, b) => b.prefix.length - a.prefix.length || b.key.length - a.key.length);
 const messageCache = new Map();
 function legacyMessage(source, catalog) {

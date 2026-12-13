@@ -289,7 +289,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
         <input ref=${fileInput} type="file" accept=".onnx,.zip,.tar.gz,.tgz" hidden onChange=${(e) => doImport(e.target.files[0])} aria-label="选择动作包" />
       </div>
     </header>
-    ${loadError ? html`<div class="ac-note bad" role="alert">${loadError}</div>` : null}
+    ${loadError ? html`<div class="ac-note bad" role="alert">${tr(loadError)}</div>` : null}
     ${view && !cap.select && !loadError ? html`<div class="ac-note warn" role="status">${tr(cap.reason)}（看动作、让鸭子做不受影响；换键、装动作要先卸力）</div>` : null}
     ${message ? html`<div class=${`ac-note ${message.kind}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>${tr(message.text)}</div>` : null}
     ${pending ? html`<div class="ac-note progress" role="status">${pending}</div>` : null}

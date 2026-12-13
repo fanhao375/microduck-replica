@@ -19,7 +19,7 @@ const CSS = `
 .bset .note { grid-column: 2; font-size: 13px; line-height: 1.55; color: var(--text-2); }
 .bset input[type=number] { width: 96px; height: 32px; padding: 0 8px; border: 1px solid #D2D2D7; border-radius: 8px; font: inherit; font-size: 15px; }
 .bset .radio { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.bset .radio label { display: flex; align-items: center; gap: 8px; height: 32px; font-size: 14px; }
+.bset .radio label { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; }
 .bset .btn { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #E5E5EA; font: inherit; font-size: 14px; cursor: pointer; }
 .bset .btn.primary { background: var(--blue); color: #FFF; }
 .bset .btn:disabled { opacity: .45; cursor: default; }
@@ -86,13 +86,13 @@ export function BatterySettings({ link, st }) {
       : tr`现在：舵机读数 ${f2(b.volts)} V（${CLS[b.cls] || tr('状态不明')}）${bench || b.mode === 'bench' ? '' : tr`，电量约 ${b.pct ?? '—'}%`}`;
   return html`<div class="board bset" aria-label="电池">
     <h2>电池</h2>
-    <div class="now num">${data.presets?.[s0.preset] || s0.preset} · ${s0.preset === 'bench' ? tr('只显示电压') : tr('通用查表')} · 校准 ${sign(s0.cal_offset_v)} V　${now}</div>
+    <div class="now num">${tr(data.presets?.[s0.preset]) || s0.preset} · ${s0.preset === 'bench' ? tr('只显示电压') : tr('通用查表')} · 校准 ${sign(s0.cal_offset_v)} V　${now}</div>
 
     <div class="row">
       <span class="k">型号</span>
       <div class="radio">
         ${Object.entries(data.presets || {}).map(([k, label]) => html`<label>
-          <input type="radio" name="bat-preset" value=${k} checked=${form.preset === k} onChange=${() => set('preset', k)} /> ${label}</label>`)}
+          <input type="radio" name="bat-preset" value=${k} checked=${form.preset === k} onChange=${() => set('preset', k)} /> ${tr(label)}</label>`)}
       </div>
       <div class="note">${bench
         ? tr('台架电源（可调电源供电）：只显示电压，不算百分比、不报电量。电压连续 30 秒低于下面的负载电压线照样提醒（电源限流了、线太细时会掉下去）')

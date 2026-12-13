@@ -64,7 +64,7 @@ export function AiSettings({ api }) {
     run({op:'chat',id:selected,revision:saved.revision,allow_camera:allowCamera,messages:messages.map(({role,content})=>({role,content}))},response=>{
       if (response.id === selected && response.revision === saved.revision) {
         setHistory([...messages,{role:'assistant',content:response.text,...(response.camera_image ? {camera_image:response.camera_image} : {})}].slice(-10));setInput('');
-        if(response.speech?.error)setError(tr('文字回复已收到；语音：')+response.speech.error);
+        if(response.speech?.error)setError(tr('文字回复已收到；语音：')+tr(response.speech.error));
         if(response.action?.error)setError(response.action.error);
       }
     });

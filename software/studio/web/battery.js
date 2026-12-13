@@ -75,8 +75,8 @@ function smallLine(b) {
     const v = typeof b.volts === 'number' ? `${f2(b.volts)} V · ` : (typeof b.rd_volts === 'number' ? `${f2(b.rd_volts)} V · ` : '');
     return tr`${v}估算中${typeof b.estimating_left_s === 'number' ? tr`，${b.estimating_left_s} 秒` : ''}`;
   }
-  if (b.mode === 'bench') return b.why || tr('台架电源');         // 大字已经是电压了
-  return `${f2(b.volts)} V · ${b.why || ''}`;
+  if (b.mode === 'bench') return tr(b.why || '台架电源');         // 大字已经是电压了
+  return `${f2(b.volts)} V · ${tr(b.why) || ''}`;
 }
 
 /** 过红线 / 电压很低：从「没亮」到「亮」的那一下响一声（刚打开页面就已经亮着的不响） */

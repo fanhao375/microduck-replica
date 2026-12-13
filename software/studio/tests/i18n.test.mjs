@@ -160,6 +160,31 @@ test('both catalogs cover system messages and keep hardware parameters intact', 
   } finally { setLocale('zh-CN'); }
 });
 
+test('maintenance and battery messages localize nested labels but preserve filenames and readings', () => {
+  const examples = [
+    ['维护操作失败，请检查备份格式或服务日志', 'журнал службы', 'service log'],
+    ['2s 锂电（NP-F550 等）', 'аккумулятор 2S', '2S Li-ion battery'],
+    ['台架电源，不算电量', 'заряд не рассчитывается', 'no charge estimate'],
+    ['主程序报的电池电压（站着 / 坐着，2 分钟前）：7.62 V（校准 +0.10 V）→ 每芯 3.81 V → 约 60%', '2 мин назад', '2 min ago'],
+    ['负载电压线要在 6.6–7.4 之间（收到 7.8）', '7.8', '7.8'],
+    ['连续 30 秒低于 6.9 V；先停下、坐下，准备充电。主程序配置里开着「没电自动坐下关机」：10 秒平均降到 6.6 V 它会坐下关机', 'к зарядке', 'charge the battery'],
+  ];
+  try {
+    for (const locale of ['ru', 'en', 'zh-CN']) {
+      setLocale(locale);
+      for (const [source, russian, english] of examples) {
+        const text = t(source);
+        if (locale === 'zh-CN') assert.equal(text, source);
+        else {
+          assert.doesNotMatch(text, /\p{Script=Han}/u);
+          assert.ok(text.includes(locale === 'ru' ? russian : english), text);
+        }
+      }
+      assert.ok(t('备份校验失败：config/设置.toml').includes('config/设置.toml'));
+    }
+  } finally { setLocale('zh-CN'); }
+});
+
 test('voice options translate all names, languages and categories', async () => {
   const { voices } = await import('../web/tts-voices.js');
   try {
@@ -248,4 +273,40 @@ test('headset pairing errors preserve the idle requirement and command name', ()
   }
   setLocale('zh-CN');
   assert.equal(t(reason), reason);
+});
+
+test('command logs localize the action, result and client while preserving network names', () => {
+  const events = [
+    '→ 扫 WiFi', '← 扫 WiFi 成功 · 3017 ms',
+    '→ 关热点（手机 10.42.0.202）', '← 开热点 成功 · 3010 ms',
+    '→ 忘掉密码不对的 WiFi「GUS」（电脑 10.42.0.3）',
+    '← 连 WiFi「GUS」 没成功：密码不对 · 26844 ms',
+    '导出诊断包（手机 10.42.0.202）',
+    '页面 30 秒没消息且连接未确认，当作断了（手机 10.42.0.202）',
+    '← 扫 WiFi 成功 · 47 ms · 没人在看了，停止订阅',
+  ];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const event of events) assert.doesNotMatch(t(event), /\p{Script=Han}/u);
+    assert.ok(t(events[5]).includes(t('密码不对')));
+    assert.match(t(events[5]), /GUS.*26844/);
+    assert.match(t(events[2]), /10\.42\.0\.202/);
+    for (const ssid of ['设置', '测试（手机 1）', 'a$&{1}']) {
+      assert.ok(t(`→ 连 WiFi「${ssid}」（手机 10.42.0.202）`).includes(ssid));
+    }
+  }
+  setLocale('zh-CN');
+  for (const event of events) assert.equal(t(event), event);
+});
+
+test('AI, motion and Bluetooth errors include localized reasons', () => {
+  const errors = ['API Key 无效或尚未开通', '尚未实际站稳：HOME 未就绪',
+    'IMU读数不再更新，转圈已停止', '语音蓝牙操作未完成：蓝牙设备地址不正确',
+    '安装组件出错：安装包校验没通过', '连接已更改，请重新读取设置'];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const message of errors) assert.doesNotMatch(t(message), /\p{Script=Han}/u);
+  }
+  setLocale('zh-CN');
+  for (const message of errors) assert.equal(t(message), message);
 });

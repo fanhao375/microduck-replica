@@ -380,7 +380,7 @@ function Legend({ kind, live, bindings, imuHead }) {
   const bound = (f) => {
     const x = f.bind && (bindings || []).find((y) => y.button === f.bind);
     if (!x || !x.overridden) return null;
-    return x.skill ? tr`改成了：${SKILL_CN[x.skill] || x.skill}${x.error ? `（${x.error}）` : ''}` : tr('这个键被关掉了');
+    return x.skill ? tr`改成了：${SKILL_CN[x.skill] || x.skill}${x.error ? `（${tr(x.error)}）` : ''}` : tr('这个键被关掉了');
   };
   // Y：鸭子上 robotd.toml 开了 [pad_imu_head_control]、手柄又有陀螺仪时，实体手柄的 Y 是「头跟着手柄的姿态走」（fork padd:1044-1093）。
   // 浏览器没有手柄的姿态：网页上的 Y 一直是「摇杆管头」（审查三 V18）

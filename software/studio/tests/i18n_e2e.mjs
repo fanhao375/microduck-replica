@@ -35,6 +35,17 @@ try {
   // The simulator normally starts successfully. Also exercise the live
   // startup diagnostics and unavailable skills shown while waiting for the bus.
   await page.addInitScript(() => {
+    // The local simulator may block battery.op while the update guard is active.
+    // Supply the same preset labels and IDs that battery_svc returns on the board.
+    const send = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (payload) {
+      const request = typeof payload === 'string' && payload.startsWith('{') && JSON.parse(payload);
+      if (request?.name !== 'battery.op' || request.args?.op !== 'get') return send.call(this, payload);
+      const defaults = { preset: '2s_liion', warn_pct: 30, red_pct: 15, load_floor_v: 6.9, cal_offset_v: 0 };
+      const data = { settings: defaults, defaults, presets: { '2s_liion': '2S 锂电（NP-F550 等）', bench: '台架电源（不算电量）' } };
+      const result = JSON.stringify({ t: 'result', id: request.id, ok: true, data });
+      queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: result })));
+    };
     if (location.hash || location.search) return;
     function withStartupDiagnostics(event) {
       const msg = JSON.parse(event.data);
@@ -110,11 +121,28 @@ try {
   }
   await page.evaluate(() => { window.simulateBusWait = false; });
   await page.locator('.nav a[href="#/settings"]').click();
+  const maintenanceError = '维护操作失败，请检查备份格式或服务日志';
+  await page.route('**/api/maintenance', route => route.fulfill({
+    status: 500, json: { ok: false, error: maintenanceError },
+  }));
+  async function checkPowerSettings(battery, bench, error) {
+    const choices = page.locator('.bset .radio label');
+    await choices.first().waitFor();
+    assert.deepEqual((await choices.allTextContents()).map(s => s.trim()), [battery, bench]);
+    assert.deepEqual(await choices.locator('input').evaluateAll(nodes => nodes.map(n => n.value)), ['2s_liion', 'bench']);
+    assert.ok((await page.locator('.bset .now').innerText()).includes(battery));
+    const maintenance = page.locator('[data-maintenance]');
+    await maintenance.getByRole('button', { name: /^(Скачать резервную копию|导出备份|Export backup)$/ }).click();
+    assert.equal(await maintenance.getByRole('alert').innerText(), error);
+  }
+  await checkPowerSettings('Литий-ионный аккумулятор 2S (NP-F550 и аналоги)', 'Лабораторный блок питания (без оценки заряда)',
+    'Не удалось выполнить обслуживание. Проверьте формат резервной копии или журнал службы.');
   await page.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('zh-CN');
   await page.waitForURL(/lang=zh-CN/);
   assert.equal(new URL(page.url()).hash,'#/settings');
   await page.waitForFunction(()=>document.documentElement.lang==='zh-CN'&&document.querySelector('.topbar button.estop:not(:disabled)'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'zh-CN');
+  await checkPowerSettings('2S 锂电（NP-F550 等）', '台架电源（不算电量）', maintenanceError);
   assert.ok((await page.locator('.topbar').innerText()).includes('卸力'));
   const zhBefore=commands.length;
   await page.locator('.topbar button.estop').click();await page.waitForTimeout(300);
@@ -123,6 +151,9 @@ try {
   await page.waitForURL(/lang=en/);
   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('.topbar button.estop:not(:disabled)'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('microduck.locale')),'en');
+  await checkPowerSettings('2S Li-ion battery (NP-F550 or similar)', 'Bench power supply (no charge estimate)',
+    'Maintenance failed. Check the backup format or the service log.');
+  await page.unroute('**/api/maintenance');
   assert.equal(await page.locator('.duckid .name').innerText(),'设置');
   assert.match(await page.locator('.topbar button.estop').innerText(),/Release torque|Torque released/);
   const enBefore=commands.length;

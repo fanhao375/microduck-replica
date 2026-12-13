@@ -653,7 +653,7 @@ export function VoicePage({ st, pad, live, name, say }) {
     </div>`}
 
     <div class="m-sent">
-      ${sent ? html`已发送：<b>${tr(sent.cn)}</b>${tr(sent.ok ? '' : (sent.why ? tr`（没成功：${sent.why}）` : tr('（没成功）')))}` : html`<span style="color:var(--text-3)">还没有指令</span>`}
+      ${sent ? html`已发送：<b>${tr(sent.cn)}</b>${tr(sent.ok ? '' : (sent.why ? tr`（没成功：${tr(sent.why)}）` : tr('（没成功）')))}` : html`<span style="color:var(--text-3)">还没有指令</span>`}
     </div>
 
     <div class="m-heard">${mode === 'board' ? tr('它听到') : tr('听到你说')}</div>
