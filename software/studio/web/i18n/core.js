@@ -26,6 +26,10 @@ export function translatedNames(source) {
 // Only these messages embed other Studio messages. Keep all other arguments
 // (addresses, names, measurements and user input) verbatim.
 const embeddedMessages = new Map([
+  ['芯片 x {0}，芯片 y {1}，芯片 z {2}', [0, 1, 2]],
+  ['芯片 x {0}，芯片 y {1}，芯片 z {2}（再偏 {3}°）', [0, 1, 2]],
+  ['粗校算出来：{0}。对照模块实际怎么装的，对得上再写（做反了主程序验不出左右）', [0]],
+  ['新方向离最近的标准装法（{0}）也差 {1}°：模块是斜着装的？', [0]],
   ['读不到走路模型（{0}）：P 按主程序的默认 5，D0、限力 1000', [0]],
   ['舵机参数文件 {0} 不合法（{1}）：主程序遇到它会停在「等总线」、不上力；Studio 先按主程序默认上力。改好或删掉这个文件', [1]],
   ['→ {0}', [0]],

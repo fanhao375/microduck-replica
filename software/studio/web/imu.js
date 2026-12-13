@@ -778,6 +778,11 @@ function CollectCard({ st, imu, live, W, act, muted, setMuted }) {
 
 const GRADE = { good: [tr('好'), 'ok'], ok: [tr('能用'), 'warn'], coarse: [tr('粗校'), 'warn'] };
 
+function mountDescription(standard) {
+  const offset = standard.off_deg > 0.5 ? tr`（再偏 ${fmt(standard.off_deg)}°）` : '';
+  return tr(standard.text) + offset;
+}
+
 function ResultCard({ res, imu, link, live, onRedo }) {
   const [checks, setChecks] = useState({});
   const [busy, setBusy] = useState(false);
@@ -817,7 +822,7 @@ function ResultCard({ res, imu, link, live, onRedo }) {
     ${res.ok && Q.grade !== 'coarse' ? html`<p class="sv-small">自检：前后两次差 ${fmt(Q.fb_pair_deg)}°、左右两次差 ${fmt(Q.lr_pair_deg)}°、前后和左右差 ${fmt(Q.cross_deg)}°、
       最斜的一步 ${fmt(Q.max_skew_deg)}°（越小越好；每步斜 ≤${R.good_skew_deg ?? 10}°、两对差 ≤${R.good_cross_deg ?? 6}° 评「好」，
       斜 >${R.skew_max_deg ?? 20}° 或两对差 >${R.cross_max_deg ?? 12}° 判失败）</p>` : null}
-    ${res.standard ? html`<p class="sv-small">新方向：${tr(res.standard.text)}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}</p>` : null}
+    ${res.standard ? html`<p class="sv-small">${tr`新方向：${mountDescription(res.standard)}`}</p>` : null}
     ${res.mount ? html`<details class="imu-details"><summary>新安装方向（四元数 w, x, y, z）</summary><code class="num">${res.mount.map((x) => fmt(x, 6)).join(', ')}</code></details>` : null}`;
   return html`<section class="board imu-card">
     <h3>结果 ${res.ok ? html`<span class=${'imu-grade ' + gk}>${gw}</span>` : html`<span class="imu-grade bad">没过</span>`}</h3>
@@ -833,9 +838,9 @@ function ResultCard({ res, imu, link, live, onRedo }) {
     ${res.check ? html`<p class=${res.check.ok ? 'sv-small imu-check' : 'sv-warn imu-check'}>${tr(res.check.ok
       ? tr`✓ 跟主程序现在用的方向只差 ${fmt(res.check.diff_deg)}°、站姿倾斜 ${fmt(res.check.tilt_deg)}°：${res.check.recorded ? tr('记下了「核对过」（总览上手清单第 2 步）') : tr('够近，但没记上（看日志）')}`
       : tr`这次不算「核对过」：${tr(res.check.why)}`)}</p>` : null}
-    ${(res.notes || []).map((n) => html`<p class="sv-small">· ${n}</p>`)}
+    ${(res.notes || []).map((n) => html`<p class="sv-small">· ${tr(n)}</p>`)}
     ${res.ok ? html`<details class="imu-details"><summary>详细数据</summary>${detail}</details>` : detail}
-    ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]} onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${c}</label>`)}
+    ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]} onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${tr(c)}</label>`)}
     ${res.ok && res.live_verify ? html`<div class="imu-save">
       <button class="btn-dark" disabled=${!res.mount || !canSave || !allChecked || busy || out?.ok}
         onClick=${save}>${busy ? tr('正在核验…') : out?.ok ? tr('已保存') : tr('验证并保存 IMU 方向')}</button>
@@ -1000,7 +1005,7 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
       </div>
     </div>` : null}
     ${nowStep === 'confirm' && res ? html`<div class="imu-coarse-step">
-      <p class="sv-small">粗校算出来：${res.standard ? `${tr(res.standard.text)}${res.standard.off_deg > 0.5 ? tr`（再偏 ${fmt(res.standard.off_deg)}°）` : ''}` : tr('方向已算出')}。
+      <p class="sv-small">${tr`粗校算出来：${res.standard ? mountDescription(res.standard) : tr('方向已算出')}`}。
         这次只采静止和前倾，左右还没验；之后再做下面的「站着校准」精校一次。</p>
       <div class="imu-parts num">
         <div><span>俯仰</span><b>${sgn(res.parts?.pitch_deg)}°</b><small>+ = 静止时读数前倾</small></div>
@@ -1008,9 +1013,9 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
         <div><span>总改变量</span><b>${fmt(res.parts?.total_deg)}°</b><small>相对原安装方向</small></div>
       </div>
       <p class="sv-small">静止时躯干姿态的偏差也会折入安装方向；这些修正量同时包含参考姿态偏差和安装偏差，采静止时要以实物摆正为准。</p>
-      ${(res.notes || []).map((n) => html`<p class="sv-small">· ${n}</p>`)}
+      ${(res.notes || []).map((n) => html`<p class="sv-small">· ${tr(n)}</p>`)}
       ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]}
-        onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${c}</label>`)}
+        onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${tr(c)}</label>`)}
       <div class="imu-actions">
         <button class="btn-dark" disabled=${busy || disabled || needsUnload || !!verifyWhy || !res.mount || !allChecked} onClick=${verify}>交给主程序验证</button>
         <button class="btn-light" disabled=${busy} onClick=${reset}>重做</button>

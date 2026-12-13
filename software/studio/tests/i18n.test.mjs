@@ -310,3 +310,30 @@ test('AI, motion and Bluetooth errors include localized reasons', () => {
   setLocale('zh-CN');
   for (const message of errors) assert.equal(t(message), message);
 });
+
+test('IMU calibration localizes chip axes, offsets, notes and confirmation without changing measurements', () => {
+  const axes = '芯片 x 朝下，芯片 y 朝左，芯片 z 朝前';
+  const reverse = '芯片 x 朝上，芯片 y 朝右，芯片 z 朝后';
+  const confirm = offset => `粗校算出来：${axes}${offset}。对照模块实际怎么装的，对得上再写（做反了主程序验不出左右）`;
+  const note = '粗校：只用了静止和前倾，左右没验；托着做的，站姿补偿不准。能站以后再站着精校一次';
+  const skew = `新方向离最近的标准装法（${axes}）也差 23°：模块是斜着装的？`;
+  for (const [locale, normal, inverted] of [
+    ['ru', 'оси чипа: X — вниз, Y — влево, Z — вперёд', 'оси чипа: X — вверх, Y — вправо, Z — назад'],
+    ['en', 'chip axes: X down, Y left, Z forward', 'chip axes: X up, Y right, Z backward'],
+  ]) {
+    setLocale(locale);
+    assert.equal(t(axes), normal);
+    assert.equal(t(reverse), inverted);
+    for (const text of [confirm(''), confirm('（再偏 2°）'), skew]) {
+      assert.ok(t(text).includes(normal));
+      assert.doesNotMatch(t(text), /\p{Script=Han}/u);
+    }
+    assert.doesNotMatch(t(note), /\p{Script=Han}/u);
+    assert.doesNotMatch(t(confirm('')), /°/);
+    assert.match(t(confirm('（再偏 2°）')), /2°/);
+    assert.match(t(skew), /23°/);
+    assert.match(t`（再偏 ${'1.9'}°）`, /1\.9°/);
+  }
+  setLocale('zh-CN');
+  for (const text of [axes, reverse, confirm('（再偏 2°）'), note, skew]) assert.equal(t(text), text);
+});
