@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_on": "2026-12-12",
+  "recorded_on": "2026-12-13",
   "display_timezone": "Asia/Tokyo",
   "scope": "Upstream documentation tracking; this snapshot does not certify integration into the replica image.",
   "repositories": {
@@ -82895,8 +82895,8 @@
           "title": "robotctl: policy add --dry-run shows the skill it would add",
           "state": "open",
           "merged_at": null,
-          "updated_at": "2026-11-25T19:25:44Z",
-          "head_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+          "updated_at": "2026-12-13T06:38:54Z",
+          "head_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
           "draft": false,
           "history": [
             {
@@ -82937,78 +82937,342 @@
                 "validation_scope": "PR body and its test claims unchanged; no tracker test or simulation execution, no new HD1910 validation.",
                 "replica_integration": "not_integrated; local0.17.9 checkpoint and published replica image/online services unchanged"
               }
+            },
+            {
+              "number": 448,
+              "url": "https://github.com/pollen-robotics/microduck/pull/448",
+              "title": "robotctl: policy add --dry-run shows the skill it would add",
+              "state": "open",
+              "merged_at": null,
+              "updated_at": "2026-11-25T19:25:44Z",
+              "head_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "draft": false,
+              "previous_head_sha": "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
+              "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+              "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "latest_increment": {
+                "kind": "One merge of upstream main into the existing feature branch; do not count accumulated main ancestry as new feature commits.",
+                "merge_commit_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+                "parents": [
+                  "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
+                  "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+                ],
+                "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/4d2b5c579e6aaec394013b046882d149d7ea46b4",
+                "current_pr_file_count": 5,
+                "current_head_check_runs": [],
+                "author_validation_scope": "Existing PR body test reports are historical, not evidence of a new post-merge rerun."
+              },
+              "feature_review": {
+                "change": "Dry-run now carries entry_pose; Hub cache and temporary staging/validation may occur, but no skill registration or daemon reload.",
+                "impact": {
+                  "HD1910": "High before adoption: map seated scale/gain, pose gates and hand-back to Feetech semantics; no physical acceptance.",
+                  "camera": "No new camera or ISP change.",
+                  "ToF": "No new sampling, geometry or avoidance change.",
+                  "model_management": "High: preserve entry_pose, phase encoding, downgrade/config and branch-specific protocol contracts. No weights replaced.",
+                  "training": "No new weights or recipe; chorale room tests are seeded radio simulation, not policy training or hardware transfer.",
+                  "motion": "High: seated/standing skill gating and seat tuning changed on main; phase skills remain unmerged.",
+                  "sound": "Medium: independent chorale draft changes synchronization and BLE wire format; no new audio assets or acoustic acceptance."
+                }
+              },
+              "created_at": "2026-10-24T20:24:33Z",
+              "closed_at": null,
+              "created_at_jst": "2026-10-25T05:24:33+09:00",
+              "updated_at_jst": "2026-11-26T04:25:44+09:00",
+              "closed_at_jst": null,
+              "merged_at_jst": null,
+              "base_branch": "main",
+              "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "source_version": "0.23.1",
+              "api_version": 69,
+              "commit_count": 4,
+              "changed_file_count": 5,
+              "included_in_formal_release": false,
+              "replica_integration": "not_integrated",
+              "source_committed_at_utc": "2026-11-25T18:02:45Z",
+              "source_committed_at_jst": "2026-11-26T03:02:45+09:00",
+              "classification": "Open unmerged existing proposal synchronized with current main; API69",
+              "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+              "head_committed_at_utc": "2026-11-25T18:02:45Z",
+              "head_committed_at_jst": "2026-11-26T03:02:45+09:00",
+              "merge_commit_sha": null,
+              "comparison_to_current_main": {
+                "status": "ahead",
+                "ahead_by": 4,
+                "behind_by": 0,
+                "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+                "to_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+                "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+                "commit_count": 4,
+                "file_count": 5,
+                "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...4d2b5c579e6aaec394013b046882d149d7ea46b4"
+              },
+              "comparison_to_previous_head": {
+                "status": "ahead",
+                "ahead_by": 372,
+                "behind_by": 0,
+                "from_sha": "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
+                "to_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+                "file_count": 263,
+                "scope": "This comparison includes accumulated upstream main changes; the new feature-branch tip itself is one merge, not this many new feature commits."
+              },
+              "sync_review": "Synchronized with API69 main. Dry-run remains unmerged; current preview carries entry_pose.",
+              "review": "Synchronized with API69 main. Dry-run remains unmerged; current preview carries entry_pose."
             }
           ],
-          "previous_head_sha": "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
-          "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...4d2b5c579e6aaec394013b046882d149d7ea46b4",
+          "previous_head_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+          "base_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa...123448ed31084d2fd4107156c8dda1253d5f4462",
           "latest_increment": {
-            "kind": "One merge of upstream main into the existing feature branch; do not count accumulated main ancestry as new feature commits.",
-            "merge_commit_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "kind": "One new merge commit with parents old4d2b and main0a42.91 accumulated commits/109files include previously accepted main history, not91 new preview commits. Five feature paths differ from main; protocol/control and all other paths equal main.",
+            "merge_commit_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
             "parents": [
-              "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
-              "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+              "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa"
             ],
-            "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/123448ed31084d2fd4107156c8dda1253d5f4462",
             "current_pr_file_count": 5,
             "current_head_check_runs": [],
-            "author_validation_scope": "Existing PR body test reports are historical, not evidence of a new post-merge rerun."
+            "author_validation_scope": "Source contains retained-range preview regression and prior dry-run tests. Existing PR body workspace-pass claim is historical, not proof of this merged head; no tracker project tests executed."
           },
           "feature_review": {
-            "change": "Dry-run now carries entry_pose; Hub cache and temporary staging/validation may occur, but no skill registration or daemon reload.",
+            "change": "Preview now carries validated effective command bounds, including inherited range; default-layer adoption, Hub cache and staging remain possible writes. No skill registration/reload from dry-run.",
             "impact": {
-              "HD1910": "High before adoption: map seated scale/gain, pose gates and hand-back to Feetech semantics; no physical acceptance.",
-              "camera": "No new camera or ISP change.",
-              "ToF": "No new sampling, geometry or avoidance change.",
-              "model_management": "High: preserve entry_pose, phase encoding, downgrade/config and branch-specific protocol contracts. No weights replaced.",
-              "training": "No new weights or recipe; chorale room tests are seeded radio simulation, not policy training or hardware transfer.",
-              "motion": "High: seated/standing skill gating and seat tuning changed on main; phase skills remain unmerged.",
-              "sound": "Medium: independent chorale draft changes synchronization and BLE wire format; no new audio assets or acoustic acceptance."
+              "HD1910": {
+                "priority": "P0 before running any added skill; P2 direct motor changes",
+                "change": "Preview can expose stored twist, inherited range, entry_pose and scale before adoption; no physical reachability, HOME/limit/gain/dynamics/mouth/stop acceptance. No new motor behavior beyond already accepted main inheritance."
+              },
+              "camera": {
+                "priority": "P2 direct",
+                "change": "No new camera/detection/ISP/IMU changes in five-file feature delta; accumulated accepted main changes not counted as new preview implementation."
+              },
+              "ToF": {
+                "priority": "P2 direct; P0 existing protection boundary",
+                "change": "No new sampling/depth/cliff protection or head IMU enablement. PR682 remains unmerged."
+              },
+              "model_management": {
+                "priority": "P1 pre-add preview/config semantics",
+                "change": "Now displays effective command_min/max including retained existing range, omitted when absent. Shared validation/write preparation; Hub fetch still caches and staging writes occur. Default-path layered-config adoption/cleanup can persist configuration before preview. API77/MODEL3 equals accepted main blobs; not generic model safety or file-checksum proof."
+              },
+              "training": {
+                "priority": "P2 direct",
+                "change": "No new training recipes/checkpoints/weights. Preview reads existing manifests, declared command ranges and metadata, not physical execution or dynamics validation."
+              },
+              "actions": {
+                "priority": "P1 inspect command range and entry pose; P0 physical adoption",
+                "change": "No new action/getup/grasp policy; no registration or reload request for dry-run path. Declared/retained ranges and stored command validation inherited from accepted683/main, not physical motion permission."
+              },
+              "sound": {
+                "priority": "P2 direct",
+                "change": "No new voice, emotion, chorale assets or audio behavior;686/690 independent drafts not included."
+              }
             }
           },
           "created_at": "2026-10-24T20:24:33Z",
           "closed_at": null,
           "created_at_jst": "2026-10-25T05:24:33+09:00",
-          "updated_at_jst": "2026-11-26T04:25:44+09:00",
+          "updated_at_jst": "2026-12-13T15:38:54+09:00",
           "closed_at_jst": null,
           "merged_at_jst": null,
           "base_branch": "main",
-          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/4d2b5c579e6aaec394013b046882d149d7ea46b4",
-          "source_version": "0.23.1",
-          "api_version": 69,
-          "commit_count": 4,
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/123448ed31084d2fd4107156c8dda1253d5f4462",
+          "source_version": "0.24.2",
+          "api_version": 77,
+          "commit_count": 5,
           "changed_file_count": 5,
           "included_in_formal_release": false,
           "replica_integration": "not_integrated",
-          "source_committed_at_utc": "2026-11-25T18:02:45Z",
-          "source_committed_at_jst": "2026-11-26T03:02:45+09:00",
-          "classification": "Open unmerged existing proposal synchronized with current main; API69",
-          "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-          "head_committed_at_utc": "2026-11-25T18:02:45Z",
-          "head_committed_at_jst": "2026-11-26T03:02:45+09:00",
-          "merge_commit_sha": null,
+          "source_committed_at_utc": "2026-12-13T06:27:49Z",
+          "source_committed_at_jst": "2026-12-13T15:27:49+09:00",
+          "classification": "Open unmerged preview proposal synchronized with mainAPI77; adds effective command-range preview, no formal or replica adoption.",
+          "actual_merge_base": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+          "head_committed_at_utc": "2026-12-13T06:27:49Z",
+          "head_committed_at_jst": "2026-12-13T15:27:49+09:00",
+          "merge_commit_sha": "a1882b91c5737920fa55b54e9505fda62fc6e603",
           "comparison_to_current_main": {
+            "from_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+            "to_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
             "status": "ahead",
-            "ahead_by": 4,
+            "ahead_by": 5,
             "behind_by": 0,
-            "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-            "to_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
-            "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-            "commit_count": 4,
-            "file_count": 5,
-            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...4d2b5c579e6aaec394013b046882d149d7ea46b4"
+            "merge_base_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+            "commits": 5,
+            "files": 5,
+            "additions": 651,
+            "deletions": 56,
+            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa...123448ed31084d2fd4107156c8dda1253d5f4462"
           },
           "comparison_to_previous_head": {
+            "from_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "to_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
             "status": "ahead",
-            "ahead_by": 372,
+            "ahead_by": 91,
             "behind_by": 0,
-            "from_sha": "dd4c8f6771117c7d5a73689735d8fd398bc6c2e0",
-            "to_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
-            "file_count": 263,
-            "scope": "This comparison includes accumulated upstream main changes; the new feature-branch tip itself is one merge, not this many new feature commits."
+            "merge_base_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "commits": 91,
+            "files": 109,
+            "additions": 19645,
+            "deletions": 6034,
+            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4d2b5c579e6aaec394013b046882d149d7ea46b4...123448ed31084d2fd4107156c8dda1253d5f4462"
           },
-          "sync_review": "Synchronized with API69 main. Dry-run remains unmerged; current preview carries entry_pose.",
-          "review": "Synchronized with API69 main. Dry-run remains unmerged; current preview carries entry_pose."
+          "sync_review": "Open unmerged preview proposal synchronized with mainAPI77; adds effective command-range preview, no formal or replica adoption. Configuration preview can perform persistent layer adoption; no new-head CI pass.",
+          "review": "Open unmerged preview proposal synchronized with mainAPI77; adds effective command-range preview, no formal or replica adoption. Source checked, no project execution.",
+          "merged": false,
+          "MODEL_API": 3,
+          "included_in_main": false,
+          "source_audit": {
+            "checked_at_utc": "2026-12-13T07:38:04.014505Z",
+            "head_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+            "head_tree_sha": "d653e6c650aa6fc3cb28fc0463ddb542362e4761",
+            "source_version": "0.24.2",
+            "API_VERSION": 77,
+            "MODEL_API": 3,
+            "previous_head": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "incremental_delta": {
+              "from_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "to_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+              "status": "ahead",
+              "ahead_by": 91,
+              "behind_by": 0,
+              "merge_base_sha": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+              "commits": 91,
+              "files": 109,
+              "additions": 19645,
+              "deletions": 6034,
+              "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4d2b5c579e6aaec394013b046882d149d7ea46b4...123448ed31084d2fd4107156c8dda1253d5f4462"
+            },
+            "feature_delta_from_current_main": {
+              "from_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+              "to_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+              "status": "ahead",
+              "ahead_by": 5,
+              "behind_by": 0,
+              "merge_base_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+              "commits": 5,
+              "files": 5,
+              "additions": 651,
+              "deletions": 56,
+              "fixed_url": "https://github.com/pollen-robotics/microduck/compare/0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa...123448ed31084d2fd4107156c8dda1253d5f4462"
+            },
+            "main_inheritance_proof": {
+              "main_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+              "proposal_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+              "main_is_direct_merge_parent": true,
+              "only_feature_paths_differ": [
+                "docs/design/policy-channel-design.md",
+                "docs/robot/cheatsheet.md",
+                "robotctl/src/main.rs",
+                "robotd-params/src/edit.rs",
+                "robotd-params/src/lib.rs"
+              ],
+              "all_other_Git_paths_equal_main": true,
+              "protocol_Git_blob_equal_main": "901dcd1fe807c8d94a9af8674e37d45fa5f96ed4",
+              "control_Git_blob_equal_main": "1ab73fbf30ecc09ba44c90523bdb14f15283fd9c",
+              "source_API_VERSION": 77,
+              "source_MODEL_API": 3,
+              "scope": "91 accumulated commits include previously accepted main history; not91 new dry-run feature commits. No extra682 head IMU or690/686 drafts inherited."
+            },
+            "merge_scope": "One new merge commit with parents old4d2b and main0a42.91 accumulated commits/109files include previously accepted main history, not91 new preview commits. Five feature paths differ from main; protocol/control and all other paths equal main.",
+            "new_preview_contract": {
+              "effective_range": "SkillAddSpec now carries RangeForAdd into shared SkillDef; preview JSON and text show command_min/max, including retained old range, and omit absent bounds. Normal validation rejects malformed/out-of-range stored twist before fetching; explicit --no-command-range removes inherited bounds.",
+              "range_not_permission": "Missing preview fields do not mean arbitrary trigger-time commands are allowed. Current main control refuses missing/invalid declared range or out-of-range command. Same API77 protocol blob as accepted main, not PR682 latency contract.",
+              "other_fields": "dry_run,name,source,sha,kind,encoding,duration,entry_pose,unwind_s,command,unwind,action_scale,chain,overrides_shipped. sha comes from fetched.commit; local source may be null, not proof of policy-file bytes.",
+              "selection": "Shared prepare_skill_add and preview_skill/set_skill preparation keep same refusals for unsupported encoding, missing/invalid duration, daemon-owned names, invalid config and command bounds. New test source covers retained-range JSON."
+            },
+            "side_effects": {
+              "runtime": "Dry-run returns before registration output and report_reload; no new robot.setSkill/reload/motion request in that path.",
+              "Hub": "Hub sources still invoke fetch_skill/updater and cache files; preview is not offline/no-download. Tracker did not invoke it.",
+              "filesystem": "ensure_recordable creates target.toml.new then best-effort removes it. preview_skill acquires lock, builds candidate and writes/fsyncs staged TOML for Params loader; delete is best effort, not guaranteed zero disk writes.",
+              "layered_default_path": "lock_for_edit calls written_path then adopt_locked for /etc/robot/robotd.toml -> /var/lib/robot/robotd.toml. Missing user layer can be written with carried/base edits; base edits can be stripped and carried file removed. Existing layer can also trigger strip_leftovers. These persistent housekeeping writes precede dry-run staging; cannot claim all config bytes always unchanged.",
+              "test_scope": "Ordinary temporary-file test checks original config unchanged/staging absent, but does not exercise default-path adoption. Test definitions alone are not executed evidence."
+            },
+            "CI": {
+              "checked_at_utc": "2026-12-13T07:38:04.014505Z",
+              "repository": "pollen-robotics/microduck",
+              "run_id": 49077689097,
+              "raw_head": "123448ed31084d2fd4107156c8dda1253d5f4462",
+              "status": "completed",
+              "conclusion": "action_required",
+              "jobs": 0,
+              "head_check_runs": 0,
+              "fork_repository": "mvanhorn/microduck",
+              "fork_exact_head_runs": 0,
+              "new_head_tests_independently_verified": false,
+              "scope": "Source contains retained-range preview regression and prior dry-run tests. Existing PR body workspace-pass claim is historical, not proof of this merged head; no tracker project tests executed."
+            },
+            "source_blobs": [
+              {
+                "path": "docs/design/policy-channel-design.md",
+                "blob_sha": "cc8e1a6e9d364e49cd01b5ca78395f01991e7482",
+                "size": 54482,
+                "sha256": "c64fcbd6b7679a51339400e438765294232ac49aed69eba220d5c41209a9ca9c",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/docs/design/policy-channel-design.md"
+              },
+              {
+                "path": "docs/robot/cheatsheet.md",
+                "blob_sha": "b7facab2a5d562abfb0e9a389200c0c7c91bb322",
+                "size": 87906,
+                "sha256": "3602bda38face665c82265a44a46fcd62e6040225627f16972ce149c2c7e1a25",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/docs/robot/cheatsheet.md"
+              },
+              {
+                "path": "robotctl/src/main.rs",
+                "blob_sha": "2039dd7fb29d39a23b31090b2ef25a5238c7b343",
+                "size": 418182,
+                "sha256": "65bb862e67652a8438b4d508281c17114124398805008446e7f13546e13c560e",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/robotctl/src/main.rs"
+              },
+              {
+                "path": "robotd-params/src/edit.rs",
+                "blob_sha": "b0d7558106c9f1eebe620dd662da16c1ae090614",
+                "size": 108670,
+                "sha256": "d7b8ba4e2aba11c10b06639b69f72af3c0b7f346d20a1b9a9bf788859a40ffcc",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/robotd-params/src/edit.rs"
+              },
+              {
+                "path": "robotd-params/src/lib.rs",
+                "blob_sha": "72542eaf26562df4e8ee07bd8831c71813e6ff0e",
+                "size": 299822,
+                "sha256": "b74bcdbf6db9e27c08388b5fe4a36222987c186137552bcd472466e195ef6dd4",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/robotd-params/src/lib.rs"
+              },
+              {
+                "path": "duck-ipc-proto/src/lib.rs",
+                "blob_sha": "901dcd1fe807c8d94a9af8674e37d45fa5f96ed4",
+                "size": 472526,
+                "sha256": "fc8c0d820e5afe9af473027098e465c1a0301d92387e4acea0a7a054599f0674",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/duck-ipc-proto/src/lib.rs"
+              },
+              {
+                "path": "robotd/src/main.rs",
+                "blob_sha": "558f6427fa481f7d08115ee0bb73c03c0a18b3b7",
+                "size": 553927,
+                "sha256": "da6187f9cc60e4ab0b43963cdf24749f78fa786794d57fe5f219ce6c4cdacb28",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/robotd/src/main.rs"
+              },
+              {
+                "path": "Cargo.toml",
+                "blob_sha": "30f7a91106329cc29678a9da0dd31e19aba84e5f",
+                "size": 6748,
+                "sha256": "0fcb1b1bdb8b0cab028231dc12168343452e43164d5fe7aea4e612210753f25f",
+                "url": "https://github.com/pollen-robotics/microduck/blob/123448ed31084d2fd4107156c8dda1253d5f4462/Cargo.toml"
+              }
+            ],
+            "previous_preview_comparison_blob": {
+              "path": "robotctl/src/main.rs",
+              "blob_sha": "394433d3e8c77081d45779d5cfa0e64f7ef7ffc1",
+              "size": 391501,
+              "sha256": "4501ce2bfe08b953645c576a2ddc2b60c947a5f4e5b41c0d78050a6aeddb2044",
+              "url": "https://github.com/pollen-robotics/microduck/blob/4d2b5c579e6aaec394013b046882d149d7ea46b4/robotctl/src/main.rs"
+            },
+            "replica_status": "Own published12.9/control69/1104 image unchanged; not ported, built or tested by tracker.",
+            "limits": [
+              "Open non-draft unmerged proposal; no new development tag/package/formal release.",
+              "No exact-head CI jobs or fork run; do not relabel old tests or infer success from new test source.",
+              "No metadata preview proves trained behavior, reachability, physical limits or HD1910 acceptance.",
+              "Dry-run avoids skill registration/reload but may cache/stage and adopt layered configuration; no tracker execution."
+            ]
+          },
+          "checked_at_utc": "2026-12-13T07:38:04.014505Z"
         },
         {
           "number": 445,
@@ -247694,12 +247958,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-12T11:29:30.195462Z",
+  "checked_at_utc": "2026-12-13T07:38:04.014505Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2026-12-12T11:25:10.302Z",
-    "previous_substantive_review_utc": "2026-12-11T20:09:37.657568Z",
-    "source_snapshot_utc": "2026-12-12T11:29:30.195462Z",
-    "source_snapshot_jst": "2026-12-12T20:29:30.195462+09:00",
+    "heartbeat_trigger_utc": "2026-12-13T07:33:50.727Z",
+    "previous_substantive_review_utc": "2026-12-12T11:29:30.195462Z",
+    "source_snapshot_utc": "2026-12-13T07:38:04.014505Z",
+    "source_snapshot_jst": "2026-12-13T16:38:04.014505+09:00",
     "default_branch_changes": {},
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.24.2",
@@ -247710,14 +247974,12 @@
     "new_pull_requests": {},
     "updated_pull_requests": {
       "pollen-robotics/microduck": [
-        686
+        448
       ]
     },
     "merged_only_into_development_branch": {},
     "new_development_tags": [],
-    "moved_development_tags": [
-      "daemon-dev-fix/emotion-voice"
-    ],
+    "moved_development_tags": [],
     "retired_development_tags": [],
     "active_development_tag_count": 53,
     "retired_development_tag_count": 73,
@@ -247731,33 +247993,31 @@
     "model_metadata_changed": false,
     "private_model_availability_changed": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-12T11:25:51.762976Z",
+      "checked_at_utc": "2026-12-13T07:34:38.019663Z",
       "total_PR_snapshots": 866,
       "old_tracked_PRs": 310,
       "catalog_changes": [
         {
           "repository": "pollen-robotics/microduck",
-          "number": 686,
+          "number": 448,
           "new": false,
           "state": "open",
           "merged_at": null,
-          "head_sha": "c8a16171dd59126319eb67e9d150a324906fd03e",
-          "merge_commit_sha": "3885808857c09b3460a3c3fdd89e33a4c6d190d5"
+          "head_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+          "merge_commit_sha": "a1882b91c5737920fa55b54e9505fda62fc6e603"
         }
       ],
       "old_tracked_changes": [
         {
           "repository": "pollen-robotics/microduck",
-          "number": 686,
-          "old_head": "0df4376167df9181c1ac8b131288c85bd5f5c6f5",
-          "new_head": "c8a16171dd59126319eb67e9d150a324906fd03e",
+          "number": 448,
+          "old_head": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+          "new_head": "123448ed31084d2fd4107156c8dda1253d5f4462",
           "state": "open",
           "merged_at": null
         }
       ],
-      "moved_tags": {
-        "daemon-dev-fix/emotion-voice": "c8a16171dd59126319eb67e9d150a324906fd03e"
-      },
+      "moved_tags": {},
       "new_tags": {},
       "newly_retired_tags": [],
       "retired_tags_restored": [],
@@ -247782,37 +248042,37 @@
     "substantive_update_detected": true,
     "impact": {
       "HD1910": {
-        "priority": "P0 existing physical timing acceptance; P2 direct motion change",
-        "change": "No new motion/HOME/limit/gain/dynamics/stop implementation;13emotion JSON and WAV Git blobs unchanged. DSP sample support/ramp is not actual HD-1910 beak synchronisation or robot audio acceptance."
+        "priority": "P0 before running any added skill; P2 direct motor changes",
+        "change": "Preview can expose stored twist, inherited range, entry_pose and scale before adoption; no physical reachability, HOME/limit/gain/dynamics/mouth/stop acceptance. No new motor behavior beyond already accepted main inheritance."
       },
       "camera": {
         "priority": "P2 direct",
-        "change": "No camera/detection/frame/IMU implementation or default change in this increment."
+        "change": "No new camera/detection/ISP/IMU changes in five-file feature delta; accumulated accepted main changes not counted as new preview implementation."
       },
       "ToF": {
         "priority": "P2 direct; P0 existing protection boundary",
-        "change": "No ranging, head-IMU enablement, cliff or edge behavior. PR682 still unmerged."
+        "change": "No new sampling/depth/cliff protection or head IMU enablement. PR682 remains unmerged."
       },
       "model_management": {
-        "priority": "P1 optional native voice/cache integration",
-        "change": "Raw draft still API76/MODEL3, mainAPI77/formal75/ownIPC73 distinct. CI synthetic merge is API77 and a different whole tree. voice_seed metadata, startup temporary cache and48kHz mono conversion contract unchanged; no new weights."
+        "priority": "P1 pre-add preview/config semantics",
+        "change": "Now displays effective command_min/max including retained existing range, omitted when absent. Shared validation/write preparation; Hub fetch still caches and staging writes occur. Default-path layered-config adoption/cleanup can persist configuration before preview. API77/MODEL3 equals accepted main blobs; not generic model safety or file-checksum proof."
       },
       "training": {
         "priority": "P2 direct",
-        "change": "Deterministic DSP correction, no new training/checkpoint/ONNX or emotion motion policy."
+        "change": "No new training recipes/checkpoints/weights. Preview reads existing manifests, declared command ranges and metadata, not physical execution or dynamics validation."
       },
       "actions": {
-        "priority": "P2 direct; P0 real sound/mouth timing",
-        "change": "All13 existing emotion JSON/keyframes and controller unchanged. Same intended sound length/peak, new1ms DSP edges and source click ringing do not prove physical timing."
+        "priority": "P1 inspect command range and entry pose; P0 physical adoption",
+        "change": "No new action/getup/grasp policy; no registration or reload request for dry-run path. Declared/retained ranges and stored command validation inherited from accepted683/main, not physical motion permission."
       },
       "sound": {
-        "priority": "P1 review source changes; P2 adoption while draft",
-        "change": "Fixes early/late synthesized call edges, broadband bursts from pitchless call segments and tails bending toward next call. Retains standalone source noises and high band; subjective quality/acoustic statistics are author reports, no tracker listening or Radxa measurement."
+        "priority": "P2 direct",
+        "change": "No new voice, emotion, chorale assets or audio behavior;686/690 independent drafts not included."
       }
     },
-    "notes": "686 draft updates one DSP file to clean call edges, noise bursts and pitchless tails.13emotion JSON/WAV blobs unchanged. Raw remainsAPI76; fresh CI tests main+draft synthetic API77 tree, with44 sound/material blobs identical, not raw whole tree. Author acoustic/macOS reports separate; no physical Radxa/HD1910 or replica integration.",
+    "notes": "448 merge synchronizes accepted main and previews retained command bounds. RawAPI77/MODEL3, only5feature paths differ from main;91 accumulated commits not91new features. Dry-run avoids skill registration/reload but Hub cache/staging/default config-layer adoption can write disk. CI action_required0jobs/checks, no fork run; old body tests not relabeled. No own runtime/image adoption.",
     "final_verification": {
-      "checked_at_utc": "2026-12-12T11:29:30.195462Z",
+      "checked_at_utc": "2026-12-13T07:38:04.014505Z",
       "default_heads_and_formals": [
         {
           "repository": "pollen-robotics/microduck",
@@ -247843,18 +248103,21 @@
       "formal_daemon_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
       "formal_daemon_API_VERSION": 75,
       "main_API_VERSION": 77,
-      "emotion_draft_actual_sha": "c8a16171dd59126319eb67e9d150a324906fd03e",
-      "emotion_draft_API_VERSION": 76,
-      "emotion_CI_synthetic_API_VERSION": 77,
-      "CI_whole_tree_equals_raw": false,
-      "active_development_refs": 53,
+      "PR448_raw_API_VERSION": 77,
+      "PR448_MODEL_API": 3,
+      "PR448_actual_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+      "PR448_still_open_non_draft_unmerged": true,
+      "official_CI_run": 49077689097,
+      "official_CI_conclusion": "action_required",
+      "official_CI_jobs": 0,
+      "head_check_runs": 0,
+      "fork_exact_head_runs": 0,
+      "active_development_refs_unchanged": 53,
       "retired_refs_absent": 73,
-      "PR686_still_draft_unmerged": true,
       "PR682_headIMU_still_unmerged": true,
-      "PR690_fetch_still_draft_unmerged_unchanged": true,
       "public_model_env_endpoints_unchanged": 13,
       "private_model_availability_unchanged_expected401": {
-        "checked_at_utc": "2026-12-12T11:25:32.289433Z",
+        "checked_at_utc": "2026-12-13T07:34:12.463337Z",
         "sources": [
           {
             "PR": 688,
@@ -247878,7 +248141,7 @@
       "blog_articles": 3,
       "blog_latest_date": "2026-10-23",
       "own12_9_control69_and_1104_image_unchanged": true,
-      "scope": "Source text, metadata, raw CI logs and tiny JSON only. No tracker project tests/audio synthesis/playback/simulation/binary download/build/install/robot/Studio/preview."
+      "scope": "Source text/metadata only. No tracker policy add/dry-run/Hub weight fetch/config migration/project test/build/install/robot/Studio/preview."
     }
   },
   "replica_migration": {
@@ -273790,6 +274053,192 @@
         "blog_latest_date": "2026-10-23",
         "own12_9_control69_and_1104_image_unchanged": true,
         "scope": "Publicsource/metadata/CIlogs/tinyJSON only. No tracker tests/simulation/modelinference/build/install/robot/Studio/preview. FetchFSM connected in draft; no physical object/held acceptance. fetch stop is not dedicated grasp cancel or limp."
+      }
+    },
+    {
+      "heartbeat_trigger_utc": "2026-12-12T11:25:10.302Z",
+      "previous_substantive_review_utc": "2026-12-11T20:09:37.657568Z",
+      "source_snapshot_utc": "2026-12-12T11:29:30.195462Z",
+      "source_snapshot_jst": "2026-12-12T20:29:30.195462+09:00",
+      "default_branch_changes": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.24.2",
+      "stable_release_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+      "stable_api_version": 75,
+      "stable_model_api": 3,
+      "main_api_version": 77,
+      "new_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck": [
+          686
+        ]
+      },
+      "merged_only_into_development_branch": {},
+      "new_development_tags": [],
+      "moved_development_tags": [
+        "daemon-dev-fix/emotion-voice"
+      ],
+      "retired_development_tags": [],
+      "active_development_tag_count": 53,
+      "retired_development_tag_count": 73,
+      "unique_tracked_development_tag_count": 126,
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_development_channels_changed": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "private_model_availability_changed": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-12T11:25:51.762976Z",
+        "total_PR_snapshots": 866,
+        "old_tracked_PRs": 310,
+        "catalog_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 686,
+            "new": false,
+            "state": "open",
+            "merged_at": null,
+            "head_sha": "c8a16171dd59126319eb67e9d150a324906fd03e",
+            "merge_commit_sha": "3885808857c09b3460a3c3fdd89e33a4c6d190d5"
+          }
+        ],
+        "old_tracked_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 686,
+            "old_head": "0df4376167df9181c1ac8b131288c85bd5f5c6f5",
+            "new_head": "c8a16171dd59126319eb67e9d150a324906fd03e",
+            "state": "open",
+            "merged_at": null
+          }
+        ],
+        "moved_tags": {
+          "daemon-dev-fix/emotion-voice": "c8a16171dd59126319eb67e9d150a324906fd03e"
+        },
+        "new_tags": {},
+        "newly_retired_tags": [],
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 53,
+          "retired": 73,
+          "unique": 126
+        },
+        "HF_changed_env_urls": [],
+        "model_contracts_unchanged": true,
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23"
+      },
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "local_migration_record_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "impact": {
+        "HD1910": {
+          "priority": "P0 existing physical timing acceptance; P2 direct motion change",
+          "change": "No new motion/HOME/limit/gain/dynamics/stop implementation;13emotion JSON and WAV Git blobs unchanged. DSP sample support/ramp is not actual HD-1910 beak synchronisation or robot audio acceptance."
+        },
+        "camera": {
+          "priority": "P2 direct",
+          "change": "No camera/detection/frame/IMU implementation or default change in this increment."
+        },
+        "ToF": {
+          "priority": "P2 direct; P0 existing protection boundary",
+          "change": "No ranging, head-IMU enablement, cliff or edge behavior. PR682 still unmerged."
+        },
+        "model_management": {
+          "priority": "P1 optional native voice/cache integration",
+          "change": "Raw draft still API76/MODEL3, mainAPI77/formal75/ownIPC73 distinct. CI synthetic merge is API77 and a different whole tree. voice_seed metadata, startup temporary cache and48kHz mono conversion contract unchanged; no new weights."
+        },
+        "training": {
+          "priority": "P2 direct",
+          "change": "Deterministic DSP correction, no new training/checkpoint/ONNX or emotion motion policy."
+        },
+        "actions": {
+          "priority": "P2 direct; P0 real sound/mouth timing",
+          "change": "All13 existing emotion JSON/keyframes and controller unchanged. Same intended sound length/peak, new1ms DSP edges and source click ringing do not prove physical timing."
+        },
+        "sound": {
+          "priority": "P1 review source changes; P2 adoption while draft",
+          "change": "Fixes early/late synthesized call edges, broadband bursts from pitchless call segments and tails bending toward next call. Retains standalone source noises and high band; subjective quality/acoustic statistics are author reports, no tracker listening or Radxa measurement."
+        }
+      },
+      "notes": "686 draft updates one DSP file to clean call edges, noise bursts and pitchless tails.13emotion JSON/WAV blobs unchanged. Raw remainsAPI76; fresh CI tests main+draft synthetic API77 tree, with44 sound/material blobs identical, not raw whole tree. Author acoustic/macOS reports separate; no physical Radxa/HD1910 or replica integration.",
+      "final_verification": {
+        "checked_at_utc": "2026-12-12T11:29:30.195462Z",
+        "default_heads_and_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "head_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+            "formal_tag": "daemon-v0.24.2"
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "head_sha": "74c56e26fbec7817a674986337ae7bb3b009a394",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "head_sha": "fca0be14a95cfc06c7be5176aaa860ce2fceef04",
+            "formal_tag": "microduck-os-v1.4.2"
+          }
+        ],
+        "formal_daemon_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+        "formal_daemon_API_VERSION": 75,
+        "main_API_VERSION": 77,
+        "emotion_draft_actual_sha": "c8a16171dd59126319eb67e9d150a324906fd03e",
+        "emotion_draft_API_VERSION": 76,
+        "emotion_CI_synthetic_API_VERSION": 77,
+        "CI_whole_tree_equals_raw": false,
+        "active_development_refs": 53,
+        "retired_refs_absent": 73,
+        "PR686_still_draft_unmerged": true,
+        "PR682_headIMU_still_unmerged": true,
+        "PR690_fetch_still_draft_unmerged_unchanged": true,
+        "public_model_env_endpoints_unchanged": 13,
+        "private_model_availability_unchanged_expected401": {
+          "checked_at_utc": "2026-12-12T11:25:32.289433Z",
+          "sources": [
+            {
+              "PR": 688,
+              "url": "https://huggingface.co/api/models/apirrone/microduck-object-detector",
+              "anonymous_http_status": 401,
+              "unchanged_expected_private_response": true,
+              "credentials_used": false,
+              "model_files_downloaded": false
+            },
+            {
+              "PR": 689,
+              "url": "https://huggingface.co/api/models/apirrone/microduck-footsteps-v2",
+              "anonymous_http_status": 401,
+              "unchanged_expected_private_response": true,
+              "credentials_used": false,
+              "model_files_downloaded": false
+            }
+          ],
+          "tracking_docs_modified": false
+        },
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "own12_9_control69_and_1104_image_unchanged": true,
+        "scope": "Source text, metadata, raw CI logs and tiny JSON only. No tracker project tests/audio synthesis/playback/simulation/binary download/build/install/robot/Studio/preview."
       }
     }
   ],
