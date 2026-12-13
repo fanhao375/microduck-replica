@@ -17,7 +17,7 @@ Match the full model printed on the board before downloading. **Radxa ZERO 3W** 
 
 | Board | Image download | First use |
 |---|---|---|
-| **Radxa ZERO 3W** | [ZERO 3W · 20261104 image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) · [Previous stable image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027) | [ZERO 3W flashing and setup](software/image/烧录和第一次使用.md) |
+| **Radxa ZERO 3W** | [ZERO 3W · 20261104 image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) · [Previous stable image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027) | [ZERO 3W flashing and setup](software/image/烧录和第一次使用.md) · [Radxa Wi-Fi driver and checks](software/image/radxa-zero3w/README.en.md) |
 | **Radxa Cubie A7Z** | [A7Z preview1 image](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) | [Flashing and setup](radxa-cubie-a7z/image/README.md) · [IMX219 camera support in source, after preview1](radxa-cubie-a7z/control/camera/README.md) |
 | **Orange Pi Zero 3W (Allwinner A733)** | [Orange Pi R2 preview image](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [First boot and Studio password setup](software/orangepi-zero3w/image/README.md) · Controller starts read-only. SD card boot on the A733 board awaits verification. |
 | **SigmaStar board** | Planned community port; no image published yet | [Integration branch](https://github.com/fanhao375/microduck-replica/tree/community/sigmastar) · Exact board model, flashing and first-boot guide are pending. |

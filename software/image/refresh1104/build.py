@@ -148,6 +148,14 @@ def verify(root, prepare, version, manifest):
     return len(meta['files'])
 
 
+def sdio_files(root):
+    modules = Path('usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms')
+    paths = [modules / f'aic8800_{name}_sdio.ko' for name in ('bsp', 'btlpm', 'fdrv')]
+    firmware = Path('usr/lib/firmware/aic8800_fw/SDIO/aic8800D80')
+    paths.append(firmware / 'fmacfw_8800d80_u02.bin')
+    return {str(path): sha(root / path) for path in paths}
+
+
 def build(base, package, prepare, version, out, work):
     require(os.geteuid() == 0, 'run as root on Linux')
     require(re.fullmatch(r'[1-9][0-9]*\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', version),
@@ -165,9 +173,11 @@ def build(base, package, prepare, version, out, work):
     package_hash = sha(package)
     with mounted(raw, root, readonly=False):
         manifest = install(root, work, package, prepare, version)
+        run('bash', Path(__file__).resolve().parents[1] / 'radxa-zero3w/sdio.sh', root)
         factory = {'schema': 1, 'base_version': '1104', 'software_version': version,
                    'source_revision': manifest['source_revision'], 'base_sha256': BASE,
-                   'package_sha256': package_hash, 'prepare_sha256': PREP}
+                   'package_sha256': package_hash, 'prepare_sha256': PREP,
+                   'radxa_sdio_sha256': sdio_files(root)}
         dump(root / 'usr/share/doc/microduck/factory-preload.json', factory)
     # Read back the distributable into an independent raw file before inspecting its filesystem.
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -181,6 +191,7 @@ def build(base, package, prepare, version, out, work):
         require(sha(delivered) == sha(raw), 'compressed image readback mismatch')
         with mounted(delivered, root, readonly=True):
             count = verify(root, prepare, version, manifest)
+            require(sdio_files(root) == factory['radxa_sdio_sha256'], 'Radxa SDIO readback mismatch')
             require(json.loads((root / 'usr/share/doc/microduck/factory-preload.json').read_text()) == factory,
                     'factory preload record mismatch')
             run('unshare', '--mount', '--net', '--pid', '--fork', sys.executable, Path(__file__).with_name('smoke.py'),

@@ -104,13 +104,15 @@ scp radxa@<鸭子 IP>:/tmp/microduck-payload.tgz .
 WSL 的 Ubuntu 22.04 或任意 Linux，要 root（loop 设备）：
 
 ```sh
-sudo apt install fdisk e2fsprogs xz-utils openssl python3.11
+sudo apt install fdisk e2fsprogs xz-utils openssl python3.11 build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu kmod util-linux curl ca-certificates
 ```
 
 脚本要 Python 3.11 以上（用 `tomllib`）。Ubuntu 22.04 自带的 `python3` 是 3.10，
 装了 python3.11 以后让 `python3` 指向它，比如建一个只放这一个链接的目录、加到 `PATH` 最前面。
 
 ## 构建
+
+Radxa ZERO 3W 底图会自动构建并安装 [AIC8800D80 SDIO 驱动和固件](radxa-zero3w/README.md)。离线构建请提前准备两个经校验的 Radxa 包。
 
 20261027的完整功能镜像还需四项成套输入，缺少任一项会在修改rootfs前拒绝。先从冻结Git提交生成签名包，使用`voice_resources.py`准备并校验官方中文模型及ARM64/cp313 wheel资源；不得把开发机Python依赖或个人语音/Key混入。发行私钥只供构建机签名，不作为镜像输入。
 
