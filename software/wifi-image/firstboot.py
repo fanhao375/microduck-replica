@@ -86,6 +86,31 @@ def prepare_data(root, data, initialize):
         check(dst.is_dir(), "DATA directory missing")
 
 
+def prepare_profile(root, data, media, first):
+    config = root / "etc/duck-image"
+    create = config / "new-profile"
+    expire = config / "expire-sessions"
+    profile = data
+    name = media.get("profile")
+    if "profile" in media:
+        check(not first and isinstance(name, str) and str(uuid.UUID(name)) == name, "Invalid DATA profile")
+        profile = data / "profiles" / name
+        check(profile.resolve() == profile, "Invalid DATA profile path")
+    if create.exists():
+        check(profile != data and create.read_text() == name, "Wrong clean install profile")
+    prepare_data(root, profile, first or create.exists())
+    if expire.exists():
+        # Studio must require a fresh login after a slot update, even though
+        # the password remains shared. Ordinary reboots keep remembered logins.
+        (profile / "var/lib/microduck-studio/sessions.json").unlink(missing_ok=True)
+    for marker in (create, expire):
+        if marker.exists():
+            os.sync()
+            marker.unlink()
+            os.sync()
+    return profile
+
+
 def main():
     active, disk, sectors, media = system()
     token = CONFIG / "expand-once"
@@ -101,9 +126,10 @@ def main():
     check(actual.strip() == media["data_uuid"], "Wrong DATA filesystem")
     DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
     run("mount", "-t", "ext4", "-o", "nodev,nosuid,noexec", data, DATA)
-    prepare_data(Path("/"), DATA, first)
+    DATA.chmod(0o700)
+    profile = prepare_profile(Path("/"), DATA, media, first)
     for rel in SHARED:
-        run("mount", "--bind", DATA / rel, Path("/") / rel)
+        run("mount", "--bind", profile / rel, Path("/") / rel)
     if first:
         os.sync()
         token.unlink()

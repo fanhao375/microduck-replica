@@ -5,6 +5,12 @@ import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
+  for (const clean of [false, true]) await exercise(clean);
+} finally {
+  await browser.close();
+}
+
+async function exercise(clean) {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
   page.setDefaultTimeout(5000);
   page.on('dialog', d => d.accept());
@@ -13,6 +19,7 @@ try {
   const calls = [], pending = { slot: 'B', digest: 'c'.repeat(64) };
   const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'X-CSRF, Content-Type' };
+  const stage = clean ? '/stage-clean' : '/stage', activate = clean ? '/activate-clean' : '/activate';
   let idle = false;
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url()), path = url.pathname;
@@ -26,11 +33,11 @@ try {
     if (req.method() === 'OPTIONS') return route.fulfill({ headers });
     calls.push(path);
     if (path !== '/capability') assert.equal(req.headers()['x-csrf'], 'test');
-    if (path === '/stage') assert.equal(req.postDataBuffer().length, 500);
-    if (['/activate', '/restart'].includes(path)) assert.equal(req.postData(), pending.digest);
+    if (path === stage) assert.equal(req.postDataBuffer().length, 500);
+    if ([activate, '/restart'].includes(path)) assert.equal(req.postData(), pending.digest);
     const data = {
-      '/capability': { protocol: 'duck-ota-v1' }, '/status': { active: 'A', default: 'A' },
-      '/stage': pending, '/activate': { active: 'A', default: 'B', pending },
+      '/capability': { protocol: 'duck-ota-v1' }, '/status': { active: 'A', default: 'A', clean_install: true },
+      [stage]: { ...pending, clean }, [activate]: { active: 'A', default: 'B', pending },
       '/restart': idle ? { rebooting: true } : { ok: false, error: 'idle' }
     };
     return route.fulfill({ headers, json: { ok: true, ...data[path] } });
@@ -49,7 +56,10 @@ try {
   assert.deepEqual(calls, []);
   await page.evaluate(() => window.show(true));
   const ui = page.locator('[data-wifi-image]');
-  await ui.locator('input').setInputFiles({ name: 'test.img.duck', mimeType: 'application/octet-stream',
+  await ui.locator('[data-clean]').waitFor();
+  assert.equal(await ui.locator('[data-clean]').isChecked(), false);
+  if (clean) await ui.locator('[data-clean]').check();
+  await ui.locator('input[type=file]').setInputFiles({ name: 'test.img.duck', mimeType: 'application/octet-stream',
     buffer: Buffer.alloc(500) });
   await ui.locator('[data-stage]').click();
   await ui.locator('[data-activate]').click();
@@ -58,8 +68,7 @@ try {
   idle = true;
   await ui.locator('[data-restart]').click();
   await ui.locator('[role=status]').waitFor();
-  assert.deepEqual(calls, ['/capability', '/status', '/stage', '/activate', '/restart', '/restart']);
-  console.log('PASS', await ui.locator('[role=status]').innerText());
-} finally {
-  await browser.close();
+  assert.deepEqual(calls, ['/capability', '/status', stage, activate, '/restart', '/restart']);
+  console.log('PASS', stage, await ui.locator('[role=status]').innerText());
+  await page.close();
 }

@@ -40,12 +40,12 @@ def command(req, stream):
     op = req["op"]
     active, slot, paths = devices()
     bootdev = paths["boot"]
-    if op == "stage":
+    if op in ("stage", "stage-clean"):
         cache = Path("/var/lib/duck-image")
         cache.mkdir(mode=0o700, exist_ok=True)
         with tempfile.TemporaryFile(dir=cache) as tmp:
             receive(stream, req, tmp)
-            return stage(tmp, slot, paths[slot], bootdev)
+            return stage(tmp, slot, paths[slot], bootdev, clean=op == "stage-clean")
     with mounted(bootdev) as boot:
         config = boot / "boot/extlinux/extlinux.conf"
         default = config.read_text().splitlines()[0].split()[1]
@@ -54,7 +54,7 @@ def command(req, stream):
         if pending and pending["slot"] == active:
             pending = None
         if op == "status":
-            return {"active": active, "default": default, "pending": pending}
+            return {"active": active, "default": default, "pending": pending, "clean_install": True}
         check(pending and pending["slot"] == slot
               and req.get("digest") == pending["digest"], "No matching staged update")
         entry = (boot / ("entry-" + slot)).read_text()
@@ -65,7 +65,10 @@ def command(req, stream):
             subprocess.run(["systemd-run", "--on-active=5", "--unit=duck-ota-reboot", "--quiet",
                             "/usr/bin/systemctl", "reboot"], check=True, timeout=10)
             return {"rebooting": True}
-        check(op == "activate" and default == active, "No matching staged update")
+        # The same signed payload can be staged in either mode. A stale
+        # browser must not authorize a different mode with the same digest.
+        activation = "activate-clean" if pending.get("clean") else "activate"
+        check(op == activation and default == active, "No matching staged update")
         previous = (boot / ("entry-" + active)).read_text()
         atomic(config, boot_menu(slot, entry, previous), 0o644)
         return {"active": active, "default": slot, "pending": pending}

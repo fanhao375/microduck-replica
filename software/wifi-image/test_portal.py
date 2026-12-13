@@ -92,3 +92,14 @@ class PortalTests(unittest.TestCase):
             command.assert_not_called()
             self.assertEqual(self.call("/activate", b"a"*64)[0], 200)
             self.assertEqual(command.call_args.args[0], {"op": "activate", "digest": "a"*64})
+
+    def test_clean_install_requires_login_and_verified_package(self):
+        with patch.object(receiver, "CONFIG", self.keys), patch.object(receiver, "command", return_value={"slot": "B"}) as command:
+            self.assertEqual(self.call("/stage-clean", self.package)[0], 403)
+            with patch.object(portal, "authenticated", return_value=True):
+                self.assertEqual(self.call("/stage-clean", self.package[:-1])[0], 400)
+                command.assert_not_called()
+                self.assertEqual(self.call("/stage-clean", self.package)[0], 200)
+                self.assertEqual(command.call_args.args[0]["op"], "stage-clean")
+                self.assertEqual(self.call("/activate-clean", b"a"*64)[0], 200)
+                self.assertEqual(command.call_args.args[0]["op"], "activate-clean")

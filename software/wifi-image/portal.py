@@ -100,16 +100,18 @@ class Portal(BaseHTTPRequestHandler):
                 return self.reply(403, error="login")
             if self.path == "/status" and size == 0:
                 request = {"op": "status"}
-            elif self.path in ("/activate", "/restart") and size == 64:
+            elif self.path in ("/activate", "/activate-clean", "/restart") and size == 64:
                 digest = self.rfile.read(64)
                 if not re.fullmatch(b"[0-9a-f]{64}", digest):
                     return self.reply(400, error="invalid")
                 request = {"op": self.path[1:], "digest": digest.decode()}
-            elif self.path == "/stage" and bundle.HEADER < size <= MAX_UPLOAD + bundle.HEADER:
+            elif self.path in ("/stage", "/stage-clean") and bundle.HEADER < size <= MAX_UPLOAD + bundle.HEADER:
                 try:
                     request = bundle.verify(self.rfile.read(bundle.HEADER), size, receiver.CONFIG / "client.pem")
                 except (ValueError, subprocess.SubprocessError):
                     return self.reply(400, error="signature")
+                if self.path == "/stage-clean":
+                    request["op"] = "stage-clean"
                 self.connection.settimeout(120)
             else:
                 return self.reply(400, error="size")

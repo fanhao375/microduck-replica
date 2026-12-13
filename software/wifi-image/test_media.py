@@ -159,3 +159,92 @@ class MediaTests(unittest.TestCase):
                 idle.return_value = True
                 self.assertEqual(receiver.command(request, None), {"rebooting": True})
                 run.assert_called_once()
+
+    def test_padded_installer_and_first_boot(self):
+        import full_reset
+        sectors = 61_194_240
+        with tempfile.TemporaryFile() as disk:
+            media = seed(disk, sectors)
+            disk.truncate(media["seed_sectors"] * 512)
+            full_reset.validate_seed(disk, sectors)
+            disk.truncate(sectors * 512)
+            with self.assertRaises(ValueError):
+                full_reset.validate_seed(disk, sectors)
+            self.assertTrue(firstboot.expand(disk, sectors, media))
+            device.verify_disk(disk, sectors, media)
+
+    def test_reset_output_is_new_and_zero_padded(self):
+        import full_reset
+        with tempfile.TemporaryDirectory() as tmp, patch.object(full_reset, "validate_seed"):
+            image = Path(tmp) / "seed"
+            out = image.with_name("full")
+            image.write_bytes(b"seed")
+            digest = hashlib.sha256(b"seed").hexdigest()
+            with self.assertRaises(ValueError):
+                full_reset.export(image, out, "bad", 10)
+            self.assertFalse(out.exists())
+            full_reset.export(image, out, digest, 10)
+            self.assertEqual(out.read_bytes(), b"seed" + bytes(5120 - 4))
+            with self.assertRaises(ValueError):
+                full_reset.export(image, out, digest, 10)
+
+    @patch.object(firstboot.os, "sync")
+    def test_clean_and_normal_profiles(self, sync):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            data, a, b, c = (base / name for name in ("data", "A", "B", "C"))
+            media = {"id": str(uuid.uuid4())}
+            firstboot.prepare_profile(a, data, media, True)
+            state = Path("var/lib/microduck-studio")
+            for rel in firstboot.SHARED:
+                (data / rel / "example").write_bytes(b"previous")
+            install.atomic(a / "var/lib/microduck/firstboot.done", b"1")
+            install.atomic(b / "etc/duck-image/media.json", json.dumps(media).encode())
+            install.configure_state(b, a, True, str(uuid.uuid4()))
+            self.assertFalse((b / "var/lib/microduck/firstboot.done").exists())
+            fresh = json.loads((b / "etc/duck-image/media.json").read_text())
+            profile = firstboot.prepare_profile(b, data, fresh, False)
+            for rel in firstboot.SHARED:
+                self.assertFalse((profile / rel / "example").exists())
+                self.assertEqual((data / rel / "example").read_bytes(), b"previous")
+            install.atomic(profile / state / "password.json", b"new password record")
+            install.atomic(profile / state / "sessions.json", b"before")
+            install.atomic(b / "var/lib/microduck/firstboot.done", b"1")
+            install.configure_state(c, b, False, str(uuid.uuid4()))
+            self.assertTrue((c / "var/lib/microduck/firstboot.done").exists())
+            self.assertEqual(firstboot.prepare_profile(c, data, fresh, False), profile)
+            self.assertEqual((profile / state / "password.json").read_bytes(), b"new password record")
+            self.assertFalse((profile / state / "sessions.json").exists())
+            install.atomic(profile / state / "sessions.json", b"remembered")
+            firstboot.prepare_profile(c, data, fresh, False)
+            self.assertTrue((profile / state / "sessions.json").exists())
+            self.assertEqual(firstboot.prepare_profile(a, data, media, False), data)
+
+    def test_no_profile_escape_or_unrequested_initialization(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            data = root / "data"
+            for value in ("../escape", str(uuid.uuid4())):
+                with self.assertRaises(ValueError):
+                    firstboot.prepare_profile(root, data, {"profile": value}, False)
+            self.assertFalse((root / "escape").exists())
+            install.atomic(root / "var/lib/microduck-studio/password.json", b"unexpected")
+            with self.assertRaises(ValueError):
+                install.configure_state(root, root, True, str(uuid.uuid4()))
+
+    def test_clean_activation_requires_explicit_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            boot = Path(tmp)
+            menu = boot / "boot/extlinux/extlinux.conf"
+            menu.parent.mkdir(parents=True)
+            menu.write_text("default A\n")
+            (boot / "entry-A").write_text("label A\n")
+            (boot / "entry-B").write_text("label B\n  append root=UUID=new\n")
+            digest = "c" * 64
+            (boot / "pending.json").write_text(json.dumps(dict(slot="B", digest=digest, uuid="new", clean=True)))
+            with patch.object(receiver, "devices", return_value=("A", "B", {"boot": boot})), \
+                 patch.object(receiver, "mounted", return_value=nullcontext(boot)):
+                with self.assertRaises(ValueError):
+                    receiver.command(dict(op="activate", digest=digest), None)
+                self.assertEqual(menu.read_text(), "default A\n")
+                self.assertEqual(receiver.command(dict(op="activate-clean", digest=digest), None)["default"], "B")

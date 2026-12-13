@@ -148,7 +148,32 @@ def device_uuid(dev):
     return str(uuid.UUID(text.strip()))
 
 
-def stage(file, slot, target, bootdev, config=CONFIG, running=Path("/")):
+def configure_state(root, running, clean, fsid):
+    config = root / "etc/duck-image"
+    if clean:
+        for path in ("var/lib/microduck-studio/password.json", "var/lib/microduck-studio/sessions.json",
+                     "var/lib/microduck/firstboot.done"):
+            check(not os.path.lexists(root / path), "Expected factory settings")
+        profiles = root / "etc/NetworkManager/system-connections"
+        check(not profiles.exists() or not any(profiles.iterdir()), "Expected factory Wi-Fi settings")
+        # Only the new root selects the fresh DATA directory. The running
+        # system and its rollback profile remain untouched during staging.
+        media = json.loads((config / "media.json").read_text())
+        media["profile"] = fsid
+        atomic(config / "media.json", json.dumps(media).encode())
+        atomic(config / "new-profile", fsid.encode())
+    else:
+        # install() already copied media.json, including the active profile.
+        # Skip factory detection so it cannot overwrite shared calibration.
+        for rel in ("etc/hostname", "etc/hosts", "var/lib/microduck/firstboot.done",
+                    "var/lib/microduck/imu-detect.json"):
+            src = running / rel
+            if src.is_file():
+                atomic(root / rel, src.read_bytes(), 0o644)
+        atomic(config / "expire-sessions", b"1\n")
+
+
+def stage(file, slot, target, bootdev, config=CONFIG, running=Path("/"), *, clean=False):
     media = json.loads((config / "media.json").read_text())
     capacity = int(subprocess.check_output(["blockdev", "--getsize64", target]))
     with mounted(bootdev) as boot:
@@ -172,14 +197,9 @@ def stage(file, slot, target, bootdev, config=CONFIG, running=Path("/")):
     run("e2fsck", "-fn", target)
     with mounted(target) as root, mounted(bootdev) as boot:
         install(root, boot, slot, fsid, source_uuid, config)
-        # Keep the new firstboot helper from repeating IMU detection or
-        # replacing a calibrated configuration on the shared DATA volume.
-        for rel in ("etc/hostname", "etc/hosts", "var/lib/microduck/firstboot.done", "var/lib/microduck/imu-detect.json"):
-            src = running / rel
-            if src.is_file():
-                atomic(root / rel, src.read_bytes(), 0o644)
+        configure_state(root, running, clean, fsid)
     run("e2fsck", "-fn", target)
-    pending = {"slot": slot, "digest": root_hash, "uuid": fsid}
+    pending = {"slot": slot, "digest": root_hash, "uuid": fsid, "clean": clean}
     with mounted(bootdev) as boot:
         atomic(boot / "pending.json", json.dumps(pending).encode())
     return pending
