@@ -1,0 +1,2 @@
+# Let padd see the translated device once, keeping the Bluetooth device for pairing.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Nintendo Wii Remote", ATTRS{id/bustype}=="0005", ATTRS{id/vendor}=="057e", ATTRS{id/product}=="0306|0330", ENV{ID_INPUT_JOYSTICK}="", TAG+="systemd", ENV{SYSTEMD_WANTS}+="microduck-wiimote@%k.service"

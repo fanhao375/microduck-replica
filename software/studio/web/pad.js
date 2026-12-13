@@ -248,6 +248,21 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
       onLostPointerCapture: (e) => ctl.up(r, e), onContextMenu: (e) => e.preventDefault(),
     } };
   };
+  if (ctl?.mirror && live?.device?.name === 'Microduck Wii Remote') {
+    // Both Minus and Home report Select. Show their shared action only once.
+    const key = (label, active) => html`<kbd class=${active ? 'pd-on' : ''}>${label}</kbd>`;
+    return html`<div class="pd-wii">
+      <img src="wii-remote.webp" alt="Wii Remote" />
+      <dl>
+        <dt>${key('↑', ax.ly < -0.1)} ${key('↓', ax.ly > 0.1)}</dt><dd>走路</dd>
+        <dt>${key('←', ax.rx < -0.1)} ${key('→', ax.rx > 0.1)}</dt><dd>转弯</dd>
+        <dt>${key('B', b.start)} ${key('+', b.start)}</dt><dd>站起来 / 开始走</dd>
+        <dt><button type="button" class=${cx('pd-estop', b.select && 'pd-on')} ...${act('select').props}
+          onClick=${e => { if (e.detail === 0) { ctl.down('select', e); ctl.up('select', e); } }}>− / Home</button></dt>
+        <dd>卸力（急停）</dd>
+      </dl>
+    </div>`;
+  }
   const tip = (a) => (a.info ? html`<title>${a.say}</title>` : null);
   // 镜像时图在显示实体手柄：不画成灰的（只是网页上按了不收，title 里写着）
   const offc = (a) => a.info && !a.info.ok && !ctl.mirror && 'pd-key-off';
