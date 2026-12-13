@@ -1,0 +1,72 @@
+diff --git a/src/hci.c b/src/hci.c
+index 56fc042..828edb3 100644
+--- a/src/hci.c
++++ b/src/hci.c
+@@ -150,6 +150,12 @@ unsigned int hci_sco_get_mtu(int sco_fd, struct ba_adapter *a) {
+ 		}
+ 		debug("USB adjusted SCO MTU: %d: %u", sco_fd, options.mtu);
+ 	}
++	/* Microduck: UART controllers report their SCO buffer size (255) here; for
++	 * transparent mSBC write one 60-byte eSCO packet at a time, like PipeWire. */
++	else if (voice.setting == BT_VOICE_TRANSPARENT && options.mtu > 60) {
++		options.mtu = 60;
++		debug("Transparent SCO MTU adjusted: %d: %u", sco_fd, options.mtu);
++	}
+ 
+ 	return options.mtu;
+ }
+diff --git a/src/sco-msbc.c b/src/sco-msbc.c
+index c83eb80..992ea7a 100644
+--- a/src/sco-msbc.c
++++ b/src/sco-msbc.c
+@@ -107,6 +107,18 @@ fail_msbc:
+ 	return NULL;
+ }
+ 
++/* Microduck: encode one mSBC frame of silence (57 bytes). */
++static bool msbc_silence_payload(uint8_t *payload) {
++	sbc_t sbc;
++	if (sbc_init_msbc(&sbc, 0) != 0)
++		return false;
++	sbc.endian = SBC_LE;
++	const int16_t zeros[MSBC_CODESAMPLES] = { 0 };
++	ssize_t len = sbc_encode(&sbc, zeros, sizeof(zeros), payload, MSBC_FRAMELEN, NULL);
++	sbc_finish(&sbc);
++	return len == (ssize_t)sizeof(zeros);
++}
++
+ void *sco_msbc_dec_thread(struct ba_transport_pcm *t_pcm) {
+ 
+ 	pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);
+@@ -115,6 +127,16 @@ void *sco_msbc_dec_thread(struct ba_transport_pcm *t_pcm) {
+ 	struct ba_transport *t = t_pcm->t;
+ 	struct io_poll io = { .timeout = -1 };
+ 
++	/* Microduck: some headsets (e.g. AirPods) send microphone data only after
++	 * they receive eSCO packets from the AG. With no speaker client the encoder
++	 * sends nothing, so answer every received packet with one silence frame. */
++	struct ba_transport_pcm *t_pcm_out = t_pcm == &t->sco.pcm_mic ? &t->sco.pcm_spk : &t->sco.pcm_mic;
++	h2_msbc_frame_t silence = { 0 };
++	uint8_t silence_seq = 0;
++	bool silence_ok = msbc_silence_payload(silence.payload);
++	if (!silence_ok)
++		warn("Couldn't encode mSBC silence frame");
++
+ 	struct esco_msbc msbc = { .initialized = false };
+ 	pthread_cleanup_push(PTHREAD_CLEANUP(msbc_finish), &msbc);
+ 
+@@ -132,6 +154,14 @@ void *sco_msbc_dec_thread(struct ba_transport_pcm *t_pcm) {
+ 		else if (len == 0)
+ 			goto exit;
+ 
++		if (len > 0 && silence_ok && !ba_transport_pcm_is_active(t_pcm_out)) {
++			silence.header = h2_header_pack(silence_seq++ & 3);
++			if (io_bt_write(t_pcm, &silence, sizeof(silence)) <= 0) {
++				warn("Couldn't send mSBC silence frame: %s", strerror(errno));
++				silence_ok = false;
++			}
++		}
++
+ 		if (!ba_transport_pcm_is_active(t_pcm)) {
+ 			ffb_rewind(&msbc.data);
+ 			continue;
