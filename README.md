@@ -84,7 +84,7 @@
 
 ## 📺 装配视频教程
 
-**[B 站合集《MicroDuck 从零安装教程》](https://space.bilibili.com/312747174/lists/9279084?type=season)** —— CAD 图纸和装配 BOM 的作者 **机械行者Robo** 录的，从零件清单讲起，一集装一个部件。共 8 集，截至 2026-10-12 已更新 6 集：
+**[B 站合集《MicroDuck 从零安装教程》](https://space.bilibili.com/312747174/lists/9279084?type=season)** · **已更新至第 12 集**（2026-12-13）。CAD 图纸和装配 BOM 的作者 **机械行者Robo** 从零件清单讲起，逐步演示整机装配、头部与躯干接线、舵机 ID 配置与零点标定，最后演示镜像烧录。
 
 分集目录右侧是作者账号，依次为 **B 站、小红书、抖音**，可扫码或点击图片进入。
 
@@ -95,15 +95,21 @@
 <tbody>
 <tr>
 <td nowrap><a href="https://www.bilibili.com/video/BV1RoHX68EFV/">第 1 集</a></td><td width="260"><a href="https://www.bilibili.com/video/BV1RoHX68EFV/">零件与配件清单</a></td><td nowrap>1:32</td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://space.bilibili.com/312747174"><img src="assets/social/bilibili-qr.jpg" alt="B 站：机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>UID 312747174</sub></td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://www.xiaohongshu.com/user/profile/5ad950114eacab046016f038"><img src="assets/social/xiaohongshu-qr.jpg" alt="小红书：机械行者" width="200"></a><br><sub><b>机械行者</b><br>小红书号 270594280</sub></td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://www.douyin.com/user/MS4wLjABAAAArLa_6yE3GE-AoRURoQnIHdbbI7yM-GHhzlgLZ-XbeYE"><img src="assets/social/douyin-qr.jpg" alt="抖音：机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>抖音号 1852366168</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://space.bilibili.com/312747174"><img src="assets/social/bilibili-qr.jpg" alt="B 站：机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>UID 312747174</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://www.xiaohongshu.com/user/profile/5ad950114eacab046016f038"><img src="assets/social/xiaohongshu-qr.jpg" alt="小红书：机械行者" width="200"></a><br><sub><b>机械行者</b><br>小红书号 270594280</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://www.douyin.com/user/MS4wLjABAAAArLa_6yE3GE-AoRURoQnIHdbbI7yM-GHhzlgLZ-XbeYE"><img src="assets/social/douyin-qr.jpg" alt="抖音：机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>抖音号 1852366168</sub></td>
 </tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1Xppb6tECr/">第 2 集</a></td><td><a href="https://www.bilibili.com/video/BV1Xppb6tECr/">小腿安装</a></td><td nowrap>2:21</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1ycpb6yEwB/">第 3 集</a></td><td><a href="https://www.bilibili.com/video/BV1ycpb6yEwB/">大腿安装</a></td><td nowrap>5:13</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1Kwpg6wE9G/">第 4 集</a></td><td><a href="https://www.bilibili.com/video/BV1Kwpg6wE9G/">躯干组件安装</a></td><td nowrap>2:29</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1EEpg6nEkD/">第 5 集</a></td><td><a href="https://www.bilibili.com/video/BV1EEpg6nEkD/">颈部安装</a></td><td nowrap>0:40</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1aKpE6hEzj/">第 6 集</a></td><td><a href="https://www.bilibili.com/video/BV1aKpE6hEzj/">头部安装</a></td><td nowrap>5:50</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1qpCyz7E2p/">第 7 集</a></td><td><a href="https://www.bilibili.com/video/BV1qpCyz7E2p/">组件安装</a></td><td nowrap>2:55</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV167CyzDEyK/">第 8 集</a></td><td><a href="https://www.bilibili.com/video/BV167CyzDEyK/">整机安装</a></td><td nowrap>2:32</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV13BkSzUEjB/">第 9 集</a></td><td><a href="https://www.bilibili.com/video/BV13BkSzUEjB/">头部接线安装</a></td><td nowrap>4:06</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1YZWg62Eq8/">第 10 集</a></td><td><a href="https://www.bilibili.com/video/BV1YZWg62Eq8/">躯干接线</a></td><td nowrap>0:59</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1Eih46HE8C/">第 11 集</a></td><td><a href="https://www.bilibili.com/video/BV1Eih46HE8C/">舵机 ID 配置与零点标定</a></td><td nowrap>3:33</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1hHxe6jE16/">第 12 集</a></td><td><a href="https://www.bilibili.com/video/BV1hHxe6jE16/">镜像烧录</a></td><td nowrap>7:42</td></tr>
 </tbody>
 </table>
 

@@ -91,7 +91,7 @@ The code below is for **Duck Replica Group 19** (WeChat disables QR joins once a
 
 ## 📺 Assembly videos
 
-**[Bilibili series "MicroDuck 从零安装教程" (assembly from scratch)](https://space.bilibili.com/312747174/lists/9279084?type=season)** — recorded by **机械行者Robo**, who modelled the CAD and wrote the assembly BOM. It starts from the parts list and builds one subassembly per episode. Narration is in Chinese, but the hands-on footage is easy to follow. 6 of 8 episodes are out as of 2026-10-12:
+**[MicroDuck assembly series on Bilibili](https://space.bilibili.com/312747174/lists/9279084?type=season)** · **12 episodes available as of 2026-12-13**. The series is narrated in Chinese by **机械行者Robo**, who designed the CAD models and prepared the assembly BOM. It covers parts, assembly, wiring, servo calibration and flashing the system image.
 
 The creator's accounts sit beside the episode list: **Bilibili, Xiaohongshu (RED), then Douyin**. Scan a code or click its image to open the account.
 
@@ -102,15 +102,21 @@ The creator's accounts sit beside the episode list: **Bilibili, Xiaohongshu (RED
 <tbody>
 <tr>
 <td nowrap><a href="https://www.bilibili.com/video/BV1RoHX68EFV/">1</a></td><td width="260"><a href="https://www.bilibili.com/video/BV1RoHX68EFV/">Parts and hardware list</a></td><td nowrap>1:32</td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://space.bilibili.com/312747174"><img src="assets/social/bilibili-qr.jpg" alt="Bilibili: 机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>UID 312747174</sub></td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://www.xiaohongshu.com/user/profile/5ad950114eacab046016f038"><img src="assets/social/xiaohongshu-qr.jpg" alt="Xiaohongshu: 机械行者" width="200"></a><br><sub><b>机械行者</b><br>ID 270594280</sub></td>
-<td rowspan="6" align="center" valign="middle" width="210"><a href="https://www.douyin.com/user/MS4wLjABAAAArLa_6yE3GE-AoRURoQnIHdbbI7yM-GHhzlgLZ-XbeYE"><img src="assets/social/douyin-qr.jpg" alt="Douyin: 机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>ID 1852366168</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://space.bilibili.com/312747174"><img src="assets/social/bilibili-qr.jpg" alt="Bilibili: 机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>UID 312747174</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://www.xiaohongshu.com/user/profile/5ad950114eacab046016f038"><img src="assets/social/xiaohongshu-qr.jpg" alt="Xiaohongshu: 机械行者" width="200"></a><br><sub><b>机械行者</b><br>ID 270594280</sub></td>
+<td rowspan="12" align="center" valign="middle" width="210"><a href="https://www.douyin.com/user/MS4wLjABAAAArLa_6yE3GE-AoRURoQnIHdbbI7yM-GHhzlgLZ-XbeYE"><img src="assets/social/douyin-qr.jpg" alt="Douyin: 机械行者Robo" width="200"></a><br><sub><b>机械行者Robo</b><br>ID 1852366168</sub></td>
 </tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1Xppb6tECr/">2</a></td><td><a href="https://www.bilibili.com/video/BV1Xppb6tECr/">Lower legs</a></td><td nowrap>2:21</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1ycpb6yEwB/">3</a></td><td><a href="https://www.bilibili.com/video/BV1ycpb6yEwB/">Thighs</a></td><td nowrap>5:13</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1Kwpg6wE9G/">4</a></td><td><a href="https://www.bilibili.com/video/BV1Kwpg6wE9G/">Torso</a></td><td nowrap>2:29</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1EEpg6nEkD/">5</a></td><td><a href="https://www.bilibili.com/video/BV1EEpg6nEkD/">Neck</a></td><td nowrap>0:40</td></tr>
 <tr><td nowrap><a href="https://www.bilibili.com/video/BV1aKpE6hEzj/">6</a></td><td><a href="https://www.bilibili.com/video/BV1aKpE6hEzj/">Head</a></td><td nowrap>5:50</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1qpCyz7E2p/">7</a></td><td><a href="https://www.bilibili.com/video/BV1qpCyz7E2p/">Assembling the modules</a></td><td nowrap>2:55</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV167CyzDEyK/">8</a></td><td><a href="https://www.bilibili.com/video/BV167CyzDEyK/">Putting the robot together</a></td><td nowrap>2:32</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV13BkSzUEjB/">9</a></td><td><a href="https://www.bilibili.com/video/BV13BkSzUEjB/">Head wiring</a></td><td nowrap>4:06</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1YZWg62Eq8/">10</a></td><td><a href="https://www.bilibili.com/video/BV1YZWg62Eq8/">Torso wiring</a></td><td nowrap>0:59</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1Eih46HE8C/">11</a></td><td><a href="https://www.bilibili.com/video/BV1Eih46HE8C/">Servo ID setup and zero calibration</a></td><td nowrap>3:33</td></tr>
+<tr><td nowrap><a href="https://www.bilibili.com/video/BV1hHxe6jE16/">12</a></td><td><a href="https://www.bilibili.com/video/BV1hHxe6jE16/">Flashing the system image</a></td><td nowrap>7:42</td></tr>
 </tbody>
 </table>
 
