@@ -227519,6 +227519,106 @@
           "replica_integration": "not_integrated",
           "checked_at_utc": "2026-11-30T14:25:33.531Z",
           "checked_at_jst": "2026-11-30T23:25:33.531000+09:00"
+        },
+        {
+          "repository": "pollen-robotics/duck_detector",
+          "number": 3,
+          "title": "Detector profiles: an object detector through the duck pipeline",
+          "url": "https://github.com/pollen-robotics/duck_detector/pull/3",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "merged_at": null,
+          "merged_at_jst": null,
+          "closed_at": null,
+          "created_at_utc": "2026-12-11T14:37:37Z",
+          "created_at_jst": "2026-12-11T23:37:37+09:00",
+          "updated_at_utc": "2026-12-11T14:37:37Z",
+          "default_branch": "main",
+          "default_branch_sha": "f1e65299882a8603a9649026299e757d5c6065e9",
+          "head_sha": "fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67",
+          "base_sha": "f1e65299882a8603a9649026299e757d5c6065e9",
+          "merge_commit_sha": null,
+          "commit_count": 2,
+          "changed_file_count": 14,
+          "additions": 1303,
+          "deletions": 167,
+          "commits": [
+            {
+              "sha": "ccac349317ef107213170ea49015dafb8dfda5b8",
+              "committed_at_utc": "2026-12-11T09:36:46Z",
+              "committed_at_jst": "2026-12-11T18:36:46+09:00",
+              "tree_sha": "868248771c4f608dfc3756da6b3edba41c81efc8"
+            },
+            {
+              "sha": "fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67",
+              "committed_at_utc": "2026-12-11T13:40:50Z",
+              "committed_at_jst": "2026-12-11T22:40:50+09:00",
+              "tree_sha": "9d0feaf3af0f03e474f896ccc7970ca57e66f1ff"
+            }
+          ],
+          "fixed_source_url": "https://github.com/pollen-robotics/duck_detector/commit/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67",
+          "compare_url": "https://github.com/pollen-robotics/duck_detector/compare/f1e65299882a8603a9649026299e757d5c6065e9...fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67",
+          "fixed_sources": {
+            "src/duck_detector/detectors.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/src/duck_detector/detectors.py",
+            "src/duck_detector/dataset.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/src/duck_detector/dataset.py",
+            "src/duck_detector/autolabel.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/src/duck_detector/autolabel.py",
+            "src/duck_detector/watch.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/src/duck_detector/watch.py",
+            "src/duck_detector/train.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/src/duck_detector/train.py",
+            "scripts/to_rknn.py": "https://github.com/pollen-robotics/duck_detector/blob/fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67/scripts/to_rknn.py"
+          },
+          "review": {
+            "default_detector": "duck",
+            "opt_in_detector": "object",
+            "classes": [
+              "object"
+            ],
+            "root": "datasets/object",
+            "stem": "object_detect",
+            "training_data": "Independent sessions, corrected labels, YOLO dataset, training run and RKNN calibration defaults. Dataset building checks session ownership and watch scores matching labels only.",
+            "autolabel": {
+              "default_threshold": 0.25,
+              "max_area_fraction": 0.1,
+              "stage": "Grounding DINO pre-labels for human correction"
+            },
+            "author_report": {
+              "total_frames": 324,
+              "sessions": 2,
+              "rooms": 1,
+              "validation": "Held-out session in the same room",
+              "recall": 0.94,
+              "precision": 0.79,
+              "independently_reproduced": false,
+              "scope": "No cross-room, on-board RKNN or physical grasp performance established by this result."
+            },
+            "training_model_repo": "pollen-robotics/microduck-object-detector",
+            "training_repo_override": "OBJECT_MODEL_REPO",
+            "runtime": {
+              "repository": "pollen-robotics/microduck",
+              "pull_request": 690,
+              "head_sha": "36901271053ace32a20a951866adedbb27b77907",
+              "source": "https://github.com/pollen-robotics/microduck/blob/36901271053ace32a20a951866adedbb27b77907/robotd-params/src/lib.rs#L136-L147",
+              "draft": true,
+              "merged": false,
+              "model_repo": "apirrone/microduck-object-detector",
+              "on_demand": true,
+              "inference_threshold": 0.6,
+              "source_status": "688 closed unmerged. 691 and 692 merged only to autonomous-object-grasping. The runtime entry is absent from daemon-v0.24.2 and current main."
+            },
+            "model_availability": {
+              "checked_at_utc": "2026-12-13T14:56:55.140429Z",
+              "anonymous_http_status": {
+                "https://huggingface.co/api/models/pollen-robotics/microduck-object-detector": 401,
+                "https://huggingface.co/api/models/apirrone/microduck-object-detector": 401
+              },
+              "weight_identity_verified": false,
+              "model_files_downloaded": false
+            }
+          },
+          "classification": "Previously untracked related training PR opened on Dec 11, still open and separate from the robot software and its releases.",
+          "replica_integration": "No adoption recorded for public Studio 2026.12.9 / control.69 or the 20261104 image.",
+          "checked_at_utc": "2026-12-13T14:59:02.992172Z",
+          "checked_at_jst": "2026-12-13T23:59:02.992172+09:00"
         }
       ],
       "stable_change_history": [
@@ -247958,12 +248058,12 @@
       "status": "Existing official article newly indexed in this snapshot; contact odometry and official validation are not replica hardware validation."
     }
   ],
-  "checked_at_utc": "2026-12-13T07:38:04.014505Z",
+  "checked_at_utc": "2026-12-13T14:59:02.992172Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2026-12-13T07:33:50.727Z",
-    "previous_substantive_review_utc": "2026-12-12T11:29:30.195462Z",
-    "source_snapshot_utc": "2026-12-13T07:38:04.014505Z",
-    "source_snapshot_jst": "2026-12-13T16:38:04.014505+09:00",
+    "heartbeat_trigger_utc": "2026-12-13T14:51:48.964Z",
+    "previous_substantive_review_utc": "2026-12-13T07:38:04.014505Z",
+    "source_snapshot_utc": "2026-12-13T14:59:02.992172Z",
+    "source_snapshot_jst": "2026-12-13T23:59:02.992172+09:00",
     "default_branch_changes": {},
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.24.2",
@@ -247972,11 +248072,7 @@
     "stable_model_api": 3,
     "main_api_version": 77,
     "new_pull_requests": {},
-    "updated_pull_requests": {
-      "pollen-robotics/microduck": [
-        448
-      ]
-    },
+    "updated_pull_requests": {},
     "merged_only_into_development_branch": {},
     "new_development_tags": [],
     "moved_development_tags": [],
@@ -247993,30 +248089,21 @@
     "model_metadata_changed": false,
     "private_model_availability_changed": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-13T07:34:38.019663Z",
-      "total_PR_snapshots": 866,
+      "checked_at_utc": "2026-12-13T14:59:02.992172Z",
+      "total_PR_snapshots": 869,
       "old_tracked_PRs": 310,
       "catalog_changes": [
         {
-          "repository": "pollen-robotics/microduck",
-          "number": 448,
+          "repository": "pollen-robotics/duck_detector",
+          "number": 3,
           "new": false,
+          "newly_tracked": true,
           "state": "open",
           "merged_at": null,
-          "head_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
-          "merge_commit_sha": "a1882b91c5737920fa55b54e9505fda62fc6e603"
+          "head_sha": "fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67"
         }
       ],
-      "old_tracked_changes": [
-        {
-          "repository": "pollen-robotics/microduck",
-          "number": 448,
-          "old_head": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
-          "new_head": "123448ed31084d2fd4107156c8dda1253d5f4462",
-          "state": "open",
-          "merged_at": null
-        }
-      ],
+      "old_tracked_changes": [],
       "moved_tags": {},
       "new_tags": {},
       "newly_retired_tags": [],
@@ -248026,10 +248113,10 @@
         "retired": 73,
         "unique": 126
       },
-      "HF_changed_env_urls": [],
-      "model_contracts_unchanged": true,
       "blog_articles": 3,
-      "blog_latest_date": "2026-10-23"
+      "blog_latest_date": "2026-10-23",
+      "scope": "866 pull requests across the four monitored repositories and microduck_yocto, plus all 3 duck_detector pull requests.",
+      "existing_model_pins_unchanged": true
     },
     "replica_public_software_changed": false,
     "replica_public_image_changed": false,
@@ -248042,37 +248129,37 @@
     "substantive_update_detected": true,
     "impact": {
       "HD1910": {
-        "priority": "P0 before running any added skill; P2 direct motor changes",
-        "change": "Preview can expose stored twist, inherited range, entry_pose and scale before adoption; no physical reachability, HOME/limit/gain/dynamics/mouth/stop acceptance. No new motor behavior beyond already accepted main inheritance."
+        "priority": "P0 before physical adoption",
+        "change": "No servo control changes. Physical range, load and stop behavior still need independent checks."
       },
       "camera": {
-        "priority": "P2 direct",
-        "change": "No new camera/detection/ISP/IMU changes in five-file feature delta; accumulated accepted main changes not counted as new preview implementation."
+        "priority": "P1",
+        "change": "One small-object class. Check localization and false positives across rooms, views and lighting with the target camera."
       },
       "ToF": {
-        "priority": "P2 direct; P0 existing protection boundary",
-        "change": "No new sampling/depth/cliff protection or head IMU enablement. PR682 remains unmerged."
+        "priority": "P0 existing protection requirements",
+        "change": "Image boxes do not establish range or edge protection. No ToF changes."
       },
       "model_management": {
-        "priority": "P1 pre-add preview/config semantics",
-        "change": "Now displays effective command_min/max including retained existing range, omitted when absent. Shared validation/write preparation; Hub fetch still caches and staging writes occur. Default-path layered-config adoption/cleanup can persist configuration before preview. API77/MODEL3 equals accepted main blobs; not generic model safety or file-checksum proof."
+        "priority": "P1",
+        "change": "Training and robot defaults have different Hub owners. Confirm access, pinned weights and file identity before adoption."
       },
       "training": {
-        "priority": "P2 direct",
-        "change": "No new training recipes/checkpoints/weights. Preview reads existing manifests, declared command ranges and metadata, not physical execution or dynamics validation."
+        "priority": "P1",
+        "change": "Separate object sessions, labels, evaluation and calibration. Pre-label filters differ from the robot inference threshold. No RL update."
       },
       "actions": {
-        "priority": "P1 inspect command range and entry pose; P0 physical adoption",
-        "change": "No new action/getup/grasp policy; no registration or reload request for dry-run path. Declared/retained ranges and stored command validation inherited from accepted683/main, not physical motion permission."
+        "priority": "P2 direct, P0 before physical execution",
+        "change": "No new get-up or gait policy. Robot localization and fetch remain on the draft integration branch."
       },
       "sound": {
-        "priority": "P2 direct",
-        "change": "No new voice, emotion, chorale assets or audio behavior;686/690 independent drafts not included."
+        "priority": "P2",
+        "change": "No new voices, audio or emotion files."
       }
     },
-    "notes": "448 merge synchronizes accepted main and previews retained command bounds. RawAPI77/MODEL3, only5feature paths differ from main;91 accumulated commits not91new features. Dry-run avoids skill registration/reload but Hub cache/staging/default config-layer adoption can write disk. CI action_required0jobs/checks, no fork run; old body tests not relabeled. No own runtime/image adoption.",
+    "notes": "Backfill duck_detector #3 from Dec 11. The training profile and draft robot integration default to different model repositories. No new daemon, public image or merged robot feature.",
     "final_verification": {
-      "checked_at_utc": "2026-12-13T07:38:04.014505Z",
+      "checked_at_utc": "2026-12-13T14:59:02.992172Z",
       "default_heads_and_formals": [
         {
           "repository": "pollen-robotics/microduck",
@@ -248103,21 +248190,11 @@
       "formal_daemon_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
       "formal_daemon_API_VERSION": 75,
       "main_API_VERSION": 77,
-      "PR448_raw_API_VERSION": 77,
-      "PR448_MODEL_API": 3,
-      "PR448_actual_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
-      "PR448_still_open_non_draft_unmerged": true,
-      "official_CI_run": 49077689097,
-      "official_CI_conclusion": "action_required",
-      "official_CI_jobs": 0,
-      "head_check_runs": 0,
-      "fork_exact_head_runs": 0,
       "active_development_refs_unchanged": 53,
       "retired_refs_absent": 73,
       "PR682_headIMU_still_unmerged": true,
-      "public_model_env_endpoints_unchanged": 13,
       "private_model_availability_unchanged_expected401": {
-        "checked_at_utc": "2026-12-13T07:34:12.463337Z",
+        "checked_at_utc": "2026-12-13T14:56:55.140429Z",
         "sources": [
           {
             "PR": 688,
@@ -248135,13 +248212,23 @@
             "credentials_used": false,
             "model_files_downloaded": false
           }
-        ],
-        "tracking_docs_modified": false
+        ]
       },
       "blog_articles": 3,
       "blog_latest_date": "2026-10-23",
       "own12_9_control69_and_1104_image_unchanged": true,
-      "scope": "Source text/metadata only. No tracker policy add/dry-run/Hub weight fetch/config migration/project test/build/install/robot/Studio/preview."
+      "scope": "Source and metadata checks only. No project tests, software or model installation, builds, preview or robot access.",
+      "duck_detector_main": "f1e65299882a8603a9649026299e757d5c6065e9",
+      "duck_detector_PR3_actual_sha": "fe1a94c01a69d8c1a7bb0ea071b1e54887ff9e67",
+      "duck_detector_PR3_open_unmerged": true,
+      "PR690_draft_head": "36901271053ace32a20a951866adedbb27b77907",
+      "tracked_model_metadata_pins_unchanged": 8,
+      "policy_v10_unchanged": true
+    },
+    "newly_tracked_related_pull_requests": {
+      "pollen-robotics/duck_detector": [
+        3
+      ]
     }
   },
   "replica_migration": {
@@ -274239,6 +274326,191 @@
         "blog_latest_date": "2026-10-23",
         "own12_9_control69_and_1104_image_unchanged": true,
         "scope": "Source text, metadata, raw CI logs and tiny JSON only. No tracker project tests/audio synthesis/playback/simulation/binary download/build/install/robot/Studio/preview."
+      }
+    },
+    {
+      "heartbeat_trigger_utc": "2026-12-13T07:33:50.727Z",
+      "previous_substantive_review_utc": "2026-12-12T11:29:30.195462Z",
+      "source_snapshot_utc": "2026-12-13T07:38:04.014505Z",
+      "source_snapshot_jst": "2026-12-13T16:38:04.014505+09:00",
+      "default_branch_changes": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.24.2",
+      "stable_release_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+      "stable_api_version": 75,
+      "stable_model_api": 3,
+      "main_api_version": 77,
+      "new_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck": [
+          448
+        ]
+      },
+      "merged_only_into_development_branch": {},
+      "new_development_tags": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "active_development_tag_count": 53,
+      "retired_development_tag_count": 73,
+      "unique_tracked_development_tag_count": 126,
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_development_channels_changed": false,
+      "official_blog_new_articles": false,
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "model_metadata_changed": false,
+      "private_model_availability_changed": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-13T07:34:38.019663Z",
+        "total_PR_snapshots": 866,
+        "old_tracked_PRs": 310,
+        "catalog_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 448,
+            "new": false,
+            "state": "open",
+            "merged_at": null,
+            "head_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+            "merge_commit_sha": "a1882b91c5737920fa55b54e9505fda62fc6e603"
+          }
+        ],
+        "old_tracked_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 448,
+            "old_head": "4d2b5c579e6aaec394013b046882d149d7ea46b4",
+            "new_head": "123448ed31084d2fd4107156c8dda1253d5f4462",
+            "state": "open",
+            "merged_at": null
+          }
+        ],
+        "moved_tags": {},
+        "new_tags": {},
+        "newly_retired_tags": [],
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 53,
+          "retired": 73,
+          "unique": 126
+        },
+        "HF_changed_env_urls": [],
+        "model_contracts_unchanged": true,
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23"
+      },
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "local_migration_record_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "substantive_update_detected": true,
+      "impact": {
+        "HD1910": {
+          "priority": "P0 before running any added skill; P2 direct motor changes",
+          "change": "Preview can expose stored twist, inherited range, entry_pose and scale before adoption; no physical reachability, HOME/limit/gain/dynamics/mouth/stop acceptance. No new motor behavior beyond already accepted main inheritance."
+        },
+        "camera": {
+          "priority": "P2 direct",
+          "change": "No new camera/detection/ISP/IMU changes in five-file feature delta; accumulated accepted main changes not counted as new preview implementation."
+        },
+        "ToF": {
+          "priority": "P2 direct; P0 existing protection boundary",
+          "change": "No new sampling/depth/cliff protection or head IMU enablement. PR682 remains unmerged."
+        },
+        "model_management": {
+          "priority": "P1 pre-add preview/config semantics",
+          "change": "Now displays effective command_min/max including retained existing range, omitted when absent. Shared validation/write preparation; Hub fetch still caches and staging writes occur. Default-path layered-config adoption/cleanup can persist configuration before preview. API77/MODEL3 equals accepted main blobs; not generic model safety or file-checksum proof."
+        },
+        "training": {
+          "priority": "P2 direct",
+          "change": "No new training recipes/checkpoints/weights. Preview reads existing manifests, declared command ranges and metadata, not physical execution or dynamics validation."
+        },
+        "actions": {
+          "priority": "P1 inspect command range and entry pose; P0 physical adoption",
+          "change": "No new action/getup/grasp policy; no registration or reload request for dry-run path. Declared/retained ranges and stored command validation inherited from accepted683/main, not physical motion permission."
+        },
+        "sound": {
+          "priority": "P2 direct",
+          "change": "No new voice, emotion, chorale assets or audio behavior;686/690 independent drafts not included."
+        }
+      },
+      "notes": "448 merge synchronizes accepted main and previews retained command bounds. RawAPI77/MODEL3, only5feature paths differ from main;91 accumulated commits not91new features. Dry-run avoids skill registration/reload but Hub cache/staging/default config-layer adoption can write disk. CI action_required0jobs/checks, no fork run; old body tests not relabeled. No own runtime/image adoption.",
+      "final_verification": {
+        "checked_at_utc": "2026-12-13T07:38:04.014505Z",
+        "default_heads_and_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "head_sha": "0a42f5e62858fe7d13b7fad3398ff2d6ede2fafa",
+            "formal_tag": "daemon-v0.24.2"
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "head_sha": "74c56e26fbec7817a674986337ae7bb3b009a394",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "formal_tag": null
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "head_sha": "fca0be14a95cfc06c7be5176aaa860ce2fceef04",
+            "formal_tag": "microduck-os-v1.4.2"
+          }
+        ],
+        "formal_daemon_actual_sha": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+        "formal_daemon_API_VERSION": 75,
+        "main_API_VERSION": 77,
+        "PR448_raw_API_VERSION": 77,
+        "PR448_MODEL_API": 3,
+        "PR448_actual_sha": "123448ed31084d2fd4107156c8dda1253d5f4462",
+        "PR448_still_open_non_draft_unmerged": true,
+        "official_CI_run": 49077689097,
+        "official_CI_conclusion": "action_required",
+        "official_CI_jobs": 0,
+        "head_check_runs": 0,
+        "fork_exact_head_runs": 0,
+        "active_development_refs_unchanged": 53,
+        "retired_refs_absent": 73,
+        "PR682_headIMU_still_unmerged": true,
+        "public_model_env_endpoints_unchanged": 13,
+        "private_model_availability_unchanged_expected401": {
+          "checked_at_utc": "2026-12-13T07:34:12.463337Z",
+          "sources": [
+            {
+              "PR": 688,
+              "url": "https://huggingface.co/api/models/apirrone/microduck-object-detector",
+              "anonymous_http_status": 401,
+              "unchanged_expected_private_response": true,
+              "credentials_used": false,
+              "model_files_downloaded": false
+            },
+            {
+              "PR": 689,
+              "url": "https://huggingface.co/api/models/apirrone/microduck-footsteps-v2",
+              "anonymous_http_status": 401,
+              "unchanged_expected_private_response": true,
+              "credentials_used": false,
+              "model_files_downloaded": false
+            }
+          ],
+          "tracking_docs_modified": false
+        },
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "own12_9_control69_and_1104_image_unchanged": true,
+        "scope": "Source text/metadata only. No tracker policy add/dry-run/Hub weight fetch/config migration/project test/build/install/robot/Studio/preview."
       }
     }
   ],
