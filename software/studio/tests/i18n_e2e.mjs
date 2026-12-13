@@ -37,9 +37,16 @@ try {
   await page.addInitScript(() => {
     // The local simulator may block battery.op while the update guard is active.
     // Supply the same preset labels and IDs that battery_svc returns on the board.
+    const mapping = {available:true, output_blocked:true, device:{name:'设置'},
+      message:'映射会话已结束；所有按键松开、摇杆回中后恢复控制'};
     const send = WebSocket.prototype.send;
     WebSocket.prototype.send = function (payload) {
       const request = typeof payload === 'string' && payload.startsWith('{') && JSON.parse(payload);
+      if (location.hash === '#/pad' && request?.name === 'pad.op' && request.args?.op === 'mapping') {
+        const data = JSON.stringify({t:'result', id:request.id, ok:true, data:mapping});
+        queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', {data})));
+        return;
+      }
       // Keep servo commands inside this browser fixture, including when the
       // host cannot start a simulated bus during an update.
       if (location.hash === '#/servos' && request?.name === 'servo.op') {
@@ -62,7 +69,9 @@ try {
     };
     function withStartupDiagnostics(event) {
       const msg = JSON.parse(event.data);
-      if (location.hash === '#/servos') {
+      if (location.hash === '#/pad' && msg.t === 'pad') {
+        msg.mapping = mapping;
+      } else if (location.hash === '#/servos') {
         if (msg.t !== 'servo') return;
         msg.state = 'open';
         msg.gains = {kp:5, kd:0, limit:1000, source:'主程序默认',
@@ -181,10 +190,19 @@ try {
   await page.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
   await page.waitForURL(/lang=ru/);
   await page.waitForFunction(()=>document.documentElement.lang==='ru');
-  for(const route of ['settings','actions','imu','servos','camera','tof','microphone','logs']) {
+  for(const route of ['settings','actions','imu','pad','servos','camera','tof','microphone','logs']) {
     await page.goto(`${base}/?lang=ru#/${route}`);
     await page.waitForFunction(()=>document.querySelector('.topbar .meta')?.textContent.includes('Режим движения'),{timeout:20000});
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    if(route==='pad') {
+      await page.locator('[data-map-open]').click();
+      await page.waitForSelector('[data-map-message]');
+      assert.equal(await page.locator('[data-map-message]').innerText(),
+        'Настройка геймпада завершена. Чтобы вернуть управление, отпустите все кнопки и верните стики в центр.');
+      await checkLabels('[data-map-blocked], [data-map-message]');
+      assert.equal(await page.locator('[data-map-profile] b').innerText(), '设置');
+      assert.ok(await page.locator('[data-map-begin]').isDisabled());
+    }
     if(route==='servos') {
       await page.waitForSelector('.sv-slider', {state:'attached'});
       await page.waitForSelector('.sv-gains');

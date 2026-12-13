@@ -26,6 +26,8 @@ export function translatedNames(source) {
 // Only these messages embed other Studio messages. Keep all other arguments
 // (addresses, names, measurements and user input) verbatim.
 const embeddedMessages = new Map([
+  ['{0} 已识别，可继续选择下一项', [0]],
+  ['这个输入已用于 {0}，请先重录或清除原绑定', [0]],
   ['{0}：沿用主程序里每颗舵机原有的中位（方向照舵机页的写）', [0]],
   ['IMU 页校过了（{0}），写的时候用这份新方向', [0]],
   ['IMU 方向是导入的（{0}），写的时候用这份', [0]],
@@ -109,9 +111,10 @@ const embeddedMessages = new Map([
   ['没开 UDP 手柄（netpad）：{0}', [0]],
   ['padd 打开了这个手柄（读得到按键）：{0}', [0]],
 ]);
-// Only these backend fields are enumerations of checklist items or joints.
+// Only these backend fields are lists of checklist items, controls or joints.
 // The final ellipsis means the board sent a shortened list.
 const messageLists = new Map([
+  ['先完成必需项：{0}', 0],
   ['要写成 +1 的有 {0}：核对一下方向对不对（舵机页设过的用舵机页的，其余沿用主程序文件里的）', 0],
   ['要写成 +1 的有 {0}：核对一下方向对不对（舵机页没改过方向，沿用主程序文件里的）', 0],
   ['舵机页改过方向的会写进去：{0}；其余沿用主程序文件里的', 0],

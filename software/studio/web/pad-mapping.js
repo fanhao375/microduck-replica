@@ -1,4 +1,4 @@
-import { t as tr } from './i18n/core.js';
+import { getLocale, t as tr } from './i18n/core.js';
 import { html, useEffect, useRef, useState } from './i18n/ui.js';
 
 const BUTTONS=[['south',tr('A（下）')],['east',tr('B（右）')],['west',tr('X（左）')],['north',tr('Y（上）')],['lb','LB'],['rb','RB'],
@@ -71,6 +71,7 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
   const draft=view.mine?view.draft||{}:view.profile?.bindings||{};
   const capture=view.capture,role=capture?.role;
   const shown=view.mine?(view.preview||{buttons:{},axes:{}}):view.mapped||{buttons:{},axes:{}};
+  const chinese=getLocale()==='zh-CN', space=chinese?'':' ';
   const canLearn=view.mine&&!busy;
   const disabled=busy||!view.available||view.output_blocked||!!view.owned;
   const skip=async target=>{const r=await call('skip',{role:target});if(r&&automatic)nextRole(target)};
@@ -91,9 +92,9 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
       <button type="button" class="map-button" disabled=${busy} onClick=${close}>${view.mine?tr('取消并关闭'):tr('关闭')}</button></header>
     <p class="map-lead">点击图上的标准键，再按实体手柄上想作为这个键的按钮。即使 A／B 印字和位置不同，也按你设置的对应关系使用。</p>
     <div class="map-device" data-map-profile><b>${view.device?.name||tr('等待读到手柄')}</b><span>${view.profile?tr('已保存：')+view.profile.name:tr('默认识别 · 尚未保存自定义映射')}</span></div>
-    ${view.output_blocked?html`<p class="map-paused" role="status" data-map-blocked>手柄动作输出已暂停。${view.mine?tr('当前只学习和测试输入，鸭子不会执行测试动作。'):tr('请松开所有键、让摇杆回中，等待恢复。')}网页卸力仍可使用。</p>`:null}
+    ${view.output_blocked?html`<p class="map-paused" role="status" data-map-blocked>手柄动作输出已暂停。${space}${view.mine?tr('当前只学习和测试输入，鸭子不会执行测试动作。'):tr('请松开所有键、让摇杆回中，等待恢复。')}${space}网页卸力仍可使用。</p>`:null}
     ${error||view.error?html`<p class="map-error" role="alert">${tr(error||view.error)}</p>`:null}
-    ${view.message?html`<p class="map-message" data-map-message role="status">${view.message}</p>`:null}
+    ${view.message?html`<p class="map-message" data-map-message role="status">${tr(view.message)}</p>`:null}
     ${!view.mine?html`<div class="map-start"><p>先让鸭子“停下（站好）”，再开始学习。已有配置可单独重录，重连后自动加载。</p>
       <button class="map-button primary" type="button" data-map-begin disabled=${disabled} onClick=${begin}>${view.profile?tr('编辑已保存的映射'):tr('开始按键学习')}</button>
       ${view.owned?html`<p>另一个页面正在映射，请在原页面完成或取消。</p>`:null}
@@ -114,7 +115,7 @@ export function PadMapping({ mapping, link, active, Diagram, onClose }) {
     </div></div>
     ${view.mine?html`<footer class="map-save"><label>这份映射的名称<input type="text" maxLength="60" value=${name} placeholder="例如：我的盖世小鸡" onInput=${e=>setName(e.target.value)} /></label>
       <p class="map-help">Select、Start 和四个摇杆轴必须设置。其他键可以跳过；未设置的键不会触发对应动作。保存后先松开全部按键、摇杆回中，再恢复控制。建议随后重新测一次手柄急停。</p>
-      ${view.required_missing?.length?html`<p class="map-help">还需设置：${view.required_missing.map(r=>NAMES[r]).join('、')}</p>`:null}
+      ${view.required_missing?.length?html`<p class="map-help">${tr('还需设置：')}${space}${view.required_missing.map(r=>NAMES[r]).join(chinese?'、':', ')}</p>`:null}
       <div class="map-actions"><button type="button" class="map-button primary" data-map-save disabled=${busy||!!capture||!!view.required_missing?.length||!name.trim()}
         onClick=${()=>{setAutomatic(false);call('save',{name})}}>保存并应用到这个手柄</button>
         <button class="map-button" type="button" data-map-cancel disabled=${busy} onClick=${()=>{setAutomatic(false);call('cancel')}}>取消，保留原映射</button>

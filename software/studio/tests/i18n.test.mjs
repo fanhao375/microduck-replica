@@ -371,3 +371,21 @@ test('motion prompts translate the reported posture and use the actual button la
   setLocale('zh-CN');
   assert.equal(t(hint), hint);
 });
+
+test('gamepad mapping messages translate status and control names', () => {
+  const ended = '映射会话已结束；所有按键松开、摇杆回中后恢复控制';
+  const required = '先完成必需项：Select／返回、左摇杆上下';
+  const messages = [ended, required, '映射已保存；松开所有键、摇杆回中后恢复控制',
+    '已恢复默认映射，请松开所有键并让摇杆回中', '已取消，保留原映射；松开所有键并让摇杆回中',
+    '手柄动作输出已暂停；先松开所有按键，摇杆回中', '十字上 已识别，可继续选择下一项',
+    '这个输入已用于 A（下），请先重录或清除原绑定'];
+  for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const message of messages) assert.doesNotMatch(t(message), /\p{Script=Han}/u, message);
+    assert.ok(t(required).includes(t('Select／返回') + ', ' + t('左摇杆上下')));
+    assert.ok(t(messages[6]).includes(t('十字上')));
+    assert.ok(t(messages[7]).includes(t('A（下）')));
+  }
+  setLocale('zh-CN');
+  for (const message of messages) assert.equal(t(message), message);
+});
