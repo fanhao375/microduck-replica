@@ -28,7 +28,8 @@ export function startupStep({st,sv,imu,tune,live,open,checked,choice='web',stopV
   if (!servoReady) return step('servos',2,'校准舵机零位',`已记录 ${st?.commit?.centered??0} / 15。照零位参考，逐颗点“中位”。`,'前往舵机标定','/devices/servos');
   const pendingImu = st?.commit?.pending === true && item(st,'imu')?.ok === true && !item(st,'imu')?.default;
   if (!pendingImu && (imu?.mount?.verified === false || st?.imu?.status === 'unverified')) return step('imu-direction',3,'确认 IMU 安装方向','先做静止与前倾采样，再交给主程序验证。','前往 IMU 校准','/devices/imu');
-  if (!pendingImu && !verified(row(st,'imu'))) return step('imu-fine',3,'完成站姿校准','使能站姿后，采集静止与前后左右五项。','继续站姿校准','/devices/imu');
+  if (!pendingImu && row(st,'imu')?.state === 'unk') return {...step('imu-readback',3,'等待读回 IMU 标定',row(st,'imu').text,'等待读回'),disabled:true};
+  if (!pendingImu && !verified(row(st,'imu'))) return step('imu-fine',3,'完成站姿校准','扶稳站姿，先静止，再分别前倾、后倾、左倾和右倾。五项通过后提交一次。','继续站姿校准','/devices/imu');
   if (!verified(row(st,'commit')) || st?.commit?.dirty) return step('commit',4,'统一写进主程序',job?.ok===false ? job.reason||'上次提交未确认，可以查看原因后重试。' : '预览标定，卸力后统一保存并读回。','预览并提交','','commit');
   const model = walkModel(tune);
   if (!model?.loaded || model.error) return step('models',4,'确认行走模型',model?.error||'需要主程序已加载；仅“已选用”还不能走。','查看行走模型','/models/library');

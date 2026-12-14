@@ -1033,8 +1033,13 @@ class ImuBackend:
         # 方向没确认过的不记（清单那一步本来就是「没做」）；差得多的也记：最近一次核对说「差 x°」，清单照实写「要重做」
         if hook is not None and old and old_verified and isinstance(diff, (int, float)):
             try:
-                out["recorded"] = bool(hook({"source": view["source"], "quat": old, "verified": True,
-                                             "diff_deg": diff, "tilt_deg": tilt, "ok": ok, "by": by}))
+                check = {"source": view["source"], "quat": old, "verified": True,
+                         "diff_deg": diff, "tilt_deg": tilt, "ok": ok, "by": by,
+                         "imu_bus": view.get("imu_bus")}
+                if (ok and res.get("ok") and res.get("mode") == "full" and not res.get("confirm")
+                        and (res.get("quality") or {}).get("grade") in ("good", "ok")):
+                    check["solved_quat"] = res.get("mount")
+                out["recorded"] = bool(hook(check))
             except Exception as e:  # noqa: BLE001 —— 记不上不影响算方向
                 self.log.error("记「IMU 核对过」时出错", cat="IMU", raw=f"{type(e).__name__}: {e}", exc=True,
                                hint="这是 Studio 的问题；校准结果照常能看")

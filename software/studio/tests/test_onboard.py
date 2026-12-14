@@ -14,6 +14,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / "deps"), str(HERE.parent / "dev")]
@@ -1382,6 +1383,47 @@ class CommitStepTest(unittest.TestCase):
             self.assertIn("准备齐了", text)                                        # 跳过第 1、2 步也能写进主程序
         finally:
             tmp.cleanup()
+
+
+class StandingSolutionTest(unittest.TestCase):
+    def test_solve_and_readback(self):
+        old, new = [1, 0, 0, 0], [0.99996, 0.009, 0, 0]
+        board = {"protocol": "feetech", "board": "ft6", "identity": [6, 0, 0, 0, 242]}
+        bus = {"imu_bus": board, "native": {"imu_source": "bus"}}
+        cal = {"imu_mount_quat": old, "imu_mount_verified": True, "imu_bus_protocol": "feetech"}
+        record = {}
+        log = SimpleNamespace(info=lambda *a, **kw: None, error=lambda *a, **kw: None)
+        def put(k, v, **kwargs):
+            record[k] = v
+            return True
+        book = SimpleNamespace(wall=lambda: 10, _put=put)
+        endpoint = SimpleNamespace(on_check=lambda c: O.Onboarding.note_imu_check(book, c), log=log)
+        solved = {"mode": "full", "ok": True, "quality": {"grade": "good"}, "mount": new,
+                  "parts": {"total_deg": 1.03, "stand_tilt_deg": 0.8}}
+        view = {"source": "bus", "imu_bus": board}
+        def record_check(res):
+            return ImuBackend._check(endpoint, res, view, old, True, "test")
+
+        def state(source=bus, **overrides):
+            data = {"bus": source, "calib": {"calibration": dict(cal, **overrides)}}
+            return O.imu_row(data, record, {"kind": "motion"})["state"]
+
+        self.assertTrue(record_check(solved)["recorded"])
+        self.assertEqual(state(), "ok")
+        cal["imu_mount_quat"] = [-v for v in new]
+        self.assertEqual(state(), "ok")
+        changed = copy.deepcopy(bus)
+        changed["imu_bus"]["identity"][-1] += 1
+        self.assertNotEqual(state(changed), "ok")
+        self.assertNotEqual(state(imu_mount_verified=False), "ok")
+        self.assertNotEqual(state(imu_mount_quat=[0, 1, 0, 0]), "ok")
+        for overrides in ({"confirm": ["review"]}, {"mode": "coarse"}, {"ok": False},
+                          {"quality": {"grade": "bad"}},
+                          {"parts": {"total_deg": 2.2, "stand_tilt_deg": 1.0}},
+                          {"parts": {"total_deg": 1.1, "stand_tilt_deg": 6.0}}):
+            with self.subTest(overrides=overrides):
+                record_check(dict(solved, **overrides))
+                self.assertNotEqual(state(), "ok")
 
 
 if __name__ == "__main__":
