@@ -4,6 +4,8 @@
 
 基于 [Pollen Robotics Microduck](https://pollen-robotics.com/microduck/) 的第三方整机复刻项目。**飞特 HD-1910 + Radxa ZERO 3W 主线已完成整机复刻并通过实机验证**，提供采购、打印、装配、标定、控制和训练资料。[查看实机动作](#鸭子现在的样子) · [当前完成范围](#现在做到哪了)。
 
+**[下载《MicroDuck 安装指导书》PDF](https://github.com/fanhao375/microduck-replica/raw/refs/heads/master/docs/MicroDuck-Installation-Guide.pdf)**（机械行者 · 2026-12-14 · 24 页，约 28 MB） · [观看 12 集装配视频](#-装配视频教程)
+
 ## 按主板下载镜像
 
 先看主板丝印，再下载对应镜像。**Radxa ZERO 3W（瑞莎）** 和 **Orange Pi Zero 3W（香橙派 A733）** 名称相近，各用各的 SD 卡镜像。
@@ -83,6 +85,8 @@
 ---
 
 ## 📺 装配视频教程
+
+**[下载配套安装指导书（PDF）](https://github.com/fanhao375/microduck-replica/raw/refs/heads/master/docs/MicroDuck-Installation-Guide.pdf)**。指导书收录 19 组图解，涵盖舵机准备、整机装配和头部接线。扫描图解旁的二维码即可观看对应视频。
 
 **[B 站合集《MicroDuck 从零安装教程》](https://space.bilibili.com/312747174/lists/9279084?type=season)** · **已更新至第 12 集**（2026-12-13）。CAD 图纸和装配 BOM 的作者 **机械行者Robo** 从零件清单讲起，逐步演示整机装配、头部与躯干接线、舵机 ID 配置与零点标定，最后演示镜像烧录。
 
