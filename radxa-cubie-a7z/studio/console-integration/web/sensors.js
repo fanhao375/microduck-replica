@@ -174,8 +174,20 @@ export function inlineCameraPolicy(info) {
 function useCameraSession({ api, video, active = true, inline = false }) {
   const camera = useRef(null);
   const [config, setConfig] = useState(null), [connection, setConnection] = useState({ state: 'loading' });
-  const [wanted, setWanted] = useState(true), [attempt, setAttempt] = useState(0);
+  const [wanted, setWanted] = useState(inline), [attempt, setAttempt] = useState(0);
   const visible = useVisible();
+  // A hidden foreground preview must not resume without a new user action.
+  useEffect(() => {
+    if (inline) return;
+    const stop = () => { camera.current?.stop(); setWanted(false); };
+    const hide = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('pagehide', stop);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('pagehide', stop);
+    };
+  }, [inline]);
   useEffect(() => {
     if (!active || !visible || !wanted) {
       camera.current?.stop(!active || !visible ? 'hidden' : 'stopped');
@@ -193,7 +205,7 @@ function useCameraSession({ api, video, active = true, inline = false }) {
         const result = await api('/api/camera', undefined, 3500, abort.signal);
         info = result?.ok ? result.data : { source: 'unknown', error: result?.error || '连接信息读取失败' };
       } catch (error) { info = { source: 'unknown', error: error.name === 'AbortError' ? '连接信息读取超时' : '连接信息读取失败' }; }
-      if (disposed) return;
+      if (disposed || abort.signal.aborted || document.hidden) return;
       setConfig(info);
       if (inline) {
         const policy = inlineCameraPolicy(info);
@@ -258,6 +270,14 @@ export function InlineCamera({ api, active = false }) {
 export function CameraPage({ api }) {
   const video = useRef(null);
   const { config, connection, wanted, reconnect, stop } = useCameraSession({ api, video });
+  if (!wanted) return html`<section class="board studio-camera-idle" aria-labelledby="camera-title">
+    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>
+    </svg>
+    <h2 id="camera-title">摄像头预览已关闭</h2>
+    <p>开始后才接收画面。离开本页或切到后台，预览会自动停止。</p>
+    <button type="button" class="camera-start console-btn" onClick=${reconnect}>开始预览</button>
+  </section>`;
   const source = cameraSource(config, connection.producer);
   return html`<section class="sensor-page camera-page" aria-labelledby="camera-title">
     <header class="sensor-heading"><div><h1 id="camera-title">摄像头</h1><p>查看鸭子当前的视频画面。</p></div>
@@ -265,8 +285,7 @@ export function CameraPage({ api }) {
     <div class="board sensor-board camera-source"><strong>${source.label}</strong><p>${source.note}</p>
       ${config?.error ? html`<p class="sensor-note">${config.error}；仍会尝试连接视频服务。</p>` : null}</div>
     <div class="sensor-actions">
-      <button type="button" class="camera-start sensor-primary" onClick=${reconnect} disabled=${wanted && connection.state !== 'error' && connection.state !== 'stopped'}>开始预览</button>
-      <button type="button" class="camera-stop" onClick=${stop} disabled=${!wanted}>停止预览</button>
+      <button type="button" class="camera-stop sensor-primary" onClick=${stop}>停止预览</button>
       <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>
     </div>
     <${CameraScreen} connection=${connection} video=${video} />

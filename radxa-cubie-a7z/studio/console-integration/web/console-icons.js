@@ -1,7 +1,12 @@
 import {html} from './vendor/preact-htm.module.js';
   const paths = {
+    mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/>',
+    record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+    range: '<path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M3 12h18m-13-3-3 3 3 3m8-6 3 3-3 3"/>',
+    gamepad: '<path d="M7 6h10c4 0 6 13 3 13-2 0-3-4-5-4H9c-2 0-3 4-5 4C1 19 3 6 7 6Z"/><path d="M8 9v4m-2-2h4m5-1h.4m2 2h.4"/>',
+    keys: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h2m6 0h2M7 15h10"/>',
     home: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-    remote: '<path d="M7 7h10c3 0 5 10 3 11s-4-3-5-3H9c-1 0-3 4-5 3S4 7 7 7Z"/><path d="M8 9v5m-2.5-2.5h5M16 10h.01M18 13h.01"/>',
+    remote: '<circle cx="12" cy="6" r="3"/><path d="M12 9v8M4 13h4m8 0h4l2 7H2l2-7M8 17h8"/>',
     camera: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>',
     device: '<rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3"/>',
     layers: '<path d="m12 3 10 5-10 5L2 8l10-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
