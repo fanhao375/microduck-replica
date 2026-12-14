@@ -52,14 +52,32 @@ def _hash(password, salt, n, r, p, dklen):
 
 
 def _write_private(path, data):
-    """原子写、权限 0600：先写临时文件再改名，写一半断电也不会留下坏文件。"""
+    """原子写、权限 0600：先写临时文件、落盘、再改名，写一半断电也不会留下坏文件。
+
+    改名之前必须 fsync：系统盘是 commit=120，不落盘的话改完密码两分钟内断电，
+    留下的是名字和大小都对、内容全是 0xFF 的文件，之后什么密码都登不进去。
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    # 改名本身也要落盘，不然断电后可能还是旧文件
+    if os.name != "nt":
+        try:
+            dfd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        except OSError:
+            return
+        try:
+            os.fsync(dfd)
+        except OSError:
+            pass
+        finally:
+            os.close(dfd)
 
 
 class Auth:

@@ -49,6 +49,45 @@ class AuthTest(unittest.TestCase):
         data = json.loads(self.auth.pw_path.read_text(encoding="utf-8"))
         self.assertNotIn("duck-123456", json.dumps(data))
 
+    def test_password_and_sessions_are_synced_before_rename(self):
+        """断电回归：临时文件要先 fsync 再改名，改名后目录也要 fsync（2026-12-14 真机密码文件全 0xFF）。"""
+        events = []
+        real_fsync, real_replace = os.fsync, os.replace
+
+        def fsync(fd):
+            events.append(("fsync", os.path.isdir(f"/dev/fd/{fd}") if os.path.exists("/dev/fd") else None,
+                           os.fstat(fd).st_size))
+            return real_fsync(fd)
+
+        def replace(src, dst):
+            events.append(("replace", Path(dst).name, os.path.getsize(src)))
+            return real_replace(src, dst)
+
+        with mock.patch.object(auth_mod.os, "fsync", fsync), mock.patch.object(auth_mod.os, "replace", replace):
+            self.auth.set_password("duck-123456")
+        for name in ("password.json", "sessions.json"):
+            at = next(i for i, e in enumerate(events) if e[0] == "replace" and e[1] == name)
+            before, after = events[at - 1], events[at + 1]
+            self.assertEqual(before[0], "fsync", f"{name} 改名前没有落盘")
+            self.assertEqual(before[2], events[at][2], f"{name} 落盘时内容还没写全")
+            self.assertGreater(before[2], 0)
+            self.assertEqual(after[0], "fsync", f"{name} 改名后目录没有落盘")
+        self.assertTrue(self.auth.check_password("duck-123456"))
+        self.assertEqual(list(Path(self.tmp.name).glob("*.tmp")), [])
+
+    def test_directory_sync_failure_does_not_lose_the_write(self):
+        real_fsync = os.fsync
+
+        def fsync(fd):
+            import stat
+            if stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise OSError("目录不支持 fsync")
+            return real_fsync(fd)
+
+        with mock.patch.object(auth_mod.os, "fsync", fsync):
+            self.auth.set_password("duck-123456")
+        self.assertTrue(self.auth.check_password("duck-123456"))
+
     def test_backoff_after_five_failures_and_only_for_that_ip(self):
         self.auth.set_password("duck-123456")
         waits = [self.auth.login("bad", "9.9.9.9")[2] for _ in range(5)]
