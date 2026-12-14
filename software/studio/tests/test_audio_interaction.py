@@ -1,11 +1,13 @@
 """Music input never starts the motion core and expires with its evidence."""
 import json
 import math
+import random
 import tempfile
 import unittest
 from pathlib import Path
 from tests.test_pad import PadTestBase
 from studio.pad_combo import Refused
+from studio.motion_store import validate_event
 
 from studio import audio_interaction as audio
 
@@ -176,7 +178,7 @@ class RhythmTests(unittest.TestCase):
     def setUp(self):
         self.status = {'available': True, 'listening': True, 'music': True,
             'rhythm': {'bpm': 120., 'confidence': .9, 'feel': 'lively', 'last_beat': 10., 'age': .02}}
-        self.rhythm = audio.MusicRhythm(lambda: self.status)
+        self.rhythm = audio.MusicRhythm(lambda: self.status, rng=random.Random(1))
 
     def test_music_produces_small_head_and_body_intents_only(self):
         sends = []
@@ -184,9 +186,9 @@ class RhythmTests(unittest.TestCase):
             now = 10+n*.04
             self.status['rhythm']['last_beat'] = 10 + math.floor((now-10)/.5)*.5
             sends += self.rhythm.sample(now, 2.5, 100)
-        self.assertEqual({method for method, _ in sends}, {'robot.head', 'robot.pose'})
-        self.assertTrue(all(abs(value) <= .2 for _, params in sends for key, value in params.items() if key != 'active'))
-        self.assertTrue(any(abs(params.get('head_yaw',0)) > .01 for _, params in sends))
+        self.assertEqual({method for method, _ in sends}, {'robot.head', 'robot.mouth', 'robot.sound'})
+        self.assertTrue(all(abs(value) <= (.8 if method == "robot.mouth" else .32) for method, params in sends if method != "robot.sound" for value in params.values()))
+        self.assertTrue(any(abs(params.get('head_yaw',0)) > .001 for _, params in sends))
 
     def test_music_does_not_invent_a_beat_and_cleans_once_on_silence(self):
         self.status['rhythm']['confidence'] = 0
@@ -195,7 +197,8 @@ class RhythmTests(unittest.TestCase):
         self.rhythm.sample(10, 2.5, 100)
         self.status['rhythm']['age'] = .8
         stopped = self.rhythm.sample(10.8, 2.5, 100)
-        self.assertIn(('robot.pose', {'active': False}), stopped)
+        self.assertIn(('robot.mouth', {'open': 0.}), stopped)
+        self.assertNotIn('robot.move', dict(stopped))
         self.assertEqual(self.rhythm.sample(10.9, 2.5, 100), [])
 
     def test_user_head_limit_caps_every_head_axis(self):
@@ -209,7 +212,7 @@ class RhythmTests(unittest.TestCase):
                        {'rhythm': {**self.status['rhythm'], 'last_beat': 1.}}):
             with self.subTest(change=change):
                 self.status.update(change)
-                self.rhythm = audio.MusicRhythm(lambda: self.status)
+                self.rhythm = audio.MusicRhythm(lambda: self.status, rng=random.Random(1))
                 self.assertEqual(self.rhythm.sample(10, 2.5, 100), [])
                 self.setUp()
 
@@ -228,18 +231,107 @@ class AudioApiTests(PadTestBase):
         self.ops.audio = Audio()
         conn = self.ops.new_conn()
         self.ops.handle({'op':'drive','open':True},conn=conn)
+        self.ops.handle({'op':'drive','open':False},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.ops.handle({'op':'audio','listening':True},conn=conn)
+        self.assertIn(conn, self.ops._closed)
         self.assertTrue(self.ops.snapshot(conn=conn)['audio']['listening'])
+        self.ops.handle({'op':'audio','echo':True,'denoise':'moderate'},conn=conn)
+        status = self.ops.snapshot(conn=conn)['audio']
+        self.assertTrue(status['echo'])
+        self.assertEqual(status['denoise'], 'moderate')
+        self.assertIn(conn, self.ops._closed)
         self.assertFalse(any(method in ('robot.enable','robot.init') for method,_ in self.robot.calls))
         for values in ({'listening':'yes'},{'path':'/tmp/arbitrary'},{'method':'robot.init'}):
             with self.subTest(values=values), self.assertRaises(Refused):
                 self.ops.handle({'op':'audio',**values},conn=conn)
+
+    def test_disconnected_media_page_cannot_switch_audio(self):
+        conn = self.ops.new_conn()
+        self.ops._gone[conn] = 0
+        for missing in (None, conn):
+            with self.assertRaises(Refused):
+                self.ops.handle({'op': 'audio', 'listening': True}, conn=missing)
 
     def test_missing_audio_service_is_actionable(self):
         conn = self.ops.new_conn()
         self.ops.handle({'op':'drive','open':True},conn=conn)
         with self.assertRaisesRegex(Refused,'语音服务'):
             self.ops.handle({'op':'audio','listening':True},conn=conn)
+
+
+class ChoreographyTests(unittest.TestCase):
+    def run_music(self, bpm, seconds=180):
+        state = {'available':True, 'listening':True, 'music':True,
+                 'rhythm':{'bpm':bpm, 'confidence':.9, 'feel':'lively', 'age':.01, 'last_beat':10.}}
+        g = audio.MusicRhythm(lambda:state, rng=random.Random(23), linear_limit=.025, angular_limit=.1)
+        seen, moves, previous = set(), [], None
+        sounds = []
+        for i in range(int(seconds*50)):
+            now=10+i/50
+            state['rhythm']['last_beat']=10+math.floor((now-10)*bpm/60)*60/bpm
+            out=dict(g.sample(now,.05,12))
+            for method,params in out.items():
+                validate_event({'t':0.,'method':method,'params':params})
+            self.assertLessEqual(max(map(abs,out['robot.head'].values())),.05)
+            self.assertLessEqual(out['robot.mouth']['open'],.12)
+            self.assertNotIn('robot.move',out)
+            self.assertNotIn('robot.pose',out)
+            if 'robot.sound' in out:
+                sounds.append((now,out['robot.sound']['tag']))
+                self.assertLess((g.beats-math.floor(g.beats+1e-8))*60/bpm,.121)
+            seen.add((g.head_kind,g.body_kind,g.mouth_kind,g.variant))
+        self.assertEqual({v[1] for v in seen},{'still'})
+        self.assertEqual({v[0] for v in seen},{'nod','shake','tilt','circle','still'})
+        self.assertEqual({v[2] for v in seen},{'sound'})
+        self.assertEqual({v[3] for v in seen},{1,2})
+        self.assertGreater(len(sounds),20)
+        self.assertGreaterEqual(len({tag for _,tag in sounds}),3)
+        durations = {'chirp':.32,'greet':.87,'inquire':.61,'coo':1.28,'alarm':.30,'peck':.24}
+        for (at,tag),(next_at,_) in zip(sounds,sounds[1:]):
+            self.assertGreaterEqual(next_at-at+1e-6,durations[tag]+.06)
+        state['rhythm']['confidence']=0
+        stop=dict(g.sample(now+.02,.05,12))
+        self.assertNotIn('robot.move',stop)
+        self.assertEqual(stop['robot.mouth'],{'open':0.})
+        self.assertNotIn('robot.pose',stop)
+        self.assertEqual(g.sample(now+.04,.05,12),[])
+
+    def test_sound_groups_and_tempo_division(self):
+        for bpm, quota in ((60,4),(120,4),(150,4),(180,2),(220,2)):
+            g = audio.MusicRhythm(lambda:{}, rng=random.Random(9))
+            calls = []
+            for beat in range(100):
+                g.beats = float(beat)
+                out = g._sound(10+beat*60/bpm,bpm)
+                if out:
+                    calls.append((beat,out[0][1]['tag']))
+            for i in range(0,len(calls)-quota,quota):
+                group = calls[i:i+quota]
+                self.assertEqual(len({tag for _,tag in group}),1)
+                self.assertNotEqual(group[-1][1],calls[i+quota][1])
+            for (a,_),(b,_) in zip(calls,calls[1:]):
+                self.assertIn(b-a,(2,4) if bpm>150 else (1,))
+
+    def test_every_call_opens_mouth_and_closes_after_duration(self):
+        g = audio.MusicRhythm(lambda:{}, rng=random.Random(5))
+        for bpm in (120,220):
+            for beat in range(60):
+                g.beats=float(beat)
+                now=1000*bpm+beat*60/bpm
+                if g._sound(now,bpm):
+                    self.assertGreater(g._mouth(now,100),0.)
+                    self.assertGreater(g._mouth(now+.08,100),.4)
+                    self.assertLessEqual(g._mouth(now+.08,100),.8)
+                    self.assertLessEqual(g._mouth(now+.08,12),.12)
+                    self.assertEqual(g._mouth(now+.08,0),0.)
+                    self.assertEqual(g._mouth(now+g.mouth_duration+.001,100),0.)
+
+    def test_random_combinations_limits_and_cleanup(self):
+        self.run_music(120)
+
+    def test_fast_music_divides_without_resetting_each_detected_beat(self):
+        self.run_music(220)
 
 
 if __name__ == '__main__':

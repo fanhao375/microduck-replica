@@ -182,6 +182,9 @@ class MotionStudioTest(PadTestBase):
         source = {"available": True, "listening": True, "music": True,
                   "rhythm": {"bpm": 120., "confidence": .9, "feel": "lively", "last_beat": now, "age": .01}}
         class Audio:
+            def set(self, **values):
+                source.update(values)
+                return copy.deepcopy(source)
             def snapshot(self):
                 return copy.deepcopy(source)
             def close(self):
@@ -190,7 +193,7 @@ class MotionStudioTest(PadTestBase):
         self.motion("idle_start", kind="music")
         self.assertEqual(self.view()["idle_kind"], "music")
         self.ops._tick_once()
-        self.assertTrue(any(m == "robot.pose" and p.get("active") is True for m,p in self.sent()))
+        self.assertTrue(self.ops.motion_studio.session["lively"].moving)
         source["listening"] = False
         self.ops._tick_once()
         self.assertTrue(any(m == "robot.pose" and p == {"active":False} for m,p in self.sent()))
@@ -204,6 +207,9 @@ class MotionStudioTest(PadTestBase):
                   "rhythm": {"bpm": 120., "confidence": .9, "feel": "lively",
                              "last_beat": self.ops.clock(), "age": .01}}
         class Audio:
+            def set(self, **values):
+                source.update(values)
+                return copy.deepcopy(source)
             def snapshot(self):
                 return copy.deepcopy(source)
             def close(self):
@@ -215,16 +221,18 @@ class MotionStudioTest(PadTestBase):
         self.stop_background_tick()
         blocked=[False];self.ops.update_guard=lambda:blocked[0]
         self.music_source();self.motion('idle_start',kind='music')
+        with self.robot.lk:
+            self.robot.sent.clear()
         studio=self.ops.motion_studio
         original=self.robot.notify
         def late(method,params):
             original(method,params)
-            if method=='robot.pose' and params.get('active') is True:blocked[0]=True
+            if method=='robot.head':blocked[0]=True
         with mock.patch.object(self.robot,'notify',side_effect=late):self.ops._tick_once()
         self.assertTrue(blocked[0])
         sent=self.sent()
-        self.assertEqual(sum(method=='robot.pose' and params.get('active') is True for method,params in sent),1)
-        self.assertFalse(any(method=='robot.head' and any(params.values()) for method,params in sent),sent)
+        self.assertEqual(sum(method=='robot.head' for method,params in sent),1)
+        self.assertFalse(any(method=='robot.mouth' and any(params.values()) for method,params in sent),sent)
         self.ops._tick_once()
         self.assertIsNone(studio.session)
         self.assertTrue(any(method=='robot.pose' and params=={'active':False} for method,params in self.sent()))
@@ -258,7 +266,7 @@ class MotionStudioTest(PadTestBase):
             self.ops._tick_once()
             self.assertEqual(self.view()["session_id"], token)
             self.assertEqual(self.view()["idle_phase"], "moving")
-            self.assertTrue(self.sent("robot.pose")[-1][1]["active"])
+            self.assertTrue(self.ops.motion_studio.session["lively"].moving)
         # A returning page sees the actual lease, and can stop with its old token.
         self.ops.handle({"op": "drive", "open": True, "seq": next(self.seq)}, conn=self.conn)
         self.assertTrue(self.view()["owner"]["mine"])
@@ -354,7 +362,7 @@ class MotionStudioTest(PadTestBase):
     def test_background_music_safety_stops_once_and_never_reclaims_after_takeover(self):
         from studio.motion_store import CLEANUP
         self.stop_background_tick()
-        mutations = ("disconnect", "takeover", "manual", "pad", "pad_unreadable", "pad_stale",
+        mutations = ("disconnect", "takeover", "pad", "pad_unreadable", "pad_stale",
                      "state_stale", "state_invalid", "bus_stale", "estop", "policy", "model", "config")
         for reason in mutations:
             with self.subTest(reason=reason):
@@ -433,16 +441,17 @@ class MotionStudioTest(PadTestBase):
         source["rhythm"] = rhythm
         self.ops._tick_once()
         self.assertEqual(self.view().get("idle_phase"), "moving")
-        self.assertTrue(self.sent("robot.pose")[-1][1]["active"])
+        self.assertTrue(self.ops.motion_studio.session["lively"].moving)
         with self.robot.lk:
             self.robot.sent.clear()
         source["rhythm"]["confidence"] = 0.
         self.ops._tick_once()
         self.assertEqual(self.view().get("idle_phase"), "waiting")
         self.assertEqual(self.view()["session_id"], token)
-        self.assertEqual(self.sent("robot.pose"), [("robot.pose", {"active": False})])
+        self.assertEqual(self.sent("robot.pose"), [])
+        self.assertEqual(self.sent("robot.move"), [])
         self.ops._tick_once()
-        self.assertEqual(len(self.sent("robot.pose")), 1)
+        self.assertEqual(len(self.sent("robot.mouth")), 1)
         source["rhythm"]["confidence"] = .9
         self.ops._tick_once()
         self.assertEqual(self.view().get("idle_phase"), "moving")
@@ -1701,6 +1710,95 @@ class MotionStudioTest(PadTestBase):
         self.assertEqual(targets, ["sit"])
         self.assertEqual(self.view()["posture_step"]["target"], "stand")
 
+
+
+    def test_audio_auto_on_off_and_manual_drive_coexist(self):
+        self.stop_background_tick()
+        source = self.music_source()
+        source.update(listening=False, music=False)
+        token = self.motion("idle_start", kind="music")["session_id"]
+        self.assertTrue(source["listening"] and source["music"])
+        with self.robot.lk:
+            self.robot.sent.clear()
+        self.move(.12)
+        self.ops._tick_once()
+        self.assertEqual(self.view()["session_id"], token)
+        self.assertTrue(self.sent("robot.move"))
+        self.assertTrue(all(p["vx"] == .12 for _,p in self.sent("robot.move")))
+        self.assertEqual(self.sent("robot.pose"), [])
+        self.ops.handle({"op":"stop", "seq":next(self.seq)},conn=self.conn)
+        self.ops._tick_once()
+        self.assertEqual(self.view()["session_id"], token)
+        self.assertTrue(source["listening"])
+        self.motion("idle_stop")
+        self.assertFalse(source["listening"] or source["music"])
+
+    def test_audio_start_failure_rolls_back(self):
+        self.stop_background_tick()
+        source = self.music_source()
+        calls = []
+        def set_audio(**values):
+            calls.append(values)
+            source.update(values)
+            if values['listening']:
+                raise OSError('start failed after mutation')
+        self.ops.audio.set = set_audio
+        with self.assertRaises(Refused):
+            self.motion('idle_start',kind='music')
+        self.assertIsNone(self.ops.motion_studio.session)
+        self.assertFalse(source['listening'] or source['music'])
+        self.assertEqual(len(calls),2)
+
+    def test_disconnect_closes_audio_and_failed_close_retries(self):
+        self.stop_background_tick()
+        source = self.music_source()
+        self.motion('idle_start',kind='music')
+        real_set = self.ops.audio.set
+        attempts = []
+        def set_audio(**values):
+            attempts.append(values)
+            if len(attempts)==1:
+                raise OSError('temporary outage')
+            return real_set(**values)
+        self.ops.audio.set = set_audio
+        self.ops.motion_studio.invalidate('connection gone',self.conn)
+        self.ops._tick_once()
+        self.assertIsNone(self.ops.motion_studio.session)
+        self.assertTrue(self.ops.motion_studio._music_audio_owned)
+        self.ops.motion_studio._audio_retry_at = 0
+        self.ops._tick_once()
+        self.assertFalse(source['listening'] or source['music'])
+        self.assertFalse(self.ops.motion_studio._music_audio_owned)
+
+
+    def test_sticks_and_recorded_music_keep_session(self):
+        self.stop_background_tick()
+        source = self.music_source()
+        self.start()
+        self.motion('idle_start',kind='music')
+        token = self.view()['session_id']
+        self.music_telemetry(self.ops.clock())
+        with self.robot.lk:
+            self.robot.sent.clear()
+        self.ops.handle({'op':'sticks','mode':'drive','lx':0.,'ly':.5,'rx':0.,'ry':0.,'seq':next(self.seq)},conn=self.conn)
+        self.ops._tick_once()
+        self.assertEqual(self.view()['session_id'],token)
+        self.assertTrue(self.view()['idle_running'])
+        self.assertTrue(self.sent('robot.move'))
+        self.assertTrue(all(any(p.values()) for _,p in self.sent('robot.move')))
+        self.motion('idle_stop')
+        self.assertEqual(self.view()['state'],'recording')
+        self.assertFalse(source['listening'] or source['music'])
+
+    def test_rejected_music_start_never_enables_capture(self):
+        self.stop_background_tick()
+        source = self.music_source()
+        source.update(listening=False,music=False)
+        self.ops._robot['state_at'] -= 10.
+        with mock.patch.object(self.ops.audio,'set',wraps=self.ops.audio.set) as setter:
+            with self.assertRaises(Refused):
+                self.motion('idle_start',kind='music')
+            setter.assert_not_called()
 
 if __name__ == "__main__":
     unittest.main()

@@ -141,7 +141,7 @@ export function MotionStudio({ pad, link, activity }) {
         ${motion.idle_running ? button('idle_stop', motion.idle_kind === 'music' ? '停止律动' : '停止灵动', owned) :
           button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok)}
         ${!motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
-          && pad?.audio?.available && pad?.audio?.listening && pad?.audio?.music, {kind:'music'}) : null}
+          && pad?.audio?.available, {kind:'music'}) : null}
         ${running ? html`<button type="button" class="motion-stop" data-motion="stop" disabled=${!active || !owned || link.status !== 'open'}
           onClick=${() => command('stop', { session_id: motion.session_id })}>停止当前动作</button>` : null}
       </div>
@@ -193,10 +193,10 @@ export function MotionStudio({ pad, link, activity }) {
         支持摇杆、头部、身体、嘴部、叫声，以及坐下和站起；踢腿、翻滚、捡取暂不录制。
         坐站按目标姿态回放，等待状态确认后继续。普通停止会取消后续步骤，已经开始的坐站仍由主程序完成。
         普通灵动只做头部和嘴部的小动作。离开遥控区、切后台、失焦或断线会停止后续输出，回来后需重新开始。</p>
-      <p class="pd-small-p motion-note">随乐律动让头部小幅跟拍；身体跟随效果取决于运动模型。没有清晰节拍时等待，音乐或收音停止后回正。
+      <p class="pd-small-p motion-note">随乐律动自动开启监听和音乐分析，停止时自动关闭。头部随机换段，嘴部随叫声张合。常规节拍每拍叫一次、4次换声；超过150 BPM时每2或4拍叫一次、2次换声。没有清晰节拍时等待，音乐或收音停止后回正。
         独立随乐律动开启后，失焦、切到后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
         录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。返回页面可查看状态并停止律动。
-        推网页摇杆、执行动作或实体手柄接管时，按现有控制规则停止律动。</p>
+        同一网页手动走路、松开摇杆时继续律动；执行其他动作或实体手柄接管仍会停止。</p>
     `}
   </section>`;
 }
