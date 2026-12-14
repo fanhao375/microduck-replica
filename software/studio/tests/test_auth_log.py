@@ -107,6 +107,15 @@ class AuthTest(unittest.TestCase):
 
 
 class OriginGuardTest(unittest.TestCase):
+    def test_cubie_alias_only_matches_this_device(self):
+        with mock.patch.object(auth_mod.socket, 'gethostname', return_value='cubie-a3b4'):
+            guard = OriginGuard()
+        self.assertTrue(guard.host_ok('cubie-a3b4.local:8000'))
+        self.assertTrue(guard.host_ok('duck-a3b4.local:8000'))
+        self.assertFalse(guard.host_ok('duck-a3b5.local:8000'))
+        self.assertFalse(guard.host_ok('duck-a3b4.local.example'))
+        self.assertFalse(guard.origin_ok('http://duck-a3b4.local:8000', 'cubie-a3b4.local:8000'))
+
     def setUp(self):
         self.g = OriginGuard(names=["microduck-2", "microduck-2.local"])
 

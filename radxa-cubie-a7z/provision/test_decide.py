@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import console_entry as console
 
 import cubie_provision as p
 
@@ -115,6 +117,30 @@ class ValidateTest(unittest.TestCase):
 
     def test_blank_name_is_rejected(self):
         self.assertTrue(p.validate("  ", "12345678"))
+
+
+class ConsoleAliasTest(unittest.TestCase):
+    def test_alias_requires_the_actual_hotspot_suffix(self):
+        self.assertEqual(console.console_hostname('qiqilong_A1B2'), 'duck-a1b2')
+        for ssid in ('qiqilong', 'duck-1234', 'qiqilong_12345', 'qiqilong_xxxx'):
+            with self.assertRaises(console.ConsoleEntryError):
+                console.console_hostname(ssid)
+
+    @patch.object(console.threading, 'Thread')
+    @patch.object(console, 'ThreadingHTTPServer')
+    def test_address_change_releases_previous_alias_and_listener(self, server, thread):
+        first, second = Mock(), Mock()
+        first.server_address = ('192.168.1.10', 80)
+        second.server_address = ('192.168.1.11', 80)
+        server.side_effect = [first, second]
+        entry = console.ConsoleEntry(alias=Mock())
+        entry.sync('192.168.1.10', 'qiqilong_abcd')
+        entry.sync('192.168.1.11', 'qiqilong_abcd')
+        first.server_close.assert_called_once()
+        entry.alias.update.assert_called_with('duck-abcd', '192.168.1.11')
+        entry.sync('', 'qiqilong_abcd')
+        second.server_close.assert_called_once()
+        entry.alias.update.assert_called_with()
 
 
 if __name__ == "__main__":

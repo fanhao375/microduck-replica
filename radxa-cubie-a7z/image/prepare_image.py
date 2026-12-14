@@ -134,6 +134,23 @@ def unpack_studio(archive, root):
                 raise ValueError('unsupported Studio archive entry: ' + member.name)
 
 
+APP = 'opt/microduck-studio/app/'
+ENTRY = 'usr/local/lib/cubie-provision/console_entry.py'
+AUTH = APP + 'studio/auth.py'
+STUDIO_SOURCE = PROJECT / 'software/studio'
+AUTH_BASELINE = '4548d999251fd80349bbb49ca2c01793dc18b3fc0042b9749993e392c16dbde7'
+
+
+def stage_console(root, source=None):
+    source = source or root
+    write(root, ENTRY, (BOARD / 'provision/console_entry.py').read_text(encoding='utf-8'))
+    original = (source / AUTH).read_text(encoding='utf-8')
+    auth = (STUDIO_SOURCE / 'studio/auth.py').read_text(encoding='utf-8')
+    if original != auth and hashlib.sha256(original.encode()).hexdigest() != AUTH_BASELINE:
+        raise ValueError('review changed Studio host handling before replacing auth.py')
+    write(root, AUTH, auth)
+
+
 def prepare(args):
     if args.output.exists() or args.output.is_symlink():
         raise ValueError('output exists; choose a new directory')
@@ -157,6 +174,7 @@ def prepare(args):
         for relative, expected in BACKEND.items():
             if digest(app / relative) != expected:
                 raise ValueError('A7Z Studio backend mismatch: ' + relative)
+        stage_console(root)
         for path in ('/boot/extlinux/extlinux.conf', '/etc/kernel/cmdline'):
             text = read_rootfs(args.debugfs, args.rootfs, path)
             if 'console=ttyAS0' not in text or 'earlycon' not in text:
