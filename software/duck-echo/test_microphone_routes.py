@@ -15,6 +15,18 @@ class MicrophoneRoutesTests(unittest.TestCase):
     line = 'Right PGA Mixer Line1L Switch'
     line_j9 = 'Right PGA Mixer Line1R Switch'
 
+    def test_a7z_pulse_uses_fixed_mic2r_without_mixer_writes(self):
+        with patch.dict(install.os.environ, PULSE_SOURCE='alsa_input.platform-i2s0_audio_test.stereo-fallback'):
+            route = install.MicrophoneRoutes.for_capture('pulse', 1)
+            self.assertIsNone(install.MicrophoneRoutes.for_capture('pulse', 0))
+        with patch.object(install, 'mixer_controls', side_effect=AssertionError('fixed input')):
+            route.select('onboard')
+            with self.assertRaises(ValueError):
+                route.select('external_j2')
+            self.assertEqual(route.source, 'onboard')
+        with patch.dict(install.os.environ, PULSE_SOURCE='some-other-source'):
+            self.assertIsNone(install.MicrophoneRoutes.for_capture('pulse', 1))
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)

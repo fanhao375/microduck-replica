@@ -51,6 +51,11 @@ def main():
         except KeyError:
             pass
     run('usermod', '-aG', ','.join(groups), 'radxa')
+    # Install without loading hardware here. Separate ordered services load I2S0
+    # and prepare the user audio server after this first-boot job has completed.
+    subprocess.run(['/usr/bin/python3', '/usr/local/lib/cubie-duck/audio_setup.py', 'install'],
+                   check=True, timeout=540)
+    run('/usr/bin/python3', '-c', "import sys; sys.path.insert(0, '/opt/duck-echo/asr-deps'); from vosk import Model")
     for path in ('/var/lib/microduck-studio', '/var/log/microduck-studio'):
         state_directory(path, account.pw_uid, account.pw_gid, 0o750)
     for path in ('/var/lib/robot', '/var/lib/cubie-provision',
@@ -74,7 +79,8 @@ def main():
     release = json.loads(Path('/usr/share/cubie-duck/image-release.json').read_text())
     result = {'release': release['release'], 'setup_complete': True,
               'boot_mode': 'commissioning', 'motion_autostart': False,
-              'speaker_verified': False}
+              'speaker_verified': False, 'microphone_verified': False,
+              'audio_profile': release['audio']['profile'], 'hat_status': '/var/lib/cubie-duck/hat-status.json', 'audio_route_check': 'a7z-audio-session.service'}
     temporary = DONE.with_suffix('.tmp')
     temporary.write_text(json.dumps(result, indent=2) + '\n')
     temporary.replace(DONE)

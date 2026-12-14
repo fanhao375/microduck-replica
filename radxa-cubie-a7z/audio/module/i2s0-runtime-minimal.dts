@@ -1,0 +1,30 @@
+/dts-v1/;
+/plugin/;
+&i2s0_plat {
+    tdm-num = <0>;
+    tx-pin = <0>;
+    rx-pin = <0>;
+    pinctrl-used;
+    pinctrl-names = "default", "sleep";
+    pinctrl-0 = <&i2s0_pins_b &i2s0_pins_c &i2s0_pins_d &i2s0_pins_e>;
+    pinctrl-1 = <&i2s0_pins_f>;
+    status = "okay";
+};
+&{/} {
+    i2s0_audio_test {
+        compatible = "allwinner,sunxi-snd-mach";
+        soundcard-mach,name = "sndi2s0";
+        soundcard-mach,format = "i2s";
+        soundcard-mach,frame-master = <&i2s0_test_cpu>;
+        soundcard-mach,bitclock-master = <&i2s0_test_cpu>;
+        soundcard-mach,slot-num = <2>;
+        soundcard-mach,slot-width = <32>;
+        status = "okay";
+        i2s0_test_cpu: soundcard-mach,cpu {
+            sound-dai = <&i2s0_plat>;
+            soundcard-mach,pll-fs = <1>;
+            soundcard-mach,mclk-fs = <0>;
+        };
+        soundcard-mach,codec {};
+    };
+};

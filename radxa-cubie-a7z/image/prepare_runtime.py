@@ -144,11 +144,13 @@ def configure_new_unit(root):
     runtime = root / RUNTIME
     profile = (runtime / "robotd-profile.toml").read_text(encoding="utf-8")
     settings = tomllib.loads(profile)
+    if settings.get("bus", {}).get("port") != "/dev/ttyS2":
+        raise ValueError("expected the Cubie A7Z onboard UART profile")
     if settings["policy"]["enabled"] is not True:
         raise ValueError("expected model-loading policy profile")
     for slot, ident in CAPABILITIES.items():
         policy_slot = "sitstand" if slot == "sit_stand" else slot
-        expected_path = "/" + str(RUNTIME / "models" / ident / "policy.onnx")
+        expected_path = "/" + (RUNTIME / "models" / ident / "policy.onnx").as_posix()
         if settings["policy"].get(policy_slot) != expected_path:
             raise ValueError("unexpected model slot: " + slot)
         model = runtime / "models" / ident / "policy.onnx"
@@ -156,8 +158,8 @@ def configure_new_unit(root):
             raise ValueError("model missing: " + ident)
     if "audio" in settings:
         raise ValueError("audio defaults changed; review the source profile")
-    profile += ("\n# The board's ALSA default is selected separately from Zero 3W HAT codecs.\n"
-                "[audio]\nenabled = true\ndevice = \"default\"\n"
+    profile += ("\n# A7Z first boot configures the shared PulseAudio route.\n"
+                "[audio]\nenabled = true\ndevice = \"robot_i2s\"\n"
                 "bank = \"/var/lib/robot/sounds\"\ngreet = false\npet_detect = false\n")
     write(root, CONFIG / "robotd.toml", profile)
     write(root, CONFIG / "robotd.saved.toml", profile)
@@ -218,7 +220,7 @@ def stage(archive, robotd, output):
             "boot_mode": "commissioning", "autostart_motion": False,
             "calibration": "new-unit-uncommissioned",
             "capabilities": CAPABILITIES,
-            "audio": {"device": "default", "bank": "/var/lib/robot/sounds",
+            "audio": {"device": "robot_i2s", "bank": "/var/lib/robot/sounds",
                       "firstboot_command": ["/opt/robot/feetech-ft5-r5/sounds", "ensure-bank",
                                             "--dir", "/var/lib/robot/sounds"]},
             "pending_validation": ["new-unit servo and IMU calibration", "ALSA speaker and quack",
