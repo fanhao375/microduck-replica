@@ -135,6 +135,39 @@ class AuthTest(unittest.TestCase):
         self.assertFalse(self.auth.pw_path.exists())
         self.assertIsNone(self.auth.session(token))
 
+    def test_damaged_password_file_is_reported_not_called_wrong_password(self):
+        """2026-12-14 真机：password.json 195 字节全是 0xFF，界面只说「密码不对」。"""
+        self.auth.set_password("duck-123456")
+        self.assertFalse(self.auth.password_damaged())
+        bad_files = [b"\xff" * 195, b"", b"[]", b'{"scrypt": {"salt": "zz", "hash": "00", "n": 2, "r": 8, "p": 1, "dklen": 32}}',
+                     b'{"scrypt": {"salt": "00", "hash": "00", "n": "16384", "r": 8, "p": 1, "dklen": 32}}']
+        for raw in bad_files:
+            with self.subTest(raw=raw[:20]):
+                Path(self.tmp.name, "password.json").write_bytes(raw)
+                self.assertTrue(self.auth.password_damaged())
+                self.assertFalse(self.auth.check_password("duck-123456"))
+                # 坏文件照样锁着，不会变成不用登录
+                self.assertTrue(self.auth.has_password())
+                # 试多少次都是同一个明确原因，不罚等待
+                for _ in range(auth_mod.FAIL_FREE + 2):
+                    token, why, wait = self.auth.login("duck-123456", "9.9.9.9")
+                    self.assertIsNone(token)
+                    self.assertEqual(why, auth_mod.DAMAGED_MSG)
+                    self.assertNotIn("密码不对", why)
+                    self.assertEqual(wait, 0)
+        # 重设以后恢复正常，之前的尝试没有留下等待
+        self.auth.set_password("duck-654321")
+        self.assertFalse(self.auth.password_damaged())
+        token, why, _ = self.auth.login("duck-654321", "9.9.9.9")
+        self.assertIsNotNone(token, why)
+
+    def test_wrong_password_is_still_called_wrong_password(self):
+        self.auth.set_password("duck-123456")
+        token, why, _ = self.auth.login("nope-nope", "9.9.9.9")
+        self.assertIsNone(token)
+        self.assertIn("密码不对", why)
+        self.assertFalse(self.auth.password_damaged())
+
     def test_reauth(self):
         self.auth.set_password("duck-123456")
         token, _, _ = self.auth.login("duck-123456", "1.1.1.1")

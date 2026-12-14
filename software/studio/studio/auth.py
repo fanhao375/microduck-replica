@@ -44,6 +44,8 @@ FAIL_BASE_S = 30
 FAIL_MAX_S = 300
 SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1, "dklen": 32}
 FLUSH_EVERY_S = 300
+DAMAGED_HINT = "用 radxa 用户在鸭子上运行 python3 -I run.py set-password 重设（别用 sudo）"
+DAMAGED_MSG = "鸭子上存的密码文件坏了（多半是改密码后马上断电），不是你输错。" + DAMAGED_HINT
 
 
 def _hash(password, salt, n, r, p, dklen):
@@ -124,12 +126,30 @@ class Auth:
         self.revoke_all()
         self._log("info", "管理员密码已清掉，Studio 回到不用登录的模式")
 
-    def check_password(self, password):
+    def _read_record(self):
+        """读出密码记录 (hash, salt, n, r, p, dklen)；文件读不出来或内容不对返回 None。"""
         try:
             rec = json.loads(self.pw_path.read_text(encoding="utf-8"))["scrypt"]
-            want = bytes.fromhex(rec["hash"])
-            got = _hash(password, bytes.fromhex(rec["salt"]), rec["n"], rec["r"], rec["p"], rec["dklen"])
-        except (OSError, ValueError, KeyError):
+            want, salt = bytes.fromhex(rec["hash"]), bytes.fromhex(rec["salt"])
+            params = tuple(rec[k] for k in ("n", "r", "p", "dklen"))
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        if not want or not salt or not all(type(v) is int and v > 0 for v in params):
+            return None
+        return (want, salt, *params)
+
+    def password_damaged(self):
+        """密码文件在、但读不出来（比如写到一半断电）。这时输什么都对不上，不能当成「密码不对」。"""
+        return self.has_password() and self._read_record() is None
+
+    def check_password(self, password):
+        rec = self._read_record()
+        if rec is None:
+            return False
+        want, salt, n, r, p, dklen = rec
+        try:
+            got = _hash(password, salt, n, r, p, dklen)
+        except (ValueError, OverflowError, MemoryError):
             return False
         return hmac.compare_digest(want, got)
 
@@ -145,6 +165,12 @@ class Auth:
                 return None, f"输错太多次了，{wait} 秒后再试", wait
         if not self.has_password():
             return None, "还没设管理员密码：用安装器设，或者在鸭子上运行 set-password", 0
+        # 文件坏了不是输错：不记失败次数、不罚等待，直接说清楚怎么办。
+        # 不能因此放开登录——坏文件照样锁着，只能在鸭子上重设。
+        if self.password_damaged():
+            self._log("warn", "密码文件读不出来，登录全部被拒", cat="系统",
+                      raw=f"{self.pw_path}（来自 {ip}）", hint=DAMAGED_HINT)
+            return None, DAMAGED_MSG, 0
         # 先记一次失败、再算哈希：就算并发进来，每一次也都已经记在账上（成功了再清掉）
         with self._lock:
             if len(self._fails) > 1000:
