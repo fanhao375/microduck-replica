@@ -54,12 +54,14 @@
 
 /* ---- 手柄示意图 ---- */
 .pd-page .pd-svgbox { position: relative; width: 100%; max-width: 640px; margin: 4px auto 6px; }
-.pd-page .pd-wii { display: flex; align-items: center; justify-content: center; gap: 5%; margin: 12px auto; }
-.pd-page .pd-wii img { width: 32%; max-width: 142px; height: auto; }
-.pd-page .pd-wii dl { display: grid; grid-template-columns: max-content 1fr; gap: 18px 12px; align-items: center; font-size: 14px; }
-.pd-page .pd-wii dt { display: flex; gap: 4px; }
-.pd-page .pd-wii dd { margin: 0; }
-.pd-page .pd-wii kbd, .pd-page .pd-wii button { flex: 1; text-align: center; min-width: 28px; padding: 5px; border: 1px solid var(--line); border-radius: 7px; font: inherit; font-weight: 600; }
+.pd-page .pd-wii { display: grid; grid-template-columns: minmax(0, 24%) minmax(0, 1fr); align-items: center; gap: 10px 4%; max-width: 500px; margin: 12px auto; }
+.pd-page .pd-wii img { width: 100%; height: auto; }
+.pd-page .pd-wii p { grid-column: 1 / -1; margin: 0; }
+.pd-page .pd-wii .pd-wii-shift { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
+.pd-page .pd-wii dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; gap: 6px 10px; align-items: center; font-size: 14px; }
+.pd-page .pd-wii dt { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.pd-page .pd-wii dd { margin: 0; overflow-wrap: anywhere; }
+.pd-page .pd-wii kbd, .pd-page .pd-wii button { flex: 1; text-align: center; min-width: 24px; padding: 3px 4px; white-space: nowrap; border: 1px solid var(--line); border-radius: 7px; font: inherit; font-weight: 600; }
 .pd-page .pd-wii kbd.pd-on { color: white; background: var(--blue); }
 .pd-page .pd-wii button { color: var(--danger); border-color: currentColor; background: transparent; cursor: pointer; touch-action: none; }
 .pd-page .pd-wii button.pd-on, .pd-page .pd-wii button:active { color: white; background: var(--danger); }

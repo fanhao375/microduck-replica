@@ -10,7 +10,7 @@ import { Duck3D } from './duck3d.js';
 import { ServoPage, HandBackButton } from './servo.js';
 import { RuntimeDiagnostics } from './runtime-diagnostics.js';
 import { ImuPage } from './imu.js';
-import { PadPage, padActivity, padGo } from './pad.js';
+import { PadPage, padActivity, padGo, isWii } from './pad.js';
 import { BatteryCell } from './battery.js';
 import { BatterySettings } from './settings-battery.js';
 import { MicrophonePage } from './microphone.js';
@@ -185,7 +185,7 @@ const typing = (el) => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA
 // Ctrl / Alt / Win + 空格是切输入法这类系统快捷键，不当成卸力
 const plainSpace = (e) => e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.metaKey;
 
-function EStop({ st, live, open }) {
+function EStop({ st, live, open, wii }) {
   const [sentAt, setSentAt] = useState(0);
   const [err, setErr] = useState(null);
   const fire = useCallback(async () => {
@@ -212,7 +212,8 @@ function EStop({ st, live, open }) {
   useEffect(() => { if (es.state === 'confirmed') setErr(null); }, [es.state]);
   const click = (e) => { e.currentTarget.blur(); fire(); };
   const note = (text) => (text ? html`<span class="why" role=${err ? 'alert' : undefined}>${text}</span>` : null);
-  const fallback = st?.mode === 'commissioning' ? '只能关电源' : '用手柄 − 或关电源';
+  const fallback = st?.mode === 'commissioning' ? '只能关电源'
+    : wii ? '按 Wii Remote 的 Home 或关电源' : '用手柄 − 或关电源';
   if (!open) {
     // 跟 Studio 的连接断了：按了也发不出去
     return html`<span class="estop-wrap">${note(fallback)}
@@ -285,7 +286,7 @@ function AutoToggle({ st, open, live }) {
   </span>`;
 }
 
-function TopBar({ duck, st, live, age, open, hideEStop, imu }) {
+function TopBar({ duck, st, live, age, open, hideEStop, imu, wii }) {
   // 顶栏先说现在是什么模式（出厂标定模式 / 写完切运动模式），再带姿势；标定模式没有策略，别写成「调试中」。
   // 连续报启动阶段超过 30 秒（Studio 从这次连上算）：写「一直报启动中」（10-20 真机：旧 fork 的标定模式永远报 configuring_bus）
   const calibrationText = live && imu?.job?.phase === 'verify' ? 'IMU 验证中'
@@ -310,7 +311,7 @@ function TopBar({ duck, st, live, age, open, hideEStop, imu }) {
     </div>
     <span class="top-acts">
       <${AutoToggle} st=${st} open=${open} live=${live} />
-      <span class=${hideEStop ? 'estop-hidden' : ''}><${EStop} st=${st} live=${live} open=${open} /></span>
+      <span class=${hideEStop ? 'estop-hidden' : ''}><${EStop} st=${st} live=${live} open=${open} wii=${wii} /></span>
     </span>
   </header>`;
 }
@@ -361,7 +362,7 @@ function ServoBar({ st, onServos }) {
 // 舞台文案，按 review-impl-plan I2 的状态表。站、走、坐的按钮在下面的手柄区块（往下一刷就是遥控：总览重排 §1.2）；
 // 卸力在右上角（顶栏吸顶，任何时候都在屏幕上），遥控卡顶上也有一个。
 const WAS = { holding: '站着', policy: '站着', walking: '在走', limp: '软着', sitting: '坐着', homing: '在站起来' };
-function stageCopy(st, live, name, age) {
+function stageCopy(st, live, name, age, wii) {
   if (!st) return { h: `正在连接${name}…`, sub: '鸭子开着、跟这台设备在同一个 WiFi 里就行。' };
   if (!live && st.posture !== 'absent') {
     return { h: `${name} ${Math.round(age / 1000)} 秒没响应`, sub: `断线前它${WAS[st.posture] || '的状态不清楚'}。软件现在管不到它。`, stale: true };
@@ -378,12 +379,22 @@ function stageCopy(st, live, name, age) {
       }
       return { h: '主程序正在启动', sub: st.start_error ? `卡在：${st.start_error}` : '通常 10 秒内完成。' };
     case 'commissioning': return { h: '标定模式', sub: '出厂第一次：先粗校 IMU、再一键中位，第 3 步写进主程序会自动切到运动模式。' };
-    case 'limp': return { h: `${name}软着`, sub: '双手托起它，往下滑到「遥控」点「站起来」（或者按手柄 +）。' };
+    case 'limp': return { h: `${name}软着`, sub: wii
+      ? '双手扶稳鸭子，按住 B 再按 ＋ 站起，随后松开两个键。'
+      : '双手托起它，往下滑到「遥控」点「站起来」（或者按手柄 +）。' };
     case 'homing': return { h: '正在站起来…', sub: '扶着它，别松手。' };
-    case 'holding': return { h: `${name}站好了`, sub: '往下滑到「遥控」点「开始走」（或者按手柄 +），再推摇杆。' };
-    case 'policy': return { h: `${name}站着，准备好走了`, sub: '推摇杆就走（往下有网页手柄）；点「停下（站好）」或按手柄 + 回到站好。' };
-    case 'walking': return { h: '正在走', sub: '松开摇杆它会停下、继续站着。' };
-    case 'sitting': return { h: `${name}坐着`, sub: '点遥控里的「站起来」，或者按手柄十字键下。' };
+    case 'holding': return { h: `${name}站好了`, sub: wii
+      ? '站稳后，按住 B 再按 ＋ 开始走路。松开两个键，再用十字键。'
+      : '往下滑到「遥控」点「开始走」（或者按手柄 +），再推摇杆。' };
+    case 'policy': return { h: `${name}站着，准备好走了`, sub: wii
+      ? '不用按 B。↑↓ 前进后退，←→ 转弯。按住 B 再按 ＋ 回到站姿。'
+      : '推摇杆就走（往下有网页手柄）；点「停下（站好）」或按手柄 + 回到站好。' };
+    case 'walking': return { h: '正在走', sub: wii
+      ? '松开十字键停下。按住 B 再按 ＋ 回到站姿。'
+      : '松开摇杆它会停下、继续站着。' };
+    case 'sitting': return { h: `${name}坐着`, sub: wii
+      ? '同时按 B 和 − 站起来。'
+      : '点遥控里的「站起来」，或者按手柄十字键下。' };
     case 'servo_session': return { h: '正在调舵机', sub: '主程序停着（手柄、遥控、站走都不能用）。离开舵机页舵机照样保持，点顶上的「交还主程序」才交还。' };
     default: return { h: name, sub: '读不出它现在的姿势。' };
   }
@@ -392,7 +403,7 @@ function stageCopy(st, live, name, age) {
 // 舞台：滚轮、手机单指都留给页面（总览是要往下刷的首页：审查 O2）——Duck3D 的 pageScroll 关掉缩放、单指不转；
 // 桌面上鼠标拖着转，手机上两个手指转。手机上矮一点（300 px），第一屏露得出仪表带和清单（审查 O11）。
 // 断线横幅盖在舞台上，不插在上面把下面的控件推下去（审查 O10）
-function Stage({ st, live, age, name }) {
+function Stage({ st, live, age, name, wii }) {
   const canvasRef = useRef(null);
   const duckRef = useRef(null);
   const [msg, setMsg] = useState(null);
@@ -415,7 +426,7 @@ function Stage({ st, live, age, name }) {
     duckRef.current.setGravity(st.gravity);
   }, [st]);
 
-  const c = stageCopy(st, live, name, age);
+  const c = stageCopy(st, live, name, age, wii);
   // 没有关节数据（null）也当旧的：不然全彩显示默认姿势，看着像实时
   const jointsOld = st?.joints_age_ms == null || st.joints_age_ms > 1000;
   return html`<section class="stage stage-ov" aria-label="鸭子现在">
@@ -754,7 +765,7 @@ function Overview({ st, live, age, diagnosticElapsed, duck, pd, onSame, tune, se
     ${sensorsActive?html`<${UpdateNotice} api=${api} />`:null}
     ${st?.net?.known && st.net.mode === 'hotspot'
       ? html`<${WifiCard} net=${st.net} link=${link} secure=${st?.auth?.has_password} />` : null}
-    <${Stage} st=${st} live=${live} age=${age} name=${name} />
+    <${Stage} st=${st} live=${live} age=${age} name=${name} wii=${isWii(pd?.live)} />
     <${Band} st=${st} pd=${pd} live=${live} diagnosticElapsed=${diagnosticElapsed} gray=${age > STALE_GRAY_MS} onSame=${onSame} sensorsActive=${sensorsActive} />
     <${AiSshEntry} />
     <${Onboard} st=${st} live=${live} />
@@ -1042,7 +1053,7 @@ function Main({ duck }) {
   return html`<div class="shell">
     <${Nav} route=${route} padInView=${padInView} onSame=${onSame} />
     <main class="main">
-      <${TopBar} duck=${duck} st=${st} live=${live} age=${age} open=${status === 'open'}
+      <${TopBar} duck=${duck} wii=${isWii(pd?.live)} st=${st} live=${live} age=${age} open=${status === 'open'}
         hideEStop=${route === '/servos' && sv?.state === 'open'} imu=${route === '/imu' ? imu : null} />
       <div class="sticky-bar" ref=${barRef}><${ServoBar} st=${st} onServos=${route === '/servos'} /></div>
       ${overview}${page}
