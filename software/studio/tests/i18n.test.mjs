@@ -372,6 +372,26 @@ test('motion prompts translate the reported posture and use the actual button la
   assert.equal(t(hint), hint);
 });
 
+test('Wii Remote legend localizes movement, Start and emergency stop', () => {
+  const start = () => html`<dd>站起来 / 开始走</dd>`.props.children;
+  const previous = getLocale();
+  try {
+    for (const [locale, label] of [
+      ['ru', 'Встать / Начать ходьбу'],
+      ['en', 'Stand up / Start walking'],
+      ['zh-CN', '站起来 / 开始走'],
+    ]) {
+      setLocale(locale);
+      assert.equal(start(), label);
+      for (const key of ['走路', '转弯', '卸力（急停）']) {
+        assert.equal(t(key) === key, locale === 'zh-CN', key);
+      }
+    }
+  } finally {
+    setLocale(previous);
+  }
+});
+
 test('gamepad mapping messages translate status and control names', () => {
   const ended = '映射会话已结束；所有按键松开、摇杆回中后恢复控制';
   const required = '先完成必需项：Select／返回、左摇杆上下';

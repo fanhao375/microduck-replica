@@ -356,6 +356,7 @@ export default {
   "高": "high",
   "最高": "highest",
   "坐下": "Sit down",
+  "站起来 / 开始走": "Stand up / Start walking",
   "站起来": "Stand up",
   "走一小步": "Take a step",
   "停下": "Stop",
