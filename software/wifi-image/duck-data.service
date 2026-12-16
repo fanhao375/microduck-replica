@@ -1,0 +1,17 @@
+[Unit]
+Description=Provision Microduck OTA media and attach persistent state
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+OnFailure=emergency.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/duck-image/firstboot.py
+RemainAfterExit=yes
+TimeoutStartSec=10min
+UMask=0077
+
+[Install]
+WantedBy=sysinit.target

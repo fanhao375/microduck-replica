@@ -1,3 +1,4 @@
+import { WifiImage } from './wifi-image.js';
 import {html,useEffect,useRef,useState} from './vendor/preact-htm.module.js';
 import {discoverUpdateNotice,updateMessage,updateOffer,updateActions,PHASES,nativeMessage,nativeActions} from './updates-ui-state.js';
 
@@ -29,7 +30,7 @@ export function UpdateNotice({api}){
   return version?html`<a class="update-notice" data-update-notice href="#/settings/updates">发现新版本 ${version} · 查看更新</a>`:null;
 }
 
-export function UpdateSettings({api,csrf}){
+export function UpdateSettings({api,csrf,ota}){
   const [data,setData]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[reconnecting,setReconnecting]=useState(false);
   const [confirmed,setConfirmed]=useState(false),[readError,setReadError]=useState('');
   const mounted=useRef(true),loading=useRef(false),input=useRef(null);
@@ -70,7 +71,8 @@ export function UpdateSettings({api,csrf}){
     }catch(reason){if(mounted.current)setError(reason.message||'上传中断，请重新选择文件');}
     finally{event.target.value='';submitting.current=false;if(mounted.current){setPending(false);refresh();}}
   }
-  const unavailable=pending||reconnecting||!!readError;
+  const [writing,setWriting]=useState(false);
+  const unavailable=writing||pending||reconnecting||!!readError;
   const actions=updateActions(data,unavailable),job=data?.job,native=data?.native,nativeOps=nativeActions(data,unavailable,confirmed);
   const online=data?.online_update===true;
   const offer=updateOffer(data);
@@ -83,6 +85,8 @@ export function UpdateSettings({api,csrf}){
   </div>`;
   return html`<section class="board update-settings" id="software-updates" tabindex="-1" data-updates aria-label="软件更新">
     <h2>软件更新</h2>
+    ${ota ? html`<${WifiImage} csrf=${csrf} onWriting=${setWriting}
+      blocked=${!data || pending || reconnecting || !!readError || data?.busy || native?.active || native?.submitting} />` : null}
     <h3>① 网页 / 语音软件</h3>
     <p>当前网页 / 语音版本：<strong data-update-installed>${data?.installed||'尚未登记'}</strong> · 包含网页控制台、匹配的小助手和本地坐站语音。</p>
     <p>退出运动模型后即可更新，保持站姿或卸力都可以。安装时网页和语音会短暂重启，重连后可查看结果。</p>

@@ -523,7 +523,10 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         token, sess = session_of(request)
         if not sess:
             return JSONResponse({"ok": False, "has_password": auth.has_password()}, status_code=401)
-        return JSONResponse({"ok": True, "csrf": sess["csrf"], "duck": duck, "version": VERSION})
+        data = {"ok": True, "csrf": sess["csrf"], "duck": duck, "version": VERSION}
+        if os.path.isfile("/run/duck-ota-ready"):
+            data["ota"] = True
+        return JSONResponse(data)
 
     async def api_login(request):
         if not origin_ok(request):

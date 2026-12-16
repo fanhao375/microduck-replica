@@ -15,6 +15,7 @@ OUT=
 
 usage() {
     echo "用法：sudo sh build-image.sh BASE_IMG PAYLOAD_TGZ STUDIO_DIR OUT_DIR" >&2
+    echo "      sudo sh build-image.sh [--standard | --ota KEY_DIR | --ota-update KEY_DIR] BASE_IMG PAYLOAD_TGZ STUDIO_DIR OUT_DIR" >&2
     echo "      sh build-image.sh --selftest   （不需要 root，只测分区行改写）" >&2
 }
 
@@ -140,6 +141,17 @@ if [ "${1:-}" = "--selftest" ]; then
     exit 0
 fi
 
+MODE=standard
+case "${1:-}" in
+    --standard) shift ;;
+    --ota|--ota-update)
+        [ "$#" -eq 6 ] || { usage; exit 2; }
+        MODE=${1#--}
+        KEY_DIR=$(cd "$2" && pwd -P) || fail "签名目录不存在" "见 software/wifi-image/README.md"
+        [ -f "$KEY_DIR/client.pem" ] && [ -f "$KEY_DIR/client.key" ] || fail "缺少签名密钥" "先运行 keys.py"
+        shift 2 ;;
+    --*) usage; exit 2 ;;
+esac
 [ "$#" -eq 4 ] || { usage; exit 2; }
 [ "$(id -u)" -eq 0 ] || fail "需要 root" "请用：sudo sh build-image.sh ..."
 
@@ -175,6 +187,15 @@ HERE=$(cd "$(dirname "$0")" && pwd -P)
 APPLY=$HERE/apply-rootfs.sh
 OVERLAY=$HERE/overlay
 WORK_IMG=$OUT/work.img
+if [ "$MODE" != standard ]; then
+    case "$KEY_DIR/" in
+        "$STUDIO/"*|"$OUT/"*) fail "签名目录不能位于 Studio 或输出目录中" "请将密钥保存在独立的私有目录" ;;
+    esac
+    [ ! -L "$KEY_DIR/client.pem" ] && [ ! -L "$KEY_DIR/client.key" ] || fail "签名文件不能是链接" "请使用 keys.py 生成的文件"
+    for tool in mkfs.ext4 blkid tune2fs; do
+        command -v "$tool" >/dev/null 2>&1 || fail "缺少 $tool" "安装 e2fsprogs 和 util-linux"
+    done
+fi
 
 if [ -z "${IMAGE_VERSION:-}" ]; then
     if command -v git >/dev/null 2>&1 && IMAGE_VERSION=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null); then
@@ -253,6 +274,21 @@ echo "    p1 已挂到 $MNT"
 STEP="应用 payload、Studio、overlay 和清理"
 echo "==> [3/7] 应用 payload、Studio、overlay 和清理"
 sh "$APPLY" "$MNT" "$PAYLOAD" "$STUDIO" "$OVERLAY" || fail "apply-rootfs.sh 失败" "按上面输出的步骤修复；work.img 保留。"
+if [ "$MODE" != standard ]; then
+    [ -f "$STUDIO/web/wifi-image.js" ] || fail "Studio 缺少 OTA 界面" "请使用同一分支的 Studio"
+    if [ -n "${SOFTWARE_UPDATE_PACKAGE:-}" ]; then
+        # The signed release replaces the development Studio at runtime.
+        [ -f "$MNT/opt/microduck/software/current/studio/web/wifi-image.js" ] || fail "软件包缺少 OTA 界面" "请使用含 OTA 的 Studio 重新构建软件包"
+    fi
+    for exe in usr/bin/openssl usr/sbin/resize2fs usr/sbin/mkfs.ext4 usr/sbin/blkid usr/bin/python3.13; do
+        [ -x "$MNT/$exe" ] || fail "缺少 $exe" "请检查 ZERO 3W 底图"
+    done
+    mkdir -p "$MNT/usr/share/duck-ota"
+    mkdir -p "$MNT/usr/local/lib/duck-image"
+    cp "$HERE/../studio/deploy/microduck-maintenance" "$MNT/usr/local/lib/duck-image/maintenance.py"
+    chmod 0644 "$MNT/usr/local/lib/duck-image/maintenance.py"
+    echo 1 > "$MNT/usr/share/duck-ota/version"
+fi
 [ -f "$MNT/usr/share/doc/microduck/镜像清单.txt" ] || fail "apply-rootfs.sh 没有生成镜像清单" "检查 /usr/share/doc/microduck 权限。"
 cp -f "$MNT/usr/share/doc/microduck/镜像清单.txt" "$OUT/镜像清单.txt" || fail "复制镜像清单到 OUT_DIR 失败" "检查 OUT_DIR 权限。"
 echo "    镜像清单已拷到 $OUT/镜像清单.txt"
@@ -348,6 +384,19 @@ xz -T0 -6 -c "$WORK_IMG" > "$OUT/$XZ_NAME" || fail "xz 压缩失败" "检查 OUT
     cd "$OUT"
     sha256sum "$XZ_NAME" > "$XZ_NAME.sha256"
 ) || fail "生成 sha256 失败" "检查 OUT_DIR 权限。"
+
+if [ "$MODE" != standard ]; then
+    OTA=$HERE/../wifi-image
+    "$PYTHON" "$OTA/bundle.py" "$OUT/$XZ_NAME" --keys "$KEY_DIR"
+    if [ "$MODE" = ota ]; then
+        SEED=$OUT/${XZ_NAME%.img.xz}-ota-install.img
+        "$PYTHON" "$OTA/bootstrap.py" "$WORK_IMG" "$(sha256sum "$WORK_IMG" | awk '{print $1}')" "$SEED" "$KEY_DIR"
+        xz -T0 -6 "$SEED"
+        chmod 0644 "$SEED.xz"
+        echo "    首次烧录：$SEED.xz"
+        (cd "$OUT" && sha256sum "$(basename "$SEED").xz" > "$(basename "$SEED").xz.sha256")
+    fi
+fi
 
 STEP="完成"
 echo "==> [7/7] 完成"

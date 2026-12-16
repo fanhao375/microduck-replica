@@ -825,13 +825,13 @@ async function refreshAccessSession() {
   link.reconnect();
 }
 
-function Settings({ st, tune }) {
+function Settings({ st, tune, ota }) {
   const [v, setV] = useState(loadStage());
   const pick = (x) => { setV(x); applyStage(x); try { localStorage.setItem('studio.stage', x); } catch { /* 隐私模式 */ } };
   return html`<div style="display:flex;flex-direction:column;gap:16px;max-width:640px">
     <h1 style="margin:0;font-size:28px;font-weight:600">设置</h1>
     <${AiSshEntry} />
-    <${UpdateSettings} api=${api} csrf=${csrf} />
+    <${UpdateSettings} api=${api} csrf=${csrf} ota=${ota} />
     <${AiSettings} api=${api} />
     <a class="board microphone-settings-link" href="#/microphone">麦克风：输入选择、语音蓝牙与复读自测 →</a>
     <div class="board" style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
@@ -946,7 +946,7 @@ function scrollFor(route) {
 
 const PAD_HEAVY = ['skills', 'actions', 'combos', 'sounds'];
 
-function Main({ duck }) {
+function Main({ duck, ota }) {
   const route = useRoute();
   const [st, setSt] = useState(null);
   const [sv, setSv] = useState(null);
@@ -1030,7 +1030,7 @@ function Main({ duck }) {
   else if (route === '/camera') page = html`<${CameraPage} api=${api} />`;
   else if (route === '/tof') page = html`<${TofPage} api=${api} />`;
   else if (route === '/servos') page = html`<${ServoPage} sv=${sv} link=${link} leaveGuards=${leaveGuards} />`;
-  else if (['/settings','/settings/ssh','/settings/updates'].includes(route)) page = html`<${Settings} st=${st} tune=${tune} />`;
+  else if (['/settings','/settings/ssh','/settings/updates'].includes(route)) page = html`<${Settings} st=${st} tune=${tune} ota=${ota} />`;
   else if (route === '/models') page = html`<${ModelsPage} api=${api} csrf=${csrf} link=${link} live=${live} />`;
   else if (route === '/actions') page = html`<${ActionsPage} api=${api} csrf=${csrf} link=${link} plazaUrl="https://fanhao375.github.io/microduck-replica/motion-plaza/" />`;
   else if (route === '/imu') page = html`<${ImuPage} st=${st}
@@ -1089,7 +1089,7 @@ function App() {
     return down ? html`<div class="login board"><h1>Microduck Studio</h1><p>连不上鸭子上的 Studio，正在重试…</p></div>` : null;
   }
   if (!sess) return html`<${Login} onDone=${load} duck=${null} noPassword=${noPw} />`;
-  return html`<${Main} duck=${sess.duck} />`;
+  return html`<${Main} duck=${sess.duck} ota=${sess.ota} />`;
 }
 
 render(html`<${App} />`, document.getElementById('app'));
