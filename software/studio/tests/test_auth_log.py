@@ -1,6 +1,7 @@
 """auth / log 的测试。只用标准库：python -m unittest discover -s tests（在 software/studio 下跑）。"""
 import json
 import os
+import stat
 import sys
 import tempfile
 import time
@@ -55,7 +56,7 @@ class AuthTest(unittest.TestCase):
         real_fsync, real_replace = os.fsync, os.replace
 
         def fsync(fd):
-            events.append(("fsync", os.path.isdir(f"/dev/fd/{fd}") if os.path.exists("/dev/fd") else None,
+            events.append(("fsync", stat.S_ISDIR(os.fstat(fd).st_mode),
                            os.fstat(fd).st_size))
             return real_fsync(fd)
 
@@ -67,19 +68,21 @@ class AuthTest(unittest.TestCase):
             self.auth.set_password("duck-123456")
         for name in ("password.json", "sessions.json"):
             at = next(i for i, e in enumerate(events) if e[0] == "replace" and e[1] == name)
-            before, after = events[at - 1], events[at + 1]
+            before = events[at - 1]
+            self.assertFalse(before[1])
             self.assertEqual(before[0], "fsync", f"{name} 改名前没有落盘")
             self.assertEqual(before[2], events[at][2], f"{name} 落盘时内容还没写全")
             self.assertGreater(before[2], 0)
-            self.assertEqual(after[0], "fsync", f"{name} 改名后目录没有落盘")
+            if os.name != "nt":
+                self.assertEqual(events[at + 1][:2], ("fsync", True), f"{name} 改名后目录没有落盘")
         self.assertTrue(self.auth.check_password("duck-123456"))
         self.assertEqual(list(Path(self.tmp.name).glob("*.tmp")), [])
 
+    @unittest.skipIf(os.name == "nt", "Windows does not fsync directories")
     def test_directory_sync_failure_does_not_lose_the_write(self):
         real_fsync = os.fsync
 
         def fsync(fd):
-            import stat
             if stat.S_ISDIR(os.fstat(fd).st_mode):
                 raise OSError("目录不支持 fsync")
             return real_fsync(fd)

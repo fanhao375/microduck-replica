@@ -1,9 +1,10 @@
-import { html, useEffect, useRef, useState } from './vendor/preact-htm.module.js';
+import { t as tr } from './i18n/core.js';
+import { html, useEffect, useRef, useState } from './i18n/ui.js';
 import { MicrophoneSettings } from './settings-microphone.js';
 import { TwoStep } from './confirm.js';
 
-const LABELS = { onboard:'板载麦克风', external_j2:'外接 · 仅 J2', external_j9:'外接 · 仅 J9',
-  external:'外接 · J2＋J9', both:'板载＋外接（J2＋J9）', bluetooth:'蓝牙耳机' };
+const LABELS = { onboard:tr('板载麦克风'), external_j2:tr('外接 · 仅 J2'), external_j9:tr('外接 · 仅 J9'),
+  external:tr('外接 · J2＋J9'), both:tr('板载＋外接（J2＋J9）'), bluetooth:tr('蓝牙耳机') };
 
 // 蓝牙录音组件的状态；旧中控不回 component，退回看 available
 function componentOf(bt) {
@@ -40,7 +41,7 @@ export function MicrophonePage({ api }) {
     const next = componentOf(data)?.state ?? null, before = compState.current;
     compState.current = next;
     setBt(data);
-    if (next === 'ready' && before && before !== 'ready') setNotice('蓝牙录音组件已装好，可以搜索耳机了。');
+    if (next === 'ready' && before && before !== 'ready') setNotice(tr('蓝牙录音组件已装好，可以搜索耳机了。'));
   }
 
   useEffect(() => {
@@ -53,16 +54,16 @@ export function MicrophonePage({ api }) {
       try {
         const microphone = await api('/api/microphone-test', undefined, 5000, mine.signal);
         if (!alive.current || mine.signal.aborted) return;
-        if (!microphone.ok) throw Error(microphone.error || '无法读取麦克风状态');
+        if (!microphone.ok) throw Error(microphone.error || tr('无法读取麦克风状态'));
         setAudio(microphone.data); setReadError('');
         if (ownedTest.current && !microphone.data.self_test) own(false);
         if (ownedTest.current && Date.now() - lastRenew > 8000) {
           lastRenew = Date.now();
           const renewed = await api('/api/microphone-test', { action:'keepalive' }, 5000);
-          if (!renewed.ok) { own(false); throw Error(renewed.error || '复读自测已结束'); }
+          if (!renewed.ok) { own(false); throw Error(renewed.error || tr('复读自测已结束')); }
         }
       } catch (e) {
-        if (alive.current && !mine.signal.aborted) { setAudio(null); setReadError(e.message || '状态读取失败，请重试'); }
+        if (alive.current && !mine.signal.aborted) { setAudio(null); setReadError(e.message || tr('状态读取失败，请重试')); }
       } finally {
         if (alive.current && controller === mine) timer = setTimeout(refresh, ownedTest.current ? 700 : 2000);
       }
@@ -75,7 +76,7 @@ export function MicrophonePage({ api }) {
       try {
         const bluetooth = await api('/api/voice-bluetooth', undefined, 12000, mine.signal);
         if (!alive.current || mine.signal.aborted || epoch !== btEpoch.current) return;
-        if (!bluetooth.ok) throw Error(bluetooth.error || '无法读取语音蓝牙状态');
+        if (!bluetooth.ok) throw Error(bluetooth.error || tr('无法读取语音蓝牙状态'));
         showBt(bluetooth.data); setBtReadError('');
         // 页面重新打开时服务端可能还在搜（或刚搜完）：接着显示，不要变成一个空列表
         // （本页没发起、但服务端正在跑的搜索：当成搜索中，每秒跟进，结束后换成最终结果）
@@ -90,7 +91,7 @@ export function MicrophonePage({ api }) {
         }
       } catch (e) {
         if (alive.current && !mine.signal.aborted && epoch === btEpoch.current) {
-          setBt(null); setBtReadError(e.message || '语音蓝牙状态读取失败，请重试');
+          setBt(null); setBtReadError(e.message || tr('语音蓝牙状态读取失败，请重试'));
         }
       } finally {
         if (alive.current && btController === mine)
@@ -164,7 +165,7 @@ export function MicrophonePage({ api }) {
     try {
       // 服务端：小助手最多 95 秒 + 前后切换收音来源；页面要等得比它久，不然会先报失败、服务端却成功了
       const result = await api('/api/voice-bluetooth', address ? { action, address } : { action }, 140000);
-      if (!result.ok) throw Error(result.error || '语音蓝牙操作失败');
+      if (!result.ok) throw Error(result.error || tr('语音蓝牙操作失败'));
       if (!alive.current) return;
       showBt(result.data); setBtReadError('');
       if (action === 'scan') { setDevices(result.data.devices || []); setSearched(true); }
@@ -172,27 +173,27 @@ export function MicrophonePage({ api }) {
         if (action === 'forget') setDevices(rows => rows.filter(d => d.address !== address));
         else setDevices(rows => rows.map(d => d.address === address ? { ...d, connected:false, microphone_ready:false } : d));
         const source = LABELS[result.data.microphone_source];
-        setNotice((action === 'forget' ? '已忘记耳机，需要重新搜索配对。'
-          : '耳机已断开，配对已保留。要再用时点「连接并使用」，按提示把耳机放回充电仓再取出。')
-          + (source ? `当前收音：${source}。` : ''));
+        setNotice((action === 'forget' ? tr('已忘记耳机，需要重新搜索配对。')
+          : tr('耳机已断开，配对已保留。要再用时点「连接并使用」，按提示把耳机放回充电仓再取出。'))
+          + (source ? tr`当前收音：${source}。` : ''));
         if (result.data.warning) setError(result.data.warning);
       }
       else if (action === 'reboot') {
-        setNotice('鸭子几秒后重启，大约 1 分钟后刷新本页。耳机要从充电仓取出才会重新连上鸭子。');
+        setNotice(tr('鸭子几秒后重启，大约 1 分钟后刷新本页。耳机要从充电仓取出才会重新连上鸭子。'));
       }
       else if (result.data.paired_only) {
-        setNotice('耳机已配对。');                     // pick() 接着发连接，等耳机自己连回来
+        setNotice(tr('耳机已配对。'));                     // pick() 接着发连接，等耳机自己连回来
       }
       else {
         setDevices(rows => rows.map(d => d.address === result.data.configured?.address
           ? { ...d, ...result.data.configured } : d));
-        setNotice('通话服务已连接，已选择蓝牙输入。开启监听或复读自测后开始收音。');
+        setNotice(tr('通话服务已连接，已选择蓝牙输入。开启监听或复读自测后开始收音。'));
       }
       return result.data;
     } catch (e) {
       if (alive.current) {
         if (action === 'scan') setSearched(false);   // 搜索失败不是「搜完了没找到」，别再显示「未搜到」
-        if (!(action === 'scan' && handing.current)) setError(e.message || '语音蓝牙操作失败');
+        if (!(action === 'scan' && handing.current)) setError(e.message || tr('语音蓝牙操作失败'));
       }
     }
     finally {
@@ -241,12 +242,12 @@ export function MicrophonePage({ api }) {
     running.current++; btEpoch.current++; setBusy('install'); setError(''); setNotice('');
     try {
       const result = await api('/api/voice-components', { action:'install' }, 10000);
-      if (!result.ok) throw Error(result.error || '蓝牙录音组件没有开始安装');
+      if (!result.ok) throw Error(result.error || tr('蓝牙录音组件没有开始安装'));
       if (!alive.current) return;
       const component = { ...componentOf(bt), ...result.data };
       compState.current = component.state;
       setBt(value => ({ ...value, component }));
-    } catch (e) { if (alive.current) setError(e.message || '蓝牙录音组件没有开始安装'); }
+    } catch (e) { if (alive.current) setError(e.message || tr('蓝牙录音组件没有开始安装')); }
     finally {
       running.current--;
       if (alive.current) { setBusy(''); btKick.current(); }
@@ -258,7 +259,7 @@ export function MicrophonePage({ api }) {
     setTestBusy(true); setError(''); setNotice('');
     try {
       const result = await api('/api/microphone-test', { action }, 8000);
-      if (!result.ok) throw Error(result.error || '复读自测未完成');
+      if (!result.ok) throw Error(result.error || tr('复读自测未完成'));
       if (action === 'start') {
         own(true);
         if (!alive.current) {
@@ -269,9 +270,9 @@ export function MicrophonePage({ api }) {
       } else own(false);
       if (alive.current) {
         setAudio(result.data);
-        if (action === 'stop') setNotice('复读自测已停止，已恢复原来的语音设置。');
+        if (action === 'stop') setNotice(tr('复读自测已停止，已恢复原来的语音设置。'));
       }
-    } catch (e) { if (alive.current) setError(e.message || '复读自测未完成'); }
+    } catch (e) { if (alive.current) setError(e.message || tr('复读自测未完成')); }
     finally { if (alive.current) setTestBusy(false); }
   }
 
@@ -291,10 +292,10 @@ export function MicrophonePage({ api }) {
   const componentReady = component?.state === 'ready';
   const installing = component?.state === 'installing';
   const btBlocked = !!busy || installing;
-  const source = audio?.microphone_source === 'bluetooth' && !bt ? '蓝牙耳机（连接状态待确认）'
+  const source = audio?.microphone_source === 'bluetooth' && !bt ? tr('蓝牙耳机（连接状态待确认）')
     : audio?.microphone_source === 'bluetooth' && !linkReady
-    ? '蓝牙耳机（没连上，开始收音时会改用板载麦克风）'
-    : LABELS[audio?.microphone_source] || '等待确认';
+    ? tr('蓝牙耳机（没连上，开始收音时会改用板载麦克风）')
+    : LABELS[audio?.microphone_source] || tr('等待确认');
   const level = audio?.microphone_level_dbfs;
   const active = !!audio?.self_test;
   // 连接按钮：搜索中也能点（会先停搜索）；别的操作进行中、自测中、正在停搜索、组件没装好时不能点
@@ -303,9 +304,9 @@ export function MicrophonePage({ api }) {
   const pickBlocked = (btBlocked && busy !== 'scan') || active || stopping || !componentReady;
   const btSelected = audio?.microphone_source === 'bluetooth';
   const capture = audio?.capture_state;
-  const captureText = capture === 'recovering' ? '收音中断，正在恢复…'
-    : capture === 'failed' ? '录音失败，请重试' : capture === 'starting' ? '正在等待音频数据…'
-    : active && capture === 'active' ? '正在收音与回放' : active ? '自测已开启，等待音频状态' : '自测未开启';
+  const captureText = capture === 'recovering' ? tr('收音中断，正在恢复…')
+    : capture === 'failed' ? tr('录音失败，请重试') : capture === 'starting' ? tr('正在等待音频数据…')
+    : active && capture === 'active' ? tr('正在收音与回放') : active ? tr('自测已开启，等待音频状态') : tr('自测未开启');
   return html`<div class="microphone-page">
     <header><h1>麦克风</h1><p>选择收音来源，连接蓝牙耳机，听一遍鸭子喇叭的实际回放。</p></header>
     <${MicrophoneSettings} api=${api} blocked=${!!busy || testBusy} />
@@ -315,17 +316,17 @@ export function MicrophonePage({ api }) {
       <div class="microphone-toolbar">
         <button class="btn-dark" disabled=${btBlocked || scanning || active || !componentReady}
           onClick=${() => bluetooth('scan')}>${scanning
-            ? `正在搜索…已找到 ${nearby.length} 副${scanLive?.elapsed ? `（${scanLive.elapsed} 秒）` : ''}`
-            : '搜索蓝牙耳机'}</button>
+            ? tr`正在搜索…已找到 ${nearby.length} 副${scanLive?.elapsed ? tr`（${scanLive.elapsed} 秒）` : ''}`
+            : tr('搜索蓝牙耳机')}</button>
         ${scanning ? html`<button class="btn-light" disabled=${stopping} onClick=${stopScan}>${stopping
-          ? '正在停止搜索…' : '停止搜索'}</button>` : null}
-        <span role="status">${waitingNow ? '等耳机连过来…' : busy === 'reboot' ? '正在准备重启…' : busy === 'pair' ? '正在配对耳机…' : busy === 'connect' ? '正在连接通话麦克风…'
-          : busy === 'disconnect' ? '正在断开耳机…' : busy === 'forget' ? '正在移除耳机配对…'
-          : !bt ? '连接状态待确认' : btSelected && capture === 'failed' ? (linkReady ? '耳机已连接，录音失败' : '耳机没连上，录音失败')
-          : btSelected && capture === 'recovering' ? '正在恢复蓝牙收音…'
-          : connected?.microphone_ready ? btSelected && capture === 'active' ? '正在接收蓝牙音频' : '通话服务已连接，等待开启收音'
-          : linkStale ? '耳机的通话服务已断开（可能在充电仓里）'
-          : connected?.paired ? '耳机已配对，通话麦克风未连接' : '尚未连接蓝牙麦克风'}</span>
+          ? tr('正在停止搜索…') : tr('停止搜索')}</button>` : null}
+        <span role="status">${waitingNow ? tr('等耳机连过来…') : busy === 'reboot' ? tr('正在准备重启…') : busy === 'pair' ? tr('正在配对耳机…') : busy === 'connect' ? tr('正在连接通话麦克风…')
+          : busy === 'disconnect' ? tr('正在断开耳机…') : busy === 'forget' ? tr('正在移除耳机配对…')
+          : !bt ? tr('连接状态待确认') : btSelected && capture === 'failed' ? (linkReady ? tr('耳机已连接，录音失败') : tr('耳机没连上，录音失败'))
+          : btSelected && capture === 'recovering' ? tr('正在恢复蓝牙收音…')
+          : connected?.microphone_ready ? btSelected && capture === 'active' ? tr('正在接收蓝牙音频') : tr('通话服务已连接，等待开启收音')
+          : linkStale ? tr('耳机的通话服务已断开（可能在充电仓里）')
+          : connected?.paired ? tr('耳机已配对，通话麦克风未连接') : tr('尚未连接蓝牙麦克风')}</span>
       </div>
       ${waitingNow ? html`<p class="microphone-notice" role="status">请把两只耳机放回充电仓、合盖 5 秒，再取出戴上，耳机会自己连上鸭子。</p>` : null}
       ${btReadError ? html`<p role="alert">${btReadError}</p>` : null}
@@ -339,17 +340,17 @@ export function MicrophonePage({ api }) {
       ${installing ? html`<p role="status">正在安装蓝牙录音组件，大约半分钟…</p>` : null}
       ${component && !componentReady && !installing ? html`
         <p>${component.state === 'stopped'
-          ? '系统里已经有蓝牙录音组件，但耳机通话麦克风的服务没开。点一下就按耳机麦克风配好并启动，大约半分钟；安装时别让鸭子走路。'
-          : '蓝牙录音组件还没装上。不用联网，点一下就装，大约半分钟；安装时别让鸭子走路。'}</p>
-        ${component.waiting ? html`<p role="status">${component.waiting}${component.auto ? '。条件满足后会自动安装。' : '。'}</p>` : null}
-        ${component.error ? html`<p role="alert">上次安装没成功：${component.error}</p>` : null}
+          ? tr('系统里已经有蓝牙录音组件，但耳机通话麦克风的服务没开。点一下就按耳机麦克风配好并启动，大约半分钟；安装时别让鸭子走路。')
+          : tr('蓝牙录音组件还没装上。不用联网，点一下就装，大约半分钟；安装时别让鸭子走路。')}</p>
+        ${component.waiting ? html`<p role="status">${component.waiting}${component.auto ? tr('。条件满足后会自动安装。') : '。'}</p>` : null}
+        ${component.error ? html`<p role="alert">上次安装没成功：${tr(component.error)}</p>` : null}
         <div class="microphone-toolbar">
-          <button class="btn-dark" disabled=${!!busy} onClick=${installComponent}>${busy === 'install' ? '正在开始安装…'
-            : component.error ? '重新安装' : '安装蓝牙录音组件'}</button>
+          <button class="btn-dark" disabled=${!!busy} onClick=${installComponent}>${tr(busy === 'install' ? tr('正在开始安装…')
+            : component.error ? tr('重新安装') : tr('安装蓝牙录音组件'))}</button>
         </div>` : null}
       ${connected ? html`<div class="voice-device-row">
-        <div><strong>${connected.name}</strong><p class="num">${linkReady ? '已配对 · 已连接 · 通话服务就绪'
-          : connected.paired ? '已配对 · 等待连接' : '已保存的耳机'}</p></div>
+        <div><strong>${connected.name}</strong><p class="num">${linkReady ? tr('已配对 · 已连接 · 通话服务就绪')
+          : connected.paired ? tr('已配对 · 等待连接') : tr('已保存的耳机')}</p></div>
         <div class="voice-device-actions">
           <button class="btn-light" disabled=${pickBlocked}
             onClick=${() => pick({ ...connected, paired:true })}>连接并使用</button>
@@ -363,8 +364,8 @@ export function MicrophonePage({ api }) {
       ${paired.length ? html`<h3 class="voice-list-title">已配对的耳机</h3>
         <ul class="voice-device-list" aria-label="已配对的语音蓝牙耳机">
         ${paired.map(d => html`<li key=${d.address} class="voice-device-row">
-          <div><strong>${d.name}</strong><p class="num">${d.address} · ${d.microphone_ready ? '已连接 · 通话服务就绪'
-            : d.connected ? '已连接 · 通话服务未就绪' : '未连接'}</p></div>
+          <div><strong>${d.name}</strong><p class="num">${d.address} · ${d.microphone_ready ? tr('已连接 · 通话服务就绪')
+            : d.connected ? tr('已连接 · 通话服务未就绪') : tr('未连接')}</p></div>
           <div class="voice-device-actions">
             <button class="btn-light" disabled=${pickBlocked}
               onClick=${() => pick({ ...d, paired:true })}>连接并使用</button>
@@ -378,7 +379,7 @@ export function MicrophonePage({ api }) {
         ${nearby.map(d => html`<li key=${d.address} class="voice-device-row">
           <div><strong>${d.name}</strong><p class="num">${d.address}</p></div>
           <button class="btn-light" disabled=${pickBlocked}
-            onClick=${() => pick(d)}>${d.paired ? '连接并使用' : '配对并使用'}</button>
+            onClick=${() => pick(d)}>${d.paired ? tr('连接并使用') : tr('配对并使用')}</button>
         </li>`)}
         </ul>` : scanning ? html`<p role="status">正在搜索附近的耳机，找到一副就会显示在这里…</p>`
         : searched && devices.length ? html`<p>附近搜到的耳机都已经配对过，在上面的列表里直接连接。</p>`
@@ -391,18 +392,18 @@ export function MicrophonePage({ api }) {
       <p>当前收音：<strong>${source}</strong></p>
       <div class="microphone-toolbar">
         <button class="btn-dark" disabled=${!!busy || testBusy || !audio || active}
-          onClick=${() => selfTest('start')}>${audio?.error || capture === 'failed' ? '重试复读自测' : '开始复读自测'}</button>
+          onClick=${() => selfTest('start')}>${tr(audio?.error || capture === 'failed' ? tr('重试复读自测') : tr('开始复读自测'))}</button>
         <button class="btn-stop" disabled=${testBusy || !(active || owned)}
           onClick=${() => selfTest('stop')}>停止自测</button>
-        <span role="status">${testBusy ? '正在切换自测状态…' : captureText}</span>
+        <span role="status">${testBusy ? tr('正在切换自测状态…') : captureText}</span>
       </div>
       <meter min="-96" max="0" value=${active && Number.isFinite(level) ? level : -96} aria-label="麦克风输入电平"></meter>
-      <p class="num">${active && Number.isFinite(level) ? `输入电平 ${level.toFixed(1)} dBFS` : '开始自测后可查看收音电平'}</p>
+      <p class="num">${active && Number.isFinite(level) ? tr`输入电平 ${level.toFixed(1)} dBFS` : tr('开始自测后可查看收音电平')}</p>
       <p>说完一句，等待鸭子回放结束后再说下一句。停止自测或离开本页后恢复原来的语音设置。</p>
-      ${audio?.error ? html`<p role="alert">${audio.error}</p>` : null}
-      ${audio?.notice && !audio?.error ? html`<p class="microphone-notice" role="status">${audio.notice}</p>` : null}
+      ${audio?.error ? html`<p role="alert">${tr(audio.error)}</p>` : null}
+      ${audio?.notice && !audio?.error ? html`<p class="microphone-notice" role="status">${tr(audio.notice)}</p>` : null}
     </section>
-    ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${notice}</p>` : null}
-    ${(error || readError) ? html`<p role="alert">${error || readError}</p>` : null}
+    ${notice && !audio?.error ? html`<p class="microphone-notice" role="status">${tr(notice)}</p>` : null}
+    ${(error || readError) ? html`<p role="alert">${tr(error || readError)}</p>` : null}
   </div>`;
 }

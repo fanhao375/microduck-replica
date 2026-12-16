@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/core.js';
 // 动作词典 + 一句话解析。总览、语音、手柄三页共用这一份，别各写一套。
 //
 // 下发方式统一走 Studio 已有的 pad.op（software/studio/README.md「前后端协议」、web/pad.js 顶部注释）：
@@ -5,24 +6,24 @@
 // 不新造 HTTP 接口：手势、语音、按钮三条路最后都汇到同一个 _motion_cmd，互斥和看门狗都是现成的。
 
 export const ACTIONS = {
-  stand: { label: '站起来', op: { op: 'stand' }, cn: '站起来' },
-  walk: { label: '开始走', op: { op: 'walk' }, cn: '开始走' },
+  stand: { label: tr('站起来'), op: { op: 'stand' }, cn: tr('站起来') },
+  walk: { label: tr('开始走'), op: { op: 'walk' }, cn: tr('开始走') },
   // 后端没有 step 这个 op：走一小步 = 先确保策略在跑，再推 0.8 秒前进、停（见 stepOnce）
-  step: { label: '走一小步', special: 'step', cn: '走一小步' },
-  stop: { label: '停下', op: { op: 'walk_stop' }, cn: '停下，站好' },
-  sit: { label: '坐下', op: { op: 'sit' }, cn: '坐下' },
-  roulade: { label: '前滚翻', op: { op: 'skill', name: 'roulade' }, cn: '前滚翻' },
-  ground_pick: { label: '低头捡东西', op: { op: 'skill', name: 'ground_pick' }, cn: '低头捡东西' },
-  chirp: { label: '叫一声', op: { op: 'sound', tag: 'chirp' }, cn: '叫一声' },
-  greet: { label: '打招呼', op: { op: 'sound', tag: 'greet' }, cn: '打招呼' },
+  step: { label: tr('走一小步'), special: 'step', cn: tr('走一小步') },
+  stop: { label: tr('停下'), op: { op: 'walk_stop' }, cn: tr('停下，站好') },
+  sit: { label: tr('坐下'), op: { op: 'sit' }, cn: tr('坐下') },
+  roulade: { label: tr('前滚翻'), op: { op: 'skill', name: 'roulade' }, cn: tr('前滚翻') },
+  ground_pick: { label: tr('低头捡东西'), op: { op: 'skill', name: 'ground_pick' }, cn: tr('低头捡东西') },
+  chirp: { label: tr('叫一声'), op: { op: 'sound', tag: 'chirp' }, cn: tr('叫一声') },
+  greet: { label: tr('打招呼'), op: { op: 'sound', tag: 'greet' }, cn: tr('打招呼') },
 };
 
 // 点一下头 / 摇两下头这类「按住才做」的动作：发一次按下，按住 duration 毫秒，然后松开
 const HELD = {
-  nod: { id: 'nod', label: '点头', cn: '点点头', ms: 1100 },
-  shake: { id: 'shake', label: '摇头', cn: '摇摇头', ms: 1100 },
-  tilt: { id: 'tilt', label: '歪头', cn: '歪歪头', ms: 900 },
-  mouth: { id: 'mouth', label: '张嘴', cn: '张嘴', ms: 900 },
+  nod: { id: 'nod', label: tr('点头'), cn: tr('点点头'), ms: 1100 },
+  shake: { id: 'shake', label: tr('摇头'), cn: tr('摇摇头'), ms: 1100 },
+  tilt: { id: 'tilt', label: tr('歪头'), cn: tr('歪歪头'), ms: 900 },
+  mouth: { id: 'mouth', label: tr('张嘴'), cn: tr('张嘴'), ms: 900 },
 };
 
 // 头的指令进的是策略的观测，策略没跑时发了也不动（pad_combo.py 文件头、NEEDS_POLICY）。
@@ -33,10 +34,10 @@ const HELD_NEEDS_POLICY = new Set(['nod', 'shake', 'tilt']);
 // 「开始走」不在组里：它是开走路策略的总开关，手柄页把它单独拎到摇杆下面、
 // 贴品牌黄底（gamepad.js 的 m-start-row），别让它和普通动作键混在一起被漏掉。
 export const ACTION_GROUPS = [
-  { title: '站住与走路', keys: ['stand', 'step', 'stop'] },
-  { title: '坐下与技能', keys: ['sit', 'roulade', 'ground_pick'] },
-  { title: '声音', keys: ['chirp', 'greet'] },
-  { title: '转头', keys: ['nod', 'shake', 'tilt'] },
+  { title: tr('站住与走路'), keys: ['stand', 'step', 'stop'] },
+  { title: tr('坐下与技能'), keys: ['sit', 'roulade', 'ground_pick'] },
+  { title: tr('声音'), keys: ['chirp', 'greet'] },
+  { title: tr('转头'), keys: ['nod', 'shake', 'tilt'] },
 ];
 
 /** 任意动作键 → 按钮上的字（ACTIONS 和 HELD 共用一套取法） */
@@ -116,14 +117,14 @@ async function ensurePolicy(link, ctx, tries = 4, check) {
       // 会把「先把它扶起来放平」那句原话抛回来，这里照原话报给用户，别替它瞎指挥。
       const s = await link.cmd('pad.op', { op: 'stand' }, 25000);
       check?.();
-      if (!good(s) && !/已经站着/.test(whyOf(s))) return { ok: false, error: whyOf(s) || '站不起来' };
+      if (!good(s) && !/已经站着/.test(whyOf(s))) return { ok: false, error: whyOf(s) || tr('站不起来') };
       await waitDriving(ctx, 15000, check);
       const p = await ensurePolicy(link, ctx, tries - i - 1, check);
       return p.ok ? { ...p, stood: true } : p;
     }
-    return { ok: false, error: why || '开始走没成功' };
+    return { ok: false, error: why || tr('开始走没成功') };
   }
-  return { ok: false, error: '开始走一直没排上队，等一下再点' };
+  return { ok: false, error: tr('开始走一直没排上队，等一下再点') };
 }
 
 const activeSteps = new WeakMap();
@@ -158,8 +159,8 @@ function stopAction(link, op) {
 
 /** 手机的短步动作沿用 Studio 摇杆通道：策略 → 0.85 秒前进 → 停。 */
 async function stepOnce(link, ctx, step, power = 0.55) {
-  const poseError = '还没确认走路策略在运行，等站稳后再试。';
-  const cancelled = '短步已取消。';
+  const poseError = tr('还没确认走路策略在运行，等站稳后再试。');
+  const cancelled = tr('短步已取消。');
   const check = () => {
     if (step.cancelled) throw new Error(cancelled);
     if (ctx?.getPosture?.() == null) throw new Error(poseError);
@@ -188,30 +189,30 @@ async function stepOnce(link, ctx, step, power = 0.55) {
       const frame = await pushStick(link, { y: -power }, Math.min(500, Math.ceil(remaining)));
       check();
       if (frame?.ok !== true || frame.data?.dropped || !(frame.data?.sent?.[0] > 0)) {
-        throw new Error(whyOf(frame) || '前进指令没发出去。');
+        throw new Error(whyOf(frame) || tr('前进指令没发出去。'));
       }
       moved = true;
       const pause = Math.min(95, deadline - performance.now());
       if (pause > 0) await sleep(pause);
     }
     check();
-    if (!moved) throw new Error('前进指令没发出去。');
+    if (!moved) throw new Error(tr('前进指令没发出去。'));
   } catch (err) {
-    error = err?.message || '前进指令没发出去。';
+    error = err?.message || tr('前进指令没发出去。');
   } finally {
     if (attempted && step.cancelled !== 'stop') {
       try {
         const stop = await link.cmd('pad.op', { op: 'stop', seq: link.nextPadSeq(), owned_only: true }, 5000);
         if (stop?.ok !== true || stop.data?.dropped || stop.data?.sent !== true) {
-          error ||= whyOf(stop) || '没确认停止指令发出。';
+          error ||= whyOf(stop) || tr('没确认停止指令发出。');
         }
       } catch (err) {
-        error ||= err?.message || '没确认停止指令发出。';
+        error ||= err?.message || tr('没确认停止指令发出。');
       }
     }
   }
   if (step.cancelled) error ||= cancelled;
-  return { ok: !error, cn: '走一小步', error, note: !error && stood ? '已站起来，并发送短步指令' : null };
+  return { ok: !error, cn: tr('走一小步'), error, note: !error && stood ? tr('已站起来，并发送短步指令') : null };
 }
 
 /**
@@ -223,15 +224,15 @@ async function sitSmart(link, ctx) {
     const r = await link.cmd('pad.op', { op: 'sit' }, 25000);
     const why = whyOf(r);
     if (good(r) || /已经坐着/.test(why)) {
-      return { ok: true, cn: '坐下', error: null, note: /已经坐着/.test(why) ? '已经坐着了' : null };
+      return { ok: true, cn: tr('坐下'), error: null, note: /已经坐着/.test(why) ? tr('已经坐着了') : null };
     }
     if (BUSY_WHY.test(why)) { await sleep(900); continue; }        // 上一个指令还没回话
-    if (!/策略/.test(why)) return { ok: false, cn: '坐下', error: why };
+    if (!/策略/.test(why)) return { ok: false, cn: tr('坐下'), error: why };
     const p = await ensurePolicy(link, ctx);
-    if (!p.ok) return { ok: false, cn: '坐下', error: p.error };
+    if (!p.ok) return { ok: false, cn: tr('坐下'), error: p.error };
     await waitDriving(ctx, 6000);          // 开完策略还要等它真的站稳，不然坐下会被回一句「等一秒」
   }
-  return { ok: false, cn: '坐下', error: '坐下一直没排上队，再点一次试试' };
+  return { ok: false, cn: tr('坐下'), error: tr('坐下一直没排上队，再点一次试试') };
 }
 
 let press = 0;
@@ -247,16 +248,16 @@ export async function runAction(link, key, ctx) {
     if (key === 'sit') return sitSmart(link, ctx);
     if (key === 'walk') {
       const p = await ensurePolicy(link, ctx);
-      if (!p.ok) return { ok: false, cn: '开始走', error: p.error };
-      return { ok: true, cn: '开始走', error: null,
-        note: p.already ? '已经在走着了，推左摇杆就会动' : (p.stood ? '先站起来，现在开始走：推左摇杆' : '开始走了：推左摇杆就会动') };
+      if (!p.ok) return { ok: false, cn: tr('开始走'), error: p.error };
+      return { ok: true, cn: tr('开始走'), error: null,
+        note: p.already ? tr('已经在走着了，推左摇杆就会动') : (p.stood ? tr('先站起来，现在开始走：推左摇杆') : tr('开始走了：推左摇杆就会动')) };
     }
     const r = key === 'stop' ? await stopAction(link, hit.op) : await link.cmd('pad.op', hit.op, 20000);
     const ok = good(r) && !r.data?.dropped;
     return { ok, cn: hit.cn, error: ok ? null : whyOf(r) };
   }
   const held = HELD[key];
-  if (!held) return { ok: false, cn: key, error: '不认识这个动作' };
+  if (!held) return { ok: false, cn: key, error: tr('不认识这个动作') };
   // 点头 / 摇头 / 歪头只是给策略喂观测：策略没在跑，发下去也不会动（NEEDS_POLICY）。
   // 「站起来后点头没反应 / 让我先点开始走」就卡在这——先替他把走路策略开起来。
   if (HELD_NEEDS_POLICY.has(key)) {
@@ -304,7 +305,7 @@ export async function setAudio(link, values, tries = 2) {
     if (!PAD_AREA_WHY.test(String(r.reason || r.error || '')) || i === tries - 1) return r;
     await openPadArea(link);
   }
-  return { ok: false, reason: '鸭子的监听开关没切换成功' };
+  return { ok: false, reason: tr('鸭子的监听开关没切换成功') };
 }
 
 // ---------------- 一句话 → 动作 ----------------
@@ -331,9 +332,9 @@ const RULES = [
 ];
 
 export const CMD_CN = {
-  stand: '站起来', sit: '坐下', walk: '开始走', step: '走一小步', stop: '停下，站好', roulade: '前滚翻',
-  ground_pick: '低头捡东西', nod: '点点头', shake: '摇摇头', tilt: '歪歪头', mouth: '张嘴',
-  chirp: '叫一声', greet: '打招呼',
+  stand: tr('站起来'), sit: tr('坐下'), walk: tr('开始走'), step: tr('走一小步'), stop: tr('停下，站好'), roulade: tr('前滚翻'),
+  ground_pick: tr('低头捡东西'), nod: tr('点点头'), shake: tr('摇摇头'), tilt: tr('歪歪头'), mouth: tr('张嘴'),
+  chirp: tr('叫一声'), greet: tr('打招呼'),
 };
 
 /** 清掉空白和标点，方便匹配 */
@@ -367,19 +368,19 @@ export function parseUtterance(text, { requireWake = false } = {}) {
 export function postureCopy(st, name) {
   const p = st?.posture;
   const sleepy = st?.estop?.state === 'confirmed';
-  if (!st) return { h: name, sub: '还没收到鸭子的状态。' };
-  if (sleepy) return { h: `${name}松着劲儿`, sub: '舵机卸力了。想让它动，先点「站起来」。' };
+  if (!st) return { h: name, sub: tr('还没收到鸭子的状态。') };
+  if (sleepy) return { h: tr`${name}松着劲儿`, sub: tr('舵机卸力了。想让它动，先点「站起来」。') };
   switch (p) {
-    case 'walking': return { h: '正在走', sub: '松开摇杆它会停下、继续站着。' };
-    case 'policy': return { h: `${name}站着，随时能走`, sub: '按「走一小步」，或者去手柄页推摇杆。' };
-    case 'sitting': return { h: `${name}坐着`, sub: '按「站起来」，或者说一句「站起来」。' };
-    case 'starting': return { h: `${name}正在起来`, sub: '别碰它，等它站稳。' };
-    case 'limp': return { h: `${name}软着`, sub: '舵机没劲儿，先站起来。' };
-    case 'homing': return { h: `${name}正在回中`, sub: '等它回中完成。' };
-    case 'servo_session': return { h: '正在调舵机', sub: '主程序停着，站走用不了。' };
-    case 'commissioning': return { h: `${name}还没标定`, sub: '去桌面版 Studio 走一遍上手流程。' };
-    case 'absent': return { h: `没找到${name}`, sub: '主程序没连上，去桌面版看看。' };
-    default: return { h: name, sub: '读不出它现在的姿势。' };
+    case 'walking': return { h: tr('正在走'), sub: tr('松开摇杆它会停下、继续站着。') };
+    case 'policy': return { h: tr`${name}站着，随时能走`, sub: tr('按「走一小步」，或者去手柄页推摇杆。') };
+    case 'sitting': return { h: tr`${name}坐着`, sub: tr('按「站起来」，或者说一句「站起来」。') };
+    case 'starting': return { h: tr`${name}正在起来`, sub: tr('别碰它，等它站稳。') };
+    case 'limp': return { h: tr`${name}软着`, sub: tr('舵机没劲儿，先站起来。') };
+    case 'homing': return { h: tr`${name}正在回中`, sub: tr('等它回中完成。') };
+    case 'servo_session': return { h: tr('正在调舵机'), sub: tr('主程序停着，站走用不了。') };
+    case 'commissioning': return { h: tr`${name}还没标定`, sub: tr('去桌面版 Studio 走一遍上手流程。') };
+    case 'absent': return { h: tr`没找到${name}`, sub: tr('主程序没连上，去桌面版看看。') };
+    default: return { h: name, sub: tr('读不出它现在的姿势。') };
   }
 }
 
@@ -394,7 +395,7 @@ export function readings(st) {
     online: typeof s.online === 'number' ? s.online : null,
     total: typeof s.total === 'number' ? s.total : 15,
     hottest: s.hottest && typeof s.hottest.c === 'number' ? Math.round(s.hottest.c) : null,
-    imu: { ok: '正常', unverified: '方向没确认', frozen: '读数冻住了', missing: '没读到' }[imu.status] || '—',
+    imu: { ok: tr('正常'), unverified: tr('方向没确认'), frozen: tr('读数冻住了'), missing: tr('没读到') }[imu.status] || '—',
     imuKind: { unverified: 'warn', frozen: 'bad', missing: 'bad' }[imu.status] || null,
     tilt: typeof st?.tilt_deg === 'number' ? Math.round(st.tilt_deg) : null,
   };

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setLocale } from '../web/i18n/core.js';
+setLocale('zh-CN');
 import { audioLabel, rhythmLabel } from '../web/audio-ui-state.js';
 import * as audioUI from '../web/audio-ui-state.js';
 

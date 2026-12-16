@@ -1,6 +1,6 @@
 # Microduck Replica
 
-**English** · [简体中文](README.md)
+**English** · [简体中文](README.md) · [Русский](README.ru.md)
 
 <p>
   <a href="https://nexamaker.com/product/microduck-biped-robot-diy-kit/">

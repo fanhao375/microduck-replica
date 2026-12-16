@@ -187,8 +187,9 @@ try {
     const source=await (await fetch('/app.js')).text();
     const component=source.slice(source.indexOf('const TEXT_TYPES'),source.indexOf('function TopBar'));
     const {html,h,render,useState,useEffect,useCallback}=await import('/vendor/preact-htm.module.js');
-    const EStop=Function('html','useState','useEffect','useCallback','link',component+';return EStop;')(
-      html,useState,useEffect,useCallback,props.link);
+    const {t:tr,getLocale}=await import('/i18n/core.js');
+    const EStop=Function('html','useState','useEffect','useCallback','link','tr','getLocale',component+';return EStop;')(
+      html,useState,useEffect,useCallback,props.link,tr,getLocale);
     const root=document.createElement('aside');document.body.append(root);
     render(h(EStop,{st:{mode:'commissioning'},live:true,open:true}),root);
   })()`);
@@ -204,8 +205,9 @@ try {
     const component=source.slice(source.indexOf('function Band('),source.indexOf('function Band(')+source.slice(source.indexOf('function Band(')).indexOf('// ----------------', 1));
     const {html,h,render}=await import('/vendor/preact-htm.module.js');
     const {imuDiagnosticCopy}=await import('/startup-status.js');
-    const Band=Function('html','useStickyHeight','boardCell','padCell','BatteryCell','Badge','SensorBandCells','api','imuDiagnosticCopy',
-      component+';return Band;')(html,()=>null,()=>({big:'—'}),()=>({word:'—'}),()=>null,()=>null,()=>null,{},imuDiagnosticCopy);
+    const {t:tr,getLocale}=await import('/i18n/core.js');
+    const Band=Function('html','useStickyHeight','boardCell','padCell','BatteryCell','Badge','SensorBandCells','api','imuDiagnosticCopy','tr','getLocale',
+      component+';return Band;')(html,()=>null,()=>({big:'—'}),()=>({word:'—'}),()=>null,()=>null,()=>null,{},imuDiagnosticCopy,tr,getLocale);
     const root=document.createElement('aside');root.id='overview-band';document.body.append(root);
     window.drawBand=(diagnostic,gray=false,source='bus')=>render(h(Band,{st:{posture:'starting',servos:{online:0,total:15},imu:{source,status:'missing',diagnostic}},gray,live:!gray,onSame:()=>{}}),root);
     drawBand({status:'identified',info:{protocol:'feetech',board:'imu_to_dxl',profile:'legacy'}});
@@ -229,6 +231,7 @@ try {
     const source=await (await fetch('/app.js')).text();
     const component=source.slice(source.indexOf('function Main('),source.indexOf('function Login('));
     const {html,h,render,useState,useEffect,useRef}=await import('/vendor/preact-htm.module.js');
+    const {t:tr,getLocale}=await import('/i18n/core.js');
     const root=document.createElement('aside');root.id='main-fixture';document.body.append(root);
     window.mainListener=null;
     const link={status:'open',on:fn=>{mainListener=fn;return()=>{}},connect:()=>{}};
@@ -236,9 +239,9 @@ try {
     const ImuPage=({imu})=>html\`<output id="main-imu">\${imu?.diagnostic?.info?.board || imu?.imu_bus?.board || 'unknown'}</output>\`;
     const names=['html','useState','useEffect','useRef','useRoute','useNow','useStickyHeight','link',
       'padActivity','scrollFor','OVERVIEW','Overview','Nav','TopBar','ServoBar','TabBar','ImuPage',
-      'STALE_ALARM_MS','STUDIO_TEST'];
+      'STALE_ALARM_MS','STUDIO_TEST','tr','getLocale'];
     const values=[html,useState,useEffect,useRef,()=>'/imu',()=>performance.now(),()=>null,link,
-      {inView:false,subscribe:()=>()=>{}},()=>{},()=>false,blank,blank,blank,blank,blank,ImuPage,3000,true];
+      {inView:false,subscribe:()=>()=>{}},()=>{},()=>false,blank,blank,blank,blank,blank,ImuPage,3000,true,tr,getLocale];
     const Main=Function(...names,component+';return Main;')(...values);
     render(h(Main,{duck:{}}),root);
   })()`);

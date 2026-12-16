@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-const source=await fs.readFile(new URL('../web/updates-ui-state.js',import.meta.url),'utf8');
-const {updateMessage,updateActions,nativeMessage,nativeActions,discoverUpdateNotice}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+import { setLocale } from '../web/i18n/core.js';
+setLocale('zh-CN');
+const {updateMessage,updateActions,nativeMessage,nativeActions,discoverUpdateNotice} = await import('../web/updates-ui-state.js');
 assert.match(updateMessage({available:false}),/尚未安装/);
 assert.match(updateMessage({available:true,source_state:'no_release'}),/尚无发布/);
 assert.match(updateMessage({available:true,source_state:'network_error'}),/网络/);

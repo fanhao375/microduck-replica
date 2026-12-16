@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/core.js';
 // 手柄页：两个虚拟摇杆 + 一排动作键。
 //
 // 协议完全照 web/pad.js 顶部那份说明，一条都没改：
@@ -6,7 +7,7 @@
 //   mode {mode, seq} / {mode, hb:true} 切模式 + 头/身体模式每秒报一次「还在」（后端 3 秒没听到就退出）
 //   drive {open:true} / {on:false}     进出手柄区
 // 后端 deadman：0.5 秒收不到摇杆帧就自己停，所以松手/断线都不会让鸭子一直走。
-import { html, useState, useEffect, useRef, useCallback } from '../vendor/preact-htm.module.js';
+import { html, useState, useEffect, useRef, useCallback } from '../i18n/ui.js';
 import { link } from './link.js';
 import { ACTION_GROUPS, actionLabel, runAction, nextAction } from './actions.js';
 
@@ -17,41 +18,41 @@ const AUTO_WALK_MS = 4000;   // 站着但策略没跑时，替用户补一次「
 // 只留走路和转头两个：身体那档是给调试微调用的，日常玩容易误切（用户 11-02 提的）。
 // 后端还认 body，只是这里不给入口了。
 const MODES = [
-  { id: 'drive', label: '走路', hint: '左摇杆前后走、左右平移；右摇杆左右转身' },
-  { id: 'head', label: '转头', hint: '左摇杆抬头低头，右摇杆左右歪头' },
+  { id: 'drive', label: tr('走路'), hint: tr('左摇杆前后走、左右平移；右摇杆左右转身') },
+  { id: 'head', label: tr('转头'), hint: tr('左摇杆抬头低头，右摇杆左右歪头') },
 ];
 
 // 站姿 → 一句话说清「现在差哪一步」。这张表就是用户「推摇杆没反应」的答案：
 // 站着分 holding（策略没跑，摇杆推了也被丢）和 policy（准备好走了），差的就是「开始走」这一下。
 const TIPS = {
-  walking: ['ok', '正在走：松开摇杆它会停下、继续站着'],
-  policy: ['ok', '准备好走了：推左摇杆就走'],
-  holding: ['warn', '站着，但还没「开始走」——摇杆推了不动。点摇杆下面黄色的「开始走 start 策略」（推一下左摇杆也会自动帮你开）'],
-  sitting: ['warn', '坐着：先点「站起来」，再点「开始走 start 策略」，摇杆才有反应'],
-  limp: ['bad', '舵机没劲儿：先点「站起来」'],
-  starting: ['warn', '正在起来，等它站稳'],
-  homing: ['warn', '正在回中，等它稳住'],
-  servo_session: ['bad', '正在调舵机：站起和走路这会儿都用不了'],
-  commissioning: ['bad', '还没标定：先去电脑上的 Studio 走一遍上手流程'],
-  absent: ['bad', '主程序没连上，摇杆发了也没人接'],
+  walking: ['ok', tr('正在走：松开摇杆它会停下、继续站着')],
+  policy: ['ok', tr('准备好走了：推左摇杆就走')],
+  holding: ['warn', tr('站着，但还没「开始走」——摇杆推了不动。点摇杆下面黄色的「开始走 start 策略」（推一下左摇杆也会自动帮你开）')],
+  sitting: ['warn', tr('坐着：先点「站起来」，再点「开始走 start 策略」，摇杆才有反应')],
+  limp: ['bad', tr('舵机没劲儿：先点「站起来」')],
+  starting: ['warn', tr('正在起来，等它站稳')],
+  homing: ['warn', tr('正在回中，等它稳住')],
+  servo_session: ['bad', tr('正在调舵机：站起和走路这会儿都用不了')],
+  commissioning: ['bad', tr('还没标定：先去电脑上的 Studio 走一遍上手流程')],
+  absent: ['bad', tr('主程序没连上，摇杆发了也没人接')],
 };
 
 function driveTip(st) {
   if (!st) return null;
-  if (st.estop && st.estop.state === 'confirmed') return ['bad', '舵机卸力了：先点「站起来」上力，再走'];
+  if (st.estop && st.estop.state === 'confirmed') return ['bad', tr('舵机卸力了：先点「站起来」上力，再走')];
   return TIPS[st.posture] || null;
 }
 
 /** 这些姿态下推摇杆后端也动不了（策略没跑 / 舵机没劲 / 正在调舵机），别白发帧，先告诉用户为什么 */
 function blockedWhy(st) {
   if (!st) return null;
-  if (st.estop && st.estop.state === 'confirmed') return '舵机卸力了：先点「站起来」上力';
+  if (st.estop && st.estop.state === 'confirmed') return tr('舵机卸力了：先点「站起来」上力');
   switch (st.posture) {
-    case 'sitting': return '它坐着呢：先点「站起来」，再点「开始走」';
-    case 'limp': return '舵机没劲儿：先点「站起来」上力';
-    case 'servo_session': return '正在调舵机：这会儿摇杆用不了';
-    case 'commissioning': return '还没标定：先去电脑上的 Studio 走一遍上手流程';
-    case 'absent': return '主程序没连上，摇杆发了也没人接';
+    case 'sitting': return tr('它坐着呢：先点「站起来」，再点「开始走」');
+    case 'limp': return tr('舵机没劲儿：先点「站起来」上力');
+    case 'servo_session': return tr('正在调舵机：这会儿摇杆用不了');
+    case 'commissioning': return tr('还没标定：先去电脑上的 Studio 走一遍上手流程');
+    case 'absent': return tr('主程序没连上，摇杆发了也没人接');
     default: return null;
   }
 }
@@ -186,7 +187,7 @@ export function GamepadPage({ st, live, say }) {
     const out = await runAction(link, key, ctxRef.current);
     setBusy(null);
     autoAt.current = 0;                     // 手动点过按钮，下次推摇杆允许再自动补一次
-    if (out.ok) say(out.note || `已发送：${out.cn}`); else say(out.error || `${out.cn}没发出去`, true);
+    if (out.ok) say(out.note || tr`已发送：${out.cn}`); else say(tr(out.error) || tr`${out.cn}没发出去`, true);
   }, [busy, say]);
 
   const m = MODES.find((x) => x.id === mode) || MODES[0];
@@ -207,15 +208,15 @@ export function GamepadPage({ st, live, say }) {
 
     <h2 class="m-h2">怎么动</h2>
     <div class="m-seg" role="group" aria-label="摇杆模式">
-      ${MODES.map((x) => html`<button aria-pressed=${mode === x.id ? 'true' : 'false'} onClick=${() => setMode(x.id)}>${x.label}</button>`)}
+      ${MODES.map((x) => html`<button aria-pressed=${mode === x.id ? 'true' : 'false'} onClick=${() => setMode(x.id)}>${tr(x.label)}</button>`)}
     </div>
-    <p class="m-tip">${m.hint}</p>
+    <p class="m-tip">${tr(m.hint)}</p>
 
     <div class="m-sticks">
-      <${Stick} cap=${mode === 'drive' ? '左摇杆 · 走' : '左摇杆 · 抬头低头'}
+      <${Stick} cap=${mode === 'drive' ? tr('左摇杆 · 走') : tr('左摇杆 · 抬头低头')}
         onChange=${(x, y) => { left.current = { x, y, on: true }; }}
         onEnd=${() => { left.current = { x: 0, y: 0, on: false }; }} />
-      <${Stick} cap=${mode === 'drive' ? '右摇杆 · 转身' : '右摇杆 · 歪头'}
+      <${Stick} cap=${mode === 'drive' ? tr('右摇杆 · 转身') : tr('右摇杆 · 歪头')}
         onChange=${(x, y) => { right.current = { x, y, on: true }; }}
         onEnd=${() => { right.current = { x: 0, y: 0, on: false }; }} />
     </div>
@@ -234,7 +235,7 @@ export function GamepadPage({ st, live, say }) {
     </div>
 
     ${ACTION_GROUPS.map((g) => html`<div>
-      <h2 class="m-h2">${g.title}</h2>
+      <h2 class="m-h2">${tr(g.title)}</h2>
       <div class="m-keys">${g.keys.map(key)}</div>
     </div>`)}
 

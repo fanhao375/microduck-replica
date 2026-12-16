@@ -1,0 +1,68 @@
+.language-settings { padding:16px 20px; }
+.language-picker, .login .language-picker { display:flex; flex-flow:row wrap; align-items:center; justify-content:space-between; gap:8px; font:15px/1.4 system-ui,sans-serif; }
+.language-settings .language-picker > span { font-weight:600; }
+.m-login .language-picker { margin:12px 0; }
+.language-picker select { font:inherit; border:1px solid #c7c7cc; border-radius:8px; padding:5px 8px; background:white; color:#1d1d1f; min-height:40px; }
+.language-picker select:focus-visible { outline:2px solid #007aff; outline-offset:2px; }
+/* Keep the controls in a single toolbar. Let long diagnostics reflow inside
+   their own column instead of pushing the torque release off screen. */
+:where(html[lang="ru"], html[lang="en"]) .topbar {
+  height:auto; min-height:56px; padding-block:6px; gap:10px;
+}
+:where(html[lang="ru"], html[lang="en"]) .topbar :is(.duckid, .top-acts, .auto-wrap, .estop-wrap) { gap:8px; }
+:where(html[lang="ru"], html[lang="en"]) .topbar .duckid { flex:1 1 auto; }
+:where(html[lang="ru"], html[lang="en"]) .topbar .dot { flex:none; }
+:where(html[lang="ru"], html[lang="en"]) .topbar .name { font-size:14px; white-space:nowrap; max-width:14em; overflow:hidden; text-overflow:ellipsis; }
+:where(html[lang="ru"], html[lang="en"]) .topbar :is(.meta, .why) {
+  font-size:13px; white-space:normal; overflow-wrap:anywhere; line-height:1.3;
+}
+:where(html[lang="ru"], html[lang="en"]) .topbar .top-acts { flex:0 1 auto; }
+:where(html[lang="ru"], html[lang="en"]) .topbar :is(.auto-btn, .estop) {
+  font-size:13px; line-height:1.25; padding:6px 10px; height:auto; min-height:36px;
+}
+@media (min-width:701px) and (max-width:1399px) {
+  :where(html[lang="ru"], html[lang="en"]) .topbar { padding-inline:12px; gap:8px; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar :is(.duckid, .top-acts, .auto-wrap, .estop-wrap) { gap:6px; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar :is(.meta, .why, .auto-btn, .estop) { font-size:12px; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar :is(.auto-btn, .estop) { padding-inline:7px; }
+}
+@media (max-width:1240px) {
+  :where(html[lang="ru"], html[lang="en"]) .topbar .duckid { flex-wrap:wrap; gap:2px 6px; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar .meta { flex-basis:100%; }
+  /* 发布分支的顶栏多一个自主开关：状态行只留一行，全文在悬停提示里，顶栏保持 56 px。 */
+  :where(html[lang="ru"], html[lang="en"]) .topbar .duckid { min-width:0; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar .meta { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+}
+@media (max-width:700px) {
+  :where(html[lang="ru"], html[lang="en"]) .topbar { flex-wrap:wrap; }
+  :where(html[lang="ru"], html[lang="en"]) .topbar .duckid { flex:1 1 100px; flex-wrap:nowrap; }
+}
+html:is([lang="ru"], [lang="en"]) .m-tab { font-size:11px; }
+html:is([lang="ru"], [lang="en"]) .m-estop { white-space:normal; line-height:1.2; }
+html:is([lang="ru"], [lang="en"]) button { overflow-wrap:break-word; }
+html:is([lang="ru"], [lang="en"]) .m-btn { height:auto; min-height:46px; padding:10px 12px; line-height:1.3; }
+html:is([lang="ru"], [lang="en"]) .m-key { height:auto; min-height:52px; padding:10px 8px; line-height:1.3; }
+html:is([lang="ru"], [lang="en"]) .m-key.start { min-height:58px; }
+html:is([lang="ru"], [lang="en"]) .m-duck { flex:1; }
+html:is([lang="ru"], [lang="en"]) .m-head-gap { display:none; }
+html:is([lang="ru"], [lang="en"]) .m-estop { padding:0 12px; }
+@media (max-width:700px) {
+  html:is([lang="ru"], [lang="en"]) .tabbar { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  html:is([lang="ru"], [lang="en"]) .tabbar a { font-size:11px; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+}
+/* 首次打开时的语言提示（language-prompt.js）：只在没选过语言、浏览器是英文 / 俄文时出现。
+   放在底部，不挡顶栏的卸力按钮；手机上让开底栏。 */
+.lang-prompt { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:10000;
+  width:min(440px, calc(100vw - 24px)); box-sizing:border-box; padding:14px 16px; border-radius:14px;
+  background:#fff; color:#1d1d1f; border:1px solid #e5e5ea; box-shadow:0 8px 30px rgba(0,0,0,.18);
+  font:15px/1.45 system-ui,-apple-system,sans-serif; }
+.lang-prompt p { margin:0 0 10px; display:flex; flex-direction:column; gap:2px; }
+.lang-prompt p span { color:#6e6e73; font-size:14px; }
+.lang-prompt-acts { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.lang-prompt button { font:inherit; font-size:14px; min-height:38px; padding:6px 14px; border-radius:999px;
+  border:1px solid #c7c7cc; background:#f5f5f7; color:#1d1d1f; cursor:pointer; }
+.lang-prompt .lang-prompt-yes { background:#0071e3; border-color:#0071e3; color:#fff; }
+.lang-prompt button:focus-visible { outline:2px solid #007aff; outline-offset:2px; }
+.m-body .lang-prompt { bottom:calc(84px + env(safe-area-inset-bottom, 0px)); }
+/* 电源设置的选项名翻成英文 / 俄文会折行：只在这两种语言下放开行高（中文界面保持原样）。 */
+html:is([lang="ru"], [lang="en"]) .bset .radio label { height:auto; min-height:32px; }
