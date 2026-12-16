@@ -11,6 +11,8 @@
 - [Xbox 蓝牙断线排查](../docs/Xbox手柄蓝牙反复断线-20261208.md)是操作说明。[Wii 适配器](wii-remote/README.md)需单独安装，减号或 Home 都会短按 Select。
 - [IMX219 室内低噪补丁](firmware-overrides/mediad/camera-indoor-low-gain.md)针对 0.15.2，不可直接用于 control.69。[AirPods 麦克风补丁](firmware-overrides/bluez-alsa/airpods-microphone.md)需另编译 BlueALSA。更新 Studio 不会自动启用这两项。
 
+核对驱动时，可将 `MICRODUCK_RELEASE_ROOT` 指向包含 `artifacts/` 的目录，将 `MICRODUCK_CONTROL_SOURCE` 指向已检出的配套驱动源码根目录。两者只用于测试。
+
 ## 现在用的软件一览
 
 | 软件 | 干什么 | 在哪、怎么用 | 许可 |

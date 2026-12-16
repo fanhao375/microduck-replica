@@ -12,7 +12,7 @@ To open the sign-in page in English, use `/?lang=en` or `/m.html?lang=en` on you
 
 ### Optional hardware support
 
-The [control.69 source and build notes](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md) cover the seven companion programs shipped with 2026.12.9. This UI change keeps those versions.
+The 2026.12.9 optional driver bundle uses [control.69](https://github.com/fanhao375/microduck/tree/4d60c300c6d271feaafe75aa9b342cae42b4b9fe) for `robotd`, `padd-feetech` (installed as `padd`) and `mediad`. It reuses `autod`, `mapd`, `tofd` and `btd` from [control.62](https://github.com/fanhao375/microduck/tree/f7ff66ad83be8d29156f8e468d05d3857cb06c77). The [build notes](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md) list all seven programs. This UI change keeps those versions.
 
 - [Wii Remote](software/wii-remote/README.md) requires a separate Linux adapter. Hold B and press + for Start. Minus or Home sends a short Select pulse.
 - [Xbox Bluetooth troubleshooting](docs/Xbox手柄蓝牙反复断线-20261208.md) is a guide in Chinese.
