@@ -90,32 +90,9 @@ try {
   assert(await js(`!document.querySelector('[data-model-name="慢走模型"]').innerText.includes('正在执行')`), 'selected idle model is not running');
   await screenshot('models-desktop');
 
-  // Read-only physical-key capture: inject input snapshots, never a drive/skill command.
-  await wait(`document.querySelector('.models-page')?.dataset.captureReady==='true'`, 'stable safe bindings');
-  await click('button[aria-label="设置按键 前滚翻"]');
-  await wait(`!!document.querySelector('.models-capture')`, 'physical key capture');
-  await wait(`window.__modelSent.filter(m=>m.t==='hb').at(-1)?.pad_visible===true`, 'capture listener ready');
-  await js(`(() => { const s=window.__modelWs.find(s=>s.url.endsWith('/ws'));
-    for (const buttons of [{},{south:true}]) s.onmessage({data:JSON.stringify({t:'pad',live:{state:'attached',last_ms:0,buttons}})});
-  })()`);
-  await wait(`!!document.querySelector('.models-confirm')`, 'captured key conflict');
-  await click('.models-confirm button:first-child');
-  await wait(`!document.querySelector('.models-confirm')`, 'cancel replacement');
-  await wait(`window.__modelSent.some(m=>m.t==='hb' && m.pad_visible===true) && window.__modelSent.filter(m=>m.t==='hb').at(-1).pad_visible===false`, 'capture subscription released');
-  const beforeBind = await js(`fetch('/api/models').then(r=>r.json())`);
-  assert(beforeBind.data.bindings.find(b=>b.button==='a').slot==='ground_pick', 'cancelled capture must not change binding');
-  assert(await js(`window.__modelSent.filter(m=>m.t==='cmd').every(m=>m.name==='pad.op' && m.args.op==='watch')`), 'key capture must only request read-only pad snapshots');
-
-  await fill('select[aria-label="绑定动作 A"]', 'roulade');
-  await click('button[aria-label="设置按键 A"]');
-  await wait(`document.querySelector('.models-confirm')?.innerText.includes('替换绑定')`, 'key conflict confirmation');
-  assert(await js(`document.querySelector('.models-confirm').innerText.includes('现在：')`), 'conflict must identify old binding');
-  await confirm();
-  await wait(`document.querySelector('[data-button="a"] .models-binding-current').innerText.includes('前滚翻')`, 'binding readback');
-  await click('button[aria-label="取消绑定 A"]'); await done();
-  await wait(`document.querySelector('[data-button="a"] .models-binding-current').innerText.includes('未绑定')`, 'clear binding');
-  await click('button[aria-label="恢复默认按键"]'); await confirm();
-  await wait(`document.querySelector('[data-button="a"] .models-binding-current').innerText.includes('低头捡东西')`, 'default binding restored');
+  // 手柄按键在「手柄 → 按键设置」里改（padd 按它走），模型页只留链接，不再有自己的绑定 / 抓键
+  assert(await js(`document.querySelector('#models-bindings a')?.getAttribute('href')==='#/pad-keys'`), 'key settings link');
+  assert(await js(`!document.querySelector('[data-model-action="bind"]') && !document.querySelector('.models-binding')`), 'no second key editor');
 
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await js('window.scrollTo(0,0)');

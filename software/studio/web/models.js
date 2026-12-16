@@ -180,8 +180,6 @@ function ModelItem({ item, view, cap, busy, onOp, onConfirm, onBind }) {
         title=${!cap.select ? cap.reason : current ? '这个用途当前已经选用了此模型' : !selectedSlot ? '没有可用的兼容用途' : `用作${selectedSlot.label}`}
         onClick=${() => onOp({ op: 'select', id: item.id, slot: selectedSlot.slot }, `已选用「${item.name}」；不会自动开始动作`)}>${current ? '已选用' : '使用此模型'}</button>
       <button class="models-btn" type="button" aria-label=${`重命名 ${item.name}`} disabled=${busy || !cap.rename} onClick=${() => setRenaming(!renaming)}>改名</button>
-      ${bindable.length ? html`<button class="models-btn" type="button" data-model-action="bind" aria-label=${`设置按键 ${item.name}`} disabled=${busy || !cap.select}
-        onClick=${() => onBind(bindable[0])}>设置按键</button>` : null}
       ${item.source !== 'builtin' ? html`<button class="models-btn danger" type="button" data-model-action="delete" aria-label=${`删除 ${item.name}`}
         disabled=${busy || !cap.delete || !item.can_delete} title=${!item.can_delete ? removeReason : !cap.delete ? cap.reason : undefined}
         onClick=${() => onConfirm({ title: `删除「${item.name}」？`, lines: ['删除后如需再次使用，需要重新导入模型包。'],
@@ -507,15 +505,8 @@ export function ModelsPage({ api, csrf, link, live }) {
       <p class="models-note">镜像自带之外的新动作（导入、装上、放到手柄键）在 <a href="#/actions">「动作」页</a>。</p></section>` : null}
 
     ${view ? html`<section ref=${bindingsArea} class="board models-panel models-bindings" aria-label="手柄按键" id="models-bindings">
-      <div class="models-section-head"><h2>手柄按键</h2><button class="models-btn" type="button" aria-label="恢复默认按键" disabled=${busy || !cap.select}
-        onClick=${() => setConfirm({ title: '恢复这五个按键的默认分配？', lines: ['A、X、LB、RB、十字下将恢复主程序的默认动作。当前选用的模型不变。'],
-          label: '恢复默认按键', args: { op: 'reset_bindings' }, success: '按键已恢复默认分配' })}>恢复默认按键</button></div>
-      <p class="models-note">先为动作选用模型，再选择按键。绑定跟随这个动作当前选用的模型。走路使用原来的站、走控制。</p>
-      ${capture ? html`<div class="models-capture" role="status" aria-label="等待手柄按键"><strong>为「${slotName(view, capture.slot)}」设置按键 · ${seconds} 秒</strong>
-        <p>${captureNote}</p><button class="models-btn" type="button" aria-label="取消按键捕获" onClick=${() => setCapture(null)}>取消按键捕获</button></div>` : null}
-      ${preset ? html`<p class="models-bind-hint" role="status">已选择「${slotName(view, preset.slot)}」，在下面选一个按键，点「绑定」。</p>` : null}
-      ${BUTTONS.map(button => html`<${BindingRow} key=${button.button} binding=${{ ...button, ...(view.bindings || []).find(b => b.button === button.button) }}
-        view=${view} busy=${busy} cap=${cap} preset=${preset} onBind=${bind} onOp=${onOp} />`)}
+      <div class="models-section-head"><h2>手柄按键</h2><a class="models-btn" href="#/pad-keys">打开按键设置</a></div>
+      <p class="models-note">哪个键做哪个动作、组合键、摇杆分给什么，都在「手柄 → 按键设置」里改（手柄服务按那一份走），这里不再单独改。</p>
     </section>` : null}
   </section>`;
 }

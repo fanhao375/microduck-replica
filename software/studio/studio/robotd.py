@@ -1,7 +1,7 @@
 """跟鸭子上的服务说话：robotd 4 条连接 + configd 1 条（review-impl-plan I4）。
 
 | 连接    | 只做什么                                                      |
-| stream  | robot.subscribe {"hz":10}。有人在看才开，最后一个人走了 10 秒后才关 |
+| stream  | robot.subscribe {"hz":10}。有人在看才开，最后一个人走了 10 秒后才关；回复里的 skills 存成 do_names（含官方情绪名） |
 | poll    | hello（一次）、health 2 s、busStatus 1 s（卸力确认时 10 Hz）、policies 2 s、calibration-status（连上时、phase 变成 control 时各一次，只认这次 hello 之后的） |
 | cmd     | 运动命令（S1b 才用）                                           |
 | 卸力    | 只发 robot.relax；每次新开一条连接（不留长连接）                   |
@@ -27,7 +27,10 @@ API_VERSION = 42                     # duck-ipc-proto；不一致只记日志，
 KNOWN_BUILDS = ("1fa8438-feetech-ft6-control.43", "4734cbb-feetech-imu-auto-control.44",
                 "0791fcd-feetech-qinmo-control.45", "0791fcd-feetech-qinmo-control.46",
                 "0791fcd-feetech-qinmo-control.47", "replica-imu-verify-control.48",
-                "replica-0211-feetech-control.60")
+                "replica-0211-feetech-control.60", "replica-0232-feetech-control.61",
+                "replica-0232-feetech-control.62", "replica-0232-feetech-control.66",
+                "replica-0232-feetech-control.68",       # .68 = .66 + 手柄按键设置（padd）
+                "replica-0232-feetech-control.69")       # .69 = .68 + 情绪时嘴跟着动、总线抖一下后一次 Start、padd 一功能多键
 BACKOFF = (0.5, 1.0, 2.0, 5.0)
 STREAM_HZ = 10
 STREAM_LINGER_S = 10.0
@@ -66,12 +69,17 @@ class Robotd:
         self.model_api_version = None   # robot.modelApi u32
         self.daemon_mode = None         # robot.mode (e.g. walk / roller)
         self.pad, self.sysinfo = Sample(), Sample()
+        # robot.subscribe 回复里的 skills：robot.do 认的全部名字（技能后面接着主程序装上的官方情绪，robotd main.rs
+        # RobotSubscribe）。robot.policies / robot.skills 都不带情绪名，只有这里有；订阅本来就开，不为它另外问（emotions.py）。
+        # 值 None = 还没订阅过，或者主程序太旧、回复里没有 skills
+        self.do_names = Sample()
         self.present = None          # robotd 的 socket 在不在；None = 还没试过
         self.absent_since = None
         self.estop = EStop()
         self.viewers = 0             # 可见的页面数
         self.telemetry_viewers = 0
         self.force_subscribe = False
+        self.motion_guard = False      # 倒立 / 跳（more_motions.py）装在鸭子上：一直订阅，看着它摔没摔
         self.background_music = False  # 内部动作消费者；不伪装成可见页面
         self.stream_open = False
         self._last_viewer_at = 0.0
@@ -444,6 +452,7 @@ class Robotd:
             self.present, self.absent_since = True, None
         elif not ok and self.present is not False:
             self.present, self.absent_since = False, time.monotonic()
+            self.do_names = Sample()          # 主程序重启后可能换了情绪文件：等下一次订阅的回复
             self.log.warn("连不上主程序 robotd", cat="robotd", raw=str(why),
                           hint="鸭子主程序没在跑，或者正在重启（重启约 2 秒）。注意：停掉 robotd 不会卸力，舵机可能还顶着")
 
@@ -552,9 +561,16 @@ class Robotd:
         if self.paused:
             return False
         state_confirmation = self.legacy_bus is False and self.estop.active and self.estop.sent_at is not None
-        if state_confirmation or self.force_subscribe or self.background_music or self.viewers > 0:
+        if (state_confirmation or self.force_subscribe or self.motion_guard or self.background_music
+                or self.viewers > 0):
             return True
         return time.monotonic() - self._last_viewer_at < STREAM_LINGER_S
+
+    def set_motion_guard(self, on):
+        on = bool(on)
+        if on != self.motion_guard:
+            self.motion_guard = on
+            self._wake_stream.set()
 
     async def _stream_loop(self):
         fails = 0
@@ -595,6 +611,10 @@ class Robotd:
                     if "error" in msg:
                         err = msg["error"] or {}
                         raise RpcError("robot.subscribe", err.get("code"), err.get("message", ""))
+                    res = msg.get("result")
+                    names = res.get("skills") if isinstance(res, dict) else None
+                    ok = isinstance(names, list) and all(isinstance(n, str) for n in names)
+                    self.do_names.set(list(names) if ok else None)
                     continue
                 if msg.get("method") == "robot.state":
                     params = msg.get("params")

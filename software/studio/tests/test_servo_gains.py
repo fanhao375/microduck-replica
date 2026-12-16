@@ -286,8 +286,9 @@ class GainsOnBusTest(SimBase):
         self.assertIn("读不到 P/D/限力", r["bad"]["24"])
         self.assertEqual(self.sim(s, 24).r[40], 0)
 
-    def test_already_on_with_other_gains_is_only_checked(self):
-        """上着力的不改 P（换 P 带载关节会塌一下）：只核对，页头标黄。fork 扭矩开着时 arm 也只核对。"""
+    def test_already_on_with_other_gains_is_switched_in_place(self):
+        """用户 12-11：上着力的也跟主程序一样——点保持时本来就上着力、软硬不一样的，就地改成主程序的（只写 RAM 48–51，扭矩不松），
+        回读对上了页头就不标黄。"""
         s = self.open()
         sv = self.sim(s, 13)
         sv.r[40] = 1                                                          # 别处上的力，还是出厂 P32/D40
@@ -295,17 +296,56 @@ class GainsOnBusTest(SimBase):
         rec = Recorder(s.sim_serial)
         r = s.ops.handle({"op": "torque", "on": 1, "ids": [13]})
         self.assertEqual(r["on"], [13])
-        self.assertIn("13", r["differ"])
-        self.assertEqual(run_gains(sv), (32, 40, 1000))
-        self.assertEqual(rec.gains_writes(13), [])
-        snap = s.snapshot()
-        self.assertEqual(snap["gains"]["differ_on"], [13])
-        self.assertFalse({x["id"]: x for x in snap["rows"]}[13]["gains_ok"])
-        # 松开再保持：改过来
-        s.ops.handle({"op": "torque", "on": 0, "ids": [13]})
-        s.ops.handle({"op": "torque", "on": 1, "ids": [13]})
+        self.assertEqual(r["differ"], {})
         self.assertEqual(run_gains(sv), (5, 0, 1000))
-        self.assertEqual(s.snapshot()["gains"]["differ_on"], [])
+        self.assertEqual(sv.r[40], 1)
+        self.assertEqual(len(rec.gains_writes(13)), 1)
+        self.assertFalse([n for n, a, d in rec.writes() if a == 40 and d.get(13, b"\x01")[:1] == b"\x00"], "没松开过")
+        touched = {a for _, a, d in rec.writes() if 13 in d}
+        self.assertFalse(touched & {21, 22, 23, 42, 55}, touched)            # 没碰 EEPROM、目标、锁
+        snap = s.snapshot()
+        self.assertEqual(snap["gains"]["differ_on"], [])
+        self.assertTrue({x["id"]: x for x in snap["rows"]}[13]["gains_ok"])
+        self.assertTrue(any("就地改成主程序的" in e["msg"] and "#13" in e["msg"] for e in s.log.recent(cats=["总线"])))
+
+    def test_in_place_switch_that_does_not_stick_keeps_the_warning_and_logs(self):
+        s = self.open()
+        sv = self.sim(s, 13)
+        sv.r[40] = 1
+        sv.readonly = {50}                                                    # P 写不进去
+        s._read_torque()
+        r = s.ops.handle({"op": "torque", "on": 1, "ids": [13]})
+        self.assertEqual(r["on"], [13])                                       # 照样算上着力
+        self.assertIn("没成", r["differ"]["13"])
+        self.assertEqual(sv.r[40], 1)
+        self.assertEqual(sv.r[50], 32)
+        self.assertEqual(s.snapshot()["gains"]["differ_on"], [13])
+        errs = s.log.recent(cats=["总线"], min_level="error")
+        self.assertTrue(any("没改成主程序的" in e["msg"] and "#13" in e["msg"] for e in errs), errs)
+
+    def test_taking_the_bus_with_held_servos_switches_them_to_the_main_gains(self):
+        """接手总线时还上着力的（主程序卸手时写回了原来的软硬，这里用模拟舵机的出厂 P32 · D40）：一接手就就地改成主程序的，
+        扭矩不松；没上力的不动（上力时 apply_gains 再写）。"""
+        from unittest import mock
+        from studio.bus import sim_bus
+        orig = sim_bus.SimSerial.__init__
+
+        def init(serial, ids, phys=None):
+            orig(serial, ids, phys)
+            for i in (22, 23, 12, 13):
+                serial.servos[i].r[40] = 1
+            serial.servos[23].readonly = {50}                                 # 这颗改不成：页头标黄
+        with mock.patch.object(sim_bus.SimSerial, "__init__", init):
+            s = self.open()
+        for i in (22, 12, 13):
+            self.assertEqual(run_gains(self.sim(s, i)), (5, 0, 1000), i)
+            self.assertEqual(self.sim(s, i).r[40], 1, i)
+            self.assertEqual((self.sim(s, i).r[21], self.sim(s, i).r[22]), (32, 40), i)   # EEPROM 没动
+        self.assertEqual(self.sim(s, 23).r[50], 32)                            # P 写不进去（D、限力写进去了）
+        self.assertEqual(run_gains(self.sim(s, 20)), (32, 40, 1000))           # 没上力的不动
+        self.assertEqual(s.snapshot()["gains"]["differ_on"], [23])
+        msgs = [e["msg"] for e in s.log.recent(cats=["总线"])]
+        self.assertTrue(any(m.startswith("接手总线：上着力的舵机软硬就地改成主程序的") for m in msgs), msgs)
 
     def test_manual_register_write_flags_header(self):
         s = self.open()
@@ -316,7 +356,7 @@ class GainsOnBusTest(SimBase):
         self.assertEqual([(m["id"], m["addr"], m["value"]) for m in g["manual"]], [(20, 50, 10)])
         self.assertEqual(g["differ_on"], [20])
         self.assertTrue(any("手动改了" in e["msg"] for e in s.log.recent(cats=["总线"], min_level="warn")))
-        s.ops.handle({"op": "torque", "on": 1, "ids": [20]})                  # 上着力再点保持：只核对，不改回
+        s.ops.handle({"op": "torque", "on": 1, "ids": [20]})                  # 上着力再点保持：手动改过的不替它改回
         self.assertEqual(self.sim(s, 20).r[50], 10)
         s.ops.handle({"op": "torque", "on": 0, "ids": [20]})
         s.ops.handle({"op": "torque", "on": 1, "ids": [20]})                  # 松开再保持：写回主程序的

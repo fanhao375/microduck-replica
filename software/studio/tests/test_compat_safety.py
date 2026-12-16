@@ -63,7 +63,8 @@ class CompatibilitySafetyTests(unittest.IsolatedAsyncioTestCase):
         self.rd.legacy_bus = False
         for version, autonomous, laser in ((43, False, False), (52, False, True), (68, True, True)):
             self.rd.hello.set({"api_version": version})
-            self.assertEqual(control_features(self.rd), {"autonomous": autonomous, "laser_track": laser})
+            self.assertEqual(control_features(self.rd), {"autonomous": autonomous, "laser_track": laser, "follow": False,
+                                                         "chorale": False, "live_play": False})
         self.assertIs(autonomy_of(True, {}, supported=True)[0], False)
         self.rd.present = False
         self.assertFalse(any(control_features(self.rd).values()))
@@ -74,18 +75,37 @@ class CompatibilitySafetyTests(unittest.IsolatedAsyncioTestCase):
         # control.60：接口 62，busStatus 上报追激光开、自主关
         self.rd.hello.set({"api_version": 62})
         self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": False}})
-        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": True})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": True, "follow": False, "chorale": False, "live_play": False})
+        # control.61：接口 73，busStatus 还上报跟随
+        self.rd.hello.set({"api_version": 73})
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "follow": True, "autonomous": False}})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": True, "follow": True, "chorale": False, "live_play": False})
+        # control.62：还上报自主模式；合唱（btd 0.23.2 和它一起装）按自主模式判断
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "follow": True, "autonomous": True}})
+        self.assertEqual(control_features(self.rd), {"autonomous": True, "laser_track": True, "follow": True, "chorale": True, "live_play": False})
+        # 官方主程序就算接口版本够高，跟随、合唱也不算（Studio 改不了官方的配置）
+        self.rd.legacy_bus = False
+        self.assertIs(control_features(self.rd)["follow"], False)
+        self.assertIs(control_features(self.rd)["chorale"], False)
+        self.rd.legacy_bus = True
         # control.48 及以前：接口 43，没有这个字段，两项都没有（和原来一样）
         self.rd.hello.set({"api_version": 43})
         self.rd.bus.set({"mode": "motion"})
-        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        none = {"autonomous": False, "laser_track": False, "follow": False, "chorale": False, "live_play": False}
+        self.assertEqual(control_features(self.rd), none)
         # 接口版本再高也不按版本号猜
         self.rd.hello.set({"api_version": 68})
-        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        self.assertEqual(control_features(self.rd), none)
         # 字段不是 True 就不算
         self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": 1, "autonomous": "yes"}})
-        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
-        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": True}})
+        self.assertEqual(control_features(self.rd), none)
+        # control.66：上报 live_play（允许合唱 / 东张西望马上生效）；不是 True 不算
+        self.rd.hello.set({"api_version": 73})
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "follow": True, "autonomous": True,
+                                                                "live_play": True}})
+        self.assertIs(control_features(self.rd)["live_play"], True)
+        self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": True, "live_play": 1}})
+        self.assertIs(control_features(self.rd)["live_play"], False)
         self.rd.present = False
         self.assertFalse(any(control_features(self.rd).values()))
 
@@ -94,7 +114,7 @@ class CompatibilitySafetyTests(unittest.IsolatedAsyncioTestCase):
         self.rd.legacy_bus = None
         self.rd.hello.set({"api_version": 68})
         self.rd.bus.set({"mode": "motion", "control_features": {"laser_track": True, "autonomous": True}})
-        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False})
+        self.assertEqual(control_features(self.rd), {"autonomous": False, "laser_track": False, "follow": False, "chorale": False, "live_play": False})
 
     def test_buffered_pre_command_state_cannot_confirm_relax(self):
         self.rd.legacy_bus = False

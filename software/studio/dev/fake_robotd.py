@@ -21,6 +21,7 @@
   enable / init 顺手改姿势（开 → 准备好走，关 / init → 站着保持），网页手柄的 e2e（tests/test_vpad_e2e.py）靠它；
 - --record 文件：收到的每一条（方法、参数、是不是通知、时间）一行 JSON，e2e 拿它核对「发给 robotd 的是什么」；
 - fake.set {posture?, pad_connected?}：测试用的控制口，换姿势、假装实体手柄连着（configd 的 pad.status 回连着）。
+  fake.set {emotions: [名字…] | null, build: "…"}：订阅回复里带上官方情绪名；busStatus 报的主程序版本。
   总览重排（审查 O18）又加了：{calib: ok / seed / uncal / unavailable}、{pads: [...]}（configd 原样回）、
   {cpu: {c, level, khz, max_khz}}（改 health 里的主板温度、降频）、{errors: {方法: {code, message} 或 null}}。
 - 主程序的模式只由 --mode commissioning|motion 决定（fork main.rs:1300-1315），跟标定文件里写了什么无关。
@@ -126,6 +127,9 @@ class FakeRobotd:
         self._bus0 = copy.deepcopy(replies.get("robot.busStatus"))      # 换成调试 / 等总线的样子以后从录的这份重新开始
         self.bus = copy.deepcopy(self._bus0)
         self.policies = replies.get("robot.policies")
+        # 主程序装上的官方情绪名（robotd 只在 robot.subscribe 的回复里把它们接在 skills 后面）。
+        # None = 像录像那时的旧主程序，回复里没有 skills
+        self.emotions = None
         self._calib0 = copy.deepcopy(replies.get("busCommand:calibration-status"))
         self.calib = copy.deepcopy(self._calib0)
         self.calib_mode = "ok"
@@ -577,7 +581,10 @@ class FakeRobotd:
         if method == "robot.health":
             return self._health_with_battery(), None
         if method == "robot.busStatus":
-            return self._bus_with_battery(), None
+            bus = self._bus_with_battery()
+            if isinstance(getattr(self, "control_features", None), dict):   # fake.set control_features（复刻主程序自己报的能力）
+                bus = dict(bus, control_features=self.control_features)
+            return bus, None
         if method == "robot.policies":
             if self.mode != "motion" or self._motion_error():
                 return None, {"code": -32603, "message": "robotd is in commissioning mode"}
@@ -680,6 +687,13 @@ class FakeRobotd:
                         self.errors[m] = e
             if "roller_models" in params:
                 self.roller_models = bool(params["roller_models"])
+            if "emotions" in params:                   # 主程序装上的官方情绪名（订阅回复的 skills 后面）；null = 旧主程序
+                names = params["emotions"]
+                self.emotions = [n for n in names if isinstance(n, str)] if isinstance(names, list) else None
+            if isinstance(params.get("build"), str) and isinstance(self.bus, dict):
+                self.bus["build"] = params["build"]
+            if "control_features" in params:
+                self.control_features = params["control_features"] if isinstance(params["control_features"], dict) else None
             if "battery" in params:
                 self.set_battery(params["battery"] if isinstance(params["battery"], dict) else None)
             fake_tune.fake_set(self, params)           # 调参卡用的键（startup、servo_parameters、walk_profile……）
@@ -687,6 +701,17 @@ class FakeRobotd:
                 # 模拟 robotd 重启（Studio 会重新 hello、重读标定）：先回话再断，别把这条控制连接也掐了
                 asyncio.get_running_loop().call_later(0.05, self.restart, float(params["restart"]))
             return {"posture": self.posture, "pad": self.pad, "calib": self.calib_mode}, None
+        # 追激光 / 自主模式的开关（玩法页 e2e）：照真 robotd 只回 accepted，状态在 robot.mode 里。
+        # 实时状态里故意不带 laser 那一块（duck-3369 上页面就是因为只看它而一直显示「关着」）
+        if method in ("robot.laserTrack", "robot.autonomous"):
+            on = (params or {}).get("active")
+            if not isinstance(on, bool):
+                return None, {"code": -32602, "message": "missing field `active`"}
+            setattr(self, "laser_on" if method == "robot.laserTrack" else "autonomous_on", on)
+            return {"accepted": True}, None
+        if method == "robot.mode":
+            return {"mode": (self.policies or {}).get("mode", "walk"), "laser": getattr(self, "laser_on", False),
+                    "autonomous": getattr(self, "autonomous_on", False), "theremin": False, "flashlight": False}, None
         if method == "robot.rebootMotors":
             # fork（handover 版）main.rs:6050-6056 从不拒；主循环先全身卸力再重启，之后软着（main.rs:2731-2758）。这里当卸力演
             if self._relax_at is None and not (self.posture == "limp" or self.bus.get("torque_state") == "off"):
@@ -796,7 +821,10 @@ class FakeRobotd:
             writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "error": {"code": -32603, "message": "commissioning mode"}}) + "\n").encode())
             await writer.drain()
             return
-        writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "result": {"accepted": True}}) + "\n").encode())
+        result = {"accepted": True}
+        if self.emotions is not None:
+            result["skills"] = list((self.policies or {}).get("skills") or []) + list(self.emotions)
+        writer.write((json.dumps({"jsonrpc": "2.0", "id": rid, "result": result}) + "\n").encode())
         await writer.drain()
         self.subscribers += 1
         i = 0

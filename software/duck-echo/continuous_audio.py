@@ -11,6 +11,53 @@ LOG = logging.getLogger('duck-echo')
 RATE, FRAME_BYTES = 48000, 4
 BLUETOOTH_PCM = 'microduck_bt_microphone'
 BLUETOOTH_RETRY_DELAYS = (.5, 1., 2.)
+# 开耳机通话声道前等链路安静（规则同 studio/deploy/bt_link.py，常数由 studio/tests/test_bt_link.py 核对一致）。
+# 耳机刚连上时建 eSCO 要 1.4–5.3 秒，超过 bluealsa 的 5 秒就失败，芯片里还会留下没人接管的 eSCO，之后再开都被拒，
+# 直到耳机断开整条链路——所以第一次就要开在链路安静的时候，失败了重试也救不回来。
+# 链路忙不忙看 bluealsa 服务里 root 小循环写的 ACL 计数（这个服务的沙箱不让开蓝牙套接字，自己读不了）。
+BT_LINK_COUNTERS = '/run/microduck-bt/acl'
+BT_LINK_QUIET_SECONDS = 2.0
+BT_LINK_STALE_SECONDS = 3.0
+BT_LINK_FALLBACK_SECONDS = 15.0   # 小助手读不到计数时的固定等待；这里读不到就不等（不知道耳机连上多久了）
+BT_LINK_MAX_WAIT = 15.0
+STUCK_NOTICE = ('蓝牙耳机的通话声道卡住了（刚连上时建立太慢），已改用板载麦克风；'
+                '请把耳机放回充电仓、合盖 5 秒再取出，下次开启监听会自动换回')
+
+
+def bt_link_quiet_for(path=BT_LINK_COUNTERS):
+    """链路已经安静了几秒；读不到（文件不在、格式不对、太久没更新）回 None。"""
+    try:
+        with open('/proc/uptime', 'rb') as stream:
+            now = float(stream.read(64).split()[0])
+        with open(path, 'rb') as stream:
+            fields = stream.read(160).split()
+        stamp, changed = float(fields[0]), float(fields[3])
+        int(fields[1]), int(fields[2])
+    except (OSError, ValueError, IndexError):
+        return None
+    if not 0 <= now - stamp <= BT_LINK_STALE_SECONDS or changed > stamp:
+        return None
+    return now - changed
+
+
+def bt_link_wait(stop, quiet_for=bt_link_quiet_for, clock=time.monotonic, sleep=time.sleep):
+    """等链路安静 BT_LINK_QUIET_SECONDS 秒（最多 BT_LINK_MAX_WAIT 秒）。读不到计数就不等。
+    返回 (原因, 等了几秒)：'quiet' / 'busy' / 'unknown' / 'stopped'。"""
+    start = clock()
+    while True:
+        if stop(): return 'stopped', clock() - start
+        value = quiet_for()
+        if value is None: return 'unknown', clock() - start
+        if value >= BT_LINK_QUIET_SECONDS: return 'quiet', clock() - start
+        if clock() - start >= BT_LINK_MAX_WAIT: return 'busy', clock() - start
+        sleep(.25)
+
+
+def bluetooth_stuck(message):
+    """录音打不开是不是「通话声道建不起来」：超时（会留下孤儿 eSCO）或被拒（已经有孤儿了）。
+    这两种重试都没用，只能让耳机断开整条链路。"""
+    text = (message or '').lower()
+    return 'timed out' in text or 'refused' in text
 CAPTURE_STALL_SECONDS = 5.
 DENOISE_LEVELS = ('low', 'moderate', 'high', 'very-high')
 
@@ -620,6 +667,12 @@ class ContinuousAudio:
                 if generation != retry_generation: retries = 0
                 device = self.capture_device
                 self._capture_state = 'starting'
+            if device == BLUETOOTH_PCM:
+                reason, waited = bt_link_wait(lambda: self.closed or not self.active or generation != self.generation)
+                if reason != 'quiet' or waited >= .5:
+                    LOG.info('Bluetooth link settle before capture: %s after %.1fs', reason, waited)
+                if reason == 'stopped':
+                    continue
             errors = tempfile.TemporaryFile()
             process = cleaner = None
             reaper = capture_stop = None
@@ -691,7 +744,10 @@ class ContinuousAudio:
                         self.capture_stop = None
                     failed = self.active and generation == self.generation
                 if failed:
-                    if device == BLUETOOTH_PCM and retries < len(BLUETOOTH_RETRY_DELAYS):
+                    stuck = device == BLUETOOTH_PCM and bluetooth_stuck(message)
+                    if stuck:
+                        LOG.warning('Bluetooth voice channel could not be set up (%s); retries cannot help', message[-160:])
+                    if device == BLUETOOTH_PCM and not stuck and retries < len(BLUETOOTH_RETRY_DELAYS):
                         retries += 1
                         retry_generation = self._retry_capture(generation, retries)
                         if retry_generation is not None:
@@ -704,7 +760,7 @@ class ContinuousAudio:
                             self.stop(play=False, expected_generation=generation)
                             continue
                         # 重试用完：改用板载继续听；只有切板载本身失败才算录音失败
-                        switched, generation = self._fall_back(generation)
+                        switched, generation = self._fall_back(generation, STUCK_NOTICE if stuck else None)
                         if switched:
                             retries, retry_generation = 0, generation
                             continue
@@ -734,7 +790,7 @@ class ContinuousAudio:
         if not self.guard(): self.stop(play=False, expected_generation=generation)
         return generation
 
-    def _fall_back(self, generation):
+    def _fall_back(self, generation, notice=None):
         """Capture thread: the headset stayed gone, so keep listening on onboard.
 
         Same lock order and invalidation as change_microphone(); a user stop or
@@ -754,6 +810,8 @@ class ContinuousAudio:
                 if self.voice is not None: self.voice.cancel()
                 if self.music is not None: self.music.cancel()
                 routes = self.bluetooth_lost()
+                if notice is not None:
+                    routes.notice = notice     # 比默认的「耳机已断开」更准：要放回充电仓再取出
                 with self.condition:
                     self._use_route(routes)
                     self.capture_error, self.last_pcm_at = None, None
@@ -769,7 +827,8 @@ class ContinuousAudio:
         return True, generation
 
     def _resume_input(self):
-        """Caller holds dispatch_lock. Only a temporary onboard fallback probes the headset."""
+        """Caller holds dispatch_lock. Probes the headset only when it is the chosen input
+        (temporary onboard fallback, or bluetooth selected); analog inputs never probe."""
         if self.bluetooth_resume is None:
             return None
         try:
@@ -778,7 +837,10 @@ class ContinuousAudio:
             LOG.exception('Bluetooth microphone resume check failed')
             return None
         if routes is not None:
-            LOG.info('Bluetooth microphone is back; listening on the headset again')
+            if getattr(routes, 'source', None) == 'bluetooth':
+                LOG.info('Bluetooth microphone is back; listening on the headset again')
+            else:
+                LOG.warning('Bluetooth microphone is not connected; listening on the onboard microphone')
         return routes
 
     def _use_route(self, routes):

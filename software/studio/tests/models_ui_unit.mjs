@@ -182,3 +182,55 @@ test('key caps show action names and binding asks before replacing', () => {
   assert.equal(ac.keyChoice(pageView, list.find((x) => x.name === '抖一抖'), 'a').valid, false);
   assert.equal(ac.keyChoice(pageView, list.find((x) => x.kind === 'walk'), 'a').valid, false);
 });
+
+test('handstand / hops are only playable on a driver that can run them', () => {
+  const su = (available) => ({ key: 'hop_stable', title: '跳跃', kind: 'hop', how: '按 Start 站好', available,
+    reason: available ? null : '这个主程序要求每个动作模型旁边都有部署合同', spec: { duration: 1.0, unwind_s: 0.3 } });
+  const v = (available) => ({ slots: [], bindings: [], loaded_skills: ['hop_stable'],
+    actions: [{ id: 'h1', name: '跳跃', skill: 'hop_stable', state: 'loaded', buttons: [], params: { duration: 1.0 }, pack: su(available) }] });
+  const on = ac.actionList(v(true)).find((x) => x.key === 'a:h1');
+  assert.equal(on.ready, true);
+  assert.equal(on.pack.key, 'hop_stable');
+  const off = ac.actionList(v(false)).find((x) => x.key === 'a:h1');
+  assert.equal(off.ready, false);
+  assert.match(off.error, /部署合同/);
+  assert.equal(ac.keyChoice(v(false), off, 'rb').valid, false);
+});
+
+test('official emotions (robotd plays them) are listed after the actions, play_dead is not', () => {
+  const emotions = [
+    { name: 'sad', label: '难过', note: '垂下头。', seconds: 7.5, loaded: true, why: null },
+    { name: 'laugh', label: '大笑', note: '笑。', seconds: 2.9, loaded: false, why: '主程序没认到「大笑」：卡上 /var/lib/robot/emotions/ 缺 laugh.json' },
+    { name: 'mmh', label: '疑惑', note: '歪头。', seconds: 1.9, loaded: null, why: null },
+  ];
+  const list = ac.actionList({ ...pageView, emotions, bindings: [...pageView.bindings, { button: 'x', skill: 'sad' }] });
+  const em = list.filter((x) => x.kind === 'emotion');
+  assert.deepEqual(em.map((x) => x.name), ['难过', '大笑', '疑惑']);
+  assert.equal(list.slice(-3).every((x) => x.kind === 'emotion'), true);
+  const sad = em[0];
+  assert.deepEqual([sad.skill, sad.ready, sad.state, sad.duration, sad.image], ['sad', true, 'loaded', '约 7.5 秒', null]);
+  assert.deepEqual(sad.keys, ['x']);
+  assert.deepEqual([em[1].ready, em[1].state], [false, 'missing']);
+  assert.match(em[1].error, /laugh\.json/);
+  assert.equal(em[2].ready, true);                     // 还没读到名单：照样能点，主程序回话
+  assert.ok(!list.some((x) => x.skill === 'play_dead'));
+});
+
+test('the 我的动作 filter: 内置 = factory + walking, 导入 = imported + hand-added, 情绪 = emotions; empty or lone groups fall back to 全部', () => {
+  const emotions = [{ name: 'sad', label: '难过', seconds: 7.5, loaded: true }, { name: 'yes', label: '点头', seconds: 1.4, loaded: true }];
+  const manual_actions = [{ name: 'wave', skill: 'wave', state: 'loaded', buttons: [] }];
+  const list = ac.actionList({ ...pageView, emotions, manual_actions, loaded_skills: ['wave'] });
+  const g = ac.filterCounts(list, 'emotion');
+  assert.deepEqual(g.counts, { all: 11, builtin: 6, imported: 3, emotion: 2 });
+  assert.deepEqual(g.shown.map((f) => f.key), ['all', 'builtin', 'imported', 'emotion']);
+  assert.equal(g.active, 'emotion');
+  assert.deepEqual(list.filter((x) => ac.filterOf(x) === 'imported').map((x) => x.name), ['深蹲', '抖一抖', 'wave']);
+  // 导入的都删了：「导入」不显示，选着它就退回全部
+  const bare = ac.actionList({ ...pageView, actions: [], emotions });
+  const h = ac.filterCounts(bare, 'imported');
+  assert.deepEqual(h.shown.map((f) => f.key), ['all', 'builtin', 'emotion']);
+  assert.equal(h.active, 'all');
+  // 只有内置一类（旧主程序、没导入过）：不显示筛选
+  const only = ac.filterCounts(ac.actionList({ ...pageView, actions: [] }), 'builtin');
+  assert.deepEqual([only.shown, only.active], [[], 'all']);
+});

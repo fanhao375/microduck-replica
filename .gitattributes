@@ -55,3 +55,11 @@ software/studio/tests/fixtures/controller_bundle_20261201.py text eol=lf
 radxa-cubie-a7z/** text eol=lf
 # 随升级包带的蓝牙录音组件安装包：二进制，一个字节都不能变（上面那条 deploy/** 会把它当文本改换行）
 software/studio/deploy/bluetooth-audio/*.deb binary
+software/studio/tests/fixtures/controller_bundle_20261203.py text eol=lf
+software/studio/tests/fixtures/controller_bundle_20261204.py text eol=lf
+software/studio/tests/fixtures/controller_bundle_20261205.py text eol=lf
+# 官方情绪文件（随配套驱动装到卡上 /var/lib/robot/emotions/，按摘要核对）：一个字节都不能变
+software/studio/deploy/emotions/*.wav  binary
+software/studio/deploy/emotions/*.json -text
+software/studio/tests/fixtures/controller_bundle_20261208.py text eol=lf
+software/studio/tests/fixtures/controller_bundle_20261209.py text eol=lf

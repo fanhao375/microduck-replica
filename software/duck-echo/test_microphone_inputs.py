@@ -102,6 +102,24 @@ class InputTests(unittest.TestCase):
         self.routes.fall_back(inputs.DROPPED_NOTICE)
         self.assertIsNone(self.routes.resume_bluetooth())  # 任何异常都当没就绪
 
+    def test_chosen_headset_that_is_gone_switches_to_onboard_at_listening_start(self):
+        # 耳机放进充电仓后再开自测：不该对一个不存在的耳机录 3 次才放弃
+        headset = [True]
+        def ready():
+            if not headset[0]: raise RuntimeError('蓝牙耳机麦克风未连接，请先连接耳机后重试')
+        self.routes.ready = ready
+        self.routes.select('bluetooth')
+        self.assertIsNone(self.routes.resume_bluetooth())          # 耳机在：路线不变
+        self.assertEqual(self.routes.source, 'bluetooth')
+        headset[0] = False
+        self.assertIs(self.routes.resume_bluetooth(), self.routes)  # 耳机不在：马上改用板载
+        self.assertEqual((self.routes.source, self.routes.fallback), ('onboard', True))
+        self.assertEqual(self.routes.notice, inputs.MISSING_NOTICE)
+        self.assertFalse(self.path.exists())                         # 保存的选择不动（这里本来就没写过）
+        headset[0] = True
+        self.assertIs(self.routes.resume_bluetooth(), self.routes)  # 耳机回来：下次开监听换回
+        self.assertEqual((self.routes.source, self.routes.fallback), ('bluetooth', False))
+
     def test_explicit_selection_ends_fallback_but_failed_headset_choice_keeps_it(self):
         self.routes.ready = lambda: (_ for _ in ()).throw(RuntimeError('disconnected'))
         self.routes.fall_back(inputs.DROPPED_NOTICE)

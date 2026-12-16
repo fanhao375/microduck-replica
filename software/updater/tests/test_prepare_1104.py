@@ -15,7 +15,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(HERE / 'stock1104'),str(HERE)]
-from build import blob, bundle, STOCK, UPDATER, STUDIO as STUDIO_DIR
+from build import blob, bundle, FIX, STOCK, UPDATER, STUDIO as STUDIO_DIR
 from install import ASSETS, ENGINE, CONTROL, STUDIO, SYSTEMD, NAME, check_stock, dropins, live_idle, payload, stage
 from launch import select
 
@@ -35,13 +35,16 @@ class StockBridgeTest(unittest.TestCase):
             path='software/studio/web/'+name
             self.assertEqual(self.files[name],blob(self.ref,path))
             self.assertEqual(self.manifest['originals'][name], hashlib.sha256(blob(STOCK,path)).hexdigest())
-        for name,path in [('control.py',UPDATER),('updates.py',STUDIO_DIR)]:
+        for name,path in [('control.py',UPDATER),('updates.py',STUDIO_DIR),('health.py',UPDATER)]:
             self.assertEqual(self.files[name],blob(self.ref,path+name))
         with mock.patch.object(Path,'read_text',side_effect=AssertionError('checkout content used')):
             self.assertEqual(bundle(self.ref,self.stable_digest)[0],self.archive)
         with zipfile.ZipFile(io.BytesIO(self.archive)) as prepared:
             for filename,entry in [('launch.py','payload/launch.py'),('install.py','__main__.py')]:
                 self.assertEqual(prepared.read(entry),blob(self.ref,UPDATER+'stock1104/'+filename))
+            # issue #74: the staged health.py is this release's (one quick check on update.status), importable by the tool
+            self.assertEqual(prepared.read('health.py'),blob(self.ref,UPDATER+'health.py'))
+            self.assertIn(b'def probe(',prepared.read('payload/health.py'))
         with self.assertRaises(ValueError):
             bundle('HEAD',self.stable_digest)
         with self.assertRaises(ValueError):
@@ -82,6 +85,45 @@ class StockBridgeTest(unittest.TestCase):
             self.assertFalse(first.exists())
             self.assertEqual((first.parent/'vendor.conf').read_text(),'untouched')
             self.assertTrue((root/ASSETS.lstrip('/')/'control.py').is_file())
+
+    def test_staged_health_from_earlier_tools_is_upgraded_in_place(self):
+        """issue #74: cards staged by the first / 2026.11.20 tool carry the health.py that waits 80 s on every
+        update.status. Re-running this tool replaces exactly that file; any other content is still refused."""
+        if getattr(os,'geteuid',lambda:-1)()!=0:
+            self.skipTest('root-owned staging fixture')
+        import install
+        old=blob(FIX,UPDATER+'health.py')
+        self.assertIn(hashlib.sha256(old).hexdigest(),install.PREVIOUS_HEALTH)
+        self.assertNotEqual(old,self.files['health.py'])
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'usr/local/lib').mkdir(parents=True)
+            (root/SYSTEMD.lstrip('/')).mkdir(parents=True)
+            stage(root,{**self.files,'health.py':old},mode='prepare')
+            assets=root/ASSETS.lstrip('/')
+            self.assertEqual((assets/'health.py').read_bytes(),old)
+            self.assertIn('health.py',stage(root,self.files,mode='check'))
+            self.assertEqual((assets/'health.py').read_bytes(),old)                 # check changes nothing
+            stage(root,self.files,mode='prepare')
+            self.assertEqual((assets/'health.py').read_bytes(),self.files['health.py'])
+            self.assertEqual(set(os.listdir(assets)),set(self.files)|{'stock','baseline','online','active'})
+            self.assertIn('完整暂存',stage(root,self.files,mode='check'))
+            (assets/'health.py').write_bytes(b'foreign')
+            with self.assertRaisesRegex(ValueError,'摘要不符：health.py'):
+                stage(root,self.files,mode='prepare')
+
+    def test_live_idle_records_a_missing_robotd_padd_baseline(self):
+        import install
+        with tempfile.TemporaryDirectory() as temp:
+            baseline=Path(temp)/'protected-services.json'
+            ids={'robotd':{'MainPID':'10'},'padd':{'MainPID':'11'}}
+            with mock.patch.object(install,'BASELINE',str(baseline)), mock.patch('health.identities',return_value=ids) as probe:
+                self.assertTrue(install.record_baseline())
+                self.assertEqual(json.loads(baseline.read_text()),ids)
+                self.assertFalse(install.record_baseline())                          # an existing one is left alone
+                self.assertEqual(probe.call_count,1)
+        self.assertEqual(install.BASELINE,'/run/microduck-updater/protected-services.json')
+        self.assertEqual(install.MARKER,'/run/microduck-updater/installing')
 
     def test_accepts_factory_root_but_refuses_changed_files_and_retargeted_current(self):
         if getattr(os,'geteuid',lambda:-1)()!=0:
@@ -179,6 +221,7 @@ class StockBridgeTest(unittest.TestCase):
         for blocked in ('busy','engine','studio','model','unknown_model','marker','custom_command','v1','idle'):
             with self.subTest(blocked=blocked), ExitStack() as ctx:
                 ctx.enter_context(mock.patch('install.os.path.lexists',return_value=blocked=='marker'))
+                ctx.enter_context(mock.patch('install.record_baseline'))
                 ctx.enter_context(mock.patch('control.json_socket',side_effect=[{**good,'busy':blocked=='busy'},{'ready':blocked!='studio'}]))
                 engine=ctx.enter_context(mock.patch('control.Engine')).return_value
                 state={'component':'software','phase':'applying' if blocked=='engine' else 'idle'}

@@ -686,6 +686,57 @@ class ContinuousTests(unittest.TestCase):
         command = self.commands[index]
         return command[command.index('-D')+1]
 
+    def test_bluetooth_capture_waits_for_a_quiet_link_before_opening(self):
+        gate, calls = threading.Event(), []
+        def wait(stop):
+            calls.append(stop); gate.wait(2); return 'quiet', 1.0
+        self.audio.capture_device = continuous.BLUETOOTH_PCM
+        with patch.object(continuous, 'bt_link_wait', side_effect=wait):
+            self.audio.start()
+            self.assertTrue(eventually(lambda: calls))
+            time.sleep(.05)
+            self.assertEqual(self.processes, [])          # 链路还在忙：先不开（开了会超时、留下孤儿 eSCO）
+            gate.set()
+            self.assertTrue(eventually(lambda: len(self.processes) == 1))
+
+    def test_stop_during_the_link_wait_opens_nothing(self):
+        waiting = threading.Event()
+        def wait(stop):
+            waiting.set()
+            while not stop(): time.sleep(.01)
+            return 'stopped', .1
+        self.audio.capture_device = continuous.BLUETOOTH_PCM
+        with patch.object(continuous, 'bt_link_wait', side_effect=wait):
+            self.audio.start()
+            self.assertTrue(waiting.wait(2))
+            self.audio.stop()
+            time.sleep(.1)
+        self.assertEqual(self.processes, []); self.assertFalse(self.audio.active)
+
+    def test_analog_capture_never_waits_for_the_bluetooth_link(self):
+        with patch.object(continuous, 'bt_link_wait', side_effect=AssertionError('analog must not wait')):
+            self.start()
+
+    def test_stuck_voice_channel_skips_retries_and_asks_to_reseat_the_earbuds(self):
+        routes = self.headset_routes()
+        def spawn(command, **kwargs):
+            self.commands.append(command)
+            process = CaptureProcess(); self.processes.append(process)
+            if command[command.index('-D')+1] == continuous.BLUETOOTH_PCM:
+                # bluealsa 插件：建 eSCO 超时（芯片里会留下孤儿，之后再开都被拒）
+                kwargs['stderr'].write(b'arecord: main:850: audio open error: Connection timed out\n')
+                kwargs['stderr'].flush()
+            return process
+        with patch.object(continuous.subprocess, 'Popen', side_effect=spawn), \
+                patch.object(continuous, 'BLUETOOTH_RETRY_DELAYS', (.01, .01, .01)):
+            self.start()
+            self.processes[0].stdout.end()
+            self.assertTrue(eventually(lambda: len(self.processes) == 2))
+        self.assertEqual(self.device(0), continuous.BLUETOOTH_PCM)
+        self.assertEqual(self.device(), 'mic')              # 不重试，直接改用板载
+        self.assertEqual(routes.notice, continuous.STUCK_NOTICE)
+        self.assertTrue(self.audio.active); self.assertFalse(self.audio.failed)
+
     def test_headset_loss_after_retries_keeps_listening_on_onboard_with_notice(self):
         from microphone_inputs import DROPPED_NOTICE
         routes = self.headset_routes()
@@ -775,14 +826,35 @@ class ContinuousTests(unittest.TestCase):
         self.assertTrue(eventually(lambda: len(self.processes) == 2))
         self.assertEqual((self.device(), len(self.probes)), ('mic', 2))   # 每次开监听都试一次
 
-    def test_start_without_fallback_never_probes_the_headset(self):
-        for source in ('onboard', 'external_j2', 'bluetooth'):
+    def test_start_on_analog_input_never_probes_the_headset(self):
+        for source in ('onboard', 'external_j2'):
             routes = self.headset_routes(source)
             self.audio.start()
             self.assertTrue(eventually(lambda: self.audio.capture_state != 'off' and self.processes))
             self.audio.stop()
             self.assertEqual(self.probes, [], source)
             self.assertEqual(routes.source, source)
+
+    def test_start_on_present_headset_checks_once_and_keeps_the_route(self):
+        routes = self.headset_routes('bluetooth')
+        self.audio.capture_device = routes.capture_device
+        self.start()
+        self.assertEqual((self.device(), routes.source, routes.fallback), (continuous.BLUETOOTH_PCM, 'bluetooth', False))
+        self.assertEqual(len(self.probes), 1)
+
+    def test_start_on_missing_headset_switches_to_onboard_without_capture_retries(self):
+        # 耳机放进充电仓后再开监听 / 自测：直接用板载，不再对不存在的耳机录 3 次
+        from microphone_inputs import MISSING_NOTICE
+        routes = self.headset_routes('bluetooth')
+        self.audio.capture_device = routes.capture_device
+        self.headset[0] = False
+        self.start()
+        self.assertEqual(self.device(), 'mic')
+        self.assertEqual((routes.source, routes.fallback, routes.notice), ('onboard', True, MISSING_NOTICE))
+        self.assertEqual(len(self.processes), 1)                     # 只开了一次录音，没有重试
+        status = self.control(routes).status()
+        self.assertEqual((status['microphone_source'], status['microphone_fallback'], status['notice']),
+                         ('onboard', True, MISSING_NOTICE))
 
     def test_explicit_onboard_ends_fallback_and_later_starts_do_not_probe(self):
         from microphone_inputs import DROPPED_NOTICE
@@ -1197,3 +1269,49 @@ class ContinuousTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class BluetoothLinkWait(unittest.TestCase):
+    def run_wait(self, values, stop=lambda: False):
+        t = [0.0]; seen = iter(values)
+        quiet_for = lambda: next(seen)
+        return continuous.bt_link_wait(stop, quiet_for=quiet_for, clock=lambda: t[0],
+                                       sleep=lambda s: t.__setitem__(0, t[0] + s))
+
+    def test_already_quiet_opens_immediately(self):
+        self.assertEqual(self.run_wait([60.0]), ('quiet', 0.0))
+
+    def test_waits_while_busy_then_opens(self):
+        self.assertEqual(self.run_wait([0.0, 0.0, 0.5, 2.1])[0], 'quiet')
+
+    def test_unknown_link_does_not_wait(self):
+        self.assertEqual(self.run_wait([None]), ('unknown', 0.0))
+
+    def test_busy_link_stops_at_the_cap(self):
+        reason, waited = self.run_wait([0.0] * 1000)
+        self.assertEqual(reason, 'busy'); self.assertAlmostEqual(waited, continuous.BT_LINK_MAX_WAIT, delta=.3)
+
+    def test_stop_wins(self):
+        self.assertEqual(self.run_wait([0.0], stop=lambda: True)[0], 'stopped')
+
+    def test_reads_the_root_loop_file(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'acl')
+            with open(path, 'w') as f: f.write('5000.00 10 20 4990.00\n')
+            real_open = open
+            def fake_open(name, *args, **kwargs):
+                if name == '/proc/uptime':
+                    import io; return io.BytesIO(b'5001.00 9.00\n')
+                return real_open(name, *args, **kwargs)
+            with patch('builtins.open', side_effect=fake_open):
+                self.assertAlmostEqual(continuous.bt_link_quiet_for(path), 11.0)
+                with real_open(path, 'w') as f: f.write('4990.00 10 20 4980.00\n')     # 太久没更新：循环停了
+                self.assertIsNone(continuous.bt_link_quiet_for(path))
+            self.assertIsNone(continuous.bt_link_quiet_for(os.path.join(d, 'missing')))
+
+    def test_stuck_messages(self):
+        self.assertTrue(continuous.bluetooth_stuck('audio open error: Connection timed out'))
+        self.assertTrue(continuous.bluetooth_stuck('audio open error: Connection refused'))
+        self.assertFalse(continuous.bluetooth_stuck(''))
+        self.assertFalse(continuous.bluetooth_stuck('read error: Input/output error'))

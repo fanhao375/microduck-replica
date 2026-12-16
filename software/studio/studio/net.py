@@ -151,6 +151,21 @@ class _SchemeView:
         return self.net.view(now, scheme=self.scheme)
 
 
+# 蓝牙名字里带上现在的 IP：手机打开「设置 → 蓝牙」就能看到 duck 192.168.1.23，不用进路由器找地址。
+# 名字存在 configd（system.setName），官方蓝牙服务 btd 每 5 秒照它更新广播名和手机列表里显示的名字；
+# 不改主机名，duck-xxxx.local 照常能用。configd 的名字最多 24 个字符。
+BT_NAME_MAX = 24
+BT_NAME_RETRY_S = 60.0
+BT_NAME_HEAD = "duck"
+
+
+def bt_name(ip):
+    """要显示在蓝牙列表里的名字：有 IP 是「duck IP」，没 IP 就只有 duck。IP 最长 15 个字符，不会超 24。"""
+    ip = str(ip or "").strip()
+    name = f"{BT_NAME_HEAD} {ip}".strip()
+    return name if len(name) <= BT_NAME_MAX else None
+
+
 class Net:
     """配网状态 + 操作。start() 起两个循环：2 秒读 net.json、5 秒问 configd net.status（只在文件在时）。"""
 
@@ -175,6 +190,8 @@ class Net:
         self._status_error_logged = False
         self._tasks = []
         self.connect_task = None       # app.py 放后台连 WiFi 的那一路（页面断开也不能被回收）
+        self.bt_name = None            # 上次成功写进 configd 的蓝牙名字
+        self._bt_name_failed = None    # (名字, 失败时刻)：同一个名字失败后隔一会儿再试，不每 5 秒刷日志
 
     # ---- 生命周期 ----
 
@@ -260,7 +277,40 @@ class Net:
             else:
                 self.status, self.status_at = None, None
                 self._status_error_logged = False
+            try:
+                await self._sync_bt_name()
+            except Exception as e:  # noqa: BLE001 —— 改蓝牙名字出意外不能让 WiFi 状态循环停掉
+                if self.log:
+                    self.log.warn("改蓝牙名字时出错", cat="网络", raw=f"{type(e).__name__}: {e}", dedup=True)
             await asyncio.sleep(STATUS_EVERY_S)
+
+    async def _sync_bt_name(self, now=None):
+        """IP 变了就把蓝牙名字改成「duck IP」。读不到配网状态（没有 net.json、configd 不在）就不动。
+        now 只用来算失败后多久再试（测试用）。"""
+        if self.cfg is None or not isinstance(self.info, dict):
+            return
+        v = self.view()
+        if v.get("mode") == "wifi" and self.status is None:
+            return                     # 连着 WiFi 但这一拍没问到 configd：不知道 IP，别把名字改成不带 IP 的
+        name = bt_name(v.get("ip_now"))
+        if not name or name == self.bt_name:
+            return
+        mono = time.monotonic() if now is None else now
+        failed = self._bt_name_failed
+        if failed and failed[0] == name and mono - failed[1] < BT_NAME_RETRY_S:
+            return
+        try:
+            r = await self.cfg.call("system.setName", {"name": name}, timeout=STATUS_TIMEOUT_S)
+        except (Unreachable, Timeout, RpcError) as e:
+            if not (failed and failed[0] == name) and self.log:
+                self.log.warn("蓝牙名字没改成", cat="网络", step="configd system.setName", raw=str(e),
+                              hint="只影响手机蓝牙列表里看不到新地址，别的照常；一分钟后再试")
+            self._bt_name_failed = (name, mono)
+            return
+        self.bt_name = r.get("name") if isinstance(r, dict) and r.get("name") else name
+        self._bt_name_failed = None
+        if self.log:
+            self.log.info(f"蓝牙名字改成「{self.bt_name}」：手机蓝牙列表里能看到这个地址", cat="网络")
 
     # ---- 给页面 ----
 

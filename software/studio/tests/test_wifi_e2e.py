@@ -127,7 +127,8 @@ class WifiE2E(unittest.TestCase):
         # 切换时那段话：三种地址按设备写（任务 16）
         self.assertIn(f"Windows 电脑：http://duck-fake:{self.port}/（开着代理也能打开）", s)
         self.assertIn(f"苹果手机、Mac：http://duck-fake.local:{self.port}/", s)
-        self.assertIn("安卓手机，或者上面都打不开：去路由器的设备列表找 duck-fake，用它的 IP 打开", s)
+        self.assertIn("安卓手机，或者上面都打不开：打开手机「设置 → 蓝牙」，列表里的「duck 数字」，那串数字就是鸭子的 IP", s)
+        self.assertIn("蓝牙里看不到再去路由器的设备列表找 duck-fake", s)
         self.assertIn("在 Clash 里把局域网（192.168.0.0/16）设成直连", s)
 
     def test_wrong_password_is_red_last_try_and_fits_phone(self):
@@ -151,7 +152,7 @@ class WifiE2E(unittest.TestCase):
         self.assertEqual(f["phase"], "finding")
         self.assertIn("鸭子正在连「Ghost」……", f["text"])
         self.assertIn("请把这台设备连回「Ghost」（电脑插着网线的不用管），找到鸭子会自动打开", f["text"])
-        self.assertIn("找不到时：去路由器设备列表找 duck-fake 的 IP", f["text"])
+        self.assertIn("「duck」后面那串数字就是鸭子的 IP；或者去路由器设备列表找 duck-fake 的 IP", f["text"])
         self.assertEqual(f["links"], [f"http://duck-fake:{self.port}/", f"http://duck-fake.local:{self.port}/"])
         self.assertLessEqual(f["sw"], f["cw"])
         probed = {re.sub(r"\?t=\d+$", "", u) for u in f["probes"]}
