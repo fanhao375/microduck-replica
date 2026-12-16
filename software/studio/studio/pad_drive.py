@@ -1366,7 +1366,7 @@ class DriveMixin:
     # ================= 后台线程：按住的键、看门狗、清理（25 Hz，没事做就睡） =================
 
     def _tick_work(self):
-        return bool(self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
+        return bool(self.motion_studio._music_audio_owned or self.motion_studio.session or self.motion_studio._pending_cleanup or self._keys or self._clears or self._modes or self._pose_reset == "due"
                     or (self._latch["head"] or {}).get("nonzero") or (self._latch["body"] or {}).get("nonzero"))
 
     def _tick_loop(self):
@@ -1836,7 +1836,7 @@ class DriveMixin:
                 raise Refused("动作会话已经改变，旧命令请求已丢弃")
         if method == "robot.sound":
             record_origin = self.motion_studio.recording_origin()
-        skill_fence = self.motion_studio.note_skill() if method == "robot.do" and posture_token is None else None
+        skill_fence = self.motion_studio.note_skill(skill=(params or {}).get("skill")) if method == "robot.do" and posture_token is None else None
         with log_cmd(self.log, what, method, who=by, args=params or None, ctx=ctx) as t:
             try:
                 r = self.robot.call(method, params, CMD_TIMEOUT_S)
@@ -2103,7 +2103,7 @@ class DriveMixin:
     def _notify_output(self, method, params):
         if self._update_blocked() and not neutral_robot_command(method,params):return False
         if method == "robot.do":
-            self.motion_studio.note_skill()
+            self.motion_studio.note_skill(skill=(params or {}).get("skill"))
         self.robot.notify(method, params)
         self.motion_studio.accepted(method, params)
         return True

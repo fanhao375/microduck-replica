@@ -34,9 +34,18 @@ artifacts/cubie-a7z-duck-20261109-preview1.img.xz.manifest.json
 
 实体手柄、Studio 内的 configd 配网、相机、ToF、持续语音识别以及关节跟踪后端没有在此版本启用。首次联网使用独立配网页；网页虚拟手柄不依赖实体手柄服务。此前安装有实物迈步反馈，也有尚未解决的总线偶发读取失败记录；本次打包没有修复该根因。持续步态、捡取和翻滚仍待现场验证。
 
+## HAT 音频与新卡构建
+
+以下构建统一使用板载 UART `/dev/ttyS2`。新卡使用 `tools/servo-web/directions.json` 的 15 个方向，仍须在本机标定零位、验证 IMU 并提交。preview1 的历史功能说明只适用于当时的发布镜像。
+
+- Linux 构建机需有 Python 3.13、Git、xz、e2fsprogs 和 dpkg-deb。将 [Debian Bullseye ARM64 GStreamer 工具包](https://deb.debian.org/debian/pool/main/g/gstreamer1.0/gstreamer1.0-tools_1.18.4-2.1_arm64.deb) 放入当前目录的 `artifacts/`，或用 `A7Z_GSTREAMER_DEB` 指定本地文件。构建器校验包的 SHA256 `fa89287bf3acc6953ee7e8e21d9fbe5d0777a4c743333977a913bb5c2cd7d4e6`，离线提取两个程序和版权文件。
+- `create_image.py` 和 `prepare_image.py` 的 `--hat-profile` 默认值为 `auto`，仅在编解码器和 IMU 特征符合 Pollen D1 时初始化。器件特征无法证明板卡版本。已确认的 kissqy 板请指定 `--hat-profile kissqy`。手动指定 `pollen-d1` 或 `kissqy` 仍会检查编解码器。HAT 音频使用 MIC2R 右声道和 `robot_i2s` 输出。
+- 底座需有 `5.15.147-21-a733` 内核、匹配的头文件、DKMS、dtc、PulseAudio 以及 `prepare_audio.py` 列出的依赖。首启离线构建 I2S0、TWI7 模块。不要在引导配置中另启 I2S0 overlay。初始化记录在 `/var/lib/cubie-duck/hat-status.json`，实际收音和扬声器输出需上板确认。
+- 常规构建要求底座中已有 Vosk 中文资源。使用已核验的设备程序快照时，在下方命令中同时提供 `--device-snapshot`、`--snapshot-sha256`、`--voice-resources` 和 `--voice-manifest-sha256`。快照须含 `runtime/`、`studio/` 和 `snapshot-manifest.json`，语音目录须含 ARM64 CPython 3.13 资源及 `resources-manifest.json`。此模式沿用快照中的应用版本。
+
 ## 维护者重建
 
-构建需要下方列出的固定外部输入；普通源码检出不包含完整依赖，不能直接一键重建。脚本保留原构建目录布局的默认值，维护者须准备匹配版本、摘要和目录位置的输入，或显式配置对应脚本的输入参数；`create_image.py` 入口目前只提供 `--base`、`--output`、`--release`。
+构建需要下方列出的固定外部输入；普通源码检出不包含完整依赖，不能直接一键重建。脚本保留原构建目录布局的默认值，维护者须准备匹配版本、摘要和目录位置的输入，或显式配置对应脚本的输入参数；`create_image.py` 基础参数为 `--base`、`--output`、`--release`。
 
 在本目录执行；使用全新输出路径，构建程序拒绝覆盖已有产物：
 

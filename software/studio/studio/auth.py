@@ -28,6 +28,7 @@ import hmac
 import ipaddress
 import json
 import os
+import re
 import secrets
 import socket
 import threading
@@ -257,6 +258,8 @@ class OriginGuard:
     def __init__(self, names=None):
         hn = socket.gethostname().lower()
         self.names = {"localhost", hn, f"{hn}.local"} | {n.lower() for n in (names or [])}
+        if re.fullmatch(r"cubie-[0-9a-f]{4}", hn):
+            self.names.add(f"duck-{hn[-4:]}.local")
 
     def host_ok(self, host_header, local_ip=None):
         name, _ = _split_host(host_header)

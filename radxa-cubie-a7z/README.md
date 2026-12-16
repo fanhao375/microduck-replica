@@ -2,6 +2,27 @@
 
 本目录提供 **Radxa Cubie A7Z + 飞特 HD-1910 舵机/总线 IMU 装配** 的配网、控制、Studio、温控与整机镜像准备源码。主仓库默认镜像仍面向 Zero 3W；A7Z 使用独立镜像和硬件适配。
 
+## 2026-12-12 · 社区 RC1
+
+[RC1 发布说明与全部附件](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1) · [下载镜像](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [SHA256 校验文件](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256)
+
+本版基于下方 preview6，使用板载 UART、kissqy HAT 和 IMX219。配网后可用 `cubie-xxxx.local:8000` 或 `duck-xxxx.local:8000` 访问同一台鸭子。Studio 支持分组导航、搜索和手机菜单。视觉页手动开启预览，支持摇杆和点按转头，离开时释放预览。随乐律动自动管理监听，可在同页遥控。新卡仍需逐机标定，向导在缺少逐颗电压时使用有效的整包电压，精校提交后核对 IMU 读回。
+
+### 同步构建 RC1
+
+先按[镜像说明](image/README.md#hat-音频与新卡构建)准备 GStreamer 离线包。还需单独保存的 20261209 原始底座和 20261210 定制覆盖包。覆盖包已包含相机、音频交互和动作定制，不能用上游增量包代替。在 `image/` 下运行，使用新的输出路径。
+
+```sh
+echo '6994a3c8251c1a01f8a93bc3334f3e4f26c571a82dae1a67182dd137c7f0d135  origin-preview6-custom-overlay.tar.gz' | sha256sum -c - &&
+mkdir verified-overlay &&
+tar -xzf origin-preview6-custom-overlay.tar.gz -C verified-overlay &&
+python3.13 build_synced_image.py --base cubie-a7z-duck-20261209-snapshot.img \
+  --base-sha256 45373af9b5c2595d33e54a83e94350c0f2596ceec9c76cd139e6a907df8aad0f \
+  --overlay verified-overlay --hat-profile kissqy --output cubie-a7z-duck-local.img.xz
+```
+
+同步构建默认使用 `kissqy`。`image/preview6_inputs.py` 复用通用网页，并对版本不同的文件应用 `studio/console-integration/preview6.patch`，校验结果摘要，保留启动配置和未标定状态。
+
 ## 2026-11-27 · A7Z Studio 与行走模型 preview6
 
 [下载烧录镜像](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz) · [SHA256 校验文件](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz.sha256) · [全部附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)
@@ -34,6 +55,6 @@ IMX219 摄像头适配以源码提供，在准备好板端运行库后可选启�
 
 ## 使用与验证范围
 
-镜像以新装配 commissioning 标定模式首次启动，不沿用原设备的运动授权；应先完成本机舵机和 IMU 标定，再由现场操作者验证活动范围与动作。相机、ToF、实体手柄、持续语音和关节跟踪后端未在该镜像中启用。
+镜像以新装配 commissioning 标定模式首次启动，不沿用原设备的运动授权；应先完成本机舵机和 IMU 标定，再由现场操作者验证活动范围与动作。preview1 未启用相机、ToF、实体手柄、持续语音和关节跟踪后端。
 
 各子目录保留源码测试、安装和浏览器验证的实际范围与待验收项。中控前端验证见 [console-integration/VERIFICATION.md](studio/console-integration/VERIFICATION.md)，镜像构建校验见 [image/README.md](image/README.md)；这些记录不替代本镜像的实机启动、总线稳定性和运动验收。

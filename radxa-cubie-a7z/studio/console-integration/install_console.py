@@ -27,7 +27,7 @@ SHA = re.compile(r'^[0-9a-f]{64}$')
 EXTENSIONS = {'.js', '.css', '.html', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff', '.woff2', '.txt'}
 MAX_BYTES = 64 * 1024 * 1024
 BACKEND_BASELINE = {
-    'studio/pad.py': '27bbe0ae137b6e827f5b1d1b8a40a62ae57e670b19d9c36cc498ca884eaf2b5f',
+    'studio/pad.py': '3bfb9e353b06452f308e98e9c79da8e043c15d5803c738a508c44744e236b133',
     'studio/robotd.py': '8f3f4412901756fdd29fb6305b89421cbf1a9fa45e33df73e413faaef69c2750',
     'studio/state.py': 'fba77fae1068faed81267bd86687e81bf6851a62e93d1ce860d4ede61fc38c77',
 }

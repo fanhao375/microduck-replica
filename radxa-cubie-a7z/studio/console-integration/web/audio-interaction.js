@@ -26,12 +26,12 @@ export function AudioInteraction({ pad, link, activity }) {
     }
   };
   const ready = active && link.status === 'open' && !pending;
-  return html`<section id="audio-interaction" class="pd-motion" aria-label="语音与音乐互动">
-    <div class="motion-heading"><h4>语音与音乐互动</h4>
+  return html`<section id="audio-interaction" class="pd-motion" aria-label="机身麦克风">
+    <div class="motion-heading"><h4>机身麦克风</h4>
       <span class="motion-state" role="status" data-audio-listening=${!!status?.listening}>${audioLabel(status)}</span>
     </div>
     <div class="motion-toolbar">
-      <a class="btn-light" href="#/settings/ai" data-ai-link>AI 对话设置</a>
+      <a class="btn-light" href="#/settings/ai" data-ai-link>AI 文字对话设置</a>
       <button type="button" class=${status?.listening ? 'motion-stop' : 'btn-primary'} data-audio="listening"
         disabled=${!ready || !status?.available} onClick=${() => change({listening:!status?.listening})}>
         ${status?.listening ? '关闭监听' : '开启监听'}</button>

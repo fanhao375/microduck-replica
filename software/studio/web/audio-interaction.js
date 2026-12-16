@@ -37,11 +37,6 @@ export function AudioInteraction({ pad, link, activity }) {
     </div>
     <div class="motion-toolbar">
       <a class="btn-light" href="#/settings" data-ai-link>配置 AI 对话（文字试聊）</a>
-      <button type="button" class=${status?.listening ? 'motion-stop' : 'btn-primary'} data-audio="listening"
-        disabled=${!ready || !status?.available} onClick=${() => change({listening:!status?.listening})}>
-        ${status?.listening ? '关闭监听' : '开启监听'}</button>
-      <button type="button" class="btn-light" data-audio="music" disabled=${!ready || !status?.available}
-        onClick=${() => change({music:!status?.music})}>${status?.music ? '退出音乐模式' : '听音乐'}</button>
       ${'echo' in (status || {}) ? html`<button type="button" class=${status.echo ? 'btn-primary' : 'btn-light'} data-audio="echo"
         aria-pressed=${!!status.echo} disabled=${!ready || !status?.available}
         title="开着：没认出口令的话，鸭子用变调的鸭子声复读一遍；口令照常执行"
@@ -67,8 +62,8 @@ export function AudioInteraction({ pad, link, activity }) {
       日常口令是“坐下”“站起来”“停”“点头”“摇头”“歪头”“前滚翻”“低头捡东西”“叫一声”“打招呼”，
       执行后用叫声确认。${status?.echo ? '复读开着：不是口令的话，鸭子用变调的鸭子声复读一遍。'
         : '普通话语不会原样播放；想让鸭子学你说话，点「复读」打开。'}</p>
-    <p class="pd-small-p motion-note">监听会持续到关闭。听音乐后，先关闭实体手柄、站稳并点“开始走”，
-      再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部会小幅跟拍；身体跟随效果取决于运动模型。
+    <p class="pd-small-p motion-note">开启随乐律动会自动开启监听和音乐分析，关闭律动会自动关闭，无需单独开启。先关闭实体手柄、站稳并点“开始走”，
+      再保持网页在前台并停留在遥控区，点下面的“随乐律动”。头部随机换段，嘴部随叫声张合。常规节拍每拍叫一次、4次换声；超过150 BPM时每2或4拍叫一次、2次换声。身体行走由同一网页手动控制。
       独立随乐律动开启后，失焦、切后台、滚出遥控区或切换站内页面仍会继续；关闭网页或连接断开会停止。
       返回页面可停止律动。录制和录制中的随乐律动仍需保持前台和遥控区可见，离开后停止。</p>
   </section>`;

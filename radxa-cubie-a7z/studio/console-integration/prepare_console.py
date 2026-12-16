@@ -45,6 +45,18 @@ def main():
     for relative, expected in VERIFIED.items():
         if digest(args.output / relative) != expected:
             raise SystemExit('unexpected A7Z baseline: ' + relative)
+    # Only relax the media-page check in the verified pad.py export.
+    pad = args.output / 'studio/pad.py'
+    source = pad.read_text(encoding='utf-8')
+    before = ('            if conn is None or conn in self._gone or conn in self._closed:\n'
+              '                raise Refused("请先回到手柄遥控区操作语音")')
+    after = ('            # Audio switches are also available on the voice/media page.\n'
+             '            # Leaving the driving area must not grant driving access or block audio.\n'
+             '            if conn is None or conn in self._gone:\n'
+             '                raise Refused("页面连接已断开，请刷新后操作语音")')
+    if source.count(before) != 1:
+        raise SystemExit('unexpected audio handler baseline')
+    pad.write_text(source.replace(before, after), encoding='utf-8')
     hashes = {str(p.relative_to(args.output)): digest(p) for p in (args.output / 'web').rglob('*') if p.is_file()}
     (args.output.parent / 'baseline-web.json').write_text(json.dumps(hashes, indent=2) + '\n')
     if (HERE / 'web').exists():

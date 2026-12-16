@@ -122,6 +122,9 @@ class MicrophoneRoutes:
 
     @classmethod
     def for_capture(cls, device, channel):
+        if (device == 'pulse' and channel == 1 and
+                os.environ.get('PULSE_SOURCE') == 'alsa_input.platform-i2s0_audio_test.stereo-fallback'):
+            return A7zOnboardMicrophone(None)
         match = re.fullmatch(r'(?:plug)?hw:(?:CARD=)?([A-Za-z0-9_-]+)(?:,(?:DEV=)?\d+)?', device)
         if channel == 1 and match:
             return cls(match[1])
@@ -196,6 +199,14 @@ class MicrophoneRoutes:
                 self.source = None
                 raise RuntimeError('microphone route rollback failed: ' + ', '.join(failed))
             raise
+        self.source = source
+
+
+class A7zOnboardMicrophone(MicrophoneRoutes):
+    """a7z-hat-mic.service sets MIC2R before duck-echo starts."""
+    def select(self, source):
+        if source != 'onboard':
+            raise ValueError('A7Z HAT 当前仅支持板载模拟麦克风')
         self.source = source
 
 

@@ -54,7 +54,7 @@ function ConsoleDiagnostics({ st, sv, imu, link, live, age, diagnosticElapsed })
     <section class="board"><div class="console-card-head"><h2>主程序</h2></div><div class="console-card-content">
       ${field('运行模式', st?.mode || '—')}${field('当前阶段', st?.posture || '—')}${stage ? field('启动进度', stage.h) : null}
       ${stage?.sub ? html`<p>${stage.sub}</p>` : null}${st?.start_error ? html`<p role="alert">${st.start_error}</p>` : null}
-      <a class="btn-light" href="#/logs">运行日志</a><a class="btn-light" href="/api/diag">下载诊断包</a>
+      <a class="btn-light" href="#/logs">查看日志与导出诊断包</a>
     </div></section>
   </div><div class="console-diagnostic-stack"><${DiagnosticCard} st=${st} imu=${imu} live=${live} diagnosticElapsed=${diagnosticElapsed} />
     <section class="board"><div class="console-card-head"><h2>姿态与安装方向</h2></div><div class="console-card-content">
@@ -68,8 +68,7 @@ function ConsoleDiagnostics({ st, sv, imu, link, live, age, diagnosticElapsed })
 
 export function ConsoleDevices({ section = 'servos', sv, st, imu, link, live, age, diagnosticElapsed = 0, pd, leaveGuards }) {
   const selected = ['servos','imu','diagnostics'].includes(section) ? section : 'servos';
-  return html`<div class="console-devices"><nav class="console-device-nav" aria-label="设备分类">${[['servos','舵机与关节'],['imu','IMU 与姿态'],['diagnostics','运行诊断']].map(([key,label]) =>
-    html`<a href=${'#/devices/' + key} class=${selected === key ? 'active' : ''} aria-current=${selected === key ? 'page' : undefined}>${label}</a>`)}</nav>
+  return html`<div class="console-devices">
     ${selected === 'servos' ? html`<${ServoPage} sv=${sv} st=${st} live=${live} link=${link} leaveGuards=${leaveGuards}
       tracking=${html`<${TrackingAvailability} link=${link} open=${sv?.state === 'open' && link.status === 'open' && !sv?.closing} />`} />`
       : selected === 'imu' ? html`<${ImuPage} st=${st} imu=${imu} link=${link} live=${live} age=${age} diagnosticElapsed=${diagnosticElapsed} pd=${pd} />`

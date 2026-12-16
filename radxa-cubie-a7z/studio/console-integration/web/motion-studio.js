@@ -120,13 +120,16 @@ export function MotionStudio({ pad, link, activity, view = 'full' }) {
   const button = (action, label, enabled = true, params = {}, className = 'btn-light') => html`
     <button type="button" class=${className} data-motion=${action} data-motion-kind=${params.kind || null} disabled=${!ready || !enabled}
       onClick=${() => command(action, params)}>${pending === action ? '处理中…' : label}</button>`;
+  // Keep stop controls available across tabs. In the library, interaction
+  // starts are only relevant when adding them to a live recording.
+  const interactive = view === 'compact' || state === 'recording';
   const idleCanStart = !running || state === 'recording';
   const hasDraft = state === 'draft' && !!motion?.draft;
   const max = recording ? 60 : Math.max(0.1, motion?.duration_s || 0.1);
   const progress = Math.max(0, Math.min(max, motion?.elapsed_s || 0));
 
   return html`<section id="motion-studio" class="pd-motion" data-state=${state} data-loop=${motion?.loop || 0} aria-label="动作录制与回放">
-    <div class="motion-heading"><h4>${view === 'compact' ? '互动与录制' : '动作录制与回放'}</h4>
+    <div class="motion-heading"><h4>${view === 'compact' ? '互动动作' : '动作录制与回放'}</h4>
       <span class=${`motion-state ${state === 'recording' ? 'is-recording' : ''}`} role="status">${musicMotionLabel(motion) || LABELS[state] || '状态待确认'}</span>
     </div>
     ${!motion ? html`<p class="pd-small-p">动作功能尚未就绪，连接后重新查看。</p>` : html`
@@ -134,25 +137,24 @@ export function MotionStudio({ pad, link, activity, view = 'full' }) {
       ${error || motion.error ? html`<p class="motion-error" role="alert">${error || motion.error}</p>` : null}
       ${motion.library_warning ? html`<p class="motion-library-warning" role="status">${motion.library_warning}</p>` : null}
       <div class="motion-toolbar">
-        ${!recording && !playing && state !== 'draft' ? view === 'compact'
-          ? html`<a class="btn-light" href="#/remote/recording">录制与动作库</a>`
-          : button('record_start', '开始录制', motion.record_available?.ok) : null}
+        ${!recording && !playing && state !== 'draft' && view !== 'compact'
+          ? button('record_start', '开始录制', motion.record_available?.ok) : null}
         ${state === 'recording' ? button('record_pause', '暂停录制', owned) : null}
         ${state === 'record_paused' ? button('record_resume', '继续录制', owned) : null}
         ${recording ? button('record_finish', '结束录制', owned) : null}
         ${state === 'playing' ? button('pause', '暂停回放', owned) : null}
         ${state === 'play_paused' ? button('resume', '继续回放', owned) : null}
         ${motion.idle_running ? button('idle_stop', motion.idle_kind === 'music' ? '停止律动' : '停止灵动', owned) :
-          button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok)}
-        ${!motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
+          interactive ? button('idle_start', '灵动', idleCanStart && state !== 'draft' && motion.idle_available?.ok) : null}
+        ${interactive && !motion.idle_running ? button('idle_start', '随乐律动', idleCanStart && state !== 'draft' && motion.idle_available?.ok
           && pad?.audio?.available && pad?.audio?.listening && pad?.audio?.music, {kind:'music'}) : null}
         ${running ? html`<button type="button" class="motion-stop" data-motion="stop" disabled=${!active || !owned || link.status !== 'open'}
           onClick=${() => command('stop', { session_id: motion.session_id })}>停止当前动作</button>` : null}
       </div>
       ${motion.posture_step ? html`<p class="motion-posture" data-motion-posture=${motion.posture_step.target} role="status">
         ${motion.posture_step.label}</p>` : null}
-      ${!running && !hasDraft && motion.record_available?.why ? html`<p class="pd-small-p pd-why">${motion.record_available.why}</p>` : null}
-      ${!motion.idle_running && !motion.idle_available?.ok && motion.idle_available?.why && motion.idle_available.why !== motion.record_available?.why
+      ${view !== 'compact' && !running && !hasDraft && motion.record_available?.why ? html`<p class="pd-small-p pd-why">${motion.record_available.why}</p>` : null}
+      ${interactive && !motion.idle_running && !motion.idle_available?.ok && motion.idle_available?.why && motion.idle_available.why !== motion.record_available?.why
         ? html`<p class="pd-small-p">灵动：${motion.idle_available.why}</p>` : null}
       ${running ? html`<div class="motion-progress"><progress max=${max} value=${progress} aria-label="动作进度"></progress>
         <span class="num">${motionTime(motion.elapsed_s)}${playing ? ` / ${motionTime(motion.duration_s)} · 第 ${motion.loop || 1}/${motion.loops || 1} 次` : recording ? ' / 1:00.0' : ''}</span></div>` : null}
@@ -191,7 +193,7 @@ export function MotionStudio({ pad, link, activity, view = 'full' }) {
           : html`<p class="pd-small-p">还没有保存的动作。录一段操作，再起个名字。</p>`}
       </div>
       ${motion.last_result ? html`<p class="pd-small-p motion-result" role="status">${motion.last_result}</p>` : null}
-      <details class="motion-help"><summary>录制范围与持续运行</summary><p class="pd-small-p motion-note">每段最多 60 秒。录下控制指令与节奏，回放时实际路线可能变化。
+      <details class="motion-help"><summary>${view === 'compact' ? '互动说明与停止方式' : '录制范围与持续运行'}</summary><p class="pd-small-p motion-note">每段最多 60 秒。录下控制指令与节奏，回放时实际路线可能变化。
         支持摇杆、头部、身体、嘴部、叫声，以及坐下和站起；踢腿、翻滚、捡取暂不录制。
         坐站按目标姿态回放，等待状态确认后继续。普通停止会取消后续步骤，已经开始的坐站仍由主程序完成。
         普通灵动只做头部和嘴部的小动作。离开遥控区、切后台、失焦或断线会停止后续输出，回来后需重新开始。</p>

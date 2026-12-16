@@ -55,7 +55,8 @@ import threading
 import time
 
 from .estop import STARTING_LONG_S, STARTING_PHASES
-from .imu import mount_of
+from .commit import CalibError, normalize_quat, pending_matches
+from .imu import bus_protocol_mismatch, mount_of
 from .robotd import fresh_calib
 from .state import JOINT_CN, MAX_AGE, STILL_STARTING, posture, starting_secs, viewed_bus
 from .startup_status import startup_wait
@@ -384,6 +385,16 @@ def servo_row(inp, rec, head):
                 "以前用 Studio 的舵机页校过就点「已完成」", actions=[("servos", "去舵机页")])
 
 
+def same_mount_rotation(a, b):
+    # robotd normalizes on write. Both signs encode the same rotation.
+    try:
+        left, right = normalize_quat(a), normalize_quat(b)
+    except CalibError:
+        return False
+    return any(sum((x - sign * y) ** 2 for x, y in zip(left, right)) <= 1e-12
+               for sign in (1, -1))
+
+
 def imu_row(inp, rec, head):
     bus = inp.get("bus") or {}
     calib = inp.get("calib")
@@ -405,6 +416,14 @@ def imu_row(inp, rec, head):
     if mfp is None:
         return _row("imu", "unk", "这次连上以后还没读到主程序存的 IMU 方向（calibration-status）", actions=[("imu", "去 IMU 页")])
     chk = rec.get("imu_check") if isinstance(rec.get("imu_check"), dict) else None
+    if chk and ("imu_bus" in chk or "solved_quat" in chk) and (not pending_matches(chk, source, bus)
+                                      or bus_protocol_mismatch(bus, calib, source)):
+        return _row("imu", "todo", "IMU 来源或总线板卡与采样时不一致，请核对设备后再校准",
+                    actions=[("imu", "去 IMU 页")])
+    if (chk and chk.get("source") == source and chk.get("ok") is True and mount.get("verified") is True
+            and same_mount_rotation(chk.get("solved_quat"), mount.get("quat"))):
+        return _row("imu", "ok", "五项站姿采样已通过，主程序读回的安装方向与精校结果一致",
+                    when=chk.get("at"))
     if chk and chk.get("source") == source and chk.get("mount_fp") == mfp:
         d, t = chk.get("diff_deg"), chk.get("tilt_deg")
         if chk.get("ok") is True and _num(d):
@@ -888,6 +907,10 @@ class Onboarding:
         """IMU 页完整站着校完（imu.py _check 调）：记最近一次核对，不管够不够近（不够近清单写「差 x°」）。"""
         rec = {"at": self.wall(), "source": c.get("source"), "mount_fp": mount_fp(c.get("source"), c.get("quat")),
                "diff_deg": c.get("diff_deg"), "tilt_deg": c.get("tilt_deg"), "ok": bool(c.get("ok")), "by": c.get("by")}
+        if c.get("imu_bus") is not None:
+            rec["imu_bus"] = c["imu_bus"]
+        if c.get("solved_quat") is not None:
+            rec["solved_quat"] = normalize_quat(c["solved_quat"])
         if rec["mount_fp"] is None:
             return False
         return self._put("imu_check", rec, say=f"上手清单：记下 IMU 核对（差 {rec['diff_deg']}°，{'够' if rec['ok'] else '不够'}近）",
