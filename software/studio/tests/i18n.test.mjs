@@ -423,6 +423,19 @@ test('Wii Remote legend localizes movement, Start and emergency stop', () => {
   }
 });
 
+test('voice commands are not passwords and hardware prompts identify the robot', () => {
+  for (const dict of [en, ru]) {
+    for (const [key, value] of Object.entries(dict)) {
+      if (key.includes('口令')) assert.doesNotMatch(value, /password|парол/i, key);
+      if (/开机没扫到摄像头|关机.*排线|排线.*关机|Select：卸力（按住 2 秒坐下关机）/.test(key))
+        assert.doesNotMatch(value, /phone|телефон/i, key);
+    }
+    assert.match(dict['走一小步 · {0}'], /走一小步/);
+  }
+  assert.match(en['按住对着手机说口令，说完松手就发过去。'], /voice command/);
+  assert.match(en['Select：卸力（按住 2 秒坐下关机）'], /2 seconds.*robot/);
+});
+
 test('damaged login record explains recovery in the selected language', () => {
   const message = '鸭子上存的密码文件坏了（多半是改密码后马上断电），不是你输错。用 radxa 用户在鸭子上运行 python3 -I run.py set-password 重设（别用 sudo）';
   try {
