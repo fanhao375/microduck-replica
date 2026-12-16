@@ -164,6 +164,15 @@ class AuthTest(unittest.TestCase):
         token, why, _ = self.auth.login("duck-654321", "9.9.9.9")
         self.assertIsNotNone(token, why)
 
+    def test_invalid_scrypt_cost_or_truncated_digest_is_damage(self):
+        self.auth.set_password("duck-123456")
+        record = json.loads(self.auth.pw_path.read_text(encoding="utf-8"))["scrypt"]
+        for changes in ({"hash": record["hash"][:-2]}, {"n": 1}, {"n": 16385}, {"dklen": 1}):
+            with self.subTest(changes=tuple(changes)):
+                self.auth.pw_path.write_text(json.dumps({"scrypt": {**record, **changes}}), encoding="utf-8")
+                self.assertTrue(self.auth.password_damaged())
+                self.assertFalse(self.auth.check_password("duck-123456"))
+
     def test_wrong_password_is_still_called_wrong_password(self):
         self.auth.set_password("duck-123456")
         token, why, _ = self.auth.login("nope-nope", "9.9.9.9")

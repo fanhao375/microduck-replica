@@ -136,6 +136,9 @@ class Auth:
             return None
         if not want or not salt or not all(type(v) is int and v > 0 for v in params):
             return None
+        n, _, _, dklen = params
+        if len(want) != dklen or n < 2 or n & (n - 1):
+            return None
         return (want, salt, *params)
 
     def password_damaged(self):
