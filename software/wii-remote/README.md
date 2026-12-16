@@ -19,8 +19,8 @@ Verify emergency stop on the supported robot before testing movement.
 
 This experimental module is optional. On a stock system with systemd, udev,
 Python 3, hid-wiimote, UHID and hid-generic, disconnect the remote and run
-the following commands from this directory. Images that include the adapter
-already have these three files.
+the following commands from this directory. The 1104 image and the 2026.12.9
+Studio update do not install these files.
 
 ```sh
 sudo install -Dm644 wiimote_gamepad.py /usr/local/lib/microduck-wiimote/wiimote_gamepad.py

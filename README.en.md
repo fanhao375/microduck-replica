@@ -2,6 +2,22 @@
 
 **English** · [简体中文](README.md) · [Русский](README.ru.md)
 
+## Using Studio in English
+
+**Source preview.** The language switch is included in this branch. The [2026.12.9 software release](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.9) predates it. The [1104 image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) is the base for the Radxa ZERO 3W. Its name alone does not tell you which Studio version is installed.
+
+Studio opens in Chinese by default. If your browser prefers English, accept **Switch Studio to English?** on the first visit. You can also choose **English** under **Settings (设置) → Interface language (界面语言)**. On a phone, open **More (更多) → Settings** first. Save any unfinished edits before switching. The page reloads and the browser remembers your choice.
+
+To open the sign-in page in English, use `/?lang=en` or `/m.html?lang=en` on your Studio host. The URL overrides your saved choice for that visit. Russian is also available. The built-in voice commands remain in Chinese. Device names, saved pose names and Wi-Fi network names stay as entered.
+
+### Optional hardware support
+
+The [control.69 source and build notes](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md) cover the seven companion programs shipped with 2026.12.9. This UI change keeps those versions.
+
+- [Wii Remote](software/wii-remote/README.md) requires a separate Linux adapter. Hold B and press + for Start. Minus or Home sends a short Select pulse.
+- [Xbox Bluetooth troubleshooting](docs/Xbox手柄蓝牙反复断线-20261208.md) is a guide in Chinese.
+- The [IMX219 indoor patch](software/firmware-overrides/mediad/camera-indoor-low-gain.md) targets daemon 0.15.2. Do not apply it to control.69. The [AirPods microphone patch](software/firmware-overrides/bluez-alsa/airpods-microphone.md) requires rebuilding BlueALSA. Installing Studio alone enables neither patch.
+
 <p>
   <a href="https://nexamaker.com/product/microduck-biped-robot-diy-kit/">
     <img src="assets/partners/nexamaker-microduck-kit.png" alt="NexaMaker: optional MicroDuck DIY kits. Partner link. Code fanhao: US$10 off eligible orders." width="640">

@@ -1,5 +1,4 @@
 """Exercise the Linux Wii driver with a simulated Bluetooth remote in a test VM."""
-import fcntl
 import os
 from pathlib import Path
 import struct
@@ -8,10 +7,13 @@ import sys
 import time
 import unittest
 
+if sys.platform == "linux":
+    import fcntl
+
 import wiimote_gamepad as wii
 
 
-@unittest.skipUnless(os.environ.get('MICRODUCK_WII_UHID_TEST') == '1',
+@unittest.skipUnless(sys.platform == "linux" and os.environ.get('MICRODUCK_WII_UHID_TEST') == '1',
                      'Requires an isolated Linux VM with hid-wiimote and uhid')
 class LinuxInputTest(unittest.TestCase):
     def node(self, name):

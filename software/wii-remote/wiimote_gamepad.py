@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Expose one Bluetooth Wii Remote as a standard gamepad for padd."""
-import fcntl
 import os
 import re
 import select
@@ -8,6 +7,9 @@ import struct
 import sys
 import time
 from pathlib import Path
+
+if sys.platform == "linux":
+    import fcntl
 
 EV_SYN, EV_KEY = 0, 1
 SYN_REPORT, SYN_DROPPED = 0, 3
@@ -146,6 +148,8 @@ def forward(source, gamepad):
 
 
 def main():
+    if sys.platform != "linux":
+        raise SystemExit("The Wii Remote adapter requires Linux with UHID.")
     with open(sys.argv[1], 'rb', buffering=0) as remote, open('/dev/uhid', 'r+b', buffering=0) as gamepad:
         address = remote_address(remote.fileno())
         fcntl.ioctl(remote, evdev_ioctl(1, 0x90, 4), 1)  # EVIOCGRAB

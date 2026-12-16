@@ -4,6 +4,13 @@
 
 官方运行时 [`pollen-robotics/microduck`](https://github.com/pollen-robotics/microduck) 是照 Dynamixel XL330 写的，本仓库主线用飞特 HD-1910，所以主程序要改。
 
+## 1104 公版源码
+
+[2026.12.9](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.9) 的可选驱动为 [control.69](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)，基于官方 0.23.2。下表中的 0.15.1 是原始镜像内的版本。当前源码新增的[界面语言选择](studio/docs/i18n.zh.md)和密码写入断电保护还未随 12.9 发布。
+
+- [Xbox 蓝牙断线排查](../docs/Xbox手柄蓝牙反复断线-20261208.md)是操作说明。[Wii 适配器](wii-remote/README.md)需单独安装，减号或 Home 都会短按 Select。
+- [IMX219 室内低噪补丁](firmware-overrides/mediad/camera-indoor-low-gain.md)针对 0.15.2，不可直接用于 control.69。[AirPods 麦克风补丁](firmware-overrides/bluez-alsa/airpods-microphone.md)需另编译 BlueALSA。更新 Studio 不会自动启用这两项。
+
 ## 现在用的软件一览
 
 | 软件 | 干什么 | 在哪、怎么用 | 许可 |
