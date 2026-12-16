@@ -25,7 +25,7 @@ class LinuxInputTest(unittest.TestCase):
     def properties(self, path):
         output = subprocess.check_output(['udevadm', 'test', '--action=add', path],
                                          stderr=subprocess.PIPE, text=True)
-        return dict(line.split('=', 1) for line in output.splitlines() if '=' in line)
+        return dict(line.strip().split('=', 1) for line in output.splitlines() if '=' in line)
 
     def test_pairing_identity_input_and_disconnect(self):
         mac = '01:23:45:67:89:AB'
@@ -67,23 +67,65 @@ class LinuxInputTest(unittest.TestCase):
             fcntl.ioctl(output, wii.evdev_ioctl(2, 0x18, len(bits)), bits)
             return bool(bits[code // 8] & (1 << (code % 8)))
 
-        send(8, 0)  # Up alone
-        self.assertEqual(axis(1), -8192)
-        send(8, 4)  # B + Up
-        self.assertEqual(axis(1), -8192)
-        send(2, 0)  # Right alone
-        self.assertEqual(axis(1), 0)
-        self.assertEqual(axis(3), 8192)
-        send(0, 0)
-        self.assertEqual(axis(3), 0)
-        send(16, 0)  # Plus alone
-        self.assertFalse(button(315))
-        send(0, 4)
-        send(16, 4)  # B + Plus
-        self.assertTrue(button(315))
-        send(0, 128)  # Home
-        self.assertTrue(button(314))
-        self.assertFalse(button(315))
+        def check(first, second, *, pressed=(), axes=None):
+            send(first, second)
+            self.assertEqual({code for code in range(304, 319) if button(code)}, set(pressed))
+            self.assertEqual({code: axis(code) for code in (0, 1, 2, 3, 4, 5, 16, 17)
+                              if axis(code)}, axes or {})
+
+        for mask, code, sign in ((8, 1, -1), (4, 1, 1), (1, 3, -1), (2, 3, 1)):
+            check(mask, 0, axes={code: sign * 3277})
+            check(0, 0)
+        check(8, 0, axes={1: -3277})
+        check(24, 0, axes={1: -6553})  # Up + Plus
+        check(8, 0, axes={1: -6553})
+        check(24, 0, axes={1: -9830})
+        check(8, 0, axes={1: -9830})
+        check(8, 16, axes={1: -6553})  # Up + Minus
+        check(0, 16)  # releasing Up first must not open the beak
+        check(0, 0)
+        check(8, 0, axes={1: -3277})
+        check(0, 0)
+        check(0, 4)
+        check(10, 4, axes={0: 3277, 4: -8192})  # B + Right + Up
+        check(0, 0)
+        for mask, plain, shifted in ((8, 304, 308), (2, 310, 307), (1, 311, 305)):
+            check(0, mask, pressed=[plain])
+            check(0, 4)
+            check(0, mask | 4, pressed=[shifted])
+            check(0, mask)  # releasing B cannot replay the plain binding
+            check(0, 0)
+        check(0, 16, axes={2: 255})  # Minus
+        check(16, 0, axes={5: 255})  # Plus
+        check(0, 0)
+        check(0, 4)
+        check(0, 20)
+        check(0, 4, axes={17: 1})  # B + Minus, release Minus
+        time.sleep(.2)
+        self.assertEqual(axis(17), 0)  # timer must release even with no new input
+        check(0, 0)
+        check(0, 20)
+        time.sleep(wii.CHORD_WINDOW)
+        self.assertEqual(axis(17), 1)  # held B + Minus, no release event
+        time.sleep(.2)
+        self.assertEqual(axis(17), 0)
+        check(0, 0)
+        check(0, 20)
+        check(4, 20)  # old three-button sit is disabled
+        check(0, 0)
+        for mask, code, sign in ((8, 17, -1), (1, 16, -1), (2, 16, 1)):
+            check(0, 20)
+            check(mask, 20, axes={code: sign})
+            check(0, 0)
+        check(0, 20)
+        check(0, 22, pressed=[317])  # L3
+        check(0, 0)
+        check(0, 20)
+        check(0, 21, pressed=[314])  # held Select
+        check(0, 0)
+        check(0, 4)
+        check(16, 4, pressed=[315])  # B + Plus
+        check(16, 132, pressed=[314])  # Home overrides Start
         time.sleep(.2)
         self.assertFalse(button(314))
         remote.close()

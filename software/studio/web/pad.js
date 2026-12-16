@@ -186,6 +186,14 @@ const SKILL_CN = { ground_pick: '低头捡', roulade: '前滚翻', kick_left: '�
 const DEFAULT_BIND = { a: 'ground_pick', x: 'roulade', lb: 'kick_left', rb: 'kick_right', dpad_down: 'sit_toggle' };
 const BIND_ROLE = { a: 'south', x: 'west', lb: 'lb', rb: 'rb', dpad_down: 'dd' };
 
+export const isWii = (live) => live?.device?.name === 'Microduck Wii Remote';
+const WII_AXIS_THRESHOLD = .05; // Show the first 10% step even after rounding.
+const WII_KEYS = {
+  select: 'Home', start: 'B + ⊕', south: 'A', west: 'B + A', lb: '1', rb: '2', lt: '−', rt: '＋',
+  north: 'B + 1', east: 'B + 2', ls: '↑↓ / B + ←→', rs: '←→ / B + ↑↓',
+  dd: 'B + ⊖', du: 'B + ⊖ + ↑', dl: 'B + ⊖ + ←', dr: 'B + ⊖ + →', l3: 'B + ⊖ + 1',
+};
+
 const STEP_ICON = { ok: '✓', fail: '×', bad: '×', doing: '', todo: '', skip: '–', unk: '?' };
 const fmtMs = (ms) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} 秒`);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -248,19 +256,39 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
       onLostPointerCapture: (e) => ctl.up(r, e), onContextMenu: (e) => e.preventDefault(),
     } };
   };
-  if (ctl?.mirror && live?.device?.name === 'Microduck Wii Remote') {
-    // Both Minus and Home report Select. Show their shared action only once.
+  if (ctl?.mirror && isWii(live)) {
     const key = (label, active) => html`<kbd class=${active ? 'pd-on' : ''}>${label}</kbd>`;
+    const action = (role, label) => html`<dt>${key(WII_KEYS[role], on(role) || ax[role] > .3)}</dt><dd>${label}</dd>`;
+    const threshold = WII_AXIS_THRESHOLD;
+    const drive = Math.max(Math.abs(ax.ly || 0), Math.abs(ax.rx || 0));
     return html`<div class="pd-wii">
       <img src="wii-remote.webp" alt="Wii Remote" />
       <dl>
-        <dt>${key('↑', ax.ly < -0.1)} ${key('↓', ax.ly > 0.1)}</dt><dd>走路</dd>
-        <dt>${key('←', ax.rx < -0.1)} ${key('→', ax.rx > 0.1)}</dt><dd>转弯</dd>
-        <dt>${key('B', b.start)} ${key('+', b.start)}</dt><dd>站起来 / 开始走</dd>
         <dt><button type="button" class=${cx('pd-estop', b.select && 'pd-on')} ...${act('select').props}
-          onClick=${e => { if (e.detail === 0) { ctl.down('select', e); ctl.up('select', e); } }}>− / Home</button></dt>
+          onClick=${e => { if (e.detail === 0) { ctl.down('select', e); ctl.up('select', e); } }}>${WII_KEYS.select}</button></dt>
         <dd>卸力（急停）</dd>
+        <dt>${key('↑', ax.ly < -threshold)} ${key('↓', ax.ly > threshold)}</dt><dd>走路</dd>
+        <dt>${key('←', ax.rx < -threshold)} ${key('→', ax.rx > threshold)}</dt><dd>转弯</dd>
+        ${action('south', does('south'))}
+        ${action('lb', does('lb'))}
+        ${action('rb', does('rb'))}
+        ${action('lt', '张嘴 · 持续叫')}
+        ${action('rt', '张嘴·嘎')}
       </dl>
+      <p class="pd-small-p pd-wii-speed">
+        ${drive > threshold ? html`<b>摇杆偏移 ${Math.round(drive * 100)}%</b> ` : null}
+        先按住十字键，再点 ＋ 或 −。每按一次调一档（10%–100%），松开十字键后恢复 10%。
+      </p>
+      <dl class="pd-wii-shift">
+        ${action('start', '站起 / 开走 / 停下')}
+        ${action('west', does('west'))}
+        ${action('north', '头模式')}
+        ${action('east', '身体模式')}
+        <dt>B + ${key('←', ax.lx < -threshold)} ${key('→', ax.lx > threshold)}</dt><dd>左右平移</dd>
+        <dt>B + ${key('↑', ax.ry < -threshold)} ${key('↓', ax.ry > threshold)}</dt><dd>右摇杆上下</dd>
+        ${action('dd', does('dd'))}
+      </dl>
+      <p class="pd-small-p">同时按 B 和 −。如需三键组合，请在 0.3 秒内按第三个键。每次用完松开所有按键。</p>
     </div>`;
   }
   const tip = (a) => (a.info ? html`<title>${a.say}</title>` : null);
@@ -380,16 +408,18 @@ function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView }) {
 
 // ---------------- 按键表（按这款手柄印的字） ----------------
 
-function KeyName({ f, k }) {
-  const n = f.name ? f.name() : k.names[f.role];
+function KeyName({ f, k, wii }) {
+  const n = wii ? WII_KEYS[f.role] : f.name ? f.name() : k.names[f.role];
   return html`<span class="pd-chip">${n}</span>`;
 }
 
 function Legend({ kind, live, bindings, imuHead }) {
+  const wii = isWii(live);
   const k = kindOf(kind);
   const b = live?.buttons || {};
   const ax = live?.axes || {};
-  const moved = (r) => (r === 'ls' ? Math.hypot(ax.lx || 0, ax.ly || 0) > 0.25 : r === 'rs' ? Math.hypot(ax.rx || 0, ax.ry || 0) > 0.25
+  const threshold = wii ? WII_AXIS_THRESHOLD : .25;
+  const moved = (r) => (r === 'ls' ? Math.hypot(ax.lx || 0, ax.ly || 0) > threshold : r === 'rs' ? Math.hypot(ax.rx || 0, ax.ry || 0) > threshold
     : r === 'lt' || r === 'rt' ? (ax[r] || 0) > 0.3 : false);
   const bound = (f) => {
     const x = f.bind && (bindings || []).find((y) => y.button === f.bind);
@@ -399,22 +429,26 @@ function Legend({ kind, live, bindings, imuHead }) {
   // Y：鸭子上 robotd.toml 开了 [pad_imu_head_control]、手柄又有陀螺仪时，实体手柄的 Y 是「头跟着手柄的姿态走」（fork padd:1044-1093）。
   // 浏览器没有手柄的姿态：网页上的 Y 一直是「摇杆管头」（审查三 V18）
   const does = (f) => {
-    if (f.imu && imuHead) return '实体手柄：头跟着手柄的姿态走（手柄要有陀螺仪），摇杆照常走路；再按一下头停在那里';
+    if (wii && f.role === 'select') return '急停后松开所有按键。再按 B 和 ＋ 站起。';
+    if (!wii && f.imu && imuHead) return '实体手柄：头跟着手柄的姿态走（手柄要有陀螺仪），摇杆照常走路；再按一下头停在那里';
     return bound(f) || f.does;
   };
   const web = (f) => (f.imu ? (imuHead ? '网页上：摇杆管头（浏览器拿不到手柄的姿态）' : imuHead == null ? '网页上：摇杆管头（实体手柄开没开「陀螺仪管头」没读到）' : null)
     : f.off ? `网页上：灰着（${f.off}）` : f.web);
   const row = (f) => html`<div class=${cx('pd-row', (b[f.role] || moved(f.role)) && 'pd-on')}>
-    <${KeyName} f=${f} k=${k} />
-    <span class="pd-does">${does(f)}${f.danger ? html`<br /><b class="pd-danger">${f.danger}</b>` : null}
-      ${web(f) ? html`<small class="pd-web">${web(f)}</small>` : null}</span>
+    <${KeyName} f=${f} k=${k} wii=${wii} />
+    <span class="pd-does">${does(f)}${!wii && f.danger ? html`<br /><b class="pd-danger">${f.danger}</b>` : null}
+      ${!wii && web(f) ? html`<small class="pd-web">${web(f)}</small>` : null}</span>
   </div>`;
-  const group = (g) => FUNCS.filter((f) => f.group === g).map(row);
+  const group = (g) => FUNCS.filter((f) => f.group === g && (!wii || WII_KEYS[f.role])).map(row);
   return html`<div class="pd-legend">
     <div class="pd-legend-h">常用</div>${group('main')}
     <div class="pd-legend-h">技能</div>${group('skill')}
     <div class="pd-legend-h">切换摇杆管什么</div>${group('mode')}
-    <details class="pd-other"><summary>其他按键</summary>${group('other')}</details>
+    <details class="pd-other"><summary>其他按键</summary>${group('other')}
+      ${wii ? html`<div class="pd-row"><span class="pd-chip">B + ⊖ + 2</span>
+        <b class="pd-danger">按住 2 秒关机。提前松开会急停。</b></div>` : null}
+    </details>
     ${k.layout === 'switch' ? html`<p class="pd-note">Switch 类手柄 A 和 B 的位置跟 Xbox 是反的。表里按位置算：右边四个键「最下面那颗」干「A」的活，手柄上印的是 ${k.names.south}。上鸭子还要再核对一次。</p>` : null}
     ${live?.device?.keys_unverified ? html`<p class="pd-note">Xbox 手柄 X、Y 两颗键的位置是推测的，还没在鸭子上核对：按 X 时图上亮的如果是 Y，告诉我们。</p>` : null}
     ${live?.other?.length ? html`<p class="pd-note">还按着表里没有的键：${live.other.join('、')}（padd 不一定认；多半是这款手柄的额外键）</p>` : null}
@@ -424,6 +458,7 @@ function Legend({ kind, live, bindings, imuHead }) {
 const BIND_BTN_LABEL = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', dpad_down: '十字下' };
 
 function KeyBindings({ pad, op }) {
+  const buttonLabel = (id) => isWii(pad?.live) ? WII_KEYS[BIND_ROLE[id]] : BIND_BTN_LABEL[id];
   const [saving, setSaving] = useState(null);
   const [note, setNote] = useState(null);
   const rows = Array.isArray(pad?.bindings)
@@ -447,7 +482,7 @@ function KeyBindings({ pad, op }) {
     setSaving(null);
     if (r?.ok) {
       const label = skill === null ? '已恢复默认' : (SKILL_CN[skill] || (skill ? skill : '已关闭'));
-      setNote({ ok: true, text: `${BIND_BTN_LABEL[button] || button} → ${label}（已交给主程序）` });
+      setNote({ ok: true, text: `${buttonLabel(button) || button} → ${label}（已交给主程序）` });
     } else if (r) {
       setNote({ ok: false, text: r.reason || r.error || '绑定没成功' });
     }
@@ -470,8 +505,8 @@ function KeyBindings({ pad, op }) {
       const cur = typeof row.skill === 'string' ? row.skill : '';
       const hasCur = choices.some((c) => c.value === cur);
       return html`<div class="pd-row" key=${row.button} style=${{ alignItems: 'center', gap: '8px' }}>
-        <span class="pd-chip">${BIND_BTN_LABEL[row.button] || row.button}</span>
-        <select aria-label=${`${BIND_BTN_LABEL[row.button] || row.button} 功能`} value=${cur} disabled=${saving !== null}
+        <span class="pd-chip">${buttonLabel(row.button) || row.button}</span>
+        <select aria-label=${`${buttonLabel(row.button) || row.button} 功能`} value=${cur} disabled=${saving !== null}
           style=${{ flex: '1', minWidth: '140px', padding: '4px 6px', borderRadius: '6px' }}
           onChange=${(e) => apply(row.button, e.target.value)}>
           ${!hasCur && cur ? html`<option value=${cur}>${SKILL_CN[cur] || cur}</option>` : null}
