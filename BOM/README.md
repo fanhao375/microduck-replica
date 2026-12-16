@@ -6,7 +6,7 @@
 
 本页由随附 Excel 整理，包含 **33 项打印件、23 项外购件**。型号、规格、数量、材料、备注、价格及采购链接按原表展示；原表未填的类别或数量明确标注，未自行补值。
 
-**适用版本：飞特 HD-1910 方案。** 清单包含飞特舵机、URT2 调试板和游戏手柄；XL330 版的舵机及配套电控需另行核对。Excel 保留原文件内容。
+**适用版本：飞特 HD-1910 方案。** 清单包含飞特舵机、URT2 调试板和游戏手柄；XL330 版的舵机及配套电控需另行核对。
 
 [查看打印件](#一打印件33-项) · [查看外购件](#二外购件23-项) · [原表说明与待核对项](#三原表说明与待核对项)
 
@@ -67,7 +67,7 @@
 | 7 | 飞特HD1910M舵机 |  | 电子件 | 15 | 120 | 1800 | 可拼团 | [采购链接](<https://item.taobao.com/item.htm?id=1095772009248&skuId=6320047714661>) |
 | 8 | 飞特舵机URT2调试板 |  | 电子件 | 1 | 45 | 45 |  | [采购链接](<https://item.taobao.com/item.htm?spm=a1z0d.6639537%2F202410.item.d575365901461.511774843C6ViG&id=575365901461&xxc=shop&from=cart&skuId=5435424470243&mi_id=0000xzcmwFVCRAh37nhTBqqPxAc4BB-aXBAZs9-SHZnxT_s>) |
 | 9 | NP-F550电池 |  | 电子件 | 1 | 47 | 47 |  | [采购链接](<https://item.taobao.com/item.htm?adType=orgqzt&from=cart&id=769425140324&mi_id=00009VN3uJH9Mvl1nh6sR6uszyaiYL6FFhvjGBj6PAaJbUg&skuId=5445604550341&spm=a1z0d.6639537%2F202410.item.d769425140324.5a377484k96nZS&upStreamPrice=5500&xxc=qzt_taobaoSearch>) |
-| 10 | AMP2.0转5264 反向 microduck 舵机线 | 调试用 | 电子件 | 1 | 2 | 2 |  | [采购链接](<https://item.taobao.com/item.htm?id=1089647066599&mi_id=0000KqIW0wThzcfg1FqUc6VdYVF2XtZv0Ep94yoyuJ-fYl8&pvid=a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d&scm=1007.54964.509742.0&skuId=6146736860515&spm=pc_detail.30350276.201876.d4.18bd7dd6DvXX58&utparam=%7B%22x_object_type%22%3A%22item%22%2C%22matchType%22%3A%22MAIN_SWING_I2I%22%2C%22item_price%22%3A%222%22%2C%22umpCalled%22%3Atrue%2C%22pc_scene%22%3A%2220001%22%2C%22userId%22%3A1038948925%2C%22ab_info%22%3A%2244964%23509742%23-1%23%22%2C%22tpp_buckets%22%3A%2244964%23509742%23-1%23%22%2C%22aplus_abtest%22%3A%22fe88f406097dbf1addeadb9550070432%22%2C%22isLogin%22%3Atrue%2C%22abid%22%3A%220%22%2C%22pc_pvid%22%3A%22a7a9bbc1-3e60-439d-90a4-0d4fdd081d6d%22%2C%22isWeekLogin%22%3Afalse%2C%22rn%22%3A3%2C%22item_ecpm%22%3A0%2C%22ump_price%22%3A%222%22%2C%22isXClose%22%3Afalse%2C%22x_object_id%22%3A1089647066599%7D&xxc=home_recommend>) |
+| 10 | AMP2.0转5264 同向 microduck 舵机线 | 调试用 | 电子件 | 1 | 2 | 2 |  | [采购链接](<https://item.taobao.com/item.htm?id=1089647066599&skuId=6326566106835>) |
 | 11 | IMX219摄像头模块 | 160度 | 光学件 | 1 | 46.8 | 46.8 |  | [采购链接](<https://detail.tmall.com/item.htm?id=775872575316>) |
 | 12 | VL53L5X V2 ToF 模块 | VL53L5X V2 模块配盖片 | 电子件 | 1 | 49.5 | 49.5 |  | [采购链接](<https://item.taobao.com/item.htm?from=cart&id=737603917521&mi_id=0000svFiYCCRNyTplS2syupd6wPqm_3g253yiYEiJIUzYWg&skuId=5090650052053&spm=a1z0d.6639537%2F202410.item.d737603917521.12a97484LeTNU7&upStreamPrice=4950>) |
 | 13 | 扬声器 | 8Ω2W | 电子件 | 1 | 2.35 | 2.35 |  | [采购链接](<https://item.taobao.com/item.htm?id=683920556900&mi_id=0000UaP-YoLDoLXTegbZzw8gE_3hxB4QubCqBfcUGh9_plk&spm=tbpc.boughtlist.suborder_itemtitle.1.3cf82e8dIvJ4DT&skuId=5062399686519>) |
@@ -87,7 +87,7 @@
 **原表合计：2969.23 元。** I60 的公式为 `SUM(I3:I59)`，包含打印件 139 元及全部 23 项外购件；逐行复算与原表保存的合计一致。
 
 - “hub 分线板 （含bamana PCB）”与“结构金属件”两行未填写类别和数量，在线表保留缺项；两行的原表总价分别为 48 元、45 元，已计入合计。
-- 本次更新将调试线写明为“AMP2.0转5264 反向”，并保留主控配置、摄像头 160 度、ToF 配盖片、8Ω2W 扬声器及防滑垫尺寸等选项。
+- 2026-12-15 更正了外购件第 10 项，调试线请选 **AMP2.0 转 5264 同向**。清单保留主控配置、摄像头 160 度、ToF 配盖片、8Ω2W 扬声器及防滑垫尺寸等选项。
 - 手柄已列入第 23 项；本表未单列螺纹胶。旧版表格及采购分析中的螺纹胶金额未计入本表合计。
 
 <details>
