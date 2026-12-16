@@ -53,6 +53,20 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(self.mapper.frame({LEFT}, 2)[1], {1: 0, 3: -8192})
         self.neutral(set(), 3)
 
+    def test_overlapping_stop_buttons_cannot_extend_select(self):
+        for overlap in (0.10, 0.15, 0.16):
+            with self.subTest(overlap=overlap):
+                mapper = Mapping()
+                mapper.frame(set(), 0)
+                self.assertEqual(mapper.frame({MINUS, UP}, 0)[0][314], 1)
+                mapper.frame({MINUS, HOME, UP}, overlap)
+                buttons, axes = mapper.frame({MINUS, HOME, UP}, 0.17)
+                self.assertEqual(buttons[314], 0)
+                self.assertFalse(any(axes.values()))
+                self.assertFalse(any(mapper.frame({UP}, 0.18)[1].values()))
+                mapper.frame(set(), 0.19)
+                self.assertEqual(mapper.frame({HOME}, 0.20)[0][314], 1)
+
     def test_emergency_stop_is_short_even_when_held(self):
         for stop in (MINUS, HOME):
             self.mapper = Mapping()

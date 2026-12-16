@@ -51,12 +51,15 @@ class Mapping:
         keys = set(keys) & WIIMOTE_KEYS
         rising = keys - self.previous
         self.previous = keys
+        # Always send a release frame between Select pulses, even when a
+        # second stop key rises on the exact frame that ends the first pulse.
+        was_stopping = bool(self.stop_until)
         if now >= self.stop_until:
             self.stop_until = 0
             if not keys:
                 self.ready = True
         # A fixed pulse prevents a held minus from requesting the native 2s shutdown.
-        if rising & {MINUS, HOME}:
+        if not was_stopping and rising & {MINUS, HOME}:
             self.stop_until = now + .15
             self.ready = False
             self.start = False
