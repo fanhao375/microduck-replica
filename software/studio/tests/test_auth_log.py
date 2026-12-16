@@ -49,6 +49,45 @@ class AuthTest(unittest.TestCase):
         data = json.loads(self.auth.pw_path.read_text(encoding="utf-8"))
         self.assertNotIn("duck-123456", json.dumps(data))
 
+    def test_password_and_sessions_are_synced_before_rename(self):
+        """断电回归：临时文件要先 fsync 再改名，改名后目录也要 fsync（2026-12-14 真机密码文件全 0xFF）。"""
+        events = []
+        real_fsync, real_replace = os.fsync, os.replace
+
+        def fsync(fd):
+            events.append(("fsync", os.path.isdir(f"/dev/fd/{fd}") if os.path.exists("/dev/fd") else None,
+                           os.fstat(fd).st_size))
+            return real_fsync(fd)
+
+        def replace(src, dst):
+            events.append(("replace", Path(dst).name, os.path.getsize(src)))
+            return real_replace(src, dst)
+
+        with mock.patch.object(auth_mod.os, "fsync", fsync), mock.patch.object(auth_mod.os, "replace", replace):
+            self.auth.set_password("duck-123456")
+        for name in ("password.json", "sessions.json"):
+            at = next(i for i, e in enumerate(events) if e[0] == "replace" and e[1] == name)
+            before, after = events[at - 1], events[at + 1]
+            self.assertEqual(before[0], "fsync", f"{name} 改名前没有落盘")
+            self.assertEqual(before[2], events[at][2], f"{name} 落盘时内容还没写全")
+            self.assertGreater(before[2], 0)
+            self.assertEqual(after[0], "fsync", f"{name} 改名后目录没有落盘")
+        self.assertTrue(self.auth.check_password("duck-123456"))
+        self.assertEqual(list(Path(self.tmp.name).glob("*.tmp")), [])
+
+    def test_directory_sync_failure_does_not_lose_the_write(self):
+        real_fsync = os.fsync
+
+        def fsync(fd):
+            import stat
+            if stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise OSError("目录不支持 fsync")
+            return real_fsync(fd)
+
+        with mock.patch.object(auth_mod.os, "fsync", fsync):
+            self.auth.set_password("duck-123456")
+        self.assertTrue(self.auth.check_password("duck-123456"))
+
     def test_backoff_after_five_failures_and_only_for_that_ip(self):
         self.auth.set_password("duck-123456")
         waits = [self.auth.login("bad", "9.9.9.9")[2] for _ in range(5)]
@@ -95,6 +134,39 @@ class AuthTest(unittest.TestCase):
         self.assertFalse(self.auth.has_password())
         self.assertFalse(self.auth.pw_path.exists())
         self.assertIsNone(self.auth.session(token))
+
+    def test_damaged_password_file_is_reported_not_called_wrong_password(self):
+        """2026-12-14 真机：password.json 195 字节全是 0xFF，界面只说「密码不对」。"""
+        self.auth.set_password("duck-123456")
+        self.assertFalse(self.auth.password_damaged())
+        bad_files = [b"\xff" * 195, b"", b"[]", b'{"scrypt": {"salt": "zz", "hash": "00", "n": 2, "r": 8, "p": 1, "dklen": 32}}',
+                     b'{"scrypt": {"salt": "00", "hash": "00", "n": "16384", "r": 8, "p": 1, "dklen": 32}}']
+        for raw in bad_files:
+            with self.subTest(raw=raw[:20]):
+                Path(self.tmp.name, "password.json").write_bytes(raw)
+                self.assertTrue(self.auth.password_damaged())
+                self.assertFalse(self.auth.check_password("duck-123456"))
+                # 坏文件照样锁着，不会变成不用登录
+                self.assertTrue(self.auth.has_password())
+                # 试多少次都是同一个明确原因，不罚等待
+                for _ in range(auth_mod.FAIL_FREE + 2):
+                    token, why, wait = self.auth.login("duck-123456", "9.9.9.9")
+                    self.assertIsNone(token)
+                    self.assertEqual(why, auth_mod.DAMAGED_MSG)
+                    self.assertNotIn("密码不对", why)
+                    self.assertEqual(wait, 0)
+        # 重设以后恢复正常，之前的尝试没有留下等待
+        self.auth.set_password("duck-654321")
+        self.assertFalse(self.auth.password_damaged())
+        token, why, _ = self.auth.login("duck-654321", "9.9.9.9")
+        self.assertIsNotNone(token, why)
+
+    def test_wrong_password_is_still_called_wrong_password(self):
+        self.auth.set_password("duck-123456")
+        token, why, _ = self.auth.login("nope-nope", "9.9.9.9")
+        self.assertIsNone(token)
+        self.assertIn("密码不对", why)
+        self.assertFalse(self.auth.password_damaged())
 
     def test_reauth(self):
         self.auth.set_password("duck-123456")
