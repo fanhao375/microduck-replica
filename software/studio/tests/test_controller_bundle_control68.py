@@ -16,6 +16,7 @@ import contextlib
 import hashlib
 import importlib.util
 import json
+import os
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -101,7 +102,7 @@ class Pins(unittest.TestCase):
         for name, row in C.EMOTION_FILES.items():
             self.assertIn(name.split('/', 1)[1] + '  ' + row['sha256'], body)
         # 和官方 0.23.2 源码树里的那一份逐字节相同（源码在旁边时核对）
-        source = Path(__file__).resolve().parents[5] / '.worktrees/runtime-0232-public-20261209/robotd/emotions'
+        source = Path(os.environ.get("MICRODUCK_CONTROL_SOURCE", Path(__file__).resolve().parents[3] / "microduck")) / 'robotd/emotions'
         if source.is_dir():
             for name in C.EMOTION_FILES:
                 self.assertEqual((source / name.split('/', 1)[1]).read_bytes(), files[name], name)

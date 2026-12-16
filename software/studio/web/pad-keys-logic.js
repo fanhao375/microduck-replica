@@ -279,4 +279,3 @@ export function calloutsOf(cfg, names = {}) {
   out.r3 = { text: '语音（duck-echo）', mark: 'lock' };
   return out;
 }
-

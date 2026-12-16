@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tarfile
@@ -12,6 +13,11 @@ from unittest import mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import build_package as B
+
+
+RELEASE_ROOTS = [Path(__file__).resolve().parents[3]]
+if os.environ.get("MICRODUCK_RELEASE_ROOT"):
+    RELEASE_ROOTS.insert(0, Path(os.environ["MICRODUCK_RELEASE_ROOT"]))
 
 
 class NativePackage(unittest.TestCase):
@@ -122,7 +128,7 @@ class NativePackage(unittest.TestCase):
         self.assertNotIn('studio/deploy/native/robotd',files)
 
     def frozen_artifact(self,name):
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in RELEASE_ROOTS:
             # control.69：robotd、padd、mediad 取 79e1cb80 那一份，四个服务取 control.62 那一套（7eb719bd，逐字节相同）
             path=root/('artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80' if name in ('robotd','padd-feetech','mediad')
                        else 'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd')/name
@@ -130,13 +136,13 @@ class NativePackage(unittest.TestCase):
         self.skipTest('frozen 0232 auto release artifacts not present')
 
     def frozen_services(self):
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in RELEASE_ROOTS:
             folder=root/'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd'
             if folder.is_dir():return folder
         self.skipTest('frozen 0232 auto release artifacts not present')
 
     def frozen_detectors(self):
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in RELEASE_ROOTS:
             folder=root/'artifacts/natives-0232-test-20261204/detectors'
             if folder.is_dir():return folder
         self.skipTest('downloaded follow detector models not present')
@@ -184,9 +190,9 @@ class NativePackage(unittest.TestCase):
                            services=services)
 
     def test_control48_artifact_is_a_predecessor_and_cannot_be_new_payload(self):
-        artifact=Path('F:/chengshenzhilu/Robot/Microduck/artifacts/image-release-20261104/robotd-control48-aarch64')
-        if not artifact.exists():
-            artifact=Path('/mnt/f/chengshenzhilu/Robot/Microduck/artifacts/image-release-20261104/robotd-control48-aarch64')
+        for root in RELEASE_ROOTS:
+            artifact = root / 'artifacts/image-release-20261104/robotd-control48-aarch64'
+            if artifact.is_file(): break
         if not artifact.exists(): self.skipTest('reviewed local release input not present')
         self.assertEqual(hashlib.sha256(artifact.read_bytes()).hexdigest(),'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0')
         with self.assertRaises(ValueError):self.build(artifact.read_bytes())
@@ -220,7 +226,7 @@ class NativePackage(unittest.TestCase):
         with self.assertRaises(ValueError): self.build(self.ROBOT+b'x',native_source=self.native_source())
 
     def test_published47_is_a_predecessor_and_cannot_be_new_payload(self):
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in RELEASE_ROOTS:
             artifact=root/'artifacts/imu-independent-20261030/robotd-independent-imu-arm64'
             if artifact.is_file():break
         else:self.skipTest('published predecessor release input not present')

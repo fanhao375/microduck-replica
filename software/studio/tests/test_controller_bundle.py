@@ -230,7 +230,7 @@ class PublishedContract(unittest.TestCase):
             '/etc/systemd/system/mapd.service':'9b507cbf7302e0fdc72499fa6be0959483116291c12625875bb203579d802a24',
             '/usr/lib/sysusers.d/autod.conf':'4458ce660ea804cb58c194c1e8d2bc619b2abdc58a22ac9df7e7ce688e42faee',
             '/usr/lib/sysusers.d/mapd.conf':'4ce211629f3c5ba376bbb2ae475749cee48edf4579a5ee2171c32cf9d76d65a1'})
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in legacy.RELEASE_ROOTS:
             folder=root/'artifacts/runtime-0232-auto-20261204/arm64-7eb719bd'
             if folder.is_dir():break
         else:self.skipTest('frozen 0232 auto release artifacts not present')
@@ -301,7 +301,7 @@ class PublishedContract(unittest.TestCase):
         self.assertIn(b'ORT_DYLIB_PATH=/opt/robot/feetech-ft5-r5/onnxruntime/libonnxruntime.so.1.28.0',C.ORT_DROPIN_BYTES)
         self.assertTrue(C.ORT_DROPIN.startswith('/etc/systemd/system/mediad.service.d/'))
         self.assertNotIn(C.ORT_DROPIN,C.UNITS)
-        for root in (Path('F:/chengshenzhilu/Robot/Microduck'),Path('/mnt/f/chengshenzhilu/Robot/Microduck')):
+        for root in legacy.RELEASE_ROOTS:
             folder=root/'artifacts/natives-0232-test-20261204/detectors'
             if folder.is_dir():break
         else:self.skipTest('downloaded detector models not present')

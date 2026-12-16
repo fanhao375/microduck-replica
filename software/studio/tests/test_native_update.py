@@ -14,6 +14,11 @@ from unittest import mock
 from tests.test_helper_imu_redo import RedoWorld
 from tests.test_helper_calib import CalibCtx, H
 
+# Optional public binaries can live outside a source checkout.
+RELEASE_ROOTS = [Path(__file__).resolve().parents[3]]
+if os.environ.get("MICRODUCK_RELEASE_ROOT"):
+    RELEASE_ROOTS.insert(0, Path(os.environ["MICRODUCK_RELEASE_ROOT"]))
+
 MODULE = Path(__file__).resolve().parents[1] / 'deploy/native_update.py'
 N = None
 if MODULE.exists():
@@ -60,9 +65,9 @@ FILES = (H.IMU_CONFIG, H.IMU_CONFIG_SAVED, H.CALIB, H.CALIB_SAVED)
 
 class NativeReleaseTest(unittest.TestCase):
     def artifact(self):
-        relative = 'chengshenzhilu/Robot/Microduck/artifacts/image-release-20261104/robotd-control48-aarch64'
-        for root in ('F:/', '/mnt/f/'):
-            path = Path(root + relative)
+        relative = 'artifacts/image-release-20261104/robotd-control48-aarch64'
+        for root in RELEASE_ROOTS:
+            path = root / relative
             if path.exists(): return path.read_bytes()
         self.skipTest('reviewed local release input not present')
 
@@ -77,8 +82,8 @@ class NativeReleaseTest(unittest.TestCase):
             'identity': {'built_at': None, 'revision': '79e1cb804a18683d3c34d9648b591c65b9d5aa72', 'version': '0.23.2'},
             'model_api': 2, 'official_version': '0.23.2', 'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'})
         # 定版产物目录里实跑 deployment-info 的输出就是它
-        for root in ('F:/', '/mnt/f/'):
-            info = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80/deployment-info.json')
+        for root in RELEASE_ROOTS:
+            info = root / 'artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80/deployment-info.json'
             if info.exists():
                 self.assertEqual(json.loads(info.read_text(encoding='utf-8')), N.DEPLOYMENT_INFO)
                 break
@@ -90,8 +95,8 @@ class NativeReleaseTest(unittest.TestCase):
             self.assertEqual(N.pending_pins(), ['REVIEWED_SHA256', 'REVIEWED_SIZE', 'SOURCE', 'DEPLOYMENT_INFO'])
 
     def frozen_robotd(self):
-        for root in ('F:/', '/mnt/f/'):
-            path = Path(root + 'chengshenzhilu/Robot/Microduck/artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80/robotd')
+        for root in RELEASE_ROOTS:
+            path = root / 'artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80/robotd'
             if path.exists(): return path.read_bytes()
         self.skipTest('frozen 0232 auto release artifact not present')
 
@@ -171,9 +176,9 @@ class NativeReleaseTest(unittest.TestCase):
                 N.validate_payload(data[:-1] + bytes([data[-1] ^ 1]), manifest, '2026.10.30')
 
     def test_actual_predecessor46_cannot_be_reused_as_current_payload(self):
-        relative = 'chengshenzhilu/Robot/Microduck/artifacts/imu-only-20261029/robotd-startup-status-arm64'
-        for root in ('F:/', '/mnt/f/'):
-            path = Path(root + relative)
+        relative = 'artifacts/imu-only-20261029/robotd-startup-status-arm64'
+        for root in RELEASE_ROOTS:
+            path = root / relative
             if path.exists():
                 data = path.read_bytes()
                 break

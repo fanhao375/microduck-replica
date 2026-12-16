@@ -88,7 +88,7 @@ test('pressed keys and what the duck would do in the key test', () => {
 });
 
 test('callouts name every key, the locked two, the voice key and the sticks', () => {
-  const c = ui.factory(); c.modifiers = ['lb']; c.keys['lb+south'] = 'do:yes'; 
+  const c = ui.factory(); c.modifiers = ['lb']; c.keys['lb+south'] = 'do:yes';
   const out = ui.calloutsOf(c, { handstand: '倒立（新名字）' });
   assert.equal(out.dl.text, '倒立（新名字）');
   assert.match(out.lb.text, /修饰×1/);

@@ -11,6 +11,7 @@
 """
 import asyncio
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -49,7 +50,7 @@ class Validate(unittest.TestCase):
     def test_same_as_padd_keymap_rs(self):
         """padd/src/feetech/keymap.rs 里的 FACTORY / KEYS / 功能名和这里一样（读源码对一遍，源码不在就跳过）。
         源码是公版 control.69 的 padd（官方仓库分支 own/runtime-0232-public-20261209，79e1cb80）。"""
-        rs = Path(__file__).resolve().parents[5] / ".worktrees/runtime-0232-public-20261209/padd/src/feetech/keymap.rs"
+        rs = Path(os.environ.get("MICRODUCK_CONTROL_SOURCE", Path(__file__).resolve().parents[3] / "microduck")) / "padd/src/feetech/keymap.rs"
         if not rs.exists():
             self.skipTest("padd 源码不在旁边")
         text = rs.read_text(encoding="utf-8")
