@@ -16,6 +16,9 @@ DEPLOY = HERE.parent/'studio/deploy'
 VERSION = '2026.11.4'
 ROBOT = b'\x7fELF\x02\x01\x01'+b'\0'*9+b'\x03\0\xb7\0'+b'factory robot fixture'*8
 PAD = b'\x7fELF\x02\x01\x01'+b'\0'*9+b'\x03\0\xb7\0'+b'factory padd fixture'*8
+MEDIA = b'\x7fELF\x02\x01\x01'+b'\0'*9+b'\x03\0\xb7\0'+b'factory mediad fixture'*8
+# 2026.12.1 发布的两件套配套驱动模块原样：老套件（没有 mediad）照旧能出厂
+PUBLISHED_BUNDLE = HERE.parent/'studio/tests/fixtures/controller_bundle_20261201.py'
 sha = lambda data: hashlib.sha256(data).hexdigest()
 sys.path.insert(0,str(HERE))
 
@@ -55,35 +58,42 @@ class ControllerFactory(unittest.TestCase):
     def metadata(self):
         (self.release/'suite-version.json').write_text(json.dumps(self.suite), encoding='utf-8')
 
-    def pair(self, *, suffix=b''):
+    def pair(self, *, suffix=b'', published=False):
         # Only these fixture-specific hash pins change. Production schemas,
         # manifests, validation, units and immutable gate bytes remain real.
         native = DEPLOY.joinpath('native_update.py').read_bytes()+(
             '\n# Synthetic factory test pins only.\nREVIEWED_SHA256 = '+repr(sha(ROBOT))+
-            '\nREVIEWED_SIZE = '+repr(len(ROBOT))+'\n').encode()
-        bundle = DEPLOY.joinpath('controller_bundle.py').read_bytes()+(
-            '\n# Synthetic factory test pins only.\nROBOTD_SHA256 = '+repr(sha(ROBOT))+
-            '\nROBOTD_SIZE = '+repr(len(ROBOT))+'\nPADD_SHA256 = '+repr(sha(PAD))+
-            '\nPADD_SIZE = '+repr(len(PAD))+'\n').encode()+suffix
+            '\nREVIEWED_SIZE = '+repr(len(ROBOT))+"\nSOURCE = 'b'*40\nDEPLOYMENT_INFO = {'build': BUILD, 'model_api': 2}\n").encode()
+        pins = {'ROBOTD':ROBOT,'PADD':PAD} if published else {'ROBOTD':ROBOT,'PADD':PAD,'MEDIAD':MEDIA}
+        source = PUBLISHED_BUNDLE.read_bytes() if published else DEPLOY.joinpath('controller_bundle.py').read_bytes()
+        bundle = source+('\n# Synthetic factory test pins only.\n'+''.join(
+            f'{name}_SHA256 = {sha(data)!r}\n{name}_SIZE = {len(data)!r}\n' for name,data in pins.items())+
+            ("ROBOTD_SOURCE = 'b'*40\n" if published else "ROBOTD_SOURCE = 'b'*40\nPADD_SOURCE = 'a'*40\nMEDIAD_SOURCE = 'c'*40\n")).encode()+suffix
         n, c = types.ModuleType('fixture_native'), types.ModuleType('fixture_bundle')
         exec(compile(bundle, 'fixture_bundle', 'exec'), c.__dict__)
+        binaries = (ROBOT,PAD) if published else (ROBOT,PAD,MEDIA)
         # Keep this synthetic fixture coherent while release pins are being
         # updated independently; production vector consistency has its own tests.
-        ipc = c.bundle_manifest(VERSION,ROBOT,PAD)['components']['robotd']['ipc_api']
-        native += ('\nIPC_API = '+repr(ipc)+'\n').encode()
+        manifest = c.bundle_manifest(VERSION,*binaries)
+        ipc = manifest['components']['robotd']['ipc_api']
+        native += ('\nIPC_API = '+repr(ipc)+'\nBUILD = '+repr(manifest['components']['robotd']['build'])+
+                   "\nDEPLOYMENT_INFO = {'build': BUILD, 'model_api': 2}\n").encode()
         exec(compile(native, 'fixture_native', 'exec'), n.__dict__)
-        for name, data in {
+        files = {
             'studio/deploy/native_update.py':native,
             'studio/deploy/controller_bundle.py':bundle,
             'studio/deploy/native/robotd':ROBOT,
             'studio/deploy/native/padd':PAD,
             'studio/deploy/native/manifest.json':json.dumps(n.native_manifest(VERSION,ROBOT)).encode(),
-            'studio/deploy/native/controller-manifest.json':json.dumps(c.bundle_manifest(VERSION,ROBOT,PAD)).encode(),
+            'studio/deploy/native/controller-manifest.json':json.dumps(manifest).encode(),
             'duck-echo/duck_echo.py':b'PADD_MAPPING_CONTRACT = 1\n',
             'duck-echo/pad_mapping.py':b'# signed mapping reader fixture\n',
-        }.items():
+        }
+        if not published:files['studio/deploy/native/mediad'] = MEDIA
+        for name, data in files.items():
             self.write(name,data)
-        for name, data in ((c.ROBOTD,ROBOT),(c.PADD,PAD)):
+        image = ((c.ROBOTD,ROBOT),(c.PADD,PAD)) if published else ((c.ROBOTD,ROBOT),(c.PADD,PAD),(c.MEDIAD,MEDIA))
+        for name, data in image:
             path = self.root/name.lstrip('/')
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(data)
@@ -181,13 +191,38 @@ class ControllerFactory(unittest.TestCase):
             self.assertEqual(self.snapshot()[name],value)
         self.assertEqual(result['schema'],c.PAYLOAD_SCHEMA)
         self.assertEqual(result['version'],VERSION)
-        self.assertEqual(result['components'],{'robotd':sha(ROBOT),'padd':sha(PAD)})
+        self.assertEqual(result['components'],{'robotd':sha(ROBOT),'padd':sha(PAD),'mediad':sha(MEDIA)})
         self.assertEqual(result['files'],{p:sha(data) for p,data in expected.items()})
         self.assertEqual(self.install(),result)
 
+    def test_published_two_member_suite_keeps_factory_behavior(self):
+        self.require_root()
+        c = self.pair(published=True)
+        result = self.install()
+        self.assertEqual(result['components'],{'robotd':sha(ROBOT),'padd':sha(PAD)})
+        self.assertEqual(set(result['files']),{*c.UNITS,c.VOICE_GUARD,c.COMPAT})
+
+    def test_mediad_declaration_must_match_signed_suite_before_writes(self):
+        # 新模块声明了 mediad，套件里却没有；或者老模块的套件里多了一个 mediad：都拒绝
+        self.pair()
+        path = self.release/'studio/deploy/native/mediad'
+        path.unlink()
+        del self.suite['files']['studio/deploy/native/mediad']
+        self.metadata()
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError,'mediad|component|declaration'):
+            self.install()
+        self.assertEqual(self.snapshot(),before)
+        self.pair(published=True)
+        self.write('studio/deploy/native/mediad',MEDIA)
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError,'mediad|component|declaration'):
+            self.install()
+        self.assertEqual(self.snapshot(),before)
+
     def test_actual_image_pair_must_match_verified_payload_before_writes(self):
         c = self.pair()
-        for name,original in ((c.ROBOTD,ROBOT),(c.PADD,PAD)):
+        for name,original in ((c.ROBOTD,ROBOT),(c.PADD,PAD),(c.MEDIAD,MEDIA)):
             with self.subTest(path=name):
                 target = self.root/name.lstrip('/')
                 target.write_bytes(original+b'wrong image payload')
@@ -199,7 +234,7 @@ class ControllerFactory(unittest.TestCase):
 
     def test_missing_image_binary_rejects_before_support_writes(self):
         c = self.pair()
-        for name,original in ((c.ROBOTD,ROBOT),(c.PADD,PAD)):
+        for name,original in ((c.ROBOTD,ROBOT),(c.PADD,PAD),(c.MEDIAD,MEDIA)):
             with self.subTest(path=name):
                 path = self.root/name.lstrip('/')
                 path.unlink()
@@ -223,7 +258,7 @@ class ControllerFactory(unittest.TestCase):
 
     def test_signed_manifest_and_frozen_validator_reject_wrong_pair_bytes(self):
         self.pair()
-        for name in ('studio/deploy/native/robotd','studio/deploy/native/padd'):
+        for name in ('studio/deploy/native/robotd','studio/deploy/native/padd','studio/deploy/native/mediad'):
             with self.subTest(path=name):
                 original = self.files[name]
                 self.write(name,original+b'wrong signed input')
@@ -260,7 +295,7 @@ class ControllerFactory(unittest.TestCase):
 
     def test_missing_declared_pair_cannot_be_hidden_by_removing_files(self):
         self.pair()
-        for name in ('studio/deploy/native/padd','studio/deploy/native/controller-manifest.json'):
+        for name in ('studio/deploy/native/padd','studio/deploy/native/mediad','studio/deploy/native/controller-manifest.json'):
             (self.release/name).unlink()
         before = self.snapshot()
         with self.assertRaises(ValueError):

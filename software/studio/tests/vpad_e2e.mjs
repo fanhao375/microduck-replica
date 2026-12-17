@@ -352,7 +352,9 @@ await step('phone_head', async () => {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await waitFor(`/摇杆管：头模式/.test(document.querySelector('.pd-vbar')?.textContent || '')`, '手机上进了头模式');
   await shot('phone-3-head.png', '.pd-live', '.pd-vbar');
-  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x, y: b.y, id: 4 }] });
+  const back = await box(key('north'));
+  await sleep(650);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: back.x, y: back.y, id: 4 }] });
   await sleep(80);
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await waitFor(`/摇杆管：走路/.test(document.querySelector('.pd-vbar')?.textContent || '')`, '手机上回到走路');
@@ -365,6 +367,31 @@ await shot('phone-4-mirror.png', '.pd-live', '.pd-vbar');
 await js('window.__fakeLive = null');
 out.phone_mirror = await js(`({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })`);
 await fakeSet({ pad_connected: false });
+
+// 按键绑定、功能开关都搬走了（按键 → #/pad-keys「按键设置」，开关 → 「玩法」页）；手柄页只留一个入口
+out.binding_layouts = [];
+for (const width of [320, 375, 1366]) {
+  await open(width, 900, false);
+  await waitFor(`!!document.querySelector('[data-pad-keys-open]')`, '按键设置入口出现');
+  out.binding_layouts.push(await js(`(() => {
+    const stop = document.querySelector('.estop').getBoundingClientRect();
+    return {width: innerWidth, scroll: document.documentElement.scrollWidth,
+      stopVisible: stop.left >= 0 && stop.right <= innerWidth,
+      autoDisabled: document.querySelector('.auto-btn').disabled,
+      entry: document.querySelector('[data-pad-keys-open]').getAttribute('href'),
+      oldPanels: [...document.querySelectorAll('details summary')].map(s => s.textContent).filter(t => t.includes('按键绑定') || t.includes('按键表')),
+      hasFollow: !!document.querySelector('[data-follow-toggle]'),
+      hasChorale: !!document.querySelector('[data-chorale-toggle]')};
+  })()`));
+  await shot(`bindings-${width}.png`, 'full');
+}
+await fakeSet({ control_features: { laser_track: true, follow: true, autonomous: true } });
+await open(375, 900, false);
+await waitFor(`!!document.querySelector('[data-pad-keys-open]')`, '按键设置入口（新驱动）');
+await sleep(1500);
+out.moved = await js(`(() => ({ hasFollow: !!document.querySelector('[data-follow-toggle]'), hasChorale: !!document.querySelector('[data-chorale-toggle]'),
+  autoTitle: document.querySelector('.auto-btn')?.title || '' }))()`);
+await fakeSet({ control_features: null });
 
 process.stdout.write(JSON.stringify(out));
 ws.close();

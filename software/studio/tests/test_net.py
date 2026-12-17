@@ -152,6 +152,22 @@ class StateFileTest(Base):
         self.assertEqual([u["url"] for u in v["urls"]],
                          ["https://10.42.0.1:8000/", "https://duck-c51b:8000/", "https://duck-c51b.local:8000/"])
 
+    def test_each_page_gets_addresses_in_its_own_scheme(self):
+        """同一个端口 http、https 都接：http 页面看到 http 地址（含路由器分的 IP），https 页面看到 https 地址。"""
+        self.write_state(mode="wifi")
+        self.net._read_once()
+        self.net.status = {"state": "connected", "ssid": "Home", "ip4": "192.168.1.50"}
+        self.net.status_at = time.monotonic()
+        plain, secure = self.net.for_scheme("http").view(), self.net.for_scheme("https").view()
+        self.assertEqual(plain, self.net.view())
+        self.assertEqual([u["url"] for u in plain["urls"]],
+                         ["http://192.168.1.50:8000/", "http://duck-c51b:8000/", "http://duck-c51b.local:8000/"])
+        self.assertEqual(secure["url_host"], "https://duck-c51b:8000/")
+        self.assertEqual(secure["url_hotspot"], "https://10.42.0.1:8000/m")
+        self.assertEqual([u["url"] for u in secure["urls"]],
+                         ["https://duck-c51b:8000/", "https://duck-c51b.local:8000/"])
+        self.assertEqual(self.net.for_scheme("ftp").view(), plain)
+
     def test_unknown_scheme_falls_back_to_http(self):
         net = N.Net("tcp:127.0.0.1:1", self.state, self.dir / "state", self.log, dev_mode=False,
                     hostname="duck-c51b", scheme="ftp")
@@ -509,6 +525,85 @@ class HotspotOpTest(Base):
             with self.assertRaises(N.Refused):
                 await self.net.hotspot_down("手机")
         self.assertIsNone(self.net.busy)
+
+
+class BtNameTest(Base):
+    """蓝牙名字带 IP：手机蓝牙列表里看到 duck 192.168.1.23（configd system.setName，btd 跟着改广播）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.calls = []
+        self.fail = None
+
+        async def call(method, params=None, timeout=2.0):
+            self.calls.append((method, dict(params or {})))
+            if self.fail:
+                raise self.fail
+            return {"name": params["name"]}
+        self.net.cfg = mock.Mock(call=call)
+
+    def wifi(self, ip, state="connected"):
+        self.write_state(mode="wifi")
+        self.net._read_once()
+        self.net.status, self.net.status_at = {"state": state, "ssid": "Home", "ip4": ip}, time.monotonic()
+
+    def names(self):
+        return [p["name"] for m, p in self.calls if m == "system.setName"]
+
+    def test_name_format(self):
+        self.assertEqual(N.bt_name("192.168.1.23"), "duck 192.168.1.23")
+        self.assertEqual(N.bt_name("10.42.0.1"), "duck 10.42.0.1")
+        self.assertEqual(N.bt_name("192.168.100.200"), "duck 192.168.100.200")
+        self.assertEqual(N.bt_name(None), "duck")
+        for ip in ("192.168.100.200", "255.255.255.255", "1.2.3.4"):
+            name = N.bt_name(ip)
+            self.assertLessEqual(len(name), N.BT_NAME_MAX)
+            self.assertTrue(name.endswith(ip))
+
+    async def test_wifi_ip_goes_into_the_name_once_and_follows_changes(self):
+        self.wifi("192.168.1.23")
+        await self.net._sync_bt_name()
+        await self.net._sync_bt_name()
+        self.assertEqual(self.names(), ["duck 192.168.1.23"])
+        self.wifi("192.168.1.40")
+        await self.net._sync_bt_name()
+        self.assertEqual(self.names(), ["duck 192.168.1.23", "duck 192.168.1.40"])
+
+    async def test_hotspot_shows_the_hotspot_address(self):
+        self.write_state(mode="hotspot")
+        self.net._read_once()
+        await self.net._sync_bt_name()
+        self.assertEqual(self.names(), ["duck 10.42.0.1"])
+
+    async def test_unknown_state_leaves_the_name_alone(self):
+        await self.net._sync_bt_name()                 # 没有 net.json
+        self.write_state(mode="wifi")
+        self.net._read_once()
+        await self.net._sync_bt_name()                 # 连着 WiFi 但这一拍没问到 configd
+        self.net.cfg = None
+        self.wifi("192.168.1.23")
+        await self.net._sync_bt_name()                 # 没有 configd（电脑上跑）
+        self.assertEqual(self.calls, [])
+
+    async def test_disconnected_wifi_drops_the_address(self):
+        self.wifi("192.168.1.23")
+        await self.net._sync_bt_name()
+        self.wifi(None, state="disconnected")
+        await self.net._sync_bt_name()
+        self.assertEqual(self.names(), ["duck 192.168.1.23", "duck"])
+
+    async def test_failure_retries_after_a_while_not_every_tick(self):
+        self.wifi("192.168.1.23")
+        self.fail = N.RpcError("system.setName", -32602, "may not change this robot's configuration")
+        now = time.monotonic()
+        await self.net._sync_bt_name(now)
+        await self.net._sync_bt_name(now + 5)
+        self.assertEqual(len(self.names()), 1)
+        self.assertIsNone(self.net.bt_name)
+        self.fail = None
+        await self.net._sync_bt_name(now + N.BT_NAME_RETRY_S + 1)
+        self.assertEqual(self.net.bt_name, "duck 192.168.1.23")
+        self.assertEqual(len(self.names()), 2)
 
 
 class ValidateTest(unittest.TestCase):

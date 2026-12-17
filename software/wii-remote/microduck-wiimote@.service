@@ -1,0 +1,12 @@
+[Unit]
+Description=Wii Remote gamepad adapter for %I
+BindsTo=dev-input-%i.device
+After=dev-input-%i.device
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/microduck-wiimote/wiimote_gamepad.py /dev/input/%i
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true

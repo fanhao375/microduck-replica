@@ -460,6 +460,9 @@ def main(argv=None):
     parser.add_argument('--voice-model', default='/opt/duck-echo/models/vosk-model-small-cn-0.22')
     parser.add_argument('--speech-deps', default='/opt/duck-echo/asr-deps')
     parser.add_argument('--control-socket', default='/run/duck-echo/control.sock')
+    # 持续监听时录音先过 WebRTC 降噪。服务里用环境变量 ECHO_DENOISE 改（/etc/default/duck-echo）
+    parser.add_argument('--denoise', choices=['off', 'low', 'moderate', 'high', 'very-high'],
+                        default=os.environ.get('ECHO_DENOISE', 'high'))
     args = parser.parse_args(argv)
     if not 0.75 <= args.pitch <= 1.6:
         parser.error('--pitch must be between 0.75 and 1.6')
@@ -475,10 +478,53 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: stopped.set())
     signal.signal(signal.SIGINT, lambda *_: stopped.set())
     audio = AlsaAudio(args.capture_device, args.playback_device, args.channel, args.pitch, args.maximum)
+    routes, route_error = None, None
+    if args.action == 'daemon':
+        from microphone_inputs import InputRoutes
+        routes = InputRoutes.for_capture(args.capture_device, args.channel)
+        if routes is not None:
+            try:
+                routes.restore()
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                route_error = 'microphone: ' + str(error)
+                LOG.warning('could not restore microphone route: %s', error)
+            audio.capture_device = routes.capture_device
     toggle_daemon = args.action == 'daemon' and args.trigger_mode == 'toggle'
+    music_channel = args.channel
+    route_hooks = {}
+    if toggle_daemon and routes is not None:
+        # 耳机断线临时改用板载、下次开监听再换回；保存的选择（Studio 写的文件）不动
+        from microphone_inputs import DROPPED_NOTICE
+        route_hooks = {'bluetooth_lost': lambda: routes.fall_back(DROPPED_NOTICE),
+                       'bluetooth_resume': routes.resume_bluetooth}
     if toggle_daemon:
-        from continuous_audio import ContinuousAudio
-        audio = ContinuousAudio(audio)
+        from continuous_audio import ContinuousAudio, denoise_available, denoise_command, denoise_threshold
+        if denoise_available():
+            # 录音一直过 GStreamer：左声道原始（音乐用），右声道降噪后（说话用；off 档也是原始）。
+            # 降噪后底噪压下去了，「有人说话」的门槛跟着实际底噪走，远处正常音量也能触发。
+            # 档位：遥控页选的（Studio 存）优先，没选过按 ECHO_DENOISE
+            from install import saved_denoise
+            level = saved_denoise() or args.denoise
+            threshold = denoise_threshold(level)
+            if routes is not None:
+                threshold = routes.speech_threshold(threshold)
+            audio = ContinuousAudio(audio, channel=1, threshold=threshold, **route_hooks)
+            audio.denoise = denoise_command(args.channel, level)
+            audio.denoise_level = level
+            def set_denoise(new, audio=audio, hardware=args.channel):
+                threshold = denoise_threshold(new)
+                if routes is not None:
+                    threshold = routes.speech_threshold(threshold)
+                audio.change_denoise(denoise_command(hardware, new), threshold)
+                audio.denoise_level = new
+                LOG.info('microphone denoise level=%s', new)
+            audio.set_denoise = set_denoise
+            music_channel = 0
+            LOG.info('microphone denoise level=%s', level)
+        else:
+            LOG.warning('webrtcdsp unavailable; microphone denoise OFF')
+            threshold = routes.speech_threshold(-42) if routes is not None else -42
+            audio = ContinuousAudio(audio, threshold=threshold, **route_hooks)
     if args.action == 'daemon' and (args.voice_mode != 'off' or toggle_daemon or args.reply_mode == 'duck'):
         from speech_control import MandarinRecognizer, VoiceControl
         from voice_commands import PostureCommands, RobotClient
@@ -490,9 +536,14 @@ def main(argv=None):
             raw_cue = cue
             cue = lambda accepted: audio.command_cue(
                 raw_cue, accepted, duration=sound_lengths['chirp' if accepted else 'inquire']+.1)
+        # 复读：没认出口令的话用鸭子声放一遍。开关能在遥控页随时切（audio_control 的 set echo），
+        # 开机按 Studio 存的选择；没存过就按 --reply-mode
+        from install import saved_echo
+        saved = saved_echo()
+        audio.echo_replay = (args.reply_mode == 'echo') if saved is None else saved
         audio.voice = VoiceControl(
             lambda: MandarinRecognizer(args.voice_model, args.speech_deps),
-            PostureCommands(robot), audio.play if args.reply_mode == 'echo' else lambda pcm: None,
+            PostureCommands(robot), lambda pcm: audio.play(pcm) if audio.echo_replay else None,
             execute_commands=args.voice_mode == 'actions', cue=cue,
             recognize_speech=args.voice_mode != 'off')
     control_server = None
@@ -501,7 +552,7 @@ def main(argv=None):
             from audio_control import AudioControl, AudioControlServer
             from music_feel import MusicFeel
             from music_interaction import MusicInteraction
-            feel = MusicFeel(channel=args.channel)
+            feel = MusicFeel(channel=music_channel)
             audio.activation_duration = sound_lengths['chirp']+.1
             audio.activation_cue = lambda allowed: robot.call('robot.sound', {'tag': 'chirp'}) if allowed() else None
             audio.deactivation_cue = lambda allowed: robot.call('robot.sound', {'tag': 'coo'}) if allowed() else None
@@ -509,13 +560,13 @@ def main(argv=None):
                 if allowed():
                     audio.command_cue(lambda _: robot.call('robot.sound', {'tag': tag}) if allowed() else None,
                                       True, duration=sound_lengths.get(tag, 1)+.1, allowed=allowed)
-            audio.music = MusicInteraction(lambda: audio.voice.recognizer, feel, reply, channel=args.channel)
+            audio.music = MusicInteraction(lambda: audio.voice.recognizer, feel, reply, channel=music_channel)
             def observe(raw, timestamp):
                 if audio.music_mode:
                     feel.feed(raw, timestamp)
                     audio.music.feed(raw, timestamp)
             audio.observer = observe
-            control_server = AudioControlServer(AudioControl(audio, feel), args.control_socket)
+            control_server = AudioControlServer(AudioControl(audio, feel, routes, route_error), args.control_socket)
             control_server.start()
         if args.action == 'daemon':
             daemon(audio, stopped, args.input, trigger_mode=args.trigger_mode)

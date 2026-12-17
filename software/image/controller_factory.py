@@ -14,6 +14,8 @@ import tempfile
 import types
 
 PAIR = ('studio/deploy/native/padd','studio/deploy/native/controller-manifest.json')
+# 新三件那一版起，配套驱动包里还有 mediad；老的套件（只有两件）照旧
+MEDIA = 'studio/deploy/native/mediad'
 MODULES = ('studio/deploy/native_update.py','studio/deploy/controller_bundle.py')
 NATIVE = ('studio/deploy/native/robotd','studio/deploy/native/manifest.json')
 VOICE = ('duck-echo/duck_echo.py','duck-echo/pad_mapping.py')
@@ -135,9 +137,10 @@ def install(root):
     contracts = suite.get('contracts')
     if not isinstance(contracts,dict) or type(contracts.get('padd_mapping')) is not int or contracts['padd_mapping']!=1:
         raise ValueError('controller pair requires the voice mapping contract')
+    with_media = MEDIA in declared or os.path.lexists(root/(relative+'/'+MEDIA))
     verified = {}
-    for name in (*MODULES,*NATIVE,*PAIR,*VOICE):
-        limit = 32*1024*1024 if name.rsplit('/',1)[-1] in ('robotd','padd') else 512*1024
+    for name in (*MODULES,*NATIVE,*PAIR,*((MEDIA,) if with_media else ()),*VOICE):
+        limit = 32*1024*1024 if name.rsplit('/',1)[-1] in ('robotd','padd','mediad') else 512*1024
         data = read(root,relative+'/'+name,limit)
         if sha(data)!=declared.get(name):
             raise ValueError('installed controller suite hash mismatch: '+name)
@@ -149,15 +152,23 @@ def install(root):
         robot, pad = verified[NATIVE[0]], verified[PAIR[0]]
         manifest = json.loads(verified[PAIR[1]])
         legacy = json.loads(verified[NATIVE[1]])
-        bundle.validate_bundle(robot,pad,manifest,version)
+        if ('mediad' in getattr(bundle,'MEMBERS',('robotd','padd')))!=with_media:
+            raise ValueError('controller bundle mediad declaration does not match the signed suite')
+        if with_media:
+            media = verified[MEDIA]
+            bundle.validate_bundle(robot,pad,manifest,version,media)
+        else:
+            bundle.validate_bundle(robot,pad,manifest,version)
         native.validate_payload(robot,legacy,version)
         if (not bundle.compatible_suite(suite,verified) or any(
                 manifest['components']['robotd'].get(key)!=legacy.get(key)
                 for key in ('sha256','size','source_revision','build','ipc_api'))):
             raise ValueError('controller component or voice contract mismatch')
-        if bundle.ROBOTD!='/opt/robot/feetech-ft5-r5/robotd' or bundle.PADD!='/opt/robot/feetech-ft5-r5/padd':
+        if (bundle.ROBOTD!='/opt/robot/feetech-ft5-r5/robotd' or bundle.PADD!='/opt/robot/feetech-ft5-r5/padd'
+                or (with_media and bundle.MEDIAD!='/opt/robot/feetech-ft5-r5/mediad')):
             raise ValueError('unsafe controller binary path declaration')
-        for name,data in ((bundle.ROBOTD,robot),(bundle.PADD,pad)):
+        binaries = [(bundle.ROBOTD,robot),(bundle.PADD,pad)]+([(bundle.MEDIAD,media)] if with_media else [])
+        for name,data in binaries:
             if read(root,name.lstrip('/'),32*1024*1024)!=data:
                 raise ValueError('image component does not match signed controller payload: '+name)
         files = support_files(bundle)
@@ -179,5 +190,5 @@ def install(root):
     for name,data in files.items():
         write(root,name.lstrip('/'),data)
     return {'schema':bundle.PAYLOAD_SCHEMA,'version':version,
-            'components':{'robotd':sha(robot),'padd':sha(pad)},
+            'components':{'robotd':sha(robot),'padd':sha(pad),**({'mediad':sha(media)} if with_media else {})},
             'files':{name:sha(data) for name,data in files.items()}}

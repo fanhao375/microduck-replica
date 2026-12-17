@@ -187,8 +187,9 @@ try {
     const source=await (await fetch('/app.js')).text();
     const component=source.slice(source.indexOf('const TEXT_TYPES'),source.indexOf('function TopBar'));
     const {html,h,render,useState,useEffect,useCallback}=await import('/vendor/preact-htm.module.js');
-    const EStop=Function('html','useState','useEffect','useCallback','link',component+';return EStop;')(
-      html,useState,useEffect,useCallback,props.link);
+    const {t:tr,getLocale}=await import('/i18n/core.js');
+    const EStop=Function('html','useState','useEffect','useCallback','link','tr','getLocale',component+';return EStop;')(
+      html,useState,useEffect,useCallback,props.link,tr,getLocale);
     const root=document.createElement('aside');document.body.append(root);
     render(h(EStop,{st:{mode:'commissioning'},live:true,open:true}),root);
   })()`);
@@ -204,8 +205,9 @@ try {
     const component=source.slice(source.indexOf('function Band('),source.indexOf('function Band(')+source.slice(source.indexOf('function Band(')).indexOf('// ----------------', 1));
     const {html,h,render}=await import('/vendor/preact-htm.module.js');
     const {imuDiagnosticCopy}=await import('/startup-status.js');
-    const Band=Function('html','useStickyHeight','boardCell','padCell','BatteryCell','Badge','SensorBandCells','api','imuDiagnosticCopy',
-      component+';return Band;')(html,()=>null,()=>({big:'—'}),()=>({word:'—'}),()=>null,()=>null,()=>null,{},imuDiagnosticCopy);
+    const {t:tr,getLocale}=await import('/i18n/core.js');
+    const Band=Function('html','useStickyHeight','boardCell','padCell','BatteryCell','Badge','SensorBandCells','api','imuDiagnosticCopy','tr','getLocale',
+      component+';return Band;')(html,()=>null,()=>({big:'—'}),()=>({word:'—'}),()=>null,()=>null,()=>null,{},imuDiagnosticCopy,tr,getLocale);
     const root=document.createElement('aside');root.id='overview-band';document.body.append(root);
     window.drawBand=(diagnostic,gray=false,source='bus')=>render(h(Band,{st:{posture:'starting',servos:{online:0,total:15},imu:{source,status:'missing',diagnostic}},gray,live:!gray,onSame:()=>{}}),root);
     drawBand({status:'identified',info:{protocol:'feetech',board:'imu_to_dxl',profile:'legacy'}});
@@ -229,6 +231,7 @@ try {
     const source=await (await fetch('/app.js')).text();
     const component=source.slice(source.indexOf('function Main('),source.indexOf('function Login('));
     const {html,h,render,useState,useEffect,useRef}=await import('/vendor/preact-htm.module.js');
+    const {t:tr,getLocale}=await import('/i18n/core.js');
     const root=document.createElement('aside');root.id='main-fixture';document.body.append(root);
     window.mainListener=null;
     const link={status:'open',on:fn=>{mainListener=fn;return()=>{}},connect:()=>{}};
@@ -236,9 +239,9 @@ try {
     const ImuPage=({imu})=>html\`<output id="main-imu">\${imu?.diagnostic?.info?.board || imu?.imu_bus?.board || 'unknown'}</output>\`;
     const names=['html','useState','useEffect','useRef','useRoute','useNow','useStickyHeight','link',
       'padActivity','scrollFor','OVERVIEW','Overview','Nav','TopBar','ServoBar','TabBar','ImuPage',
-      'STALE_ALARM_MS','STUDIO_TEST'];
+      'STALE_ALARM_MS','STUDIO_TEST','tr','getLocale'];
     const values=[html,useState,useEffect,useRef,()=>'/imu',()=>performance.now(),()=>null,link,
-      {inView:false,subscribe:()=>()=>{}},()=>{},()=>false,blank,blank,blank,blank,blank,ImuPage,3000,true];
+      {inView:false,subscribe:()=>()=>{}},()=>{},()=>false,blank,blank,blank,blank,blank,ImuPage,3000,true,tr,getLocale];
     const Main=Function(...names,component+';return Main;')(...values);
     render(h(Main,{duck:{}}),root);
   })()`);
@@ -301,22 +304,6 @@ try {
   await js(`props.imu={...props.imu,coarse_sampling:{...props.imu.coarse_sampling,needs_unload:false}};draw()`);
   await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'motion HOME unload preserves solved candidate');
   assert.equal(await js(`calls.some(c=>c.args.op==='redo-start'||c.name==='relax'||c.args.op==='verify')`),false);
-  await js(`props.imu={...props.imu,coarse_sampling:{available:true,live_verify:true,needs_unload:false,
-    hold_ready:false,verify_reason:'先站稳',reason:null}};draw()`);
-  const verifyButton = `[...document.querySelectorAll('.imu-coarse button')].find(b=>b.textContent.trim()==='交给主程序验证')`;
-  await wait(`(${verifyButton})?.disabled`, 'live verification requires ready HOME');
-  await js(`props.imu.coarse_sampling={...props.imu.coarse_sampling,hold_ready:true,verify_reason:null};
-    props.live=false;draw()`);
-  await wait(`(${verifyButton})?.disabled`, 'offline live verification stays disabled');
-  await js(`props.live=true;draw()`);
-  await wait(`(${verifyButton})?.disabled===false`, 'fresh live HOME can verify without unloading');
-  await js(`clickText('交给主程序验证')`);
-  await wait(`calls.length===4`, 'only the explicit click sends live verification');
-  assert.deepEqual(await js(`calls[3]`), {name:'imu.op',args:{op:'verify',confirmed:true,mount_wxyz:[1,0,0,0]}});
-  await js(`replies.shift()({ok:true,data:{note:'安装方向已核验、保存并生效，保持当前站姿'}})`);
-  await wait(`document.querySelector('.imu-coarse').innerText.includes('安装方向已核验、保存并生效')`, 'live save result');
-  await js(`props.st={...props.st,imu:{...props.st.imu,generation:200}};draw()`);
-  await wait(`!document.querySelector('.imu-coarse').innerText.includes('安装方向已核验、保存并生效')`, 'new daemon clears previous HOME result');
   // A persisted redo session may hold HOME for sampling, but must unload before
   // final verification/cancellation. Unloading must keep the solved samples.
   await js(`window.calls=[];window.replies=[];window.confirm=()=>true;

@@ -41,9 +41,10 @@ from starlette.staticfiles import NotModifiedResponse, StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .auth import COOKIE, REMEMBER_S, Auth, OriginGuard
-from . import helper
+from . import helper, voice_bluetooth
+from .voice_components import VoiceComponents
 from .rpc import open_conn
-from .servo import boot_id, view_from_robotd
+from .servo import boot_id, readonly_view
 from .sshkeys import BadKey, SshKeys
 try:                      # https 之后手机要用到的两个功能，详见 phone_bridge 的注释
     from . import phone_bridge
@@ -51,8 +52,11 @@ except Exception:         # 模块不在就只是这两个功能没有，别把�
     phone_bridge = None
 from .state import summarize
 from .pad import Refused as PadRefused, robot_view  # 手柄页
+from .pad_diaglog import recent_files as pad_diag_files
 from .ai_connections import AiError
 from .ai_service import AiService
+from .audio_interaction import MICROPHONE_SOURCES, microphone_request
+from .microphone_settings import MicrophoneSettings
 from .maintenance import make_handler
 from .updates import Updates, UpdateError, handle as handle_updates, safe_during_update
 
@@ -65,7 +69,8 @@ except (OSError,ValueError,KeyError):
 MODEL_UPLOAD_LIMIT = 64 * 1024 * 1024
 MODEL_OP_LIMIT = 32768
 STATE_HZ = 10
-COMMANDS = {"relax", "servo.open", "servo.close", "servo.op", "servo.ports", "imu.op", "calib.op", "pad.op", "onboard.op", "battery.op", "tune.op", "net.op"}
+COMMANDS = {"relax", "autonomous", "servo.open", "servo.close", "servo.op", "servo.ports", "imu.op", "calib.op", "pad.op", "onboard.op", "battery.op", "tune.op", "net.op",
+            "check.op"}   # check.op：走路体检
 HB_QUIET_S = 5.0         # 页面这么久没发心跳：当作看不见（停推状态、可能退订）
 HB_DEAD_S = 30.0         # 这么久没任何消息：当作半开的连接（手机走出 WiFi），直接关掉
 MUSIC_PONG_TIMEOUT_S = 5.0
@@ -73,9 +78,18 @@ SERVO_IDLE_S = 60.0      # 舵机页没人在看（页面关了、断网、切�
 ONBOARD_TICK_S = 0.5     # 上手清单多久判一次（站起来过 3 秒、走过 2 秒按这个粒度数）
 SERVO_MARKER = "servo-session.json"   # 舵机会话开着的标记（state 目录；交还成功才删：审查 D1）
 ROBOTD_PROBE_S = 5.0     # 舵机会话期间多久看一眼 robotd 起没起来（审查 D9）
+# 搜索中点「配对 / 连接」：等搜索收尾放锁的上限。搜索每秒看一次停止旗子，正在查的那台设备最多 6 秒，
+# 停 bluetoothctl 最多 5 秒，加上小助手退出
+VOICE_HANDOFF_WAIT = 20.0
 # 手柄快照里带说明文字的长列表：没变就不每帧推（总览重排审查 O12：一帧 4.8 KB，WiFi 跟蓝牙是同一颗芯片）。
 # 每 1 秒还是整份推一次，页面按缺了哪个就沿用上一份
 PAD_HEAVY = ("skills", "actions", "combos", "sounds")
+
+
+def overview_diagnostics_active(client, now=None):
+    quiet = (time.monotonic() if now is None else now)-client.get("hb_at", 0.)
+    return (client.get("visible") is True and client.get("diagnostics_visible") is True
+            and client.get("route") in ("/", "/pad") and 0. <= quiet <= HB_QUIET_S)
 
 
 class HostGuard:
@@ -85,7 +99,9 @@ class HostGuard:
         self.app, self.guard, self.log = app, guard, log
 
     async def __call__(self, scope, receive, send):
-        if scope['type'] == 'http' and (scope.get('path') == '/api/ai' or scope.get('path','').startswith('/api/updates')):
+        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone', '/api/voice-bluetooth',
+                                                               '/api/voice-components', '/api/microphone-test')
+                                       or scope.get('path','').startswith('/api/updates')):
             original_send = send
             async def private_send(message):
                 if message['type'] == 'http.response.start':
@@ -181,26 +197,69 @@ def _bus_give_back(by, servo=None):
 
 def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev_autologin=False, servo=None, imu=None, pad=None,
               onboard=None, battery=None, tune=None, net=None, commit=None, ssh_home=None, models=None, sensors=None, updates=None,
-              ca_cert=None):
+              sensor_auto=None, ca_cert=None, walkcheck=None, more_motions=None, play=None, pad_keys=None):
     guard = OriginGuard(names=names)
     ai = AiService(state_dir, robotd, pad, getattr(sensors, "camera_signaling_port", 8443))
+    microphone_settings = MicrophoneSettings(state_dir or getattr(auth, 'dir', None))
+    voice_operation_lock = asyncio.Lock()
+    voice_bt_status = voice_bluetooth.StatusCache(read=lambda: voice_bluetooth.status())
+    # 正在进行的搜索：小助手每找到一副耳机吐一行，这里攒起来，页面轮询 GET 时边搜边显示
+    # handoff：搜索中有人点了「配对 / 连接」，正等搜索收尾后接着连接的耳机地址
+    voice_scan = {'running':False, 'devices':[], 'started':None, 'handoff':None}
+    # 配对 / 连接时正在等耳机自己连过来（板子不主动连）：页面据此提示「放回充电仓再取出」
+    voice_waiting = {'address':None}
+
+    def voice_scan_view():
+        devices = list(voice_scan['devices'])
+        started = voice_scan['started']
+        return {'running':voice_scan['running'], 'devices':devices, 'handoff':voice_scan['handoff'],
+                'elapsed_s':round(time.monotonic() - started, 1) if voice_scan['running'] and started else None}
     updates = updates or Updates()
     if pad is not None:
         pad.update_guard=updates.installing
+    if sensor_auto is not None:
+        sensor_auto.busy = updates.installing        # 软件正在更新时不自动设摄像头和 ToF
+    if models is not None:
+        models.auto_busy = updates.installing        # 软件正在更新时不自动装出厂动作
     update_commands = set()
     mapping_requests = set()
 
-    def update_readiness(*,native_transaction=None):
+    def track_update_command(task):
+        update_commands.add(task)
+        task.add_done_callback(update_commands.discard)
+    # 蓝牙录音组件：升级后自动装一次；安装进行中软件更新的就绪检查会等它。
+    # 次数按套件版本算（Studio 自己的 VERSION 各版都一样，换版本就不会从头计）
+    def model_driving():
+        # 中控每秒都在读主程序的状态：明确看到模型在接管才算（读不到的时候交给小助手自己判断）
+        bus = robotd.bus.value
+        return isinstance(bus, dict) and (bus.get('policy_enabled') is True or bus.get('policy_motion_enabled') is True)
+    voice_components = VoiceComponents(state_dir or getattr(auth, 'dir', None), SUITE_VERSION or VERSION, log,
+                                       busy=updates.installing, track=track_update_command, moving=model_driving)
+
+    def update_readiness(*,software=False,native_transaction=None,ignore_motion_lock=False):
         busy = any(not task.done() for task in update_commands) or model_upload_gate.locked()
         motion = getattr(pad,'motion_studio',None)
-        native=updates.native_state() if native_transaction is not None else {}
+        native=updates.native_state()
         own_prepared=(native.get('bundle_schema')=='microduck-controller-payload/1' and native.get('active') is True
             and native.get('phase')=='prepared' and isinstance(native_transaction,str)
             and native.get('transaction_id')==native_transaction)
-        guarded=updates.marker.exists() or (updates.installing() and not own_prepared)
+        # The software updater writes its own marker before this query, so the plain
+        # query must not count it or no install can ever pass preflight. Native updates
+        # check that marker themselves as root; native recovery still counts it here.
+        # 来问的每一方（软件升级服务、配套驱动小助手、关机 / 重启）都是自己先独占了运动锁再来问的，
+        # 所以运动锁不能算成「别人在忙」：算进去，谁都过不了自己的装前检查——2026.11.27 到 2026.12.1
+        # 就是这样，网页上的软件更新、退回旧版、装配套驱动全被拒。ignore_motion_lock 只为兼容
+        # 「maintenance-readiness」这个问法留着，不再有区别。
+        guarded=((native_transaction is not None and updates.marker.exists())
+                 or (native.get('active') is True and not own_prepared))
+        if guarded or busy:
+            return {'ready':False,'error':'另一项更新或控制指令正在执行，请稍后重试'}
+        if software:
+            # updater/control.py reads the live policy flag after writers have drained.
+            return {'ready':True}
         ai_motion = any(task is not None and not task.done()
                         for task in (ai.tools.task, ai.speech_motion.task))
-        if (guarded or busy or ai_motion or (servo is not None and servo.state != 'closed')
+        if (ai_motion or (servo is not None and servo.state != 'closed')
             or mapping_requests or (pad is not None and getattr(getattr(pad,'mapping',None),'blocked',False))
             or (motion is not None and (motion.state != 'idle' or motion.session is not None))
             or (imu is not None and (getattr(imu,'_redo_busy',False)
@@ -267,6 +326,238 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         return guard.origin_ok(conn.headers.get("origin"), conn.headers.get("host", ""))
 
     # ---- HTTP ----
+
+    async def read_microphone(message):
+        return await asyncio.to_thread(microphone_request, message)
+
+    async def api_microphone(request):
+        def error(reason, status):
+            return JSONResponse({'ok': False, 'error': reason}, status_code=status)
+
+        _, sess = session_of(request)
+        if not sess:
+            return error('请先登录。', 401)
+        write = request.method == 'POST'
+        if (request.headers.get('x-csrf') != sess['csrf'] or
+                ((write or 'origin' in request.headers) and not origin_ok(request))):
+            return error('请求校验失败，请刷新页面再试。', 403)
+        if write:
+            try:
+                body = json.loads(await limited_body(request, 1024))
+            except OverflowError:
+                return error('麦克风请求过大。', 413)
+            except (ValueError, RecursionError):
+                return error('麦克风请求格式不正确。', 400)
+            if not isinstance(body, dict) or set(body) != {'source'} or body['source'] not in MICROPHONE_SOURCES:
+                return error('请选择有效的麦克风输入源。', 400)
+            if updates.installing():
+                return error('软件更新正在进行，请等待完成。', 409)
+        try:
+            if write:
+                task = asyncio.current_task()
+                update_commands.add(task)
+                try:
+                    data = await microphone_settings.apply(body['source'], read_microphone)
+                finally:
+                    update_commands.discard(task)
+            else:
+                data = await read_microphone({'method': 'status'})
+            return JSONResponse({'ok': True, 'data': data})
+        except (RuntimeError, ValueError, OSError) as exc:
+            return error(str(exc), 503)
+
+    def voice_access(request):
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({'ok':False, 'error':'请先登录。'}, status_code=401)
+        write = request.method == 'POST'
+        if (request.headers.get('x-csrf') != sess['csrf'] or
+                ((write or 'origin' in request.headers) and not origin_ok(request))):
+            return JSONResponse({'ok':False, 'error':'请求校验失败，请刷新页面再试。'}, status_code=403)
+        return None
+
+    async def api_microphone_test(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        try:
+            message = {'method':'status'}
+            if request.method == 'POST':
+                body = json.loads(await limited_body(request, 1024))
+                if (not isinstance(body, dict) or set(body) != {'action'}
+                        or body['action'] not in ('start','stop','keepalive')):
+                    return JSONResponse({'ok':False, 'error':'请选择开始或停止复读自测。'}, status_code=400)
+                if body['action'] != 'stop' and updates.installing():
+                    return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+                message = {'method':'self-test', 'action':body['action']}
+            data = await read_microphone(message)
+            return JSONResponse({'ok':True, 'data':data})
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            return JSONResponse({'ok':False, 'error':'请求格式不正确。'}, status_code=400)
+        except (RuntimeError, OSError) as error:
+            return JSONResponse({'ok':False, 'error':str(error)}, status_code=503)
+
+    async def api_voice_bluetooth(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        body = {'action':'status'}
+        try:
+            if request.method == 'POST':
+                import re
+                body = json.loads(await limited_body(request, 1024))
+                if not isinstance(body, dict) or not isinstance(body.get('action'), str):
+                    raise ValueError()
+                action = body['action']
+                keys = {'action','address'} if action in ('pair','connect','disconnect','forget') else {'action'}
+                if action not in ('scan','stop-scan','pair','connect','disconnect','forget','reboot') or set(body) != keys:
+                    raise ValueError()
+                if action == 'stop-scan':
+                    # 「停止搜索」/ 要去连接已经搜到的耳机：只放停止旗子，搜索循环 1 秒内自己收尾；不排队、不加锁。
+                    # 没在搜就什么都不做（免得旗子留到下一次搜索）
+                    view = voice_scan_view()                 # 收到「停止」那一刻的搜索状态
+                    if view['running']:
+                        await asyncio.to_thread(voice_bluetooth.stop_scan)
+                    return JSONResponse({'ok':True, 'data':{'scan':view}})
+                if 'address' in keys and (not isinstance(body['address'], str) or
+                        not re.fullmatch(r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}', body['address'])):
+                    raise ValueError()
+                if updates.installing():
+                    return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+                if voice_scan['handoff']:
+                    # 已经有人在「搜索中直接连接」，等着接手搜索的锁：别的操作不能插进来
+                    return JSONResponse({'ok':False, 'error':'正在停止搜索并连接耳机，请稍后重试。'}, status_code=409)
+                if voice_operation_lock.locked():
+                    if action not in ('pair','connect') or not voice_scan['running']:
+                        return JSONResponse({'ok':False, 'error':'语音蓝牙操作正在进行，请稍后重试。'}, status_code=409)
+                    # 搜索中点「配对 / 连接」：在这一个请求里先停搜索，等它收尾放锁，紧接着由本请求拿锁去连接。
+                    # 不让页面先停、再等、再另发请求——中间的空档里别的请求可能插进来，页面关了也会半途而废。
+                    # handoff 标记从这里到拿到锁一直挂着，上面的检查让其他 POST 都回 409，锁只能交给本请求。
+                    voice_scan['handoff'] = body['address']
+                    try:
+                        await asyncio.to_thread(voice_bluetooth.stop_scan)
+                        try:
+                            await asyncio.wait_for(voice_operation_lock.acquire(), VOICE_HANDOFF_WAIT)
+                        except asyncio.TimeoutError:
+                            return JSONResponse({'ok':False, 'error':'搜索没有及时停下，请等搜索结束后再连接。'},
+                                                status_code=409)
+                    finally:
+                        voice_scan['handoff'] = None
+                    log.info(f"语音蓝牙：搜索中选中耳机 {body['address']}，已停止搜索，接着{'配对' if action == 'pair' else '连接'}",
+                             cat="语音", step=f"voice-bluetooth {action}", dedup=False)
+                else:
+                    # 检查和上锁之间不能有 await：没被占用时 acquire() 立刻返回、不会让出，两个并发请求只有一个能拿到
+                    await voice_operation_lock.acquire()
+                async def operate():
+                    switched = False
+                    try:
+                        if action in ('scan','pair','connect'):
+                            # 搜索、配对、建通话声道都占射频：先停掉复读自测（它开着耳机的通话声道）
+                            await read_microphone({'method':'self-test','action':'stop'})
+                        elif action in ('disconnect','forget'):
+                            current = await read_microphone({'method':'status'})
+                            saved = await asyncio.to_thread(voice_bluetooth.status)   # 要拿当下的，不用缓存
+                            selected = saved.get('configured') or {}
+                            if ((current.get('microphone_source') == 'bluetooth' or current.get('microphone_fallback'))
+                                    and selected.get('address') == body['address']):
+                                await read_microphone({'method':'self-test','action':'stop'})
+                                await microphone_settings.apply('onboard', read_microphone)
+                                switched = True
+                        if action == 'scan':
+                            def found(info):
+                                # 小助手读线程里调用：只追加，GET 那边拿副本
+                                if (isinstance(info, dict) and isinstance(info.get('address'), str)
+                                        and all(d.get('address') != info['address'] for d in voice_scan['devices'])):
+                                    voice_scan['devices'].append(info)
+                            voice_scan.update(running=True, devices=[], started=time.monotonic())
+                            try:
+                                data = await asyncio.to_thread(voice_bluetooth.scan, found)
+                            finally:
+                                voice_scan['running'] = False
+                            if isinstance(data.get('devices'), list):
+                                voice_scan['devices'] = list(data['devices'])
+                        elif action in ('pair','connect'):
+                            def progress(obj):
+                                # 小助手读线程里调用：waiting = 开始等耳机连过来，linked = 连上了
+                                if isinstance(obj, dict) and obj.get('step') in ('waiting','linked'):
+                                    voice_waiting['address'] = body['address'] if obj['step'] == 'waiting' else None
+                            try:
+                                data = await asyncio.to_thread(voice_bluetooth.request, body, progress)
+                            finally:
+                                voice_waiting['address'] = None
+                        else:
+                            data = await asyncio.to_thread(voice_bluetooth.request, body)
+                        if action in ('pair','connect') and not data.get('paired_only'):
+                            # 只配对、还没连上通话服务（页面接着发连接）：先别切收音来源
+                            await microphone_settings.apply('bluetooth', read_microphone, force=True)
+                        elif action in ('disconnect','forget'):
+                            data['microphone_source'] = (await read_microphone({'method':'status'})).get('microphone_source')
+                        return data
+                    except BaseException:
+                        if switched:
+                            # 断开 / 忘记没成功：耳机还在用，把刚才为它切走的输入切回来（尽力而为），
+                            # 不能让保存的收音选择因为一次失败的操作永久变成板载
+                            with contextlib.suppress(Exception):
+                                await microphone_settings.apply('bluetooth', read_microphone, force=True)
+                        raise
+                    finally:
+                        voice_operation_lock.release()
+                async def logged():
+                    # 搜索/配对/连接/断开/忘记各记一条：动作、地址、成没成、原因、耗时；状态轮询不记
+                    what = {'scan':'搜索','pair':'配对','connect':'连接','disconnect':'断开','forget':'忘记',
+                            'reboot':'重启鸭子'}[action]
+                    where = f"{body['address']}，" if 'address' in body else ''
+                    started = time.monotonic()
+                    try:
+                        data = await operate()
+                    except Exception as e:
+                        log.warn(f"语音蓝牙{what}没成功（{where}用时 {time.monotonic()-started:.1f} 秒）：{e}",
+                                 cat="语音", step=f"voice-bluetooth {action}", raw=f"{type(e).__name__}: {e}", dedup=False)
+                        raise
+                    steps = data.pop('timings', None) if isinstance(data, dict) else None
+                    log.info(f"语音蓝牙{what}成功（{where}用时 {time.monotonic()-started:.1f} 秒）"
+                             + (f"：{steps}" if isinstance(steps, str) and steps else ""),
+                             cat="语音", step=f"voice-bluetooth {action}", dedup=False)
+                    return data
+                job = asyncio.create_task(logged())
+                update_commands.add(job)
+                try:
+                    try: data = await asyncio.shield(job)
+                    except asyncio.CancelledError:
+                        await job
+                        raise
+                finally:
+                    update_commands.discard(job)
+                    voice_bt_status.invalidate()   # 操作改了蓝牙状态：下一次 GET 重新查
+            else:
+                data = await voice_bt_status.get()
+                data['scan'] = voice_scan_view()       # 不进缓存：搜索中每次都要最新的
+                data['waiting'] = voice_waiting['address']
+            data['component'] = voice_components.merge(data.get('component'), data.get('available'))
+            return JSONResponse({'ok':True, 'data':data})
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            return JSONResponse({'ok':False, 'error':'语音蓝牙请求格式不正确。'}, status_code=400)
+        except (RuntimeError, OSError) as error:
+            return JSONResponse({'ok':False, 'error':str(error)}, status_code=503)
+
+    async def api_voice_components(request):
+        denied = voice_access(request)
+        if denied is not None: return denied
+        try:
+            body = json.loads(await limited_body(request, 1024))
+        except OverflowError:
+            return JSONResponse({'ok':False, 'error':'请求过大。'}, status_code=413)
+        except (ValueError, RecursionError):
+            body = None
+        if not isinstance(body, dict) or body != {'action':'install'}:
+            return JSONResponse({'ok':False, 'error':'蓝牙录音组件请求格式不正确。'}, status_code=400)
+        if updates.installing():
+            return JSONResponse({'ok':False, 'error':'软件更新正在进行，请等待完成。'}, status_code=409)
+        # 后台装，马上返回：页面靠轮询 /api/voice-bluetooth 看结果
+        voice_components.start(_client_desc(request))
+        return JSONResponse({'ok':True, 'data':voice_components.view()})
 
     async def api_updates(request):
         try:
@@ -519,7 +810,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                 raw["tune"] = tune.diag()                          # 调参快照（调参方案 §5：文件、回读）
             except Exception as e:  # noqa: BLE001
                 raw["tune"] = f"出错：{type(e).__name__}: {e}"
-        data = await asyncio.to_thread(_diag_zip, log, snap, raw)
+        data = await asyncio.to_thread(_diag_zip, log, snap, raw, pad_diag=state_dir)
         name = f"studio-diag-{time.strftime('%Y%m%d-%H%M%S')}.zip"
         return Response(data, media_type="application/zip",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})
@@ -544,8 +835,18 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return JSONResponse({"ok": False, "error": "先登录才能查看传感器"}, status_code=401, headers=headers)
         if sensors is None:
             return JSONResponse({"ok": False, "error": "当前未开启传感器页面的后端"}, status_code=503, headers=headers)
+        power = sensor_auto.power() if sensor_auto is not None else {"camera": True, "tof": True}
+        if not power[kind]:
+            # 关着：不去碰这个服务，页面显示「已关闭」
+            return JSONResponse({"ok": True, "data": {"power": "off"}}, headers=headers)
+        if sensor_auto is not None and sensor_auto.missing()[kind]:
+            # 没扫到、服务停着：也不去碰，页面显示「没扫到」，和「已关闭」分开
+            return JSONResponse({"ok": True, "data": {"power": "absent"}}, headers=headers)
         try:
             data = await getattr(sensors, kind)()
+            data["power"] = "on"
+            if kind == "camera" and sensor_auto is not None:
+                data["auto"] = sensor_auto.view()
             return JSONResponse({"ok": True, "data": data}, headers=headers)
         except Exception as e:
             label = "摄像头" if kind == "camera" else "ToF"
@@ -558,6 +859,25 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
 
     async def api_tof(request):
         return await sensor_read(request, "tof")
+
+    async def api_sensor_power(request):
+        """摄像头 / ToF 开关：{kind: "camera"|"tof", on: true|false}。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录才能开关传感器"}, status_code=401, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        if sensor_auto is None:
+            return JSONResponse({"ok": False, "error": "这只鸭子上开关不了传感器"}, status_code=503, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict) or body.get("kind") not in ("camera", "tof") or not isinstance(body.get("on"), bool):
+            return JSONResponse({"ok": False, "error": "不认识的开关"}, status_code=400, headers=headers)
+        result = await sensor_auto.set_power(body["kind"], body["on"], _client_desc(request))
+        return JSONResponse(result, status_code=200 if result.get("ok") else 409, headers=headers)
 
     def model_response(payload, status=200):
         return JSONResponse(payload, status_code=status, headers={"Cache-Control": "no-store"})
@@ -603,6 +923,97 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             data.extend(chunk)
         return data
 
+    async def api_more_motions(request):
+        """倒立 / 跳（more_motions.py）：GET 看状态；POST {op:"stop"} 叫停（跟手柄 Start 一样，不排队、更新中也能按）。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录"}, status_code=401, headers=headers)
+        if more_motions is None:
+            return JSONResponse({"ok": False, "error": "这里没有倒立 / 跳（台架模式）"}, status_code=503, headers=headers)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "data": more_motions.view()}, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and body.get("op") == "kp":
+            # 动作的舵机 P：{op:"kp", key, p: 1–32 或 null（跟走路一样）}
+            if updates.installing():
+                return JSONResponse({"ok": False, "error": "软件更新正在进行，请等待完成"}, status_code=409, headers=headers)
+            try:
+                data = await more_motions.set_kp(body.get("key"), body.get("p"), _client_desc(request))
+            except ValueError as e:
+                return JSONResponse({"ok": False, "error": str(e), "code": getattr(e, "code", "kp_failed")},
+                                    status_code=getattr(e, "status", 409), headers=headers)
+            return JSONResponse({"ok": True, "data": data}, headers=headers)
+        if not isinstance(body, dict) or body.get("op") != "stop":
+            return JSONResponse({"ok": False, "error": "不认识的操作"}, status_code=400, headers=headers)
+        result = await more_motions.stop("页面点了「停止」", _client_desc(request))
+        return JSONResponse({"ok": result["ok"], "data": more_motions.view(),
+                             "error": None if result["ok"] else "；".join(result["errors"])},
+                            status_code=200 if result["ok"] else 502, headers=headers)
+
+    async def api_play(request):
+        """「玩法」页（play.py）：GET 看现状；POST {section, values} 交给小助手改主程序配置。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录"}, status_code=401, headers=headers)
+        if play is None:
+            return JSONResponse({"ok": False, "error": "这里没有玩法设置（台架模式）"}, status_code=503, headers=headers)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "data": await play.snapshot()}, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        if updates.installing():
+            return JSONResponse({"ok": False, "error": "软件更新正在进行，请等待完成"}, status_code=409, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            return JSONResponse({"ok": False, "error": "不认识的操作"}, status_code=400, headers=headers)
+        try:
+            result = await play.set(body.get("section"), body.get("values"), _client_desc(request))
+        except ValueError as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=getattr(e, "status", 409), headers=headers)
+        return JSONResponse({"ok": True, "data": result["view"], "changed": result["changed"]}, headers=headers)
+
+    async def api_pad_keys(request):
+        """「手柄 → 按键设置」（pad_keys.py）：GET 看现状；POST {op:"save", config} 存（config=null 删掉文件）、
+        {op:"default"} 恢复出厂、{op:"test", on} 按键测试开 / 续 / 关。"""
+        headers = {"Cache-Control": "no-store"}
+        _, sess = session_of(request)
+        if not sess:
+            return JSONResponse({"ok": False, "error": "先登录"}, status_code=401, headers=headers)
+        if pad_keys is None:
+            return JSONResponse({"ok": False, "error": "这里没有按键设置（台架模式）"}, status_code=503, headers=headers)
+        if request.method == "GET":
+            return JSONResponse({"ok": True, "data": await asyncio.to_thread(pad_keys.view)}, headers=headers)
+        if not origin_ok(request) or request.headers.get("x-csrf") != sess["csrf"]:
+            return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, status_code=403, headers=headers)
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        op = body.get("op") if isinstance(body, dict) else None
+        try:
+            if op == "test":
+                return JSONResponse({"ok": True, "data": await pad_keys.key_test(body.get("on"))}, headers=headers)
+            if op not in ("save", "default"):
+                return JSONResponse({"ok": False, "error": "不认识的操作"}, status_code=400, headers=headers)
+            if updates.installing():
+                return JSONResponse({"ok": False, "error": "软件更新正在进行，请等待完成"}, status_code=409, headers=headers)
+            from .pad_keys import factory
+            cfg = factory() if op == "default" else body.get("config")
+            result = await pad_keys.save(cfg, _client_desc(request))
+        except ValueError as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=getattr(e, "status", 409), headers=headers)
+        return JSONResponse({"ok": True, "data": result["view"], "applied": result["applied"]}, headers=headers)
+
     async def api_models(request):
         refused = model_access(request)
         if refused is not None:
@@ -636,9 +1047,15 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         filename = request.query_params.get("filename", "")
         if not filename or len(filename) > 200 or any(c in filename for c in ("/", "\\", ":", "\x00")):
             return model_response({"ok": False, "error": "请选择模型部署包文件"}, 400)
-        suffix = next((s for s in (".tar.gz", ".tgz", ".zip") if filename.lower().endswith(s)), None)
+        # kind=action 是「更多动作」：还收单个 .onnx。不认识的 kind 直接拒，不落到默认的部署包流程里。
+        kind = request.query_params.get("kind") or None
+        if kind not in (None, "action"):
+            return model_response({"ok": False, "error": "不认识的导入类型"}, 400)
+        suffixes = (".tar.gz", ".tgz", ".zip") + ((".onnx",) if kind == "action" else ())
+        suffix = next((s for s in suffixes if filename.lower().endswith(s)), None)
         if suffix is None:
-            return model_response({"ok": False, "error": "请选择 ZIP、tar.gz 或 tgz 模型部署包"}, 400)
+            return model_response({"ok": False, "error": "请选择 .onnx 模型，或 ZIP、tar.gz 动作包" if kind == "action"
+                                   else "请选择 ZIP、tar.gz 或 tgz 模型部署包"}, 400)
         name = request.query_params.get("name", "")
         if len(name) > 80:
             return model_response({"ok": False, "error": "模型名称最多 80 个字符"}, 400)
@@ -662,6 +1079,8 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         await asyncio.to_thread(output.write, chunk)
                 if not total:
                     raise ValueError("模型部署包是空的")
+                if kind == "action":
+                    return await model_result(lambda: models.import_package(Path(temporary), name=name, kind=kind))
                 return await model_result(lambda: models.import_package(Path(temporary), name=name))
             except OverflowError:
                 return model_response({"ok": False, "error": "模型部署包不能超过 64 MiB"}, 413)
@@ -685,6 +1104,11 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
 
     def update_viewers():
         robotd.set_viewers(sum(1 for c in clients.values() if c["visible"]))
+        if hasattr(robotd, "set_telemetry_viewers"):
+            now = time.monotonic()
+            robotd.set_telemetry_viewers(sum(1 for c in clients.values()
+                if (c["visible"] and c.get("route") in ("/servos", "/imu"))
+                or overview_diagnostics_active(c, now)))
 
     tune_err = {"logged": False}
 
@@ -716,8 +1140,11 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return
         await ws.accept()
         by = _client_desc(ws)
+        # 同一个端口 http、https 都接：给这个页面的地址跟它自己的协议走
+        my_net = net.for_scheme("https" if ws.url.scheme == "wss" else "http") if net is not None else None
         pad_conn = pad.new_conn() if pad is not None else None
-        me = {"visible": True, "by": by, "hb_at": time.monotonic(), "route": None, "pad_visible": None}
+        me = {"visible": True, "by": by, "hb_at": time.monotonic(), "route": None,
+              "pad_visible": None, "diagnostics_visible": False}
         clients[ws] = me
         update_viewers()
         log.info(f"页面连上（{by}，现在 {len(clients)} 个）", cat="连接", dedup=False)
@@ -759,7 +1186,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                     me["visible"] = False          # 没心跳了：先当看不见，别让 robotd 白组帧
                     update_viewers()
                 if me["visible"]:
-                    st = summarize(robotd, duck, servo, ob=onboard, bat=battery, net=net, commit=commit, auth=auth)
+                    st = summarize(robotd, duck, servo, ob=onboard, bat=battery, net=my_net, commit=commit, auth=auth)
                     # 上手清单一份 1 KB 左右：没变就不每帧带（页面沿用上一份），每秒还是整份带一次（代码审查 C5，
                     # 跟手柄快照的长列表一个办法）
                     state_tick += 1
@@ -770,14 +1197,16 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                     else:
                         onb_sent = onb
                     await send(st)
-                    # 舵机表一帧 5.6 KB，只有舵机页用：只在舵机页、或者总线接管着的时候推（总览重排审查 O12）
-                    if servo is not None and (me.get("route") == "/servos" or servo.state in ("open", "opening")):
+                    diagnostics_active = overview_diagnostics_active(me)
+                    if servo is not None and (me.get("route") == "/servos" or diagnostics_active
+                            or (servo.state in ("open", "opening") and me.get("route") not in ("/", "/pad"))):
                         # 接管了总线：推总线上读到的整张表；没接管：用主程序的数据拼一张只读的表
-                        await send(servo.snapshot() if servo.state == "open"
-                                   else view_from_robotd(robotd, servo.directions, servo.state,
-                                                         servo.error, servo.sim))
-                    if imu is not None and time.monotonic() - last_imu >= 0.5:
-                        last_imu = time.monotonic()        # IMU 页要的芯片、安装方向、读数状态：半秒一次够了
+                        await send(servo.snapshot(diagnostics=diagnostics_active) if servo.state == "open"
+                                   else readonly_view(robotd, servo.directions, servo.state,
+                                                      servo.error, servo.sim))
+                    imu_live = me.get("route") == "/imu" or diagnostics_active
+                    if imu is not None and (imu_live or time.monotonic() - last_imu >= .5):
+                        last_imu = time.monotonic()        # Live views share the state tick and use only the owner cache.
                         await send(imu.view())
                     if (tune is not None and time.monotonic() - last_tune >= 1.0
                             and me.get("route") in ("/", "/pad", "/settings")):     # 还没收到心跳（不知道在哪页）先不推
@@ -846,6 +1275,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                 await send({"t": "result", "id": cid, "ok": accepted, "reason": reason})
             except Exception:  # noqa: BLE001 —— 页面已经断了：卸力照样发出去了，回执送不到无所谓
                 pass
+
+        async def run_autonomous(cid, args):
+            if not isinstance(args.get("on"), bool):
+                await send({"t": "result", "id": cid, "ok": False,
+                            "reason": "要给 on（true 或 false）"})
+                return
+            await run_pad_op(cid, {"op": "autonomous", "on": args["on"]})
 
         async def run_servo(name, cid, args=None):
             if servo is None:
@@ -945,6 +1381,26 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                 except Exception as e:  # noqa: BLE001
                     ok, reason = False, f"Studio 出错：{type(e).__name__}: {e}"
                     log.error(f"IMU 操作出错：{args.get('op')}", cat="IMU", raw=f"{type(e).__name__}: {e}", exc=True,
+                              hint="这是 Studio 的问题，导出诊断包发出来")
+            try:
+                await send({"t": "result", "id": cid, "ok": ok, "reason": reason, "data": data})
+            except Exception:  # noqa: BLE001
+                pass
+
+        async def run_check_op(cid, args):
+            """走路体检：按动作录一段、出数。"""
+            from .walkcheck import Refused as CheckRefused
+            data, ok, reason = None, True, None
+            if walkcheck is None:
+                ok, reason = False, "这只鸭子没开走路体检"
+            else:
+                try:
+                    data = await walkcheck.handle(args, by)
+                except CheckRefused as e:
+                    ok, reason = False, str(e)
+                except Exception as e:  # noqa: BLE001
+                    ok, reason = False, f"Studio 出错：{type(e).__name__}: {e}"
+                    log.error(f"走路体检出错：{args.get('op')}", cat="体检", raw=f"{type(e).__name__}: {e}", exc=True,
                               hint="这是 Studio 的问题，导出诊断包发出来")
             try:
                 await send({"t": "result", "id": cid, "ok": ok, "reason": reason, "data": data})
@@ -1210,12 +1666,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                 t = msg.get("t")
                 if t == "hb":
                     me["route"] = msg.get("route")
+                    me["diagnostics_visible"] = msg.get("diagnostics_visible") is True
                     if isinstance(msg.get("pad_visible"), bool):
                         me["pad_visible"] = msg["pad_visible"]
                     vis = bool(msg.get("visible", True))
                     if vis != me["visible"]:
                         me["visible"] = vis
-                        update_viewers()
+                    update_viewers()
                 elif t == "cmd":
                     name, cid = msg.get("name"), msg.get("id")
                     args = msg.get('args') or {}
@@ -1223,13 +1680,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         await send({'t':'result','id':cid,'ok':False,'reason':'软件更新正在进行，请等待完成；急停仍可使用'})
                         continue
                     if (imu is not None and getattr(imu, 'blocks_updates', lambda: False)()
-                            and name in {'pad.op', 'tune.op', 'servo.open', 'servo.op', 'calib.op'}
+                            and name in {'autonomous', 'pad.op', 'tune.op', 'servo.open', 'servo.op', 'calib.op'}
                             and not safe_during_update(name, args)):
                         await send({'t':'result','id':cid,'ok':False,
                                     'reason':'IMU 标定 / 类型切换会话未结束：先验证完成或取消；卸力仍可使用'})
                         continue
                     if ((mapping_requests or (pad is not None and getattr(getattr(pad, 'mapping', None), 'blocked', False)))
-                            and name in {'tune.op', 'servo.open', 'servo.op', 'calib.op', 'imu.op'}
+                            and name in {'autonomous', 'tune.op', 'servo.open', 'servo.op', 'calib.op', 'imu.op'}
                             and not safe_during_update(name, args)):
                         await send({'t':'result','id':cid,'ok':False,
                                     'reason':'请先完成或取消手柄映射并回中；网页卸力仍可使用'})
@@ -1242,6 +1699,12 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         cmd_tasks.add(task)
                         update_commands.add(task)
                         task.add_done_callback(update_commands.discard)
+                        task.add_done_callback(cmd_tasks.discard)
+                        continue
+                    if name == "check.op":
+                        # 不进 update_commands：录一段最长 60 秒，不该挡软件更新的空闲检查
+                        task = asyncio.create_task(run_check_op(cid, msg.get("args") or {}))
+                        cmd_tasks.add(task)
                         task.add_done_callback(cmd_tasks.discard)
                         continue
                     if name == "calib.op":
@@ -1309,6 +1772,14 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         continue
                     if name == "battery.op":
                         task = asyncio.create_task(run_battery_op(cid, msg.get("args") or {}))
+                        cmd_tasks.add(task)
+                        update_commands.add(task)
+                        task.add_done_callback(update_commands.discard)
+                        task.add_done_callback(cmd_tasks.discard)
+                        continue
+                    if name == "autonomous":
+                        # 跟卸力一样不在这里 await：页面断了也不取消已经发出的开关
+                        task = asyncio.create_task(run_autonomous(cid, args))
                         cmd_tasks.add(task)
                         update_commands.add(task)
                         task.add_done_callback(update_commands.discard)
@@ -1562,12 +2033,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             now = time.monotonic()
             if servo.state != "open":
                 since = None
-                fresh = robotd.present is True and robotd.bus.at is not None
-                if servo.handed_back_at is not None and fresh and robotd.bus.at > servo.handed_back_at and not robotd.paused:
+                rd_at = robotd.state.at if getattr(robotd, "legacy_bus", None) is False else robotd.bus.at
+                fresh = robotd.present is True and rd_at is not None
+                if servo.handed_back_at is not None and fresh and rd_at > servo.handed_back_at and not robotd.paused:
                     servo.handed_back_at = None                    # 主程序连上了：「已交还……手动起 robotd」那句收起来
                     servo.handback_note = None
                     servo.giveback_error = servo.giveback_hint = None
-                if servo.orphan and fresh and robotd.bus.at > servo.orphan["at"] and not robotd.paused:
+                if servo.orphan and fresh and rd_at > servo.orphan["at"] and not robotd.paused:
                     servo.orphan = None                            # 主程序起来了（它会全部松开）：不用再去接管
                     await asyncio.to_thread(marker_drop)
                     log.info("上次退出时开着的舵机会话：主程序起来了（它会把舵机全部松开），不用再接管", cat="总线", dedup=False)
@@ -1626,14 +2098,34 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                           hint="这是 Studio 的问题，导出诊断包发出来；不影响站和走")
                 await asyncio.sleep(5.0)
 
+    async def sensors_on_boot():
+        try:
+            await sensor_auto.run_on_boot("开机自动识别")
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            log.error("开机自动设摄像头 / ToF 的时候出错", cat="传感器", raw=f"{type(e).__name__}: {e}", exc=True,
+                      hint="不影响站和走；摄像头页、ToF 页照原来的设置显示")
+
     @contextlib.asynccontextmanager
     async def lifespan(app):
         await updates.start_readiness(update_readiness)
+        auto_task = asyncio.create_task(sensors_on_boot()) if sensor_auto is not None else None
         watch = asyncio.create_task(servo_watch())
         feed = asyncio.create_task(pad_feed()) if pad is not None else None
         ob_task = asyncio.create_task(onboard_loop()) if onboard is not None else None
         bat_task = asyncio.create_task(battery.loop()) if battery is not None else None   # 电量估算 1 Hz（审查 B-R7）
         tune_task = asyncio.create_task(tune.loop()) if tune is not None else None     # 调参卡读文件 2 秒一次（线程里）
+        # 随软件带的动作进库后，鸭子卸力停在运动模式时自动装上一次（不用开着页面）
+        actions_task = (asyncio.create_task(models.auto_install_loop())
+                        if getattr(models, "auto_install_loop", None) is not None else None)
+        # 倒立 / 跳：装在鸭子上时一直看着（只记日志，从不叫停），第一次启动把包放进动作库
+        motions_task = asyncio.create_task(more_motions.loop()) if more_motions is not None else None
+        # 手柄上按的「跟随 / 允许合唱 / 东张西望 / 开机打招呼 / 合唱」由这里执行（padd 写请求，0.2 秒看一次）
+        if pad_keys is not None:
+            pad_keys.start()
+        # 升级后自动装蓝牙录音组件（已经装好就什么都不动）
+        voice_task = asyncio.create_task(voice_components.auto_loop())
         robotd.start()
         if net is not None:
             net.start()
@@ -1646,8 +2138,23 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         yield
         await ai.stop()
         await updates.stop_readiness()
+        if walkcheck is not None:
+            await walkcheck.close()                           # 正在录的那一段照样存下来
+        if auto_task is not None:
+            auto_task.cancel()
+            await asyncio.gather(auto_task, return_exceptions=True)
         restore.cancel()
         watch.cancel()
+        if actions_task is not None:
+            actions_task.cancel()
+            await asyncio.gather(actions_task, return_exceptions=True)
+        if motions_task is not None:
+            motions_task.cancel()
+            await asyncio.gather(motions_task, return_exceptions=True)
+        if pad_keys is not None:
+            await pad_keys.close()
+        voice_task.cancel()
+        await asyncio.gather(voice_task, return_exceptions=True)
         if tune_task is not None:
             tune_task.cancel()
         if bat_task is not None:
@@ -1704,11 +2211,13 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
             return JSONResponse({"ok": False, "error": "请求校验失败，刷新页面再试"}, 403, headers=no_store)
         if phone_bridge is None:
             return JSONResponse({"ok": False, "error": "这块板子没有装语音识别模块"}, 503, headers=no_store)
-        body = await request.body()
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > 12 * 1024 * 1024:
+                return JSONResponse({"ok": False, "error": "这段录音太长了"}, 413, headers=no_store)
+            body.extend(chunk)
         if len(body) < 3200:          # 16 kHz / 16 bit：0.1 秒都不到，什么也认不出来
             return JSONResponse({"ok": False, "error": "这段太短了，再说一次"}, 400, headers=no_store)
-        if len(body) > 12 * 1024 * 1024:
-            return JSONResponse({"ok": False, "error": "这段录音太长了"}, 413, headers=no_store)
         # free=1：不用命令词表，走通用解码。自检页用它看「板子到底听到什么」，
         # 也用来区分「没听清」和「词不在词表里」。慢得多，只给排查用。
         free = (request.query_params.get("free") or "").lower() in ("1", "true", "yes")
@@ -1734,12 +2243,26 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                         headers={"Content-Disposition": 'attachment; filename="Microduck-Local-CA.crt"',
                                  **no_store})
 
-    maintenance_handler = make_handler(auth, origin_ok, update_readiness)
+    def maintenance_blocker():
+        # 软件更新、IMU 标定进行中，不让恢复配置或关机（不能把更新/标定拦腰截断）
+        if updates.installing() or updates.native_preparing():
+            return "正在更新软件，请更新完成后再操作"
+        job = getattr(imu, "job", None) if imu is not None else None
+        if ((job and not (job.get("done") or job.get("failed")))
+                or (imu is not None and getattr(imu, "blocks_updates", lambda: False)())):
+            return "IMU 标定进行中，请先完成或取消再操作"
+        return None
+
+    maintenance_handler = make_handler(auth, session_of, origin_ok, maintenance_blocker)
     routes = [
         Route("/api/maintenance", maintenance_handler, methods=["GET", "POST"]),
         Route("/healthz", healthz),
         Route("/api/session", api_session),
         Route("/api/ai", api_ai, methods=["GET", "POST"]),
+        Route("/api/microphone", api_microphone, methods=["GET", "POST"]),
+        Route("/api/voice-bluetooth", api_voice_bluetooth, methods=["GET", "POST"]),
+        Route("/api/voice-components", api_voice_components, methods=["POST"]),
+        Route("/api/microphone-test", api_microphone_test, methods=["GET", "POST"]),
         Route('/api/updates',api_updates,methods=['GET','POST']),
         Route('/api/updates/upload',api_updates,methods=['POST']),
         Route("/api/login", api_login, methods=["POST"]),
@@ -1751,6 +2274,10 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/profile", api_profile),
         Route("/api/camera", api_camera),
         Route("/api/tof", api_tof),
+        Route("/api/sensors/power", api_sensor_power, methods=["POST"]),
+        Route("/api/more-motions", api_more_motions, methods=["GET", "POST"]),
+        Route("/api/play", api_play, methods=["GET", "POST"]),
+        Route("/api/pad-keys", api_pad_keys, methods=["GET", "POST"]),
         Route("/api/models", api_models),
         Route("/api/models/op", api_model_op, methods=["POST"]),
         Route("/api/models/import", api_model_import, methods=["POST"]),
@@ -1775,11 +2302,13 @@ def _run(cmd, timeout=5):
         return f"（没拿到：{type(e).__name__}: {e}）"
 
 
-def _diag_zip(log, snap, raw):
+def _diag_zip(log, snap, raw, pad_diag=None):
+    """pad_diag：Studio 的 state 目录；带上 state/pad-diag/ 里最近几份手柄现场和 events.jsonl（pad_diaglog.py）。"""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("先看我.txt", "Microduck Studio 诊断包\n\n"
-                   "里面有：最近两天的 Studio 日志、导出时的状态、robotd 原始回包、版本、robotd/padd 的系统日志。\n"
+                   "里面有：最近两天的 Studio 日志、导出时的状态、robotd 原始回包、版本、robotd/padd 的系统日志、"
+                   "最近几次手柄断开 / 连不上时存的现场（pad-diag/）。\n"
                    "注意：含鸭子的序列号和局域网 IP。发到公开的群之前，介意的话先删掉 system.txt 和 robotd-raw.json。\n")
         for p in log.files(days=2):
             z.write(p, f"logs/{p.name}")
@@ -1791,6 +2320,11 @@ def _diag_zip(log, snap, raw):
         deps = Path(__file__).resolve().parents[1] / "deps" / "VERSIONS.txt"
         if deps.is_file():
             z.write(deps, "deps-VERSIONS.txt")
+        for p in pad_diag_files(pad_diag):
+            try:
+                z.write(p, f"pad-diag/{p.name}")
+            except OSError:
+                pass
         if sys.platform.startswith("linux"):
             z.writestr("journal-robotd.txt", _run(["journalctl", "-u", "robotd", "-n", "300", "--no-pager", "-o", "short-iso"]))
             z.writestr("journal-padd.txt", _run(["journalctl", "-u", "padd", "-n", "100", "--no-pager", "-o", "short-iso"]))

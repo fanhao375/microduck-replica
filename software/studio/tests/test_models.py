@@ -45,6 +45,9 @@ class Runtime:
         self.known_skills = ['kick_left', 'kick_right', 'roulade']
         self.report_overridden = True
         self.skills = [{'name': s, 'path': self.paths[s], 'duration': 2.0} for s in ('kick_left', 'kick_right', 'roulade')]
+        # 「更多动作」用：名字在这里的动作，登记会成功但重新加载失败（主程序把原因写进 change_error）。
+        self.fail_load = set()
+        self.change_error = None
 
     async def __call__(self, method, params=None, timeout=2.0):
         params = params or {}
@@ -59,7 +62,7 @@ class Runtime:
                     'loaded_models': {s: {'path': p} for s, p in self.loaded.items() if p},
                     'active_model': None}
         if method == 'robot.policies':
-            return {'enabled': True, 'change_error': None, 'skills': self.known_skills,
+            return {'enabled': True, 'change_error': self.change_error, 'skills': list(self.known_skills),
                     'slots': [{'slot': s, 'path': p, 'overridden': self.report_overridden, 'error': None} for s, p in self.paths.items()]}
         if method == 'robot.skills':
             return {'skills': copy.deepcopy(self.skills), 'built_in': ['ground_pick', 'sit_toggle']}
@@ -74,13 +77,37 @@ class Runtime:
                 self.loaded[params['slot']] = self.paths[params['slot']]
             return {'accepted': True}
         if method == 'robot.setSkill':
-            sk = next(s for s in self.skills if s['name'] == params['name'])
-            sk['path'] = params['path']
-            if params['path'] != self.accept_only:
-                self.loaded[params['name']] = params['path']
+            name = params['name']
+            sk = next((s for s in self.skills if s['name'] == name), None)
+            if sk is None:
+                if 'duration' not in params:
+                    return {'accepted': False, 'reason': 'new skill needs a duration'}
+                sk = {'name': name, 'overridden': True}
+                self.skills.append(sk)
+            sk.update({k: v for k, v in params.items() if k != 'name'})
+            if name in self.fail_load:
+                self.change_error = f'cannot load {name}'
+                if name in self.known_skills:
+                    self.known_skills.remove(name)
+            elif params['path'] != self.accept_only:
+                self.change_error = None
+                self.loaded[name] = params['path']
+                if name not in self.known_skills:
+                    self.known_skills.append(name)
             return {'accepted': True}
+        if method == 'robot.removeSkill':
+            name = params['name']
+            before = len(self.skills)
+            self.skills = [s for s in self.skills if s['name'] != name]
+            if name in self.known_skills:
+                self.known_skills.remove(name)
+            self.loaded.pop(name, None)
+            self.change_error = None
+            return {'accepted': True, 'reason': None if len(self.skills) < before else 'no such skill'}
         if method == 'pad.bind':
             b = params['button']
+            if params.get('skill') and params['skill'] not in self.known_skills + ['ground_pick', 'sit_toggle']:
+                return {'accepted': False, 'reason': 'no such skill'}
             if 'skill' in params:
                 self.binds[b] = params['skill']
                 self.overrides.add(b)
@@ -155,6 +182,26 @@ class LibraryTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ModelError, '预检|bad graph'):
             await self.install()
         self.assertFalse([p for p in (self.state / 'models').iterdir() if p.is_dir()])
+
+    async def test_official_emotions_listed_from_subscribe_names(self):
+        """动作页列 13 个官方情绪；认没认到看 robot.subscribe 回复的名单（rd.do_names），不为它另外问。"""
+        v = await self.service.view()
+        self.assertEqual(len(v['emotions']), 13)
+        self.assertNotIn('play_dead', [e['name'] for e in v['emotions']])
+        self.assertTrue(all(e['loaded'] is None for e in v['emotions']))      # 订阅还没回过话：不知道
+        self.assertIsNone(v['emotions_note'])
+        self.rd.do_names = SimpleNamespace(value=['kick_left', 'kick_right', 'roulade'])
+        v = await self.service.view()
+        self.assertTrue(all(e['loaded'] is False for e in v['emotions']))
+        self.assertIn('/var/lib/robot/emotions', v['emotions_note'])
+        self.rd.do_names = SimpleNamespace(value=['kick_left', 'kick_right', 'roulade', 'sad', 'yes', 'play_dead'])
+        v = await self.service.view()
+        rows = {e['name']: e for e in v['emotions']}
+        self.assertEqual((rows['sad']['label'], rows['sad']['loaded']), ('难过', True))
+        self.assertFalse(rows['laugh']['loaded'])
+        self.assertIn('laugh.json', rows['laugh']['why'])
+        self.assertNotIn('robot.subscribe', [m for m, _ in self.runtime.calls])
+        self.assertNotIn('yes', v['loaded_skills'])                             # 技能列表照旧，不混进情绪
 
     async def test_builtin_cannot_be_deleted(self):
         v = await self.service.view()

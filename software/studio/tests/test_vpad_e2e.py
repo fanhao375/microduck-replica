@@ -235,6 +235,25 @@ class VpadE2E(unittest.TestCase):
         self.assertEqual(poses[-1], {"active": False})
         self.assertTrue(any(p["vx"] > 0.15 for p in moves(self.recs("back_again"))), "回到手柄页以后摇杆不管用了（V5 open）")
 
+    def test_binding_controls_and_emergency_button_fit_mobile_and_desktop(self):
+        """按键绑定 / 按键表搬进「按键设置」（#/pad-keys），手柄页只留入口；急停照样在屏幕上。"""
+        for layout in self.out['binding_layouts']:
+            with self.subTest(width=layout['width']):
+                self.assertLessEqual(layout['scroll'], layout['width'])
+                self.assertTrue(layout['stopVisible'])
+                self.assertTrue(layout['autoDisabled'], 'legacy daemon lacks autonomous RPC')
+                self.assertEqual(layout['entry'], '#/pad-keys')
+                self.assertEqual(layout['oldPanels'], [])
+                self.assertFalse(layout['hasFollow'])
+                self.assertFalse(layout['hasChorale'])
+
+    def test_switches_moved_to_the_play_page(self):
+        """跟随 / 合唱 / 允许合唱的开关不在手柄页了（「玩法」页有，test_play_e2e 测），新驱动报了能力也一样。"""
+        moved = self.out['moved']
+        self.assertFalse(moved['hasFollow'])
+        self.assertFalse(moved['hasChorale'])
+        self.assertIn('Start', moved['autoTitle'])
+
     def test_mirror_sends_nothing(self):
         """V16：实体手柄连着，图上点的、拖的、按的都不发。"""
         self.assertEqual(self.recs("mirror"), [])

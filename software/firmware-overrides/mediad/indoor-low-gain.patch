@@ -1,0 +1,94 @@
+--- a/mediad/src/exposure.rs
++++ b/mediad/src/exposure.rs
+@@ -100,4 +100,20 @@
+ }
+
++/// Zero 3W, IMX219 at 1080p30. Keep the AE budget in its original units;
++/// trade digital gain for shutter only when projecting a step onto hardware.
++/// 1589 lines is about 30 ms, below the 1766-line frame period.
++fn indoor_controls(mut c: Controls, digital: Digital) -> Controls {
++    const INDOOR_LINES: u32 = 1589;
++    if !matches!(digital, Digital::Absent)
++        && c.exposure == 1200
++        && c.analogue_gain == 2816
++        && (3300..=4096).contains(&c.gain)
++    {
++        c.gain = (c.exposure * c.gain + INDOOR_LINES / 2) / INDOOR_LINES;
++        c.exposure = INDOOR_LINES;
++    }
++    c
++}
++
+ /// The loop's state: one brightness budget, split across three controls.
+ #[derive(Debug, Clone, Copy)]
+@@ -270,5 +286,5 @@
+                 if since_report >= REPORT_TICKS {
+                     since_report = 0;
+-                    let at = ae.controls();
++                    let at = indoor_controls(ae.controls(), digital);
+                     tracing::info!(
+                         mean_luma = format!("{mean:.1}"),
+@@ -303,4 +319,5 @@
+                 quiet = 0;
+
++                let controls = indoor_controls(controls, digital);
+                 match write(&device, controls, &mut digital) {
+                     Err(e) if proven => {
+@@ -483,4 +500,57 @@
+     use super::*;
+
++    fn indoor_input(gain: u32) -> Controls {
++        Controls {
++            exposure: 1200,
++            analogue_gain: 2816,
++            gain,
++        }
++    }
++
++    #[test]
++    fn indoor_mode_matches_board_and_rounds_to_nearest() {
++        for (gain, expected) in [(3540, 2673), (4096, 3093)] {
++            let c = indoor_controls(indoor_input(gain), Digital::Told(256));
++            assert_eq!((c.exposure, c.analogue_gain, c.gain), (1589, 2816, expected));
++        }
++        for gain in 3300..=4096 {
++            let c = indoor_controls(indoor_input(gain), Digital::Unknown);
++            assert_eq!(c.exposure, 1589);
++            assert!(c.gain < gain);
++            assert!((c.exposure * c.gain).abs_diff(1200 * gain) <= 1589 / 2);
++            assert_eq!(indoor_controls(c, Digital::Told(c.gain)), c);
++        }
++    }
++
++    #[test]
++    fn indoor_mode_leaves_other_controls_alone() {
++        let mut c = indoor_input(4096);
++        assert_eq!(indoor_controls(c, Digital::Absent), c);
++        c.exposure = 1199;
++        assert_eq!(indoor_controls(c, Digital::Unknown), c);
++        c = indoor_input(4096);
++        c.analogue_gain = 2815;
++        assert_eq!(indoor_controls(c, Digital::Unknown), c);
++        for gain in [256, 3299, 4097] {
++            let c = indoor_input(gain);
++            assert_eq!(indoor_controls(c, Digital::Told(3093)), c);
++        }
++    }
++
++    #[test]
++    fn indoor_mode_survives_reassert_and_releases_in_bright_light() {
++        let mut ae = Ae::starting_at(600, 1024);
++        for _ in 0..30 {
++            ae.step(1.0);
++        }
++        let dark = indoor_controls(ae.current(), Digital::Unknown);
++        assert_eq!((dark.exposure, dark.gain), (1589, 3093));
++        assert_eq!(ae.step(1.0), None);
++        assert_eq!(indoor_controls(ae.current(), Digital::Unknown), dark);
++        let bright = ae.step(255.0).unwrap();
++        assert!(bright.gain < 3300);
++        assert_eq!(indoor_controls(bright, Digital::Told(dark.gain)), bright);
++    }
++
+     fn frame(luma: u8) -> Frame {
+         // UYVY, so half the bytes are chroma; they are set to something that would be a *different*

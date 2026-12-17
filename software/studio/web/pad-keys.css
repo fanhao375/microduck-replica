@@ -1,0 +1,67 @@
+/* 「手柄 → 按键设置」（web/pad-keys.js）。只用页面已有的颜色变量。 */
+.pk-page { display: flex; flex-direction: column; gap: 14px; }
+.pk-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.pk-head h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+.pk-head p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.6; max-width: 720px; }
+.pk-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pk-btn { border: 1px solid var(--board-edge); background: var(--board); color: var(--text); border-radius: 999px; padding: 6px 14px; min-height: 32px;
+  font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.pk-btn.blue { background: var(--blue); border-color: var(--blue); color: #FFF; }
+.pk-btn.on { background: var(--text); border-color: var(--text); color: #FFF; }
+.pk-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pk-btn:focus-visible, .pk-row-main:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pk-note { border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.55; background: var(--board); border: 1px solid var(--board-edge); }
+.pk-note.ok { color: var(--ok); } .pk-note.bad { color: var(--danger); } .pk-note.warn { color: var(--warn); }
+.pk-note.test { border-color: var(--blue); }
+.pk-note ul { margin: 6px 0 0; padding-left: 20px; }
+.pk-dim { color: var(--text-2); font-size: 12.5px; line-height: 1.55; margin: 4px 0; }
+.pk-grid { display: grid; grid-template-columns: minmax(360px, 5fr) minmax(420px, 7fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .pk-grid { grid-template-columns: 1fr; } }
+.pk-list, .pk-box { background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--radius-board); padding: 14px 16px; }
+.pk-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 72px; }
+@media (max-width: 1100px) { .pk-side { position: static; } }
+.pk-diagram { background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--radius-board); padding: 6px 8px; }
+.pk-diagram .pd-svgbox.pk-svgbox { max-width: none; margin: 0; }
+.pk-group + .pk-group { margin-top: 10px; }
+.pk-group h2, .pk-box h2 { margin: 4px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .04em; }
+.pk-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; border-radius: 10px; }
+.pk-row.sel { background: #FFF6D6; }
+.pk-row.live { box-shadow: inset 3px 0 0 var(--blue); }
+.pk-row-main { display: grid; grid-template-columns: 1fr auto 42px; gap: 8px; align-items: center; text-align: left; border: 0; background: none;
+  font: inherit; color: inherit; padding: 6px 8px; border-radius: 10px; cursor: pointer; min-height: 36px; }
+.pk-row-main:hover { background: rgba(0, 0, 0, .035); }
+.pk-name { font-size: 14px; }
+.pk-name em { font-style: normal; font-size: 11px; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 6px; }
+.pk-cap { font-size: 12.5px; font-weight: 600; background: var(--text); color: #FFF; border-radius: 7px; padding: 2px 8px; white-space: nowrap; }
+.pk-cap.none { background: transparent; color: var(--text-2); border: 1px dashed var(--line); font-weight: 500; }
+.pk-mark { font-size: 11px; color: #9A6B00; border: 1px solid #E9C46A; background: #FFF6D6; border-radius: 999px; padding: 0 6px; text-align: center; }
+.pk-mark.lock { color: var(--text-2); border-color: var(--line); background: none; }
+.pk-row.locked .pk-cap { background: #6E6E73; }
+.pk-edit { grid-column: 1 / -1; margin: 0 8px 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg, #F5F5F7); border: 1px solid var(--line); font-size: 13.5px; }
+.pk-edit p { margin: 0 0 8px; }
+.pk-listen { color: var(--blue); font-weight: 600; }
+.pk-edit select, .pk-sticks select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 6px; max-width: 280px; }
+.pk-check { display: inline-flex; gap: 5px; align-items: center; font-size: 14px; margin-right: 8px; }
+.pk-combos { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.pk-combos li { display: flex; gap: 8px; align-items: center; }
+.pk-sticks { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pk-sticks th { text-align: left; font-weight: 500; color: var(--text-2); padding: 4px 4px; }
+.pk-sticks td { padding: 4px; border-top: 1px solid var(--line); }
+.pk-sticks tr.sel td { background: #FFF6D6; }
+.pk-sticks input[type=number] { width: 64px; font: inherit; font-size: 13px; padding: 3px 4px; border-radius: 6px; }
+.pk-live { color: var(--blue); font-weight: 600; }
+.pk-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* 图上的引线 */
+.pd-page .pk-callout polyline { fill: none; stroke: #C7C7CC; stroke-width: .8; }
+.pd-page .pk-callout circle { fill: #8E8E93; }
+.pd-page .pk-callout text { font-family: var(--font); font-size: 12.5px; fill: var(--text); }
+.pd-page .pk-callout .pk-callout-key { font-weight: 700; }
+.pd-page .pk-callout-off text { fill: var(--text-2); }
+.pd-page .pk-callout-lock text { fill: #6E6E73; }
+.pd-page .pk-callout-hi polyline { stroke: #E0A800; stroke-width: 1.6; }
+.pd-page .pk-callout-hi text { font-weight: 600; }
+.pd-page .pk-callout-on text { fill: var(--blue); font-weight: 700; }
+.pd-page .pd-key.pd-hi circle, .pd-page .pd-key.pd-hi rect:first-of-type, .pd-page .pd-stick.pd-hi .pd-stick-base { stroke: #E0A800; stroke-width: 3; }
+/* 手柄页上的入口卡 */
+.pd-page .pk-entry { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 2px 2px; font-size: 13px; color: var(--text-2); }
+.pd-page .pk-entry a { display: inline-flex; align-items: center; text-decoration: none; }

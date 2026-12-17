@@ -1,6 +1,7 @@
+import { t as tr } from './i18n/core.js';
 // 共用的数字步进控件：「−」输入框「+」一行。舵机页、设置 › 电池、设置 › 模型的重量都用它。
 // 只依赖页面已有的 CSS 变量，跟随亮/暗主题；纯计算部分单独导出，tests/stepper.test.mjs 可以直接测。
-import { html, useEffect, useRef, useCallback } from './vendor/preact-htm.module.js';
+import { html, useEffect, useRef, useCallback } from './i18n/ui.js';
 
 export const HOLD_DELAY_MS = 400;      // 按住后先等这么久
 export const HOLD_INTERVAL_MS = 80;    // 之后每这么久加一格
@@ -202,7 +203,7 @@ export function Stepper({ value, min, max, step = 1, onChange, disabled = false,
   const atMax = disabled || (finite(max) && finite(val) && val >= max);
 
   return html`<span class=${'md-stepper ' + className}>
-    <button type="button" class="md-stepper-btn" disabled=${atMin} aria-label=${(ariaLabel || '数值') + ' 减'}
+    <button type="button" class="md-stepper-btn" disabled=${atMin} aria-label=${(ariaLabel || tr('数值')) + tr(' 减')}
       onPointerDown=${startHold(-1)} onPointerUp=${stopHold} onPointerLeave=${stopHold} onPointerCancel=${stopHold}
       onBlur=${stopHold} onClick=${stepOnce(-1)}>−</button>
     <input ref=${inputRef} class="md-stepper-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
@@ -214,7 +215,7 @@ export function Stepper({ value, min, max, step = 1, onChange, disabled = false,
         if (e.key === 'Enter') { e.preventDefault(); if (editingRef.current) { editingRef.current = false; commitInput(true); } e.currentTarget.blur(); }
         else if (e.key === 'Escape') { e.preventDefault(); if (inputRef.current) inputRef.current.value = stepperText(valueRef.current); e.currentTarget.blur(); }
       }} />
-    <button type="button" class="md-stepper-btn" disabled=${atMax} aria-label=${(ariaLabel || '数值') + ' 加'}
+    <button type="button" class="md-stepper-btn" disabled=${atMax} aria-label=${(ariaLabel || tr('数值')) + tr(' 加')}
       onPointerDown=${startHold(1)} onPointerUp=${stopHold} onPointerLeave=${stopHold} onPointerCancel=${stopHold}
       onBlur=${stopHold} onClick=${stepOnce(1)}>+</button>
     ${unit ? html`<span class="md-stepper-unit">${unit}</span>` : null}

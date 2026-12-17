@@ -58,7 +58,7 @@ passive linkage and never enters the action space.
 
 ## 📋 Bill of Materials
 
-**Feetech build · compiled by 机械行者Robo · 2026-11-02: 33 printed items and 24 purchased items.** Includes materials, quantities, recorded prices and purchase links. XL330 servos and associated electronics need separate checks.
+**Feetech build · compiled by 机械行者Robo · 2026-11-02: 33 printed items and 23 purchased items.** Includes materials, quantities, recorded prices and purchase links. XL330 servos and associated electronics need separate checks.
 
 **[Online preview](../BOM/README.md)** · **[Download the complete Excel file](../BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**. The same version is also provided in the CAD repository.
 

@@ -44,6 +44,8 @@ FAIL_BASE_S = 30
 FAIL_MAX_S = 300
 SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1, "dklen": 32}
 FLUSH_EVERY_S = 300
+DAMAGED_HINT = "用 radxa 用户在鸭子上运行 python3 -I run.py set-password 重设（别用 sudo）"
+DAMAGED_MSG = "鸭子上存的密码文件坏了（多半是改密码后马上断电），不是你输错。" + DAMAGED_HINT
 
 
 def _hash(password, salt, n, r, p, dklen):
@@ -52,14 +54,32 @@ def _hash(password, salt, n, r, p, dklen):
 
 
 def _write_private(path, data):
-    """原子写、权限 0600：先写临时文件再改名，写一半断电也不会留下坏文件。"""
+    """原子写、权限 0600：先写临时文件、落盘、再改名，写一半断电也不会留下坏文件。
+
+    改名之前必须 fsync：系统盘是 commit=120，不落盘的话改完密码两分钟内断电，
+    留下的是名字和大小都对、内容全是 0xFF 的文件，之后什么密码都登不进去。
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    # 改名本身也要落盘，不然断电后可能还是旧文件
+    if os.name != "nt":
+        try:
+            dfd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        except OSError:
+            return
+        try:
+            os.fsync(dfd)
+        except OSError:
+            pass
+        finally:
+            os.close(dfd)
 
 
 class Auth:
@@ -106,12 +126,33 @@ class Auth:
         self.revoke_all()
         self._log("info", "管理员密码已清掉，Studio 回到不用登录的模式")
 
-    def check_password(self, password):
+    def _read_record(self):
+        """读出密码记录 (hash, salt, n, r, p, dklen)；文件读不出来或内容不对返回 None。"""
         try:
             rec = json.loads(self.pw_path.read_text(encoding="utf-8"))["scrypt"]
-            want = bytes.fromhex(rec["hash"])
-            got = _hash(password, bytes.fromhex(rec["salt"]), rec["n"], rec["r"], rec["p"], rec["dklen"])
-        except (OSError, ValueError, KeyError):
+            want, salt = bytes.fromhex(rec["hash"]), bytes.fromhex(rec["salt"])
+            params = tuple(rec[k] for k in ("n", "r", "p", "dklen"))
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        if not want or not salt or not all(type(v) is int and v > 0 for v in params):
+            return None
+        n, _, _, dklen = params
+        if len(want) != dklen or n < 2 or n & (n - 1):
+            return None
+        return (want, salt, *params)
+
+    def password_damaged(self):
+        """密码文件在、但读不出来（比如写到一半断电）。这时输什么都对不上，不能当成「密码不对」。"""
+        return self.has_password() and self._read_record() is None
+
+    def check_password(self, password):
+        rec = self._read_record()
+        if rec is None:
+            return False
+        want, salt, n, r, p, dklen = rec
+        try:
+            got = _hash(password, salt, n, r, p, dklen)
+        except (ValueError, OverflowError, MemoryError):
             return False
         return hmac.compare_digest(want, got)
 
@@ -127,6 +168,12 @@ class Auth:
                 return None, f"输错太多次了，{wait} 秒后再试", wait
         if not self.has_password():
             return None, "还没设管理员密码：用安装器设，或者在鸭子上运行 set-password", 0
+        # 文件坏了不是输错：不记失败次数、不罚等待，直接说清楚怎么办。
+        # 不能因此放开登录——坏文件照样锁着，只能在鸭子上重设。
+        if self.password_damaged():
+            self._log("warn", "密码文件读不出来，登录全部被拒", cat="系统",
+                      raw=f"{self.pw_path}（来自 {ip}）", hint=DAMAGED_HINT)
+            return None, DAMAGED_MSG, 0
         # 先记一次失败、再算哈希：就算并发进来，每一次也都已经记在账上（成功了再清掉）
         with self._lock:
             if len(self._fails) > 1000:

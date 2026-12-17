@@ -53,6 +53,25 @@ class SpeechTests(unittest.TestCase):
         self.assertEqual(self.executor.commands, ['sit'])
         self.assertEqual(self.echoed, [])
 
+    def test_rhotic_chirp_executes_instead_of_echo(self):
+        control = self.make(FakeRecognizer('鸭 鸭 叫 一 声 儿', .95))
+        control.submit(b'pcm')
+        self.assertTrue(control.idle.wait(1))
+        self.assertEqual(self.executor.commands, ['chirp'])
+        self.assertEqual(self.echoed, [])
+
+    def test_rhotic_chirp_grammar_survives_single_character_vocabulary(self):
+        import json
+        class CharacterModel:
+            def vosk_model_find_word(self, word):
+                return 1 if len(word) == 1 or word == '[unk]' else -1
+        recognizer = speech.MandarinRecognizer.__new__(speech.MandarinRecognizer)
+        recognizer.model = CharacterModel()
+        grammar = json.loads(recognizer._make_grammar(()))
+        for text in ('叫 一 声 儿', '鸭 鸭 叫 一 声 儿',
+                     '不 要 叫 一 声 儿', '别 叫 一 声 儿', '[unk]'):
+            self.assertIn(text, grammar)
+
     def test_merged_utterance_runs_every_command_in_order(self):
         # 端点检测把连说的几句并成一段时的实际形态（2026-11-01 上机实录）
         control = self.make(FakeRecognizer('鸭 鸭 点头 鸭 鸭 摇头 鸭 鸭 歪头', 0.80))

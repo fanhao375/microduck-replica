@@ -23,7 +23,7 @@ async function mount({motion = {state:'idle', idle_available:{ok:true}}, send = 
   let source = await readFile(new URL('../web/motion-studio.js', import.meta.url), 'utf8');
   source = source.replace(/import \{ html, useEffect, useRef, useState \} from [^;]+;/,
     'const {html, useEffect, useRef, useState} = globalThis.__motionHarness;');
-  for (const file of ['motion-heartbeat.js', 'audio-ui-state.js']) {
+  for (const file of ['motion-heartbeat.js', 'audio-ui-state.js', 'i18n/core.js']) {
     source = source.replace(`'./${file}'`, JSON.stringify(new URL(`../web/${file}`, import.meta.url).href));
   }
   const {MotionStudio} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}#${sequence++}`);

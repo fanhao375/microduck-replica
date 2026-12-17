@@ -17,23 +17,63 @@ import uuid
 
 SCHEMA = 'microduck-native-update/1'
 PAYLOAD_SCHEMA = 'microduck-native-payload/1'
-REVIEWED_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
-REVIEWED_SIZE = 7275792
+# ---------------------------------------------------------------------------
+# 已冻结：新版 robotd（基于官方 daemon 0.23.2 的 replica-0232-feetech-control.69：control.68（= control.66 的代码换身份——
+# control.62 + 不带合同的动作不拖垮整套、小习惯默认关、动作单独的舵机 P、体检本修复、允许合唱 / 东张西望马上生效、合唱身份按主板、
+# 激光可选绿色、找点 5 次每秒 / 停 0.12 m）+ 做情绪时嘴 / 头 / 身体真的跟着动、上力时总线偶尔没回包后一次 Start 就能再上力；
+# padd 这一版能把一个功能放在几个键上）的审核身份。取自源码提交 79e1cb804a18683d3c34d9648b591c65b9d5aa72（官方仓库分支 own/runtime-0232-public-20261209）
+# 的定版产物 artifacts/natives-0232-public-control69-20261211/arm64-79e1cb80/robotd（同目录 SHA256SUMS）；DEPLOYMENT_INFO 是同目录
+# deployment-info.json，即这份 robotd 实跑 `robotd deployment-info` 的完整输出（arm-identity.log 里同一行；安装核验要求
+# 输出和它整体相等，多一个字段少一个字段都不行）。
+# 以后出下一版：先把这几项换回下面的占位值（PENDING_*，DEPLOYMENT_INFO 里带「待冻结」键），
+# 打包和安装会明确拒绝，直到填成新版的真值；摘要 / 大小 / 源码提交要和 controller_bundle.py 的 ROBOTD_* 逐字一致。
+PENDING_SHA256 = '0' * 64
+PENDING_SOURCE = '0' * 40
+REVIEWED_SHA256 = '7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b'
+REVIEWED_SIZE = 8954608
+SOURCE = '79e1cb804a18683d3c34d9648b591c65b9d5aa72'
+DEPLOYMENT_INFO = {'api_version': 73, 'build': 'replica-0232-feetech-control.69', 'experimental': True,
+                   'identity': {'built_at': None, 'revision': '79e1cb804a18683d3c34d9648b591c65b9d5aa72', 'version': '0.23.2'},
+                   'model_api': 2, 'official_version': '0.23.2',
+                   'source_revision': '931ce978f2efb27c157b7a583ee402793131a0d2'}
+# ---------------------------------------------------------------------------
+BUILD = 'replica-0232-feetech-control.69'
+IPC_API = 73
 LEGACY_OLD_SHA256 = 'edf182edb7bf11aeeeedfdab98170ab2ec48a9ec18417f9b68c744b0a60c6d16'
 LEGACY_TARGET_SHA256 = 'febf44e2e5d4e573f4513f25a1ae6480b976c3988dd3d5e7cdfcf84d2a2d5063'
 LEGACY_STARTUP_SHA256 = '3dbbf1723c0315afc15fd9f28787c0cfc194622a67802adcd1f5aa397ea47422'
 LEGACY_PUBLISHED_SHA256 = '725b74cd93660a312970a44879abe5b75e8becf108499a1b8798961e48ca5f00'
-SUPPORTED_SHA256 = (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)
+# control.48：公版 1104 镜像出厂就是它，也是 2026.12.1 及以前的审核目标；现在是可以直接升级的前一版
+LEGACY_CONTROL48_SHA256 = 'e5ff7fb429fd0dfb762eb4da1bcc5a26b48b6d2dfdae4bb4904213e37e022ed0'
+# control.60：2026.12.3 的配套驱动 robotd（基于官方 0.21.1，接口 62）。只作为可以被替换下来、
+# 也可以被恢复回去的旧程序；它从来不是单独 robotd 更新（v1 事务）的目标，所以不进 LEGACY_TRANSACTIONS。
+LEGACY_CONTROL60_SHA256 = '659436e21fb386275b35ebf9649a1f061be793b0af7b15b9c619e5933b9c5f35'
+# control.61：2026.12.4-rt0232.1 测试包的配套驱动 robotd（官方 0.23.2，接口 73）。和 .60 一样只作为可以被替换下来、
+# 也可以被恢复回去的旧程序；不是单独 robotd 更新（v1 事务）的目标，不进 LEGACY_TRANSACTIONS。
+LEGACY_CONTROL61_SHA256 = '90bc044542296fd0e9292146c974d3303dfbcc17e3155d134e0b20552dc03f53'
+# control.62：2026.12.4-rt0232.2 / .3 测试包的配套驱动 robotd（官方 0.23.2，自主模式打开，接口 73，源码提交 7eb719bd）。
+# 跟 .61 一样只作为可以被替换下来、也可以被恢复回去的旧程序；和 controller_bundle.py 的 VECTOR_62['robotd'] 一致。
+LEGACY_CONTROL62_SHA256 = '490e477f667d3ded6afd4fe24fedbd339cbe9fda175cb67c4a754c3524361d8f'
+# control.66：2026.12.8 的配套驱动 robotd（官方 0.23.2，接口 73，源码提交 898e996f），公版 1104 镜像 2026.12.8 起也出厂预装。
+# 只作为可以被替换下来、也可以被恢复回去的旧程序；和 controller_bundle.py 的 VECTOR_66['robotd'] 一致。
+LEGACY_CONTROL66_SHA256 = '2bd923060b588fc8c9e0bdb9e7fedbc704b89aa9c6ac108e4f960ec86ba5e75c'
+# control.68：2026.12.9 候选版的配套驱动 robotd（官方 0.23.2，接口 73，源码提交 19116235）。只作为可以被替换下来、
+# 也可以被恢复回去的旧程序；和 controller_bundle.py 的 VECTOR_68['robotd'] 一致。
+LEGACY_CONTROL68_SHA256 = '8a789d597678766f71bb2aa2ee9674b56e16a1e2a2e1c21283299fc7646ef9d5'
+SUPPORTED_SHA256 = (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256,
+                    LEGACY_CONTROL48_SHA256, LEGACY_CONTROL60_SHA256, LEGACY_CONTROL61_SHA256, LEGACY_CONTROL62_SHA256,
+                    LEGACY_CONTROL66_SHA256, LEGACY_CONTROL68_SHA256)
 PREDECESSOR_IPC_API = {LEGACY_OLD_SHA256: 40, LEGACY_TARGET_SHA256: 40, LEGACY_STARTUP_SHA256: 41,
-                       LEGACY_PUBLISHED_SHA256: 42}
+                       LEGACY_PUBLISHED_SHA256: 42, LEGACY_CONTROL48_SHA256: 43, LEGACY_CONTROL60_SHA256: 62,
+                       LEGACY_CONTROL61_SHA256: 73, LEGACY_CONTROL62_SHA256: 73, LEGACY_CONTROL66_SHA256: 73,
+                       LEGACY_CONTROL68_SHA256: 73}
 LEGACY_TRANSACTIONS = {(LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256): '.45',
                        (LEGACY_OLD_SHA256, LEGACY_STARTUP_SHA256): '.46',
                        (LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256): '.46',
                        **{(old, LEGACY_PUBLISHED_SHA256): '.47' for old in
-                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256)}}
-SOURCE = 'eecac1878136d3188370a5f6460b7d0521cf845d'
-BUILD = 'replica-imu-verify-control.48'
-IPC_API = 43
+                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256)},
+                       **{(old, LEGACY_CONTROL48_SHA256): '.48' for old in
+                          (LEGACY_OLD_SHA256, LEGACY_TARGET_SHA256, LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)}}
 TARGET = '/opt/robot/feetech-ft5-r5/robotd'
 CONFIG = '/etc/robot/feetech-ft5/robotd.toml'
 CALIB = '/etc/robot/feetech-ft5/hd1910-calibration.toml'
@@ -64,18 +104,47 @@ def is_aarch64(data):
             and data[16:18] in (b'\x02\x00',b'\x03\x00') and data[18:20] == b'\xb7\x00')
 
 
+def pending_pins():
+    """待冻结块里还是占位值的常量名；不为空时不能打包，也不能当成审核过的程序安装。"""
+    names = [name for name, value, placeholder in (
+        ('REVIEWED_SHA256', REVIEWED_SHA256, PENDING_SHA256), ('REVIEWED_SIZE', REVIEWED_SIZE, 0),
+        ('SOURCE', SOURCE, PENDING_SOURCE)) if value == placeholder]
+    if not isinstance(DEPLOYMENT_INFO, dict) or not DEPLOYMENT_INFO or '待冻结' in DEPLOYMENT_INFO:
+        names.append('DEPLOYMENT_INFO')
+    return names
+
+
 def native_manifest(version, data):
+    info = DEPLOYMENT_INFO if isinstance(DEPLOYMENT_INFO, dict) else {}
     return {'schema': PAYLOAD_SCHEMA, 'architecture': 'aarch64', 'software_version': version,
-            'source_revision': SOURCE, 'build': BUILD, 'official_version': '0.15.1',
-            'model_api': 2, 'ipc_api': IPC_API, 'size': len(data), 'sha256': sha(data),
+            'source_revision': SOURCE, 'build': BUILD, 'official_version': info.get('official_version'),
+            'model_api': info.get('model_api'), 'ipc_api': IPC_API, 'size': len(data), 'sha256': sha(data),
             'supported_installed_sha256': list(SUPPORTED_SHA256)}
 
 
 def validate_payload(data, manifest, version):
+    pending = pending_pins()
+    if pending:
+        raise ValueError('待冻结常量还是占位值，新版 robotd 还没审核冻结，不能打包或安装：' + '、'.join(pending))
     expected = native_manifest(version, data)
     if (not is_aarch64(data) or len(data) != REVIEWED_SIZE or sha(data) != REVIEWED_SHA256
             or manifest != expected):
         raise ValueError('native payload is not the reviewed AArch64 build or manifest')
+
+
+def robot_hello(ctx, api_version):
+    """robotd 的 hello，带上这份主程序应有的接口号。
+
+    官方 0.15 起 robotd 的 HelloParams 是 {api_version: u32}、deny_unknown_fields：params 不带 api_version
+    会被拒绝（-32602 missing field `api_version`）。2026-12-05 duck-3369 上新装的 control.62 和退回的
+    control.49 都因此 40 秒核验不过，安装失败、自动退回也失败。接口号不一致时 0.23 的 robotd 只记一条
+    skew 警告照样回答（和中控一样不算错误）；0.15 的 robotd 不看这个值。回来的 api_version 由调用方核对。
+    """
+    if type(api_version) is not int or api_version <= 0:
+        raise ValueError('主程序摘要没有已审核的 IPC 版本')
+    result = ctx.rpc('hello', {'api_version': api_version})
+    if not isinstance(result, dict): raise ValueError('主程序 hello 回包不是对象')
+    return result
 
 
 def json_socket(path, body):
@@ -143,7 +212,11 @@ class Transaction:
         self.write(JOURNAL, (json.dumps(m, ensure_ascii=False, allow_nan=False)+'\n').encode(), 0o644)
         self.op.emit('native', 'info', phase, {key:m.get(key) for key in PUBLIC if key in m})
 
-    def load(self):
+    def load(self, terminal_identity=True):
+        # terminal_identity=False：只给配套驱动（v2）分流 / 准备时用，只看这条单独 robotd 记录自己有没有做完。
+        # v2 装过三件套以后 robotd 已经不是这条老记录装的那份了，再核对「磁盘上的就是它装的」会把每次调用都判成被篡改；
+        # v2 事务进行中 / 停在待恢复时，共享的保护标记（ACTIVE 等）属于 v2，也不能算成这条老记录没做完，
+        # 否则 status / recover 到不了配套驱动事务，鸭子卡在标定模式。那些保护由 v2 自己核对归属。
         if not self.present(JOURNAL): return None
         try:
             m = json.loads(self.read(JOURNAL, 65536))
@@ -155,7 +228,8 @@ class Transaction:
                     or not re.fullmatch('[0-9a-f]{32}', m.get('transaction_id', ''))
                     or m.get('old_sha256') not in (*SUPPORTED_SHA256, REVIEWED_SHA256)
                     or m.get('target_sha256') not in (REVIEWED_SHA256, LEGACY_TARGET_SHA256,
-                                                       LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256)
+                                                       LEGACY_STARTUP_SHA256, LEGACY_PUBLISHED_SHA256,
+                                                       LEGACY_CONTROL48_SHA256)
                     or m.get('mode') not in ('motion', 'startup', 'commissioning')
                     or set(m.get('controllers', {})) != set(CONTROLLERS)
                     or any(type(v) is not bool for v in m['controllers'].values())
@@ -165,8 +239,9 @@ class Transaction:
                     or [row.get('path') for row in m.get('files', [])] != list(USER_FILES)):
                 raise ValueError('journal schema mismatch')
             if m['target_sha256'] != REVIEWED_SHA256:
-                self.legacy_terminal(m)
-            if m['active'] or m.get('restore_pending') or m.get('cleanup_pending') or self.has_exclusion():
+                self.legacy_terminal(m, terminal_identity)
+            if (m['active'] or m.get('restore_pending') or m.get('cleanup_pending')
+                    or (terminal_identity and self.has_exclusion())):
                 directory = STATE + '/' + m['transaction_id']
                 if sha(self.read(directory+'/robotd')) != m['old_sha256']:
                     raise ValueError('binary backup changed')
@@ -179,20 +254,20 @@ class Transaction:
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
             self.refuse('主程序更新记录读不回：保留现场并恢复', 'native_tampered')
 
-    def legacy_terminal(self, m):
+    def legacy_terminal(self, m, terminal_identity=True):
         # Only actual known predecessor transactions may become history. Their
         # in-flight recovery belongs to the original signed updater and payload.
         build = LEGACY_TRANSACTIONS.get((m['old_sha256'], m['target_sha256']))
         if build is None:
             raise ValueError('unknown predecessor transaction')
         if (m['active'] or m.get('restore_pending') is not False or m.get('cleanup_pending') is not False
-                or m['phase'] not in ('completed', 'rolled_back') or self.has_exclusion()):
+                or m['phase'] not in ('completed', 'rolled_back') or (terminal_identity and self.has_exclusion())):
             self.refuse('上一版 '+build+' 主程序更新尚未完成：请使用该版已签名软件包的更新器恢复后再更新',
                         'native_recovery_required')
         installed = m['target_sha256'] if m['phase'] == 'completed' else m['old_sha256']
         if (m.get('completion') != m['phase'] or m.get('installed_sha256') != installed
                 or m.get('commit_sha256') != installed or m.get('running_verified') is not True
-                or sha(self.read(TARGET)) != installed):
+                or (terminal_identity and sha(self.read(TARGET)) != installed)):
             raise ValueError('predecessor terminal identity mismatch')
         for row in m['files']:
             if (type(row.get('existed')) is not bool
@@ -263,7 +338,8 @@ class Transaction:
             raw = self.read(path, 2*1024*1024)
             data = tomllib.loads(raw.decode('utf-8'))
             if path in USER_FILES[:2]:
-                if (data.get('feetech_calibration') != CALIB or (data.get('bus') or {}).get('protocol') != 'feetech'
+                if (((data.get('bus') or {}).get('feetech_calibration') or data.get('feetech_calibration')) != CALIB
+                        or (data.get('bus') or {}).get('protocol') != 'feetech'
                         or (data.get('trunk_imu') or {}).get('source','bus') not in ('bus','bno08x','lsm6dsv16x')):
                     self.refuse('当前配置不是受支持的固定飞特安装')
 
@@ -425,14 +501,14 @@ class Transaction:
             try:
                 self.assert_controllers_stopped()
                 identity = self.process(expected, ARGS+(['--commissioning'] if mode=='commissioning' else []))
-                hello = self.ctx.rpc('hello')
                 # Rollback verifies each reviewed binary's original contract.
                 expected_ipc = IPC_API if expected==REVIEWED_SHA256 else PREDECESSOR_IPC_API.get(expected)
                 if expected_ipc is None: self.refuse('主程序摘要没有已审核的 IPC 版本')
+                hello = robot_hello(self.ctx, expected_ipc)
                 if hello.get('api_version')!=expected_ipc: self.refuse('主程序 IPC 版本不匹配')
                 if expected==REVIEWED_SHA256:
                     rc,out,_ = self.ctx.run([TARGET,'deployment-info'])
-                    if rc or json.loads(out)!={'build':BUILD,'model_api':2,'official_version':'0.15.1'}:
+                    if rc or json.loads(out)!=DEPLOYMENT_INFO:
                         self.refuse('主程序 deployment-info 与已审核构建不一致')
                 if self.gate()!=mode: self.refuse('主程序没有进入预期模式')
                 self.assert_controllers_stopped()
@@ -610,7 +686,7 @@ class Transaction:
                     return self.op.finish(0,'native_recovered',detail={k:m.get(k) for k in PUBLIC})
                 except Exception as error:
                     self.protect_failure(m)
-                    self.save(m,'recovery_required',active=True,running_verified=False,reason=str(error)[:300])
+                    self.save(m,'recovery_required',active=True,running_verified=False,reason=('恢复失败：'+str(error))[:300])
                     return self.op.finish(5,'native_recovery_required',detail={k:m.get(k) for k in PUBLIC})
             if m and (m['active'] or m.get('restore_pending') or m.get('cleanup_pending')):
                 self.refuse('上次主程序更新尚未恢复', 'native_recovery_required')
@@ -676,7 +752,9 @@ class Transaction:
                 try: self.rollback(m)
                 except Exception as rollback_error:
                     self.protect_failure(m)
-                    self.save(m,'recovery_required',active=True,running_verified=False,reason=str(rollback_error)[:300])
+                    # 退回也失败：记下退回自己的原因（不会被截掉），再接上安装失败的原因
+                    self.save(m,'recovery_required',active=True,running_verified=False,
+                              reason=('自动退回失败：'+str(rollback_error)+'｜安装失败原因：'+str(error))[:300])
                 return self.op.finish(5,'native_failed',reason=str(error)[:300],detail={k:m.get(k) for k in PUBLIC})
         finally:
             for fd in reversed(extra): self.ctx.unlock(fd)
@@ -694,7 +772,7 @@ def handle(helper, op, args, release):
     bundle=any(os.path.lexists(op.ctx.p(release+'/studio/deploy/native/'+name)) for name in members)
     journal=any(os.path.lexists(op.ctx.p('/var/lib/microduck-helper/controller-update/'+name)) for name in ('journal.json','prepared.json'))
     # A pending v1 transaction always retains its exact original recover path.
-    previous=Transaction(helper,op,release).load()
+    previous=Transaction(helper,op,release).load(terminal_identity=False)
     legacy_pending=bool(previous and (previous['active'] or previous.get('restore_pending') or previous.get('cleanup_pending')))
     if (bundle or journal) and not legacy_pending:
         if dependency is None:raise helper.Stop(helper.EXIT_STATE,'native_untrusted_release','伴随升级依赖未经签名软件校验')

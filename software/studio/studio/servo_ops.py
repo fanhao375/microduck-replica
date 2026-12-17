@@ -16,6 +16,9 @@ Studio 改的（用户要求和方案审查）：
 - **校准基准只用官方零位 2048**（用户：不用折叠）；
 - **上力的软硬跟主程序一样**（用户 10-19）：每条上力的路上，开扭矩之前先把 RAM 里的 P / D / 限力写成主程序上力时的
   （参数文件，没有就 P5 · D0 · 限力 1000），写不进去不上力；见 MainGains、apply_gains；
+- **上着力的也跟主程序一样**（用户 12-11）：接手总线时（主程序卸手时把舵机原来的 P/D/限力写回去了，比如出厂 P32 · D40）、
+  点「保持」时本来就上着力的，RAM 里 P / D / 限力跟主程序不一样就**就地改成主程序的**（只写 RAM 48–51，扭矩不关、不松开），
+  回读核对；改不成的照旧算「不一样」，页头标黄、记日志。寄存器面板手动改过的那几颗不动。见 match_gains；
 - 文件放在 Studio 的 state 目录（servo-calib/、servo-poses/）；模拟模式的校准备份放临时目录，不跟真舵机混。
 """
 import json
@@ -34,6 +37,7 @@ CALIB_TOLERANCE = 2      # 校准后读数离目标多少步算到位
 DROOP_TOLERANCE = 3      # 关扭矩那几毫秒关节垂了多少步以内就不补偿
 OFFSET_LIMIT = 2047      # 偏移寄存器 31 的安全量程（|偏移| ≤ 2047 几种编码理解都一致，超出不写）
 CALIB_BIG_DEG = 30       # 摆好的位置离目标差这么多度以上：页面再确认一次，日志单独列出来（不拦）
+IMU_BUS_ID = 200         # 总线上的 IMU 小板占这个编号：找舵机时认出来，不当成新舵机，也不让改
 FOLD_KNEE_SEND = 88 * math.pi / 180     # 发「折叠」时膝只折 88°：官方 90° 会让踝顶着大腿上的舵机
 JOINT = {20: "left_hip_yaw", 21: "left_hip_roll", 22: "left_hip_pitch", 23: "left_knee", 24: "left_ankle",
          30: "neck_pitch", 31: "head_pitch", 32: "head_yaw", 33: "head_roll", 34: "mouth",
@@ -433,29 +437,58 @@ class ServoOps:
                      + " ".join(f"#{i}（原来 {gains_text(before.get(i))}）" for i in ok))
         return bad
 
-    def check_gains(self, ids):
-        """已经上着力的：只核对、不写（fork 扭矩开着时 arm 也只核对：hd1910.rs:116-140、169-179；
-        上着力换 P 带载关节会塌一下）。回 {id: 说明}：跟主程序不一样的那几颗（照样算上着力，页头标黄）。"""
-        ids = [int(i) for i in ids]
+    def _manual_gains(self, i):
+        """寄存器面板手动改过这颗运行中的 P / D / 限力（47–51）：那是有意的，不替它改回去。"""
+        return any(a in (self.manual.get(i) or {}) for a in (47, 48, 49, 50, 51))
+
+    def match_gains(self, ids, why="上着力"):
+        """用户 12-11 定：舵机页上着力的舵机一律用主程序的软硬（MainGains）。这几颗（已经上着力的）RAM 里 P / D / 限力跟主程序
+        不一样的，就地写成主程序的：sync_write 48×4（同 apply_gains 的一包），扭矩不关、不松开；sync_read 48×4 回读核对，
+        没对上的再写一次。不碰 EEPROM 21 / 22、不碰锁标志 55。读不到的（没回包）不写、不算不一样（同以前）。
+        寄存器面板手动改过 P/D/限力的那几颗不动（页头另有「手动改过」）。回 {id: 说明}：改不成的那几颗（页头照旧标黄）。"""
+        ids = [int(i) for i in ids if not self._manual_gains(int(i))]
         if not ids:
             return {}
-        want = gains_bytes(self.gains.get())
+        g = self.gains.get()
+        self._log_gains(g)
+        want = gains_bytes(g)
+        cur = {}
         try:
             cur = self._read_gains(ids)
         except Exception as e:  # noqa: BLE001
-            self.log(f"核对上着力的舵机的 P/D/限力出错：{type(e).__name__}: {e}", "总线", "warn")
+            self.log(f"{why}：读上着力的舵机的 P/D/限力出错：{type(e).__name__}: {e}", "总线", "warn")
             return {}
-        differ = {}
+        todo = [i for i in ids if cur[i] is not None and cur[i] != want]
+        before = {i: cur[i] for i in todo}
+        err = None
+        try:
+            for _ in range(2):
+                if not todo:
+                    break
+                self.bus.sync_write(48, 4, [(i, want) for i in todo])
+                cur.update(self._read_gains(todo))
+                todo = [i for i in todo if cur[i] != want]
+        except Exception as e:  # noqa: BLE001
+            err = f"{type(e).__name__}: {e}"
         for i in ids:
-            if cur[i] == want:
+            if cur.get(i) == want:
                 self._clear_manual(i)
-            elif cur[i] is not None:
-                differ[i] = (f"已经上着力，软硬是 {gains_text(cur[i])}，跟主程序（{gains_text(want)}）不一样：没改它"
-                             "（上着力换 P 带载关节会塌一下）；要改先松开再保持")
-        if differ:
-            self.log("上着力的舵机软硬跟主程序不一样，没改：" + " ".join(f"#{i} {gains_text(cur[i])}" for i in differ)
-                     + f"（主程序 {gains_text(want)}）；要改先松开再保持", "总线", "warn")
-        return differ
+        failed = {}
+        for i in before:
+            if cur.get(i) == want:
+                continue
+            got = gains_text(cur.get(i))
+            failed[i] = (f"上着力，软硬是 {got}，就地改成主程序的（{gains_text(want)}）没成"
+                         + (f"：总线出错（{err}）" if err else "：写了读回不对") + "；先松开再保持试试")
+        ok = [i for i in before if i not in failed]
+        if ok:
+            self.log(f"{why}：上着力的舵机软硬就地改成主程序的 P{g['kp']} · D{g['kd']} · 限力 {g['limit']}"
+                     f"（{g['source']}，扭矩没松）：" + " ".join(f"#{i}（原来 {gains_text(before[i])}）" for i in ok))
+        if failed:
+            self.log(f"{why}：上着力的舵机软硬没改成主程序的（{gains_text(want)}）："
+                     + " ".join(f"#{i} {gains_text(cur.get(i))}" for i in failed) + (f"；总线出错 {err}" if err else ""),
+                     "总线", "error")
+        return failed
 
     def _gains_then_torque(self, i, trail, label="开扭矩"):
         """校准 / 撤销里给这一颗恢复扭矩：先写主程序的 P/D/限力（apply_gains），写不进去就不恢复。回恢复了没有。"""
@@ -491,7 +524,8 @@ class ServoOps:
         """开扭矩前先把目标（42）对准当前读数：手掰过、扭矩关着时发过姿势 / 校准过，目标里还是旧值，
         一开扭矩舵机就冲过去。读扭矩 → 关着的写 P/D/限力（跟主程序一样，apply_gains）→ 读位置 → 写目标 = 位置
         → 读 42 核对 → 开扭矩（跟 fork 的顺序一样：arm 写增益 → 预载测到的位置 → 扭矩开，feetech.rs:1836-1873）。
-        本来就开着的不动它的目标、也不改它的 P/D/限力（只核对）。P/D/限力写不进去、读不到位置、目标写不进去的那颗不开。"""
+        本来就开着的不动它的目标；它的 P/D/限力跟主程序不一样就就地改成主程序的（match_gains，用户 12-11，扭矩不松）。
+        P/D/限力写不进去、读不到位置、目标写不进去的那颗不开。"""
         self.guard()
         bus = self.bus
         tq = bus.sync_read(ids, 40, 1)
@@ -500,7 +534,7 @@ class ServoOps:
         aligned, bad = {}, {}
         # 用户 10-19：上力的软硬跟主程序一样（不用 EEPROM 里的出厂 P32 / D40）。写不进去的那颗不开
         bad.update({i: w + "，没开扭矩" for i, w in self.apply_gains(need).items()})
-        differ = self.check_gains(already)
+        differ = self.match_gains(already, "点保持")
         need = [i for i in need if i not in bad]
         st = bus.states(need) if need else {}
         for i in need:
@@ -543,6 +577,8 @@ class ServoOps:
     def goal(self, sid, pos):
         self.guard()
         pos = max(0, min(4095, int(pos)))
+        if self._motion and self._motion.is_alive():
+            self.stop(quiet=True)              # 手动给目标盖过还在走的过渡：不然过渡收尾会把目标写回去
         self.bus.write_u16(int(sid), 42, enc_sm(pos))
         return {"id": sid, "pos": pos}
 
@@ -1154,6 +1190,27 @@ class ServoOps:
                  "总线", "warn" if lost else "info")
         return {"found": found, "lost": lost}
 
+    def find(self):
+        """全网找一遍（0–253），每颗报编号和固件。给新舵机编号用：出厂都是 1 号，不在那 15 个编号里，
+        平时的表上看不到它（用户 11-17：主板烧完镜像就能编号，不用调试板）。"""
+        found = []
+        for i in range(254):
+            if self.bus.ping(i) is None:
+                continue
+            row = {"id": i, "known": i in IDS, "joint": JOINT.get(i), "kind": "imu" if i == IMU_BUS_ID else "servo"}
+            try:
+                r = self.bus.read(i, 0, 5)[1]
+                row["firmware"], row["model"] = f"{r[0]}.{r[1]}", f"{r[3]}.{r[4]}"
+            except feetech.BusError:
+                pass                                     # ping 得通、读不了版本：照样列出来
+            found.append(row)
+        have = {f["id"] for f in found}
+        missing = [i for i in IDS if i not in have]
+        new = [f["id"] for f in found if f["kind"] == "servo" and not f["known"]]
+        self.log(f"找舵机 0–253：在线 {len(found)} 颗 {sorted(have)}" + (f"；还没编号的 {new}" if new else "")
+                 + (f"；15 个位置里还缺 {missing}" if missing else ""), "总线", "warn" if new or missing else "info")
+        return {"found": found, "missing": missing}
+
     def dump(self, sid):
         d = self.bus.dump(int(sid))
         r = d["raw"]
@@ -1209,11 +1266,16 @@ class ServoOps:
         old, new = int(old), int(new)
         if not 0 <= new <= 253:
             raise Refused("新 ID 要在 0–253")
+        if IMU_BUS_ID in (old, new):
+            raise Refused(f"{IMU_BUS_ID} 号是总线上 IMU 小板的编号：不改它，也别把舵机编成它")
+        if self.bus.ping(old) is None:
+            raise Refused(f"总线上找不到 {old} 号：先点「找舵机」看看它现在是几号")
         if new != old and self.bus.ping(new) is not None:
             raise Refused(f"ID {new} 已经有舵机在用，会撞号")
         ok = self.bus.set_id(old, new)
         self.log(f"改 ID {old} → {new}：" + ("新 ID ping 得通" if ok else "新 ID ping 不通"), "寄存器", "info" if ok else "error")
-        return {"ok": ok}
+        self.s.refresh_static([new])
+        return {"ok": ok, "old": old, "new": new}
 
     def timing(self, n=200):
         """sync_read 全部在线舵机 n 次，看耗时和失败。"""
@@ -1295,6 +1357,8 @@ class ServoOps:
             return self.scan(parse_ids(args.get("ids") or "20-24,30-34,10-14"))
         if op == "scan_all":
             return self.scan(list(range(0, 254)))
+        if op == "find":
+            return self.find()
         if op == "dump":
             return self.dump(args["id"])
         if op == "write_reg":

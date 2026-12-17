@@ -13,6 +13,14 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(voice.parse_command('站 起 来', 0.95), 'stand')
         self.assertEqual(voice.parse_command('起立', 0.95), 'stand')
 
+    def test_rhotic_chirp_accepts_address_but_preserves_rejections(self):
+        for text in ('叫一声儿', '叫 一 声 儿', '鸭鸭，请叫一声儿。', '叫一声儿吧'):
+            self.assertEqual(voice.parse_commands(text, .95), ['chirp'], text)
+        for text in ('别叫一声儿', '不要叫一声儿', '他说叫一声儿',
+                     '叫一声儿好吗', '叫一声儿然后坐下', '[unk]叫一声儿', '坐下儿'):
+            self.assertEqual(voice.parse_commands(text, .95), [], text)
+        self.assertEqual(voice.parse_commands('叫一声儿', .49), [])
+
     def test_negation_quotes_and_long_sentences_are_not_commands(self):
         for text in ['不要坐下', '别站起来', '复读坐下', '他说坐下', '坐下再站起来', '坐下吧然后再说', '你现在不要站起来']:
             self.assertIsNone(voice.parse_command(text, 1.0), text)
