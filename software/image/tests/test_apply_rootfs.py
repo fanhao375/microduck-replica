@@ -320,6 +320,19 @@ class test_apply_full(ApplyTestBase):
         result = self.run_fail(root2, payload, studio, overlay)
         self.assertIn(".no_rootfs_resize", result.stdout + result.stderr)
 
+    def test_zero3w_journald_repair_is_board_scoped(self):
+        payload = self.fx.make_payload()
+        studio = self.fx.make_studio()
+        overlay = self.fx.make_overlay()
+        for board, expected in (("radxa-zero3", b"[Journal]\n"), ("cubie-a7z", b"\xff" * 1431)):
+            with self.subTest(board=board):
+                root = self.fx.make_rootfs(board)
+                (root / "etc/armbian-release").write_text(f"BOARD={board}\n")
+                config = root / "etc/systemd/journald.conf"
+                config.write_bytes(b"\xff" * 1431)
+                self.run_ok(root, payload, studio, overlay)
+                self.assertEqual(config.read_bytes(), expected)
+
 
 class test_extlinux_menu_title(ApplyTestBase):
     def test_missing_menu_title_is_left_alone(self):
