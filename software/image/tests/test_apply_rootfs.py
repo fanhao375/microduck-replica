@@ -320,6 +320,7 @@ class test_apply_full(ApplyTestBase):
         result = self.run_fail(root2, payload, studio, overlay)
         self.assertIn(".no_rootfs_resize", result.stdout + result.stderr)
 
+    @unittest.skipIf(IS_WINDOWS, "requires POSIX directory descriptors")
     def test_zero3w_journald_repair_is_board_scoped(self):
         payload = self.fx.make_payload()
         studio = self.fx.make_studio()
