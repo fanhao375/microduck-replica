@@ -15,8 +15,10 @@ import time
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'updater'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bootstrap import profile, verify_tree
 from control import Engine
+import journald_config
 from package import unpack_outer
 
 BASE = 'f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78'
@@ -165,6 +167,7 @@ def build(base, package, prepare, version, out, work):
     package_hash = sha(package)
     with mounted(raw, root, readonly=False):
         manifest = install(root, work, package, prepare, version)
+        journal_config = journald_config.repair(root)
         factory = {'schema': 1, 'base_version': '1104', 'software_version': version,
                    'source_revision': manifest['source_revision'], 'base_sha256': BASE,
                    'package_sha256': package_hash, 'prepare_sha256': PREP}
@@ -180,6 +183,7 @@ def build(base, package, prepare, version, out, work):
             run('xz', '-T4', '-dc', image, stdout=f)
         require(sha(delivered) == sha(raw), 'compressed image readback mismatch')
         with mounted(delivered, root, readonly=True):
+            journald_config.verify(root, journal_config)
             count = verify(root, prepare, version, manifest)
             require(json.loads((root / 'usr/share/doc/microduck/factory-preload.json').read_text()) == factory,
                     'factory preload record mismatch')
