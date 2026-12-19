@@ -48,7 +48,8 @@ jobs:
         if: steps.select.outputs.version != ''
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux iproute2
+          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux iproute2 \
+            build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu kmod curl ca-certificates
       - name: Download original factory image and signed inputs
         if: steps.select.outputs.version != ''
         env:
