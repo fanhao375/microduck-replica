@@ -14,15 +14,51 @@ SHA-256、配套配置和 Apache-2.0 许可证副本。感谢 LuwuDynamics、
 | 平地入口 | `Mjlab-Velocity-Flat-MicroDuck-HD1910` |
 | 地形入口 | `Mjlab-Velocity-Rough-MicroDuck-HD1910` |
 | 舵机参数 | LuwuDynamics 的 `1910_m6.json`，原样保留 |
-| 增益 / 电压 | `kp_fw=5`，7.4–8.0 V 随机电压，压降下限 7.0 V |
+| 增益 / 电压 | `kp_fw=5`，6.4–8.4 V 随机电压，负载压降增益 0–0.4 V/Nm，压降下限 5.0 V（2026-11-23 起；原 7.4–8.0 V / 0–0.2 / 7.0 V） |
 | 控制延迟 | 3–6 个仿真步；当前仿真步长 5 ms，即 15–30 ms |
 | 策略接口 | 50 Hz，61 维观测，14 维动作；保留原 Microduck 顺序 |
-| 模型 | 本地 Microduck 几何、质量、惯量和默认站姿 |
+| 模型 | 本地 Microduck 几何和默认站姿；质量、惯量整体缩放到 0.820 kg（2026-11-23 起，可用环境变量覆盖） |
+| 质量随机化 | 所有机器人刚体各自 ±10% 质量+惯量（XL330 任务仅躯干 ±5%） |
 | 日志 | 独立 `microduck_hd1910_velocity` 目录，默认 TensorBoard 本地记录 |
 
 原 XL330 训练入口仍可用。HD1910 工厂复制机器人配置后替换执行器，不影响
 其他任务。没有把 XgoDuck 的 0.8 kg 模型、编码器零位、方向或 ONNX 搬到本机。
-现有 Microduck 质量惯量仍是原版仿真值，后续需要按飞特实机数据校正。
+
+## 2026-11-23 飞特版质量与供电调整
+
+只改 HD1910 任务（含 `Mjlab-Balance-Flat-MicroDuck-HD1910`），XL330 任务不变。
+常量都在 `src/mjlab_microduck/tasks/microduck_hd1910_env_cfg.py` 顶部。
+
+- **质量**：仿真模型是 XL330 版 0.737 kg，飞特版按 kissqy 训练模型的 820 g 估计
+  （见[调试记录](../../../调试记录.md)）。所有刚体的质量和惯量按同一比例缩放，
+  重心位置不变。这是均匀近似，不是实测质量分布；称重后用环境变量覆盖，
+  训练、play、导出和 sim2sim 都要设同一个值：
+  `MICRODUCK_HD1910_MASS_KG=0.835 uv run --frozen train ...`
+- **质量随机化**：原配方只随机躯干 ±5%（约占整机 ±1.4%），覆盖不了 737→820 g
+  的差距。HD1910 改为每个刚体独立 ±10% 质量+惯量。
+- **供电**：2S 锂电池满电约 8.4 V、截止约 6.4 V；台架供电时曾测到负载下跌到
+  4.6–6.5 V。随机电压改为 6.4–8.4 V，压降增益上限 0.4 V/Nm，下限 5.0 V。
+  MuJoCo 力矩上限按 8.4 V 计算（与 BAM mjlab 一致）。
+
+以上都只在仿真配置和 CPU 测试中验证，尚未训练出完整策略，也未上机。
+
+## CPU sim2sim 验证（infer_policy.py）
+
+`scripts/infer_policy.py` 已更新为 Pollen 上游 develop（`0daab16`）版本：用
+`bam.mujoco.MujocoController` 在 CPU MuJoCo 上跑与训练相同的 BAM 执行器
+（另带上游的里程计锚点调试选项和 `scripts/odom_anchor_sets.json`）。本地加了
+`--hd1910`：载入 `1910_m6.json`、`kp_fw=5`、压降下限 5.0 V、力矩上限按 8.4 V，
+并把整机质量缩放到与训练相同的值（同一个环境变量，或 `--mass`）；飞特控制器的
+目标限速状态在 reset 时从当前关节角初始化，与训练端 `feetech_bam.py` 一致。
+常量与训练配置的一致性由 `tests/test_infer_policy_hd1910.py` 锁定。
+
+```bash
+uv run --frozen scripts/infer_policy.py --hd1910 --new-cmd-obs \
+  --walking hd1910_walk.onnx --vin 7.4 --vin-drop-gain 0.2 --delay 1
+```
+
+`--vin` 可在 6.4–8.4 V 内改来模拟电量；`--delay 1` 约等于训练的 15–30 ms 命令延迟
+（脚本按 20 ms 控制步缓冲）。飞特模型不使用 `--current-limit`。
 
 ### 本地兼容修复
 
