@@ -363,16 +363,23 @@ class CommitE2E(unittest.TestCase):
         self.outcome_file.write_text(json.dumps({"outcome": "ok"}), encoding="utf-8")
 
     def test_03c_verified_imu_can_be_recalibrated(self):
-        """HOME 入口保留运动模式；旧客户端打开的重标定会话可以继续、取消和恢复。"""
+        """旧主程序先进入标定模式再采集，重标定会话可以继续、取消和恢复。"""
         self.fake_set({"mode": "motion", "calib": "seed", "posture": "limp", "imu_pose": "upright"})
         result = self.node("imu-redo")
         self.assertTrue(result["entryVisible"], result)
         self.assertEqual(result["beforeConfirm"], [], result)
-        self.assertEqual(result["entryMode"], "motion", result)
-        self.assertEqual(result["entryCommands"], [], result)
+        self.assertEqual(result["entryMode"], "commissioning", result)
+        self.assertEqual(result["entryCommands"], [{"name": "imu.op", "args": {"op": "redo-start", "confirmed": True}}], result)
         self.assertFalse(result["active"]["stand"]["disabled"], result)
         self.assertFalse(result["active"]["relax"]["disabled"], result)
         self.assertIn("点击验证前，先把实物回正", result["verifyInstruction"])
+        self.assertEqual(result["beforeRelease"], ["coarse-capture", "coarse-capture", "solve", "verify"])
+        for key in ("holdBefore", "holdAfter"):
+            self.assertEqual(result[key]["mode"], "commissioning")
+            self.assertEqual(result[key]["torque_state"], "all_enabled")
+            self.assertEqual(result[key]["hold"]["stage"], "holding")
+        self.assertTrue(result["saved"]["imu_mount"]["verified"])
+        self.assertEqual(result["saved"]["imu_mount"], result["after"]["imu_mount"])
         self.assertEqual(result["original"]["calibration"]["joints"], result["after"]["calibration"]["joints"])
         self.assertTrue(any(j["zero_raw"] != 2048 for j in result["after"]["calibration"]["joints"]))
         self.assertEqual(result["after"], result["cancelled"])

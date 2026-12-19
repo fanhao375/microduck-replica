@@ -588,7 +588,7 @@ function ChipCard({ imu, link, live, diagnosticElapsed }) {
     setBusy(true); setMessage(null);
     try {
       const reply = await link.cmd('imu.op', { op: 'profile-select', profile, confirmed: true }, 180000);
-      setMessage(reply.ok ? tr('类型已保存，正在重连标定模式。双手扶稳并保持卸力，完成上面的安装方向采集与主程序验证。')
+      setMessage(reply.ok ? tr('类型已保存，正在重连标定模式。连上后可点「站姿使能」，扶稳并等站稳后再采集和验证。')
         : reply.reason || reply.error || tr('类型选择未完成：查看会话状态，可取消并恢复原参数'));
     } finally { setBusy(false); }
   };
@@ -671,6 +671,7 @@ function StanceCard({ st, imu, pd, link, live }) {
   const sb = pd?.motion?.buttons?.stand;              // 遥控卡「站起来」的判断（后端推的手柄快照，1 Hz 也够用）
   const standWhy = !st || live === false ? tr('连不上鸭子：等它回来')
     : verifying ? tr('正在验证，保持双手托稳')
+    : imu?.redo?.finish_pending ? tr('方向已保存，请扶稳并卸力，等待切回原模式')
     : imu?.redo?.active && (!commissioning || !['commissioning', 'finish_failed'].includes(imu.redo.phase))
       ? tr('重新标定模式正在切换或恢复：等当前操作结束再站姿使能')
     : st.posture === 'servo_session' ? tr('舵机页还占着总线：点顶上的「交还主程序」')
@@ -857,13 +858,12 @@ function ResultCard({ res, imu, link, live, onRedo }) {
 // ---------------- 方向没确认、站不起来：先粗校 ----------------
 
 function CoarseCard({ st, imu, link, live }) {
-  const [opened, setOpened] = useState(false);
+  const [entry, setEntry] = useState(null);  // preview / calibrate
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const mode = st?.mode || imu?.mode;
   const redo = imu?.redo || {};
   const context = imuContext(mode, imu);
-  useLayoutEffect(() => { setOpened(false); setMsg(null); }, [context]);
   const open = link.status === 'open' && live !== false;
   const commissioning = mode === 'commissioning';
   const verified = imu?.mount?.verified === true;
@@ -871,15 +871,19 @@ function CoarseCard({ st, imu, link, live }) {
   const verifying = working && imu.job.phase === 'verify';
   const hold = st?.hold || imu?.hold || null;
   const sampling = imu?.coarse_sampling || {};
-  const inPlace = mode === 'motion' && sampling.available && !redo.active;
-  const liveVerify = inPlace && sampling.live_verify === true;
-  const localEntry = inPlace || commissioning;
-  const needsUnload = inPlace ? sampling.needs_unload !== false : !!redo.active && !!hold;
+  // Without a HOME verifier, enter commissioning before collecting either sample.
+  const motionSampling = mode === 'motion' && sampling.available === true && !redo.active;
+  const liveVerify = motionSampling && sampling.live_verify === true;
+  const localEntry = liveVerify || commissioning;
+  const canPreview = motionSampling && !liveVerify && !imu?.profile_error;
+  const preview = canPreview && entry === 'preview';
+  useLayoutEffect(() => { setEntry(null); setMsg(null); }, [context, liveVerify]);
+  const pending = redo.active && redo.finish_pending;
   const holdReady = hold && hold.stage === 'holding' && (hold.imu_calibration_ready ??
     (Number.isFinite(hold.max_error_deg) && hold.max_error_deg >= 0 && hold.max_error_deg <= 5));
-  const captureWhy = inPlace ? sampling.reason : hold && !holdReady ? tr('等关节停稳，再采静止或前倾') : null;
-  const canCollect = !imu?.profile_error && (inPlace || commissioning && (!redo.active || ['commissioning', 'finish_failed'].includes(redo.phase)));
-  const showSteps = canCollect && (!verified || opened || redo.active);
+  const captureWhy = liveVerify || preview ? sampling.reason : hold && !holdReady ? tr('等关节停稳，再采静止或前倾') : null;
+  const canCollect = !pending && !imu?.profile_error && (liveVerify || commissioning && (!redo.active || ['commissioning', 'finish_failed'].includes(redo.phase)));
+  const showSteps = preview || (canCollect && (!verified || entry === 'calibrate' || redo.active));
   const showStart = !showSteps && !redo.active;
   const startWhy = !open ? tr('连不上鸭子：等它回来') : imu?.profile_error ? imu.profile_error : working ? tr('上一项操作还没结束')
     : !localEntry && !redo.can_start ? redo.reason || tr('暂时不能返回标定模式：先卸力并等待读数更新') : null;
@@ -891,43 +895,45 @@ function CoarseCard({ st, imu, link, live }) {
       ? tr('已回到标定模式。可先点「站姿使能」，等站稳后扶住采集；也可卸力托住采集。') : tr('已取消，原来的安装方向和模式已恢复。'))
       : r.reason || r.error || tr('操作没完成：查看当前状态后重试') });
   };
+  const cancelDisabled = !open || busy || working || !!hold;
   const start = async () => {
     if (startWhy || busy) return;
-    if (localEntry) { setMsg(null); setOpened(true); }
+    if (localEntry) { setMsg(null); setEntry('calibrate'); }
     else await run('redo-start');
   };
   return html`<section class="board imu-card imu-coarse">
-    <h3>IMU 安装方向 <span class="sv-small">${redo.active ? tr('重标定未结束') : verified ? tr('已保存，可重新校验') : tr('第一次标定')}</span></h3>
-    <p class="sv-small">先采静止和前倾，计算安装方向（四元数），再由主程序验证。装法改了或上次没调对，都可以重新做。</p>
+    <h3>IMU 安装方向 <span class="sv-small">${pending ? tr('方向已保存') : redo.active ? tr('重标定未结束') : verified ? tr('已保存，可重新校验') : tr('第一次标定')}</span></h3>
+    ${!preview && !pending ? html`<p class="sv-small">先采静止和前倾，计算安装方向（四元数），再由主程序验证。装法改了或上次没调对，都可以重新做。</p>` : null}
     ${imu?.mount_protocol_mismatch ? html`<p class="sv-warn">总线协议与已存安装方向不匹配：需要重新标定；主程序验证通过后才确认这份方向。</p>` : null}
-    ${redo.active ? html`<p class="sv-warn">${canCollect
-      ? tr('本次重标定可先站姿使能、站稳后扶住采集，也可卸力托住采集。验证通过后恢复原模式；验证或取消前先失能（卸力）。')
+    ${pending ? html`<p class="sv-warn" role="status">${working ? tr(imu.job.msg) : tr('主程序验证通过，方向已保存。扶住鸭子点「失能（卸力）」，卸力后会自动切回原来的运行模式')}</p>`
+      : redo.active ? html`<p class="sv-warn">${canCollect
+      ? tr('站稳后可保持站姿采集、验证和保存。保存后切回原模式或取消标定时，需要扶稳并卸力。')
       : tr('正在切换或恢复标定会话，请等当前操作结束；如未能恢复，可以取消并恢复原参数。')}</p>
       <div class="imu-actions"><${TwoStep} label="取消并恢复原参数" ask="扶好鸭子，确认恢复原方向和模式？"
-        disabled=${!open || busy || working || needsUnload}
+        key=${context + cancelDisabled} disabled=${cancelDisabled}
         onConfirm=${() => run('redo-cancel')} busyLabel="正在恢复…" /></div>` : null}
     ${showStart ? html`<div class="imu-actions">${liveVerify
       ? html`<button class="btn-dark" disabled=${!!startWhy || busy} title=${tr(startWhy)} onClick=${start}>重新标定方向</button>`
-      : html`<${TwoStep} label="重新标定方向" ask=${inPlace ? tr('保持 HOME，确认采集安装方向？') : commissioning ? tr('扶好鸭子，确认重新采集？') : tr('扶好并已卸力，确认重启并进入标定模式？')}
-          cls="btn-dark" disabled=${!!startWhy || busy} title=${tr(startWhy)} onConfirm=${start} busyLabel="正在进入标定模式…" />`}</div>
+      : html`<${TwoStep} label="重新标定方向" ask=${commissioning ? tr('扶好鸭子，确认重新采集？') : tr('扶好并已卸力，确认重启并进入标定模式？')}
+          cls="btn-dark" disabled=${!!startWhy || busy} title=${tr(startWhy)} onConfirm=${start} busyLabel="正在进入标定模式…" />`}
+      ${canPreview ? html`<button class="btn-light" disabled=${!open || busy || working || !!sampling.reason}
+        title=${tr(sampling.reason)} onClick=${() => setEntry('preview')}>只测偏差（不写入）</button>` : null}</div>
       <p class="sv-small">${liveVerify
         ? tr('保持 HOME 站姿，扶稳后可以采数、验证并保存。先停下模型，采前倾时托住整个躯干。')
-        : inPlace
-        ? tr('现在可保持 HOME 站姿，直接采静止和前倾，不用先卸力，也不重启主程序。最后验证写入前再扶稳并卸力，采好的结果会保留。')
         : commissioning
         ? tr('双手扶稳，可卸力托住，也可站姿使能后等站稳，再重新采集。')
-        : tr('重新标定前先点「失能（卸力）」并扶住鸭子。进入和完成时会重启主程序，并备份原 IMU 方向。')}保留舵机零位、方向和限位；验证通过才采用新方向。</p>
+        : tr('当前主程序需先切到标定模式。请扶稳并卸力，确认后会备份原方向并重启主程序。进入后可点「站姿使能」，保持站姿完成采集、验证和保存。')}保留舵机零位、方向和限位；验证通过才采用新方向。</p>
       ${startWhy ? html`<p class="sv-warn">${tr(startWhy)}</p>` : null}` : null}
-    ${!verifying && captureWhy && (!showStart || captureWhy !== startWhy) ? html`<p class="sv-warn">${tr(captureWhy)}</p>` : null}
-    ${showSteps ? html`<${CoarseSteps} key=${context} link=${link} disabled=${!open || busy || working || !!captureWhy}
-      redoSession=${!!redo.active} inPlace=${!!inPlace} liveVerify=${liveVerify} needsUnload=${needsUnload}
-      verifyWhy=${liveVerify ? sampling.verify_reason : null}
-      onBegin=${() => setOpened(true)} onDone=${(text) => setMsg({ ok: true, text })} />` : null}
-    ${msg ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span></div>` : null}
+    ${!pending && !verifying && captureWhy && (!showStart || captureWhy !== startWhy) ? html`<p class="sv-warn">${tr(captureWhy)}</p>` : null}
+    ${preview ? html`<button class="btn-light" disabled=${working} onClick=${() => setEntry(null)}>退出测量</button>` : null}
+    ${showSteps ? html`<${CoarseSteps} key=${context + preview} preview=${preview} link=${link} disabled=${!open || busy || working || !!captureWhy}
+      liveVerify=${liveVerify} verifyWhy=${liveVerify ? sampling.verify_reason : null}
+      onBegin=${() => { if (!preview) setEntry('calibrate'); }} onDone=${(text) => setMsg({ ok: true, text })} />` : null}
+    ${msg && !pending ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span></div>` : null}
   </section>`;
 }
 
-function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUnload, verifyWhy, onBegin, onDone }) {
+function CoarseSteps({ link, disabled, preview, liveVerify, verifyWhy, onBegin, onDone }) {
   const [step, setStep] = useState('idle');       // idle / still / fwd / confirm / verifying / done / failed
   const [still, setStill] = useState(null);
   const [res, setRes] = useState(null);
@@ -966,15 +972,15 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
       return;
     }
     setRes(r.data); setStep('confirm');
-    setOut({ ok: true, text: tr('方向算出来了：对照模块实际装法勾一下，再交给主程序验证。') });
+    setOut({ ok: true, text: preview ? tr('已测出偏差，安装方向未更改。') : tr('方向算出来了：对照模块实际装法勾一下，再交给主程序验证。') });
   };
   const reset = () => { setStep('idle'); setStill(null); setRes(null); setChecks({}); setOut(null); };
   const verify = async () => {
-    if (disabled || busy || needsUnload || verifyWhy || !res?.mount) return;
+    if (preview || disabled || busy || verifyWhy || !res?.mount) return;
     setBusy(true); setStep('verifying'); setOut(null);
     const r = await link.cmd('imu.op', { op: 'verify', confirmed: true, mount_wxyz: res.mount }, 90000);
     if (!alive.current) return;
-    if (r.ok) onDone(r.data?.note || tr('主程序验证通过，安装方向已经保存。'));
+    if (r.ok && !r.data?.finish_pending) onDone(r.data?.note || tr('主程序验证通过，安装方向已经保存。'));
     setBusy(false);
     if (r.ok) { setStep('done'); setOut({ ok: true, text: (r.data && r.data.note) || tr('主程序验证通过，安装方向已经写进标定文件') }); }
     else { setStep('failed'); setOut({ ok: false, text: r.reason || r.error || tr('主程序没通过验证') }); }
@@ -983,14 +989,11 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
   const allChecked = confirms.every((_, i) => checks[i]);
   const nowStep = step === 'idle' ? 'still' : step;
   return html`<div class="imu-coarse-steps">
-    <p class="sv-small">${liveVerify
+    ${preview ? html`<p class="sv-small">保持 HOME，扶稳后采静止和前倾。这里只测偏差，不会保存。要更新方向，请退出测量后点「重新标定方向」。</p>`
+      : html`<p class="sv-small">${liveVerify
       ? tr('保持 HOME，先停下模型。扶稳后采静止，托住整个躯干采前倾。验证通过后会在当前站姿下保存并应用方向。')
-      : inPlace
-      ? tr('保持 HOME、模型不要接管，直接采静止；再托住整个躯干前倾采数。采数不卸力、不切换模式。最后验证写入前，再扶稳并卸力。')
-      : redoSession
-      ? tr('本次重标定可先点「站姿使能」，等站稳后扶住采集；也可失能（卸力）后托住采集。交给主程序验证或取消前，再先失能（卸力）。')
       : tr('粗校在标定模式做：可先点「站姿使能」，等站稳后双手扶住；也可失能（卸力）后双手托住。站姿使能只锁住关节，需要一直扶稳。')}
-      先把整个鸭子摆正、别动，采 3 秒；再让整个躯干前倾 15–30° 停住，采 3 秒；电脑算出方向，再交给主程序自己验一遍。</p>
+      先把整个鸭子摆正、别动，采 3 秒；再让整个躯干前倾 15–30° 停住，采 3 秒；电脑算出方向，再交给主程序自己验一遍。</p>`}
     ${nowStep === 'still' ? html`<div class="imu-coarse-step">
       <p class="imu-say"><b>① 扶住鸭子，摆正，别动</b></p>
       <p class="sv-small">双手扶住躯干，让实物站直、脚朝下，保持不动；已站姿使能的先等站稳。屏幕仍按旧方向显示，先以实物摆正为准。</p>
@@ -1014,15 +1017,15 @@ function CoarseSteps({ link, disabled, redoSession, inPlace, liveVerify, needsUn
       </div>
       <p class="sv-small">静止时躯干姿态的偏差也会折入安装方向；这些修正量同时包含参考姿态偏差和安装偏差，采静止时要以实物摆正为准。</p>
       ${(res.notes || []).map((n) => html`<p class="sv-small">· ${tr(n)}</p>`)}
-      ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]}
-        onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${tr(c)}</label>`)}
-      <div class="imu-actions">
-        <button class="btn-dark" disabled=${busy || disabled || needsUnload || !!verifyWhy || !res.mount || !allChecked} onClick=${verify}>交给主程序验证</button>
-        <button class="btn-light" disabled=${busy} onClick=${reset}>重做</button>
-      </div>
-      ${verifyWhy ? html`<p class="sv-warn">${verifyWhy}</p>` : null}
-      ${(redoSession || inPlace) && !liveVerify ? html`<p class=${needsUnload ? 'sv-warn' : 'sv-small'}>先扶稳并点「失能（卸力）」，已采集和求解的结果会保留。${inPlace ? tr('点击验证后才备份原方向并切换模式；') : ''}验证通过后恢复原运行模式。</p>` : null}
-      <p class="sv-small"><b>点击验证前，先把实物回正并停住。</b>点了以后，再按提示在 20 秒内往前倾 15–30° 并停住。</p>
+      ${preview ? html`<button class="btn-light" onClick=${reset}>重做</button>` : html`
+        ${confirms.map((c, i) => html`<label class="imu-confirm"><input type="checkbox" checked=${!!checks[i]}
+          onChange=${(e) => setChecks({ ...checks, [i]: e.target.checked })} /> ${tr(c)}</label>`)}
+        <div class="imu-actions">
+          <button class="btn-dark" disabled=${busy || disabled || !!verifyWhy || !res.mount || !allChecked} onClick=${verify}>交给主程序验证</button>
+          <button class="btn-light" disabled=${busy} onClick=${reset}>重做</button>
+        </div>
+        ${verifyWhy ? html`<p class="sv-warn">${verifyWhy}</p>` : null}
+        <p class="sv-small"><b>点击验证前，先把实物回正并停住。</b>点了以后，再按提示在 20 秒内往前倾 15–30° 并停住。</p>`}
     </div>` : null}
     ${nowStep === 'verifying' ? html`<div class="imu-coarse-step">
       <p class="imu-say"><b>按主程序提示，在 20 秒内往前倾 15–30°</b></p>

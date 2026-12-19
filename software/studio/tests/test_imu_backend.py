@@ -702,18 +702,118 @@ class ImuBackendTest(unittest.TestCase):
             with self.subTest(session=session_change), mock.patch.object(helper, "imu_redo_state", return_value=session), self.assertRaises(Refused):
                 backend._coarse_guard(bus)
 
-    def test_redo_verify_while_holding_requires_unload_before_rpc(self):
+    def test_redo_verify_while_holding_saves_then_finishes_after_unload(self):
+        """重新采方向跟第一次一样，站着就能交给主程序验证；切回原模式（要重启主程序）等卸力后自动做。"""
         from studio import helper
-        bus = commissioning_bus()
-        bus.update(phase="holding", torque_state="all_enabled", hold={"stage": "holding", "max_error_deg": 0.6})
-        backend = self.backend(bus=bus, calib=factory_calib())
-        backend.last_result = {"ok": True, "mode": "coarse", "mount": [1., 0., 0., 0.]}
-        backend._rpc_once = mock.AsyncMock(return_value={"accepted": True})
-        session = {"active": True, "phase": "commissioning", "source": "bus", "session_id": "c" * 32}
-        with mock.patch.object(helper, "imu_redo_state", return_value=session), self.assertRaisesRegex(Refused, "卸力"):
-            asyncio.run(backend.handle({"op": "verify", "confirmed": True, "mount_wxyz": [1., 0., 0., 0.]}))
-        backend._rpc_once.assert_not_awaited()
-        self.assertIsNotNone(backend.last_result)
+        held = commissioning_bus()
+        held.update(phase="holding", torque_state="all_enabled", hold={"stage": "holding", "max_error_deg": 0.6})
+        b = self.backend(bus=held, calib=factory_calib())
+        session = {"active": True, "phase": "commissioning", "session_id": "d"*32, "source": "bus"}
+        q = [0.5]*4
+        b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+        def finish(by, action, **kw):
+            self.assertEqual((action, kw["source"], kw["quat"], kw["session_id"]), ("finish", "bus", q, "d"*32))
+            session["active"] = False
+            b.rd.bus.set(commissioning_bus(mode="motion"))
+            return True, "imu_finished", {}
+        async def run():
+            res = await b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}, "test")
+            self.assertTrue(res["ok"])
+            self.assertTrue(res["finish_pending"])
+            call.assert_not_called()                           # 站着：不重启主程序
+            self.assertTrue(b.view()["redo"]["finish_pending"])
+            self.assertIsNone(b._finish_task)
+            self.assertTrue(res["calibration"]["calibration"]["imu_mount_verified"])
+            self.assertEqual(res["calibration"]["calibration"]["imu_mount_quat"], q)
+            for op in ("hold", "redo-cancel", "verify", "solve"):
+                with self.assertRaises(Refused):
+                    await b.handle({"op": op, "confirmed": True, "mount_wxyz": q})
+            self.assertTrue(b.view()["redo"]["finish_pending"])
+            for change in ({"power_pending": True}, {"torque_off_pending": True}, {"motion": True},
+                           {"policy_motion_enabled": True}, {"home_recovery": True}, {"phase": "stop_unconfirmed"},
+                           {"native": {"imu_source": "bus", "torque_enabled": True}}):
+                b.rd.bus.set({**commissioning_bus(), **change})
+                b.view()
+                self.assertIsNone(b._finish_task, change)
+            b.rd.bus.set(commissioning_bus())
+            b.view()
+            first = b._finish_task
+            b.view()
+            self.assertIs(first, b._finish_task)
+            b.rd.bus.set(held)  # re-enabled between observation and the fresh read
+            await first
+            call.assert_not_called()
+            self.assertTrue(b.view()["redo"]["finish_pending"])
+            b.rd.bus.set(held)                                 # 还站着：一直不动
+            b.view()
+            self.assertIsNone(b._finish_task)
+            b.rd.bus.set(commissioning_bus())                  # 卸力了：自动切回原模式
+            b.view()
+            task = b._finish_task
+            self.assertIsNotNone(task)
+            await task
+        with mock.patch.object(helper, "imu_redo_state", side_effect=lambda **_: dict(session)), \
+             mock.patch.object(helper, "imu_recalibrate", side_effect=finish) as call:
+            asyncio.run(run())
+        self.assertEqual(call.call_count, 1)
+        self.assertIsNone(b._finish_pending)
+        self.assertTrue(b.job["done"], b.job)
+        self.assertFalse(b.view()["redo"]["finish_pending"])
+
+    def test_failed_held_redo_never_schedules_a_restart(self):
+        from studio import helper
+        held = commissioning_bus()
+        held.update(phase="holding", torque_state="all_enabled", hold={"stage": "holding", "max_error_deg": 0.3})
+        session = {"active": True, "phase": "commissioning", "session_id": "b"*32, "source": "bus"}
+        q = [0.5]*4
+        with mock.patch.object(helper, "imu_redo_state", return_value=session), mock.patch.object(helper, "imu_recalibrate") as call:
+            for plan in ("wrong", "timeout", "no_sample"):
+                b = self.backend(bus=held, calib=factory_calib())
+                b.rd.verify_plan = plan
+                b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+                with self.subTest(plan=plan), self.assertRaises(Refused):
+                    asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                self.assertTrue(b.job["failed"])
+                self.assertIsNone(b._finish_pending)
+            call.assert_not_called()
+
+    def test_delayed_finish_rechecks_session_source_board_and_does_not_loop_on_failure(self):
+        from studio import helper
+        async def run(change):
+            b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+            session = {"active": True, "phase": "commissioning", "session_id": "a"*32, "source": "bus"}
+            b._finish_pending = {"session_id": session["session_id"], "source": "bus",
+                                 "mount": [0.5]*4, "transport": None, "by": "test"}
+            with mock.patch.object(helper, "imu_redo_state", return_value=session), mock.patch.object(
+                    helper, "imu_recalibrate", return_value=(False, "finish_failed", {})) as call:
+                b.view()
+                task = b._finish_task
+                self.assertIsNotNone(task)
+                if change == "session":
+                    session["session_id"] = "b"*32
+                elif change == "source":
+                    b.rd.bus.set(commissioning_bus(source="lsm6dsv16x"))
+                elif change == "board":
+                    b.rd.bus.set({**commissioning_bus(), "imu_bus": bus_transport()})
+                await task
+                self.assertEqual(call.call_count, 1 if change == "helper_failure" else 0)
+                self.assertTrue(b.job["failed"])
+                self.assertIsNone(b._finish_pending)
+                b.view()
+                self.assertIsNone(b._finish_task)
+        for change in ("session", "source", "board", "helper_failure"):
+            with self.subTest(change=change):
+                asyncio.run(run(change))
+
+    def test_pending_finish_dropped_when_session_cancelled(self):
+        from studio import helper
+        b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+        b._finish_pending = {"session_id": "f"*32, "source": "bus", "mount": [0.5]*4, "transport": None, "by": "t"}
+        with mock.patch.object(helper, "imu_redo_state", return_value={"active": False, "phase": "idle",
+                                                                      "session_id": None, "source": None}):
+            b.view()
+        self.assertIsNone(b._finish_pending)
+        self.assertIsNone(b._finish_task)
 
     def test_hold_blocks_collection_and_mode_switch_until_completion(self):
         from studio import helper
@@ -847,6 +947,8 @@ class ImuBackendTest(unittest.TestCase):
              mock.patch.object(helper, "imu_recalibrate", side_effect=finish) as call:
             res = asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}, "test"))
         self.assertTrue(res["ok"])
+        self.assertNotIn("finish_pending", res)
+        self.assertIsNone(b._finish_pending)
         self.assertEqual(call.call_count, 1)
 
 

@@ -277,18 +277,22 @@ if (PHASE === 'imu-redo') {
   await waitFor(`!!document.querySelector('.imu-coarse .two-step-ask')`, '重新标定需第二次确认', 5000);
   await sleep(900);
   await js(`document.querySelector('.imu-coarse .two-step-ask').click()`);
-  await waitFor(`!!document.querySelector('.imu-coarse-steps')`, '打开 HOME 采集');
+  await waitFor(`!!document.querySelector('.imu-coarse-steps')`, '进入标定模式后再采集', 15000);
   out.entryCommands = await js(`(window.__sent || []).filter(m => m.name === 'imu.op')`);
   out.entryMode = (await fakeRpc('robot.busStatus', {})).mode;
-  await startLegacySession();
   await waitFor(`/重标定未结束/.test(document.querySelector('.imu-coarse')?.innerText || '') &&
     !![...document.querySelectorAll('.imu-coarse button')].find((b) => b.textContent.includes('采静止') && !b.disabled)`, '回到标定模式原粗校流程', 15000);
+  await waitFor(`document.querySelector('.imu-stance .imu-stand')?.disabled === false`, '标定模式可以站姿使能', 10000);
   out.active = await stance();
   await shot('imu-redo-active.png');
   // Refreshing must recover the persistent session instead of hiding the verified mount.
   await send('Page.reload');
   await waitFor(`/重标定未结束/.test(document.querySelector('.imu-coarse')?.innerText || '') &&
     !![...document.querySelectorAll('.imu-coarse button')].find((b) => b.textContent.includes('采静止') && !b.disabled)`, '刷新仍可继续原粗校', 15000);
+  await waitFor(`document.querySelector('.imu-stance .imu-stand')?.disabled === false`, '刷新后可以站姿使能', 10000);
+  await js(`document.querySelector('.imu-stance .imu-stand').click()`);
+  await waitFor(`/标定模式（站着）/.test(document.querySelector('.imu-stance-now')?.innerText || '')`, '重标时站稳', 15000);
+  out.holdBefore = await fakeRpc('robot.busStatus', {});
   await recordSends();
   await fakeSet({ imu_pose: 'upright' });
   await clickHas('.imu-coarse button', '采静止');
@@ -302,6 +306,16 @@ if (PHASE === 'imu-redo') {
   await fakeSet({ imu_pose: 'upright', imu_verify_plan: 'ok' });
   await waitFor(`!![...document.querySelectorAll('.imu-coarse button')].find((b) => b.textContent === '交给主程序验证' && !b.disabled)`, '验证按钮就绪');
   if (!await clickHas('.imu-coarse button', '交给主程序验证')) throw new Error('验证未发出');
+  await waitFor(`/方向已保存/.test(document.querySelector('.imu-coarse')?.innerText || '') &&
+    !document.querySelector('.imu-coarse-steps')`, '重标后站姿保存，暂不切回运动模式', 40000);
+  out.holdAfter = await fakeRpc('robot.busStatus', {});
+  out.saved = await fakeRpc('robot.busCommand', { action: 'calibration-status' });
+  out.beforeRelease = await js(`window.__sent.filter(m => ['init', 'pad.op', 'relax', 'imu.op'].includes(m.name)).map(m => m.args.op || m.name)`);
+  await send('Page.reload');
+  await waitFor(`/方向已保存/.test(document.querySelector('.imu-coarse')?.innerText || '') &&
+    document.querySelector('.imu-stance .imu-relax')?.disabled === false`, '刷新后继续等手动卸力', 15000);
+  await recordSends();
+  await js(`document.querySelector('.imu-stance .imu-relax').click()`);
   await waitFor(`/运动模式/.test(document.querySelector('.topbar')?.innerText || document.querySelector('header')?.innerText || '') &&
     !![...document.querySelectorAll('.imu-coarse button')].find((b) => b.textContent.trim() === '重新标定方向' && !b.disabled)`, '新方向验证通过且恢复运动模式', 45000);
   out.after = await fakeRpc('robot.busCommand', { action: 'calibration-status' });
@@ -310,7 +324,9 @@ if (PHASE === 'imu-redo') {
   await shot('imu-redo-complete.png');
   // A second revalidation can be cancelled and must restore exactly that saved calibration.
   await startLegacySession();
-  await waitFor(`/重标定未结束/.test(document.querySelector('.imu-coarse')?.innerText || '')`, '可以再次开始重标定', 15000);
+  await waitFor(`/重标定未结束/.test(document.querySelector('.imu-coarse')?.innerText || '') &&
+    !!document.querySelector('.imu-coarse-steps') && document.querySelector('.imu-stance .imu-stand')?.disabled === false`,
+    '可以再次开始重标定', 15000);
   await waitFor(`!![...document.querySelectorAll('.imu-coarse button')].find((b) => b.textContent === '取消并恢复原参数' && !b.disabled)`, '取消按钮就绪');
   if (!await clickExact('.imu-coarse button', '取消并恢复原参数')) throw new Error('取消未发出');
   await sleep(900);

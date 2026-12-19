@@ -162,6 +162,9 @@ class ImuBackend:
         self._result_basis = None
         self._verify_lock = asyncio.Lock()
         self.home_verification_task = None
+        # 方向可在站姿下写入。恢复原模式会重启主程序，必须等确认卸力。
+        self._finish_pending = None
+        self._finish_task = None
         self.job = None              # 粗校采数 / 交给主程序验证的进度
         self.detected = None         # 最近一次识别芯片的结果（这一步还没有）
         self.last_result = None      # 最近一次 solve 的结果：写入只认这一份
@@ -183,6 +186,7 @@ class ImuBackend:
         calib = fresh_calib(self.rd) if current else None
         source, mount = mount_of(bus, calib)
         redo = self._redo_view(bus, source)
+        self._maybe_finish_pending(bus, redo)
         context = calibration_context(bus, source, redo)
         if self._result_basis is not None and self._result_basis != self._sampling_basis(bus):
             self.last_result = None
@@ -311,7 +315,79 @@ class ImuBackend:
             reason = "当前 IMU 来源还没读回"
         elif helper.flag_present():
             reason = "舵机页占着总线：先交还主程序"
-        return {**redo, "can_start": reason is None, "reason": reason}
+        pending = self._finish_pending
+        finish_pending = bool(pending and redo.get("active") and redo.get("session_id") == pending["session_id"])
+        return {**redo, "can_start": reason is None, "reason": reason, "finish_pending": finish_pending}
+
+    @staticmethod
+    def _relaxed(bus):
+        """只允许在标定模式明确报告已停稳且失能时恢复原模式。"""
+        native = bus.get("native") if isinstance(bus.get("native"), dict) else {}
+        return (bus.get("mode") == "commissioning" and bus.get("phase") == "ready"
+                and bus.get("torque_state") == "off" and not bus.get("hold")
+                and native.get("torque_state_confirmed") is not True and native.get("torque_enabled") is not True
+                and bus.get("torque_off_pending") in (None, False) and not bus.get("power_pending")
+                and not bus.get("motion") and not bus.get("home_recovery")
+                and not bus.get("policy_enabled") and not bus.get("policy_motion_enabled"))
+
+    @staticmethod
+    def _same_redo(redo, pending):
+        return (redo.get("active") and redo.get("session_id") == pending["session_id"]
+                and redo.get("source") == pending["source"] and redo.get("phase") in ("commissioning", "finish_failed"))
+
+    def _maybe_finish_pending(self, bus, redo):
+        """状态推送只触发一次复核。真正切换前重新读总线，小助手还会独立复核两次。"""
+        pending = self._finish_pending
+        if not pending or self._finish_task is not None:
+            return
+        if not self._same_redo(redo, pending):
+            self._finish_pending = None
+            self.job = None
+            return
+        if self._redo_busy or self._verify_lock.locked() or not self._relaxed(bus):
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        self._finish_task = loop.create_task(self._finish_after_unload(pending))
+
+    async def _redo_finish(self, redo, source, mount, transport, by):
+        """重标定的最后一步：恢复原启动参数并重启主程序回原模式，再读回确认方向。必须已卸力。"""
+        ok, result, detail = await asyncio.to_thread(
+            helper.imu_recalibrate, by or "Studio", "finish", session_id=redo["session_id"],
+            source=source, quat=self._normalized_quat(mount))
+        if not ok:
+            raise Refused(helper.friendly(result, detail, "imu-recalibrate"))
+        return await self._verified_readback(source, mount,
+            motion=redo.get("original_mode") != "commissioning", transport=transport)
+
+    async def _finish_after_unload(self, pending):
+        try:
+            async with self._verify_lock:
+                bus = await self._bus_once()
+                if not self._relaxed(bus):
+                    return  # 状态推送后又上力了，保留已验证的结果，继续等。
+                redo = helper.imu_redo_state(root=self.root)
+                source, _ = mount_of(bus, fresh_calib(self.rd))
+                if (not self._same_redo(redo, pending) or source != pending["source"]
+                        or calibration_context(bus, source, {})[1] != pending["transport"]):
+                    raise Refused("重标定会话、IMU 来源或板卡已改变，未切回原模式")
+                self._redo_busy = True
+                self.job = {"kind": "coarse", "title": "切回原来的运行模式",
+                            "msg": "已卸力，正在重启主程序。请继续扶稳鸭子。"}
+                await self._redo_finish(redo, source, pending["mount"], pending["transport"], pending["by"])
+            self.job = {"kind": "coarse", "title": "主程序验证通过", "done": True,
+                        "msg": "IMU 方向已验证保存，已切回原来的运行模式"}
+            self.log.info(self.job["msg"], cat="IMU", ctx={"by": pending["by"], "source": source})
+        except (RpcError, Timeout, Unreachable, Refused) as err:
+            self.job = {"kind": "coarse", "title": "切回原来的运行模式没完成", "failed": True,
+                        "msg": str(err)}
+            self.log.warn(f"IMU 重标定切回原模式没完成：{err}", cat="IMU", raw=str(err))
+        finally:
+            self._finish_task = None
+            self._redo_busy = False
+        self._finish_pending = None
 
     def _profile_view(self, bus, source, redo):
         native = bus.get("native") if isinstance(bus.get("native"), dict) else {}
@@ -646,8 +722,6 @@ class ImuBackend:
         if bus.get("mode") != "commissioning":
             raise Refused("主程序已经在运动模式：站起来以后用站着校准")
         redo = self._coarse_guard(bus)
-        if redo.get("active") and (bus.get("torque_state") != "off" or bus.get("hold")):
-            raise Refused("重标采数可以保持站姿；交给主程序验证前，请扶稳并先点「失能（卸力）」。已采集结果会保留")
         self.view()  # invalidate a result from a different mode/source/session before consuming it
         source, _ = mount_of(bus, fresh_calib(self.rd))
         context = calibration_context(bus, source, redo)
@@ -682,16 +756,15 @@ class ImuBackend:
             self._require_verification_proof(r, source)
             status = await self._verified_readback(source, mount, transport=context[1], generation=generation)
             current_redo = helper.imu_redo_state(root=self.root)
+            finish_later = None
             if redo.get("active"):
-                if not current_redo.get("active") or current_redo.get("session_id") != redo.get("session_id"):
+                if not self._same_redo(current_redo, redo):
                     raise Refused("IMU 验证后重做会话已改变：没有完成切回运动模式")
-                ok, result, detail = await asyncio.to_thread(
-                    helper.imu_recalibrate, by or "Studio", "finish", session_id=redo["session_id"],
-                    source=source, quat=self._normalized_quat(mount))
-                if not ok:
-                    raise Refused(helper.friendly(result, detail, "imu-recalibrate"))
-                status = await self._verified_readback(source, mount,
-                    motion=redo.get("original_mode") != "commissioning", transport=context[1])
+                if self._relaxed(bus) and self._relaxed(await self._bus_once()):
+                    status = await self._redo_finish(redo, source, mount, context[1], by)
+                else:
+                    finish_later = {"session_id": redo["session_id"], "source": source, "mount": mount,
+                                    "transport": context[1], "by": by}
             elif current_redo.get("active"):
                 raise Refused("IMU 验证期间出现另一份重做会话：未完成")
             from .commit import clear_pending, load_pending, pending_matches
@@ -707,6 +780,13 @@ class ImuBackend:
             self.last_result = None
             raise Refused(msg) from err
         self.last_result = None
+        if finish_later:
+            self._finish_pending = finish_later
+            note = "主程序验证通过，方向已保存。扶住鸭子点「失能（卸力）」，卸力后会自动切回原来的运行模式"
+            self.job = {"kind": "coarse", "title": "主程序验证通过", "done": True, "msg": note}
+            self.log.info("IMU 重标定站着验证通过：方向已写进标定文件，等卸力后切回原模式", cat="IMU",
+                          ctx={"by": by, "source": source, "mount": mount})
+            return {"ok": True, "note": note, "reply": r, "calibration": status, "finish_pending": True}
         self.job = {"kind": "coarse", "title": "主程序验证通过", "done": True,
                     "msg": "已经写进标定文件，IMU 方向已确认"}
         self.log.info("IMU 粗校验证通过：主程序已把安装方向写进标定文件", cat="IMU",
@@ -915,6 +995,8 @@ class ImuBackend:
         op = args.get("op")
         if self._verify_lock.locked():
             raise Refused("安装方向正在验证：等当前操作结束，紧急时仍可卸力")
+        if self._finish_pending:
+            raise Refused("方向已保存，请扶稳并卸力，等待切回原模式")
         if (op in ("coarse-capture", "solve", "verify", "redo-start", "profile-select", "import-mount")
                 and self.job and not self.job.get("done") and not self.job.get("failed")):
             raise Refused("上一项采集或标定操作还没结束：等它完成再继续")
