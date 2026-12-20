@@ -27,7 +27,11 @@ class Publication(unittest.TestCase):
         self.out = Path(tmp.name) / "out"
         self.out.mkdir()
         image = b"new factory image"
+        self.sdio = {f"usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_{name}_sdio.ko": digest(name.encode())
+                     for name in ("bsp", "btlpm", "fdrv")}
+        self.sdio["usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin"] = digest(b"fw")
         record = dict(schema=1, base_version="1104", software_version=VERSION,
+                      radxa_sdio_sha256=self.sdio,
                       base_sha256=pub.BASE_HASH, prepare_sha256=pub.PREP_HASH, package_sha256=PACKAGE,
                       source_revision="e" * 40, image_sha256=digest(image), image_bytes=len(image),
                       verified_runtime_files=37, compressed_image_readback=True, ext4_checked=True,
@@ -89,6 +93,27 @@ class Publication(unittest.TestCase):
     def promote(self):
         with redirect_stdout(io.StringIO()):
             pub.promote(self.out, VERSION)
+
+    def test_missing_or_invalid_sdio_proof_blocks_promotion_before_upload(self):
+        original = self.files.copy()
+        path = self.out / pub.BUILD
+        record = json.loads(path.read_bytes())
+        first, *others = self.sdio
+        for value in (None, {p: self.sdio[p] for p in others}, self.sdio | {first: "bad"},
+                      self.sdio | {first: None}, self.sdio | {"unexpected": digest(b"other")}):
+            with self.subTest(value=value):
+                record["radxa_sdio_sha256"] = value
+                path.write_bytes(json.dumps(record).encode())
+                with self.assertRaisesRegex(ValueError, "SDIO"):
+                    self.promote()
+                self.assertEqual(self.files, original)
+
+    def test_notes_link_the_image_hook_at_the_workflow_revision(self):
+        revision = "b" * 40
+        with patch.dict(pub.os.environ, {"GITHUB_SHA": revision}):
+            self.promote()
+        self.assertIn(f"/tree/{revision}/software/image/radxa-zero3w", self.release["body"])
+        self.assertIn("radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11", self.release["body"])
 
     def test_newest_uses_numeric_versions_and_only_published_stable_tags(self):
         release, = self.catalog("")

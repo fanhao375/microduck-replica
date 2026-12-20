@@ -19,6 +19,9 @@ SIDECAR = IMAGE + ".sha256"
 BUILD = "1104-build.json"
 SUMS = "SHA256SUMS.txt"
 NAMES = (IMAGE, SIDECAR, BUILD, SUMS)
+SDIO_FILES = {f"usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_{m}_sdio.ko"
+              for m in ("bsp", "btlpm", "fdrv")}
+SDIO_FILES.add("usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin")
 BASE = "factory-1104-source.xz"
 BASE_HASH = "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78"
 PREP_HASH = "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07"
@@ -135,6 +138,10 @@ def verify(out, version, package):
     for name, value in fields.items():
         require(record.get(name) == value and type(record[name]) is type(value), f"Build record mismatch: {name}")
     require(re.fullmatch(r"[0-9a-f]{40}", record.get("source_revision", "")), "Invalid software source revision")
+    sdio = record.get("radxa_sdio_sha256")
+    require(isinstance(sdio, dict) and set(sdio) == SDIO_FILES
+            and all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) for value in sdio.values()),
+            "Invalid Radxa SDIO readback record")
     count = record.get("verified_runtime_files")
     require(type(count) is int and count > 0, "Invalid verified runtime file count")
     require((out / SIDECAR).read_text("ascii").split() == [digests[IMAGE], IMAGE], "Image SHA-256 sidecar mismatch")
@@ -174,13 +181,15 @@ def cleanup(assets):
 def release_notes(version, package, image_hash, sums_hash):
     root = f"https://github.com/{REPO}/releases"
     download = f"{root}/download/{IMAGE_TAG}"
+    revision = os.environ.get("GITHUB_SHA", "")
+    source = revision if re.fullmatch(r"[0-9a-f]{40}", revision) else "master"
     return f"""**新卡烧录**　Radxa ZERO 3W + 飞特 HD-1910 的 1104 镜像已预装正式软件 **{version}**。下载 [整卡镜像]({download}/{IMAGE}) 和 [同名校验文件]({download}/{SIDECAR})，核对 SHA-256 后烧录到新卡，完成配网、调零和标定。
 
 镜像 SHA-256：`{image_hash}`
 
 **已有 1104 卡**　已经准备过的卡可打开 **Studio → 设置 → 软件更新** 查看说明并确认安装。原版 1104 首次在线升级，请先按 [原卡准备说明]({root}/tag/{PREFIX}2026.11.20) 验签并运行工具，重启一次。[{version} 正式软件说明和离线更新包]({root}/tag/{PREFIX}{version})。这条发布流程只更新下载文件，已经烧录的卡由使用者决定何时安装。
 
-本次构建以 1104 原厂镜像为底，保留其主板和舵机适配。镜像与签名软件的构建核验结果见 [1104-build.json]({download}/{BUILD})。新卡启动、热点切换和实际运动仍需实机验收。
+本次构建沿用 1104 底图和飞特适配，修复已知的日志配置损坏，更新 [Radxa 无线驱动和固件](https://github.com/radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11)。普通 Studio 更新不更换无线内核模块。详见 [SDIO 构建脚本和验证说明](https://github.com/{REPO}/tree/{source}/software/image/radxa-zero3w) 和 [1104-build.json]({download}/{BUILD})。新卡启动、断电重连、热点切换和实际运动仍需实机验收。
 
 `factory-1104-source.xz` 是维护者重建镜像时使用的原始底图，历史验收记录针对该底图。当前烧卡文件使用上方的整卡镜像链接。完整附件校验见 [SHA256SUMS.txt]({download}/{SUMS})。模型仅供个人非商业复刻，各组件许可见附件。
 
