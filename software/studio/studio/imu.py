@@ -718,14 +718,17 @@ class ImuBackend:
                 or not 0 <= residual <= 5 or tilt < 12 or abs(heading) > 20):
             raise Refused("主程序未返回有效的独立直立 / 前倾核验结果：来源须一致、直立残差须在 0–5°、前倾须 ≥12°、朝前误差须 ≤20°。不能确认通过，请检查 API43 配套主程序后重新核验")
 
-    def _discard_coarse_draft(self):
-        # Step 3 gives the single staged orientation priority over robotd's file.
-        # A newly verified coarse mount supersedes even a draft for the same board.
-        from .commit import clear_pending
+    def _quarantine_draft(self, source, bus):
+        # robotd can persist the new direction before its reply reaches Studio.
+        # A failed write here must stop verification, not leave an old draft live.
+        from .commit import quarantine_pending
         try:
-            clear_pending(self.state_dir)
+            draft = quarantine_pending(self.state_dir, source, bus, commissioning=bus.get("mode") == "commissioning")
         except OSError as err:
-            raise Refused("主程序已验证安装方向，但旧站姿校准结果没能清理：重新做站着校准后再写进主程序") from err
+            raise Refused("无法停用旧 IMU 草稿，未发送验证请求。请检查存储空间和写入权限。") from err
+        if self.commit is not None:
+            self.commit.reload(force=True)
+        return draft
 
     async def _verify(self, args, by=None):
         bus = await self._bus_once()
@@ -758,6 +761,7 @@ class ImuBackend:
             raise Refused("IMU 验证期间上下文已改变：重新采数再验证")
         if bus.get("torque_state") != initial_torque:
             raise Refused("站姿使能或卸力状态已改变，未发送验证请求。请扶稳后重新验证。")
+        draft = self._quarantine_draft(source, bus)
         self.job = {"kind": "coarse", "phase": "verify", "title": "交给主程序验证",
                     "msg": "摆正，然后 20 秒内往前低头 15–30°", "target_deg": 20}
         try:
@@ -782,7 +786,7 @@ class ImuBackend:
                 else:
                     if previous != mount_of(bus, status)[1]:
                         try:
-                            self._discard_coarse_draft()
+                            self._discard_verified_draft(draft, confirmed=False)
                         except Refused as err:
                             msg = str(err)
             self.job = {"kind": "coarse", "title": title, "failed": True, "msg": msg,
@@ -794,7 +798,7 @@ class ImuBackend:
         try:
             self._require_verification_proof(r, source)
             status = await self._verified_readback(source, mount, transport=context[1], generation=generation)
-            self._discard_coarse_draft()
+            self._discard_verified_draft(draft, confirmed=True)
             current_redo = helper.imu_redo_state(root=self.root)
             finish_later = None
             if redo.get("active"):
@@ -826,14 +830,13 @@ class ImuBackend:
                       ctx={"by": by, "source": self.view().get("source"), "mount": mount})
         return {"ok": True, "note": "主程序验证通过，安装方向已经写进标定文件", "reply": r, "calibration": status}
 
-    def _discard_home_draft(self, source, bus, *, confirmed):
+    def _discard_verified_draft(self, draft, *, confirmed):
         # Step 3 would use a matching draft ahead of the live, verified mount.
-        # Never discard another board's calibration during HOME verification.
-        from .commit import clear_pending, load_pending, pending_matches
+        # Only remove the matching draft fenced before the request.
+        from .commit import clear_pending, load_pending
         self.last_result = None
         self._result_basis = None
-        draft = load_pending(self.state_dir)
-        if not pending_matches(draft, source, bus):
+        if draft is None or draft != load_pending(self.state_dir):
             return
         try:
             clear_pending(self.state_dir)
@@ -893,6 +896,7 @@ class ImuBackend:
                     self.rd.calib.set(status)
                 self.last_result = None
                 raise Refused("主程序使用的原 IMU 方向已改变：重新采静止和前倾")
+            draft = self._quarantine_draft(source, bus)
             self.job = {"kind": "coarse", "phase": "verify", "title": "保持站姿验证 IMU 方向",
                         "msg": "摆正，然后 20 秒内往前低头 15–30°", "target_deg": 20}
             self._redo_busy = True
@@ -925,13 +929,13 @@ class ImuBackend:
                     pass
                 else:
                     if old_mount != mount_of(bus, status)[1]:
-                        self._discard_home_draft(source, bus, confirmed=False)
+                        self._discard_verified_draft(draft, confirmed=False)
                 self.job = {"kind": "coarse", "title": "IMU 核验或读回未确认", "failed": True, "msg": str(err)}
                 raise Refused(str(err)) from err
             finally:
                 self.home_verification_task = None
                 self._redo_busy = False
-            self._discard_home_draft(source, bus, confirmed=True)
+            self._discard_verified_draft(draft, confirmed=True)
             note = "安装方向已核验、保存并生效"
             if reply.get("home_held") is True:
                 note += "，保持当前站姿"

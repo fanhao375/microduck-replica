@@ -465,7 +465,10 @@ def save_pending(state_dir, source, quat, quality=None, by=None, at=None, *, imu
 
 
 def load_pending(state_dir):
-    row = _read_json(_path(state_dir, IMU_PENDING))
+    return _validated_pending(_read_json(_path(state_dir, IMU_PENDING)))
+
+
+def _validated_pending(row):
     if not isinstance(row, dict) or row.get("source") not in IMU_SOURCES:
         return None
     try:
@@ -505,6 +508,28 @@ def pending_matches(pending, source, bus):
     return (all(actual.get(key) == saved.get(key) for key in ("protocol", "board", "identity"))
             and actual.get("profile", "legacy") == saved.get("profile", "legacy")
             and saved.get("profile", "legacy") in ("legacy", "qinmo"))
+
+
+def quarantine_pending(state_dir, source, bus, *, commissioning):
+    """Persist the fence before a verification RPC can supersede a matching draft."""
+    path = _path(state_dir, IMU_PENDING)
+    # A transient read error must not let an old draft become valid again.
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except FileNotFoundError:
+        return None
+    except ValueError as err:
+        raise OSError("Invalid IMU draft") from err
+    draft = _validated_pending(raw)
+    # Commissioning replaces the one staged orientation, including pre-DXL2
+    # drafts without transport metadata. HOME only replaces its own board.
+    if not draft or (not commissioning and not pending_matches(draft, source, bus)):
+        return None
+    if not draft.get("superseded"):
+        _write_json(path, dict(raw, superseded=True))
+        draft["superseded"] = True
+    return draft
 
 
 def forget_centered(state_dir, ids):
@@ -566,7 +591,7 @@ class CommitService:
     # ---- 状态文件：按修改时间缓存（state.summarize 每帧都会调 view，不能每帧读盘） ----
 
     def supersede_draft(self, draft):
-        # A HOME verification has replaced this orientation. Never offer it again
+        # A verification has replaced this orientation. Never offer it again
         # from the one-second cache or a failed unlink. A new draft has a new timestamp.
         self._superseded_draft = draft
         self.reload(force=True)
@@ -847,7 +872,7 @@ class CommitService:
             imu_ok, imu_text = False, "主程序还没报用的是哪颗 IMU"
         elif protocol_changed:
             imu_ok, imu_text = False, "总线 IMU 协议与安装方向标定不匹配：去 IMU 页重新标定，并交给主程序验证"
-        elif self.pending and self.pending == self._superseded_draft:
+        elif self.pending and (self.pending.get("superseded") or self.pending == self._superseded_draft):
             imu_ok, imu_text = False, "旧 IMU 草稿已失效，请重新校准并核验"
         elif self.pending and self.pending.get("source") != source:
             imu_ok = False
@@ -965,7 +990,7 @@ class CommitService:
         # （最后这种只有「先看看要写什么」走得到：准备情况不满足时写不了）
         dflt = None
         if self.pending:
-            if self.pending == self._superseded_draft:
+            if self.pending.get("superseded") or self.pending == self._superseded_draft:
                 raise Refused("旧 IMU 草稿已失效，请重新校准并核验")
             if self.pending.get("source") != source:
                 raise Refused("IMU 芯片换过了，重校一次")

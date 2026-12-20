@@ -642,6 +642,8 @@ class ImuBackendTest(unittest.TestCase):
                         b.commit.reload(force=True)
                     with self.assertRaisesRegex(CommitRefused, "草稿"):
                         b.commit._payload()
+                with self.assertRaisesRegex(CommitRefused, "草稿"):
+                    CommitService(b.rd, self.log, b.state_dir, simulate=True)._payload()
                 # An explicit replacement is a new calibration, even on the same board.
                 save_pending(b.state_dir, draft["source"], q, imu_bus=draft.get("imu_bus"))
                 b.commit.reload(force=True)
@@ -928,6 +930,42 @@ class ImuBackendTest(unittest.TestCase):
         b.rd.bus.set(commissioning_bus())
         b.commit.reload(force=True)
         self.assertEqual(b.commit._payload()["imu"]["quat"], q)
+
+    def test_coarse_stale_draft_blocked_even_after_restart(self):
+        from studio.commit import CommitService, Refused as CommitRefused, load_pending
+        for failure in ("cleanup", "missing-proof", "cannot-mark", "cannot-read"):
+            with self.subTest(failure=failure):
+                b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+                b.commit = CommitService(b.rd, self.log, b.state_dir, simulate=True)
+                b.commit.stage_import("bus", [1., 0., 0., 0.], "test", None)
+                q = [0.5] * 4
+                b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+                verify = b.rd.verify
+
+                def reply(params):
+                    data = verify(params)
+                    if failure == "missing-proof":
+                        data.pop("imu_check")
+                    return data
+
+                target = {"cannot-read": "open", "cannot-mark": "_write_json"}.get(failure, "clear_pending")
+                with mock.patch.object(b.rd, "verify", side_effect=reply) as send, \
+                        mock.patch("studio.commit." + target, create=True, side_effect=PermissionError("locked")), \
+                        self.assertRaisesRegex(Refused, "草稿|独立.*核验"):
+                    asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                self.assertIsNone(b._finish_pending)
+                if failure in ("cannot-mark", "cannot-read"):
+                    send.assert_not_called()
+                    self.assertFalse(load_pending(b.state_dir).get("superseded"))
+                    continue
+                send.assert_called_once()
+                self.assertTrue(b.job["failed"])
+                for service in (b.commit, CommitService(b.rd, self.log, b.state_dir, simulate=True)):
+                    with self.assertRaisesRegex(CommitRefused, "草稿"):
+                        service._payload()
+                b.commit.stage_import("bus", q, "test", None)
+                b.commit.reload(force=True)
+                self.assertEqual(b.commit._payload()["imu"]["quat"], q)
 
     def test_lost_verification_reply_reconciles_without_claiming_success_or_restarting(self):
         from studio import helper
