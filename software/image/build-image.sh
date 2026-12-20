@@ -254,6 +254,9 @@ STEP="应用 payload、Studio、overlay 和清理"
 echo "==> [3/7] 应用 payload、Studio、overlay 和清理"
 sh "$APPLY" "$MNT" "$PAYLOAD" "$STUDIO" "$OVERLAY" || fail "apply-rootfs.sh 失败" "按上面输出的步骤修复；work.img 保留。"
 [ -f "$MNT/usr/share/doc/microduck/镜像清单.txt" ] || fail "apply-rootfs.sh 没有生成镜像清单" "检查 /usr/share/doc/microduck 权限。"
+STEP="检查 Radxa ZERO 3W AIC8800D80 SDIO 驱动"
+bash "$HERE/radxa-zero3w/sdio.sh" "$MNT" ||
+    fail "Radxa ZERO 3W SDIO 安装失败" "检查底图、内核和构建依赖，见 radxa-zero3w/README.md。"
 cp -f "$MNT/usr/share/doc/microduck/镜像清单.txt" "$OUT/镜像清单.txt" || fail "复制镜像清单到 OUT_DIR 失败" "检查 OUT_DIR 权限。"
 echo "    镜像清单已拷到 $OUT/镜像清单.txt"
 for doc in 开源许可.txt 第三方.txt 模型说明.txt; do

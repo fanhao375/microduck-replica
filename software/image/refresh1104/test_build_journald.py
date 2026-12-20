@@ -1,6 +1,7 @@
 """Offline fixtures for the 1104 image build and delivery checks."""
 from contextlib import contextmanager
 import hashlib
+import json
 import os
 import shutil
 from pathlib import Path
@@ -20,7 +21,7 @@ SETTINGS = b"[Journal]\n"
 
 
 class BuildJournaldTest(unittest.TestCase):
-    def exercise_build(self, original, *, corrupt_readback=False):
+    def exercise_build(self, original, *, corrupt_readback=False, corrupt_sdio=False):
         with tempfile.TemporaryDirectory() as tmp:
             top = Path(tmp)
             base, work, out = top / "base.xz", top / "work", top / "out"
@@ -31,11 +32,16 @@ class BuildJournaldTest(unittest.TestCase):
             config = work / "root/etc/systemd/journald.conf"
             overlay = config.parent / "journald.conf.d/10-robot.conf"
             stock_overlay = b"[Journal]\nStorage=persistent\n"
+            modules = Path("usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms")
+            firmware = Path("usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin")
+            files = [modules / f"aic8800_{m}_sdio.ko" for m in ("bsp", "btlpm", "fdrv")] + [firmware]
 
             @contextmanager
             def mounted(_raw, root, *, readonly):
                 if readonly and corrupt_readback:
                     config.write_bytes(BROKEN)
+                if readonly and corrupt_sdio:
+                    (root / firmware).write_bytes(b"changed")
                 self.assertEqual(root, work / "root")
                 yield
 
@@ -51,19 +57,31 @@ class BuildJournaldTest(unittest.TestCase):
                 if command == "xz":
                     with Path(args[-1]).open("rb") as stream:
                         shutil.copyfileobj(stream, kwargs["stdout"])
+                elif command == "bash":
+                    hook = Path(__file__).resolve().parents[1] / "radxa-zero3w/sdio.sh"
+                    self.assertEqual(args, (hook, work / "root", "--require-zero3w"))
+                    for path in files:
+                        target = work / "root" / path
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(path.name.encode())
                 else:
                     self.assertEqual(command, "unshare")
 
             with patch.multiple(build, BASE=hashlib.sha256(base.read_bytes()).hexdigest(),
                                 mounted=mounted, install=install, run=run, verify=lambda *_: 0), \
                  patch.object(build.os, "geteuid", return_value=0):
-                if corrupt_readback:
-                    with self.assertRaisesRegex(ValueError, "journald.conf"):
+                if corrupt_readback or corrupt_sdio:
+                    expected = "journald.conf" if corrupt_readback else "Radxa SDIO readback mismatch"
+                    with self.assertRaisesRegex(ValueError, expected):
                         build.build(base, package, top / "prepare.pyz", version, out, work)
                     self.assertEqual(list(out.iterdir()), [])
                     return
                 build.build(base, package, top / "prepare.pyz", version, out, work)
             self.assertTrue((out / build.IMAGE).is_file())
+            record = json.loads((out / "1104-build.json").read_text())
+            self.assertEqual(record["radxa_sdio_sha256"], {
+                str(p): hashlib.sha256(p.name.encode()).hexdigest() for p in files
+            })
             self.assertEqual(config.stat().st_mode & 0o777, 0o640)
             self.assertEqual(overlay.read_bytes(), stock_overlay)
             return config.read_bytes()
@@ -77,6 +95,9 @@ class BuildJournaldTest(unittest.TestCase):
 
     def test_rejects_corrupt_compressed_image_readback(self):
         self.exercise_build(BROKEN, corrupt_readback=True)
+
+    def test_rejects_changed_sdio_firmware_on_delivery(self):
+        self.exercise_build(BROKEN, corrupt_sdio=True)
 
     def test_idempotent_and_rejects_other_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:

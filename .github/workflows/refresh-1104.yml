@@ -36,7 +36,9 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Test factory image checks and release promotion
-        run: python3 -I -m unittest discover -s software/image/refresh1104
+        run: |
+          python3 -I -m unittest discover -s software/image/refresh1104
+          python3 -I -m unittest discover -s software/image/tests -p test_radxa_sdio.py
       - name: Select the newest published stable software
         id: select
         env:
@@ -48,7 +50,11 @@ jobs:
         if: steps.select.outputs.version != ''
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux iproute2
+          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux iproute2 \
+            build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu kmod curl ca-certificates fakeroot
+      - name: Check board-scoped repair in a temporary root filesystem
+        if: steps.select.outputs.version != ''
+        run: fakeroot python3 -I -m unittest discover -s software/image/tests -p test_apply_rootfs.py -k zero3w_journald
       - name: Download original factory image and signed inputs
         if: steps.select.outputs.version != ''
         env:
