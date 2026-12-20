@@ -158,12 +158,14 @@ class PadMapping:
         axes={a['code']:a for a in (self._state.get('device') or {}).get('axes',[])}
         buttons={a['code'] for a in (self._state.get('device') or {}).get('buttons',[])}
         try:
-            if c['role'] in BUTTONS or c['role'] in ('lt','rt'):
+            trigger=c['role'] in ('lt','rt')
+            if c['role'] in BUTTONS or trigger:
                 keys={e['code'] for e in events if e.get('kind')==1 and e.get('value')==1 and e.get('code') in buttons}
                 hats={(e['code'],e['value']) for e in events if e.get('kind')==3 and e.get('value') in (-1,1)
                       and e.get('code') in axes and axes[e['code']]['min']==-1 and axes[e['code']]['max']==1}
-                if len(keys)+len(hats)>1: raise MappingError('同时检测到多个键，请松开后重新学习这一项')
-                if keys:
+                if len(keys)+len(hats)>1:
+                    raise MappingError('同时检测到多个键，请松开后重新学习这一项')
+                if keys and not trigger:
                     self._put(c['role'],{'kind':'key','code':next(iter(keys))}); return True
                 if hats and c['role'] in BUTTONS:
                     code,value=next(iter(hats)); self._put(c['role'],{'kind':'axis_button','code':code,'value':value}); return True
@@ -180,6 +182,13 @@ class PadMapping:
                     if c['code'] is not None and c['code']!=code: raise MappingError('检测到多个轴在动，请只操作目标摇杆方向，再重录')
                     if c['code'] is None:
                         c.update(code=code,invert=value<baseline,state='sweeping')
+            # A trigger may be digital or analog. Inspect the whole batch
+            # before accepting a key, even on the first frame after arming.
+            if trigger and (keys or hats):
+                if c['code'] is not None:
+                    raise MappingError('同时检测到多个键，请松开后重新学习这一项')
+                if keys:
+                    self._put(c['role'],{'kind':'key','code':next(iter(keys))}); return True
             return False
         except MappingError as error:
             self._error=str(error); c['state']='error'; return False
@@ -187,11 +196,15 @@ class PadMapping:
     def _confirm_axis(self):
         c=self._capture
         if not c or c.get('code') is None or c['state']=='error': raise MappingError('还未识别到单独的摇杆轴，请按提示重录')
+        # Consume the final frame, including any dropped events, before binding.
+        self._learn()
+        if c['state']=='error': raise MappingError(self._error)
         role,code=c['role'],c['code']; raw=self._state.get('raw') or {}
         a=next(a for a in self._state['device']['axes'] if a['code']==code)
         center=c['baseline'].get(str(code),a['value']); sweep=c['sweep'][str(code)]
         lo,hi=sweep['min'],sweep['max']; span=a['max']-a['min']
-        current=raw.get('axes',{}).get(str(code),center)
+        current=raw.get('axes',{}).get(str(code))
+        if type(current) is not int: raise MappingError('还未识别到单独的摇杆轴，请按提示重录')
         if hi-lo<span*.5: raise MappingError('行程还不完整，请推到尽头再回中')
         if role in ('lx','ly','rx','ry') and (center-lo<span*.2 or hi-center<span*.2):
             raise MappingError('摇杆需要两个方向都推到尽头，再松手回中')
@@ -252,9 +265,9 @@ class PadMapping:
                             if (self._state.get('profile') or {}).get('bindings')!=draft: raise MappingError('驱动保存回读不一致，请保留暂停状态并重试')
                             self._owner=self._token=None; self._capture=None; self._message='映射已保存；松开所有键、摇杆回中后恢复控制'
                     else:
-                        if action=='learn':
-                            # Arming is a new edge boundary, not the last poll's
-                            # cached frame (a held key could arrive between them).
+                        if action in ('learn','confirm_axis'):
+                            # Both arming and confirmation require a fresh frame.
+                            # A press or release can arrive after the last poll.
                             self._receive(self._rpc('status'))
                         with self._lk:
                             self._owner_check(conn)

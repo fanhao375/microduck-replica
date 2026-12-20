@@ -67,6 +67,55 @@ class MappingTest(unittest.TestCase):
         self.mapping.handle({'action':'confirm_axis'},'page-a')
         binding=self.mapping.snapshot('page-a')['draft']['lx']
         self.assertEqual((binding['min'],binding['max'],binding['center'],binding['invert']),(-90,90,0,False))
+    def arm_trigger(self):
+        self.mapping.handle({'action':'learn','role':'lt'},'page-a')
+        self.native.event(3,2,255)
+        self.mapping.poll(force=True)
+
+    def test_confirm_reads_release_before_next_poll(self):
+        self.arm_trigger()
+        self.native.event(3,2,0)
+        self.mapping.handle({'action':'confirm_axis'},'page-a')
+        self.assertEqual(self.mapping.snapshot('page-a')['draft']['lt']['max'],255)
+
+    def test_confirm_rejects_repress_before_next_poll(self):
+        self.arm_trigger()
+        self.native.event(3,2,0)
+        self.mapping.poll(force=True)
+        self.native.event(3,2,255)
+        with self.assertRaisesRegex(MappingError,'松手'):
+            self.mapping.handle({'action':'confirm_axis'},'page-a')
+        self.assertNotIn('lt',self.mapping.snapshot('page-a')['draft'])
+
+    def test_confirm_rejects_dropped_events_or_new_key_before_next_poll(self):
+        for event in ((0,3,0),(1,304,1)):
+            with self.subTest(event=event):
+                self.arm_trigger()
+                self.native.event(3,2,0)
+                self.mapping.poll(force=True)
+                self.native.event(*event)
+                with self.assertRaises(MappingError):
+                    self.mapping.handle({'action':'confirm_axis'},'page-a')
+                self.assertNotIn('lt',self.mapping.snapshot('page-a')['draft'])
+
+    def test_trigger_rejects_first_frame_with_both_key_and_axis(self):
+        self.mapping.handle({'action':'learn','role':'lt'},'page-a')
+        self.native.event(3,2,255)
+        self.native.event(1,304,1)
+        self.mapping.poll(force=True)
+        view=self.mapping.snapshot('page-a')
+        self.assertNotIn('lt',view['draft'])
+        self.assertEqual(view['capture']['state'],'error')
+
+    def test_confirm_missing_axis_sample_is_not_neutral(self):
+        self.arm_trigger()
+        self.native.event(3,2,0)
+        self.mapping.poll(force=True)
+        self.native.status['raw']['axes'].pop('2')
+        with self.assertRaises(MappingError):
+            self.mapping.handle({'action':'confirm_axis'},'page-a')
+        self.assertNotIn('lt',self.mapping.snapshot('page-a')['draft'])
+
     def test_negative_first_direction_inverts_axis(self):
         self.mapping.handle({'action':'learn','role':'ly'},'page-a')
         for value in (-100,100,0):
