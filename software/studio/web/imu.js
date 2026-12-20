@@ -928,7 +928,8 @@ function CoarseCard({ st, imu, link, live }) {
     ${preview ? html`<button class="btn-light" disabled=${working} onClick=${() => setEntry(null)}>退出测量</button>` : null}
     ${showSteps ? html`<${CoarseSteps} key=${context + preview} preview=${preview} link=${link} disabled=${!open || busy || working || !!captureWhy}
       liveVerify=${liveVerify} verifyWhy=${liveVerify ? sampling.verify_reason : null}
-      onBegin=${() => { if (!preview) setEntry('calibrate'); }} onDone=${(text) => setMsg({ ok: true, text })} />` : null}
+      onBegin=${() => { if (!preview) setEntry('calibrate'); }}
+      onDone=${(text) => { setEntry(null); setMsg({ ok: true, text }); }} />` : null}
     ${msg && !pending ? html`<div class=${'banner ' + (msg.ok ? 'warn' : 'bad')} role="status"><span>${tr(msg.text)}</span></div>` : null}
   </section>`;
 }

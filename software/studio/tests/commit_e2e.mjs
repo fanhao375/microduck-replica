@@ -401,6 +401,8 @@ if (PHASE === 'imu' || PHASE === 'imu-hold') {
   // 验证成功后主程序里 verified 变成 true，粗校卡会收起：看 IMU 页顶部状态变成「方向已确认」。
   await waitFor(`/方向已确认/.test(document.querySelector('.sv-metrics')?.innerText || '')`,
     'verify-imu 成功', 40000);
+  await waitFor(`[...document.querySelectorAll('.imu-coarse button')].some(b => b.textContent.includes('重新标定方向') && !b.disabled)`,
+    '方向保存后在原页再次标定', 8000);
   out.imu = await js(`[document.querySelector('.sv-metrics')?.innerText || '',
     document.querySelector('.imu-coarse')?.innerText || ''].filter(Boolean).join(' ／ ').replace(/\\s+/g, ' ').slice(0, 700)`);
   if (PHASE === 'imu-hold') {

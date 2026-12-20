@@ -760,6 +760,48 @@ class ImuBackendTest(unittest.TestCase):
         self.assertTrue(b.job["done"], b.job)
         self.assertFalse(b.view()["redo"]["finish_pending"])
 
+    def test_step_three_uses_new_direction_even_with_an_older_import(self):
+        from studio.commit import CommitService
+        bus = commissioning_bus()
+        bus.update(phase="holding", torque_state="all_enabled", hold={"stage": "holding", "max_error_deg": 0.4})
+        b = self.backend(bus=bus, calib=factory_calib())
+        b.commit = CommitService(b.rd, self.log, b.state_dir, simulate=True)
+        b.commit.stage_import("bus", [1., 0., 0., 0.], "test", None)
+        q = [0.5]*4
+        b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+        result = asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+        self.assertTrue(result["ok"])
+        b.rd.bus.set(commissioning_bus())
+        b.commit.reload(force=True)
+        self.assertEqual(b.commit._payload()["imu"]["quat"], q)
+
+    def test_lost_verification_reply_reconciles_without_claiming_success_or_restarting(self):
+        from studio import helper
+        from studio.commit import save_pending, load_pending
+        from studio.rpc import Timeout, Unreachable
+        q = [0.5]*4
+        session = {"active": True, "phase": "commissioning", "session_id": "d"*32, "source": "bus"}
+        for saved, error in ((True, Timeout("reply lost")), (False, Unreachable("disconnected"))):
+            b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+            save_pending(b.state_dir, "bus", [1., 0., 0., 0.])
+            b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+            verify = b.rd.verify
+            def interrupted(params):
+                if saved:
+                    verify(params)
+                raise error
+            b.rd.verify = interrupted
+            with self.subTest(saved=saved), mock.patch.object(helper, "imu_redo_state", return_value=session), \
+                    mock.patch.object(helper, "imu_recalibrate") as finish:
+                with self.assertRaisesRegex(Refused, "未收到验证结果"):
+                    asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                self.assertNotIn("Nothing saved", b.job["msg"])
+                self.assertTrue(b.job["failed"])
+                self.assertIsNone(b.last_result)
+                self.assertIsNone(b._finish_pending)
+                self.assertEqual(load_pending(b.state_dir) is None, saved)
+                finish.assert_not_called()
+
     def test_failed_held_redo_never_schedules_a_restart(self):
         from studio import helper
         held = commissioning_bus()
@@ -805,6 +847,26 @@ class ImuBackendTest(unittest.TestCase):
             with self.subTest(change=change):
                 asyncio.run(run(change))
 
+    def test_transient_bus_timeout_after_unload_preserves_pending_until_fresh_read(self):
+        from studio import helper
+        from studio.rpc import Timeout
+        b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+        session = {"active": True, "phase": "commissioning", "session_id": "a"*32, "source": "bus"}
+        b._finish_pending = {**session, "mount": [0.5]*4, "transport": None, "by": "test"}
+        async def run():
+            with mock.patch.object(b, "_bus_once", side_effect=Timeout("lost read")):
+                b.view()
+                await b._finish_task
+            finish.assert_not_awaited()
+            self.assertIsNotNone(b._finish_pending)
+            b.view()
+            await b._finish_task
+            finish.assert_awaited_once()
+            self.assertIsNone(b._finish_pending)
+        with mock.patch.object(helper, "imu_redo_state", return_value=session), \
+                mock.patch.object(b, "_redo_finish") as finish:
+            asyncio.run(run())
+
     def test_pending_finish_dropped_when_session_cancelled(self):
         from studio import helper
         b = self.backend(bus=commissioning_bus(), calib=factory_calib())
@@ -814,6 +876,53 @@ class ImuBackendTest(unittest.TestCase):
             b.view()
         self.assertIsNone(b._finish_pending)
         self.assertIsNone(b._finish_task)
+
+    def test_hold_waiting_for_bus_cannot_overtake_verification(self):
+        b = self.backend(bus=commissioning_bus(), calib=factory_calib())
+        b.commit = SimpleNamespace(hold_directions=lambda: [-1] * 15)
+        async def run():
+            started, resume = asyncio.Event(), asyncio.Event()
+            async def delayed_read():
+                started.set()
+                await resume.wait()
+                return b.rd.bus.value
+            with mock.patch.object(b, "_bus_once", delayed_read), mock.patch.object(b, "_rpc_once", return_value={}) as rpc:
+                hold = asyncio.create_task(b.handle({"op": "hold"}))
+                await started.wait()
+                async with b._verify_lock:
+                    resume.set()
+                    with self.assertRaises(Refused):
+                        await hold
+                rpc.assert_not_awaited()
+        asyncio.run(run())
+
+    def test_verify_rechecks_stance_after_querying_capabilities(self):
+        bus = commissioning_bus()
+        b = self.backend(bus=bus, calib=factory_calib())
+        q = [0.5]*4
+        b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+        async def transition(source):
+            b.rd.bus.set({**bus, "phase": "moving", "hold": {"stage": "preload"}})
+        with mock.patch.object(b, "_require_verification_contract", transition), \
+                mock.patch.object(b.rd, "verify", wraps=b.rd.verify) as save:
+            with self.assertRaises(Refused):
+                asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+            save.assert_not_called()
+
+    def test_relax_during_capability_query_cancels_unsent_verification(self):
+        held = commissioning_bus()
+        held.update(phase="holding", torque_state="all_enabled", hold={"stage": "holding", "max_error_deg": 0.4})
+        b = self.backend(bus=held, calib=factory_calib())
+        q = [0.5]*4
+        b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+        async def relax(source):
+            self.assertTrue(b.blocks_updates())
+            b.rd.bus.set(commissioning_bus())
+        with mock.patch.object(b, "_require_verification_contract", relax), \
+                mock.patch.object(b.rd, "verify", wraps=b.rd.verify) as save:
+            with self.assertRaisesRegex(Refused, "卸力"):
+                asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+            save.assert_not_called()
 
     def test_hold_blocks_collection_and_mode_switch_until_completion(self):
         from studio import helper

@@ -166,6 +166,23 @@ class ImuRedoTest(Base):
         code, detail = self.call_redo("finish", session_id=session, source="bus", quat=[0.5]*4)
         self.assertEqual(code, H.EXIT_OK, detail)
 
+    def test_commissioning_transition_refuses_inconsistent_off_snapshots(self):
+        session = self.enter()
+        self.verified()
+        before = self.path.read_bytes()
+        self.w.calls.clear()
+        for change in ({"phase": "power_pending"}, {"phase": "stop_unconfirmed"}, {"phase": "read_error"},
+                       {"hold": {"stage": "preload"}}, {"torque_off_pending": "pending"},
+                       {"native": {"torque_enabled": True}}, {"native": {"torque_state_confirmed": True}},
+                       {"policy_enabled": True}, {"power_pending": True}):
+            self.w.bus_mutate = lambda bus: bus.update(change) if bus["mode"] == "commissioning" else None
+            with self.subTest(change=change):
+                code, detail = self.call_redo("finish", session_id=session, source="bus", quat=[0.5]*4)
+                self.assertEqual(code, H.EXIT_STATE, detail)
+                self.assertTrue(self.w.path(OVERRIDE).exists())
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertFalse(any(c[:3] == ["systemctl", "restart", "robotd"] for c in self.w.calls))
+
     def test_power_loss_before_override_or_during_finish_can_cancel(self):
         for phase in ("finishing", "cancelling"):
             for loaded in (False, True):

@@ -4116,6 +4116,7 @@ export default {
   "IMU 验证连接已断开": "IMU verification connection lost",
   "重连后检查当前保存的方向": "Check the currently saved direction after reconnecting",
   "IMU 核验或读回未确认": "IMU verification or readback unconfirmed",
+  "站姿使能或卸力状态已改变，未发送验证请求。请扶稳后重新验证。": "Servo torque changed before verification could start. Support the robot and try again.",
   "验证模式已进入，等待网页重新连上主程序后再继续": "Verification mode has been entered. Wait for the web page to reconnect to the main program before continuing.",
   "采数期间原 IMU 方向已改变：重新采集站着校准": "The original IMU direction has changed during acquisition: re-acquire and calibrate while standing.",
   "算安装方向": "Calculate the installation direction",
