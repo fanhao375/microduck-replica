@@ -267,6 +267,9 @@ class RowTest(unittest.TestCase):
         self.assertEqual(state(), "todo")
         proof["adapter"] = "Microduck Wii Remote"
         self.assertEqual(state(), "todo")
+        pad["select_input"] = "key:304"
+        self.assertNotIn("Home", row(O.evaluate(inp(pad=pad), {"estop": proof}), "estop")["text"])
+        pad["select_input"] = ""
         proof["adapter"] = device["name"]
         self.assertEqual(state(), "ok")
         device["name"] = "Microduck Wii Remote"

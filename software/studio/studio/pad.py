@@ -2158,7 +2158,8 @@ class PadOps(DriveMixin):
                     else:
                         self._test_fail(token, "pressed_unknown",
                                         f"按着 Select 的时候没读到扭矩（{t['_press_err'] or '按得太快，没来得及问'}）：这次不算",
-                                        "再测一次：按下停半秒左右再松（别超过 1.5 秒）")
+                                        "再测一次：短按一下就松开" if (self.live.device or {}).get("name") in WII_ADAPTERS
+                                        else "再测一次：按下停半秒左右再松（别超过 1.5 秒）")
                     return
                 if now - released_at > w["readback"]:
                     self._test_fail(token, "readback", f"松开 Select {w['readback']:g} 秒了，回读扭矩还没关",

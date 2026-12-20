@@ -1,6 +1,8 @@
 // English messages. Keys are original Chinese UI text (gettext-style).
 export default {
-  "当前 Wii 适配器还没测过急停，请重新测试 Select（默认 Home）。": "Emergency stop has not been tested on this Wii adapter. Retest Select (Home by default).",
+  "当前 Wii 适配器还没测过急停，请按当前 Select 映射重新测试。": "Test emergency stop again using the current Select mapping for this Wii adapter.",
+  "无法停用旧 IMU 草稿，未发送验证请求。请检查存储空间和写入权限。": "Could not disable the old IMU draft. Verification was not sent. Check storage space and write permissions.",
+  "请逐个核对 Wii 按键，确认后点「按键都对，完成」。": "Check the Wii buttons one by one, then confirm to finish.",
   "请连接 Wii 并打开手柄页，核对急停测试时的适配器版本。": "Connect the Wii Remote and open Gamepad to check which adapter was used for the emergency stop test.",
   "扶稳鸭子，按住 B 再按 ＋ 站起，随后松开两个键。": "Support the robot, hold B and press + to stand, then release both buttons.",
   "站稳后按住 B 再按 ＋ 开始走路。松开两个键，再用十字键。": "Once stable, hold B and press + to start walking. Release both buttons before using the D-pad.",

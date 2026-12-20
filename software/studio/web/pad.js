@@ -523,7 +523,7 @@ function DeviceList({ devices, picked, busy, op }) {
   </div>`;
 }
 
-function Wizard({ w, op, kind, setKind, onClose }) {
+function Wizard({ w, op, kind, setKind, onClose, live }) {
   const st = w?.state || 'idle';
   const busy = st === 'running';
   const k = kindOf(kind);
@@ -557,7 +557,7 @@ function Wizard({ w, op, kind, setKind, onClose }) {
         ${err.fix ? html`<div>怎么办：${err.fix}</div>` : null}
         ${err.raw ? html`<details><summary>原文</summary><code>${err.raw}</code></details>` : null}
       </div>` : null}
-      ${w.phase === 'keys' && st !== 'done' ? html`<p class="pd-small-p">把每个键按一遍、两个摇杆各推一圈。上面手柄图上按过的键会变成浅色描边。</p>` : null}
+      ${w.phase === 'keys' && st !== 'done' ? html`<p class="pd-small-p">${wiiVersion(live) ? tr('请逐个核对 Wii 按键，确认后点「按键都对，完成」。') : tr('把每个键按一遍、两个摇杆各推一圈。上面手柄图上按过的键会变成浅色描边。')}</p>` : null}
       ${st === 'done' ? html`<div class="pd-result pd-good">✓ 配好了：${w.result_name || tr('手柄')}。重启鸭子以后它会自己回连（开手柄就行）。</div>` : null}
       <div class="pd-btns">
         ${busy ? html`<button class="btn-light" onClick=${() => op({ op: 'cancel' })}>停下</button>` : null}
@@ -1383,7 +1383,7 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
       <${Remote} st=${st} pad=${pad} link=${link} vp=${vp} />
     </div>
     <div class="pd-more">
-      ${showWizard ? html`<${Wizard} w=${w} op=${op} kind=${kind} setKind=${setKind} onClose=${() => { setWizardOpen(false); op({ op: 'wizard_reset' }); }} />` : null}
+      ${showWizard ? html`<${Wizard} w=${w} op=${op} live=${live} kind=${kind} setKind=${setKind} onClose=${() => { setWizardOpen(false); op({ op: 'wizard_reset' }); }} />` : null}
       <${EStopTest} pad=${pad} op=${op} />
       <${KnownPads} pad=${pad} op=${op} />
     </div>

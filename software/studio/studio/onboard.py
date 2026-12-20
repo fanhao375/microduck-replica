@@ -580,7 +580,7 @@ def estop_row(inp, rec, head):
                     found=f"测过，但现在急停不管用（{bad_why}）：{{v}}也不会变好用，先把它弄好")
     adapter = _current_wii(pad)
     if adapter and r.get("adapter") != adapter:
-        return _row("estop", "todo", "当前 Wii 适配器还没测过急停，请重新测试 Select（默认 Home）。",
+        return _row("estop", "todo", "当前 Wii 适配器还没测过急停，请按当前 Select 映射重新测试。",
                     when=r.get("at"), actions=[("estop", "去测急停")], ask=ESTOP_ASK["pad"])
     if not adapter and r.get("adapter") in WII_ADAPTERS:
         return _row("estop", "unk", "请连接 Wii 并打开手柄页，核对急停测试时的适配器版本。",

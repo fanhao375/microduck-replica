@@ -184,11 +184,10 @@ class EStop:
     def status(self, *, present, bus, bus_age_s, now=None):
         """返回 {"state": ..., "why": 给人看的一句话}。只读。"""
         now = time.monotonic() if now is None else now
-        mode = bus.get("mode") if isinstance(bus, dict) else None
         phase = bus.get("phase") if isinstance(bus, dict) else None
         fresh = bus is not None and bus_age_s is not None and 0 <= bus_age_s <= CONFIRMED_FRESH_S
-        pad_control = present is True and fresh and mode == "motion" and phase == "control"
-        fallback = "按手柄 Select（Wii 默认 Home）或关电源" if pad_control else "只能关电源"
+        # The bus alone cannot confirm a connected controller or its current binding.
+        fallback = "只能关电源"
         if self.active:
             # 先于「主程序不在」：robotd 刚回来、轮询还在退避里睡时按下，回执已经到了，别显示「不在」（复核 #6）
             return {"state": "pending", "why": "卸力中…"}

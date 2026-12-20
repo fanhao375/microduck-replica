@@ -1009,7 +1009,7 @@ class EStopTest(PadTestBase):
         self.assertEqual(result["failed_at"], "press")
         self.assertEqual(result["fix"], "核对手柄和 Select 映射")
 
-    def test_physical_stop_fallback_only_in_fresh_motion_control(self):
+    def test_physical_stop_never_assumes_an_active_default_pad_mapping(self):
         stop = EStop()
         stop.finish("timeout", "未确认", now=1)
         for state, age in ((None, None), ({}, 0), (bus(mode="commissioning"), 0), (bus(phase=None), 0),
@@ -1018,7 +1018,9 @@ class EStopTest(PadTestBase):
                 why = stop.status(present=True, bus=state, bus_age_s=age, now=2)["why"]
                 self.assertIn("只能关电源", why)
                 self.assertNotIn("手柄", why)
-        self.assertIn("Select", stop.status(present=True, bus=bus(), bus_age_s=0, now=2)["why"])
+        why = stop.status(present=True, bus=bus(), bus_age_s=0, now=2)["why"]
+        self.assertIn("关电源", why)
+        self.assertNotRegex(why, "手柄|Wii|Home|Select")
 
     def test_wii_never_credits_a_different_or_unidentified_remote(self):
         self.cfg.connect_pad(XBOX, "Nintendo")
