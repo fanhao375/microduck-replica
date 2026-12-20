@@ -1423,6 +1423,12 @@ if [ "$CONFIRM_HAS_FILE" -eq 1 ]; then
     fi
 fi
 
+STEP="检查 ZERO 3W journald 配置"
+if [ -e "$ROOT/etc/armbian-release" ] || [ -L "$ROOT/etc/armbian-release" ]; then
+    "$PYTHON" -I "$HERE/journald_config.py" "$ROOT" || \
+        fail "无法安全检查 journald.conf" "确认底图为 ZERO 3W Armbian R1，检查配置文件及目录。"
+fi
+
 safe_file "$MANIFEST"
 {
     echo "Microduck 复刻镜像清单"
