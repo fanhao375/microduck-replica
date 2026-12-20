@@ -189,11 +189,15 @@ def same_pad(a, b):
 def pad_kind(name, vendor=None):
     """xbox / ps / switch / generic：决定页面画哪种外形、键名写什么。"""
     n = (name or "").lower()
+    # 蓝牙名不能区分 Wii 适配器版本。只有旁路和映射都确认后，页面才能提示实体急停键。
+    if any(k in n for k in ("rvl-cnt", "wii remote", "wiimote")):
+        return "generic"
     if vendor == 0x045E or "xbox" in n:
         return "xbox"
     if vendor == 0x054C or any(k in n for k in ("dualsense", "dualshock", "playstation")) or n.strip() == "wireless controller":
         return "ps"
-    if vendor == 0x057E or any(k in n for k in ("pro controller", "joy-con", "nintendo", "switch")):
+    # Nintendo 名称和厂商号 0x057E 同样用于 Wii，不能据此把 − 标为 Select。
+    if any(k in n for k in ("pro controller", "joy-con", "switch")):
         return "switch"
     return "generic"
 
@@ -2115,7 +2119,7 @@ class PadOps(DriveMixin):
             elif st == "armed":
                 if now - t["_phase_at"] > w["press"]:
                     self._test_fail(token, "press", f"{w['press']:g} 秒没看到 Select 按下",
-                                    "按的是 Select 吗？Xbox 是「视图」键，Switch 是 −，PS 是 Create。按下时图上那颗键会变红")
+                                    "核对手柄和 Select 映射")
                     return
                 asked, bus, err, _ = self._probe_bus()
                 with self._lk:

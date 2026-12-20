@@ -994,6 +994,21 @@ class PairTest(PadTestBase):
 # ---------------- 急停 ----------------
 
 class EStopTest(PadTestBase):
+    def test_wii_bluetooth_name_never_suggests_switch_minus(self):
+        self.cfg.connect_pad(XBOX, "Nintendo RVL-CNT-01-TR")
+        self.watch()
+        snap = self.ops.snapshot()
+        self.assertEqual(snap["status"]["active"]["kind"], "generic")
+        self.assertFalse(snap["live"].get("device"))
+        self.tap.attach(dict(XBOX_DEV, name="Microduck Wii Remote v2"))
+        snap = self.ops.snapshot()
+        self.assertEqual(snap["live"]["device"]["kind"], "generic")
+        self.ops.handle({"op": "estop_test", "action": "start"})
+        wait_until(lambda: self.state() == "failed", what="Select 超时")
+        result = self.ops.snapshot()["estop_test"]
+        self.assertEqual(result["failed_at"], "press")
+        self.assertEqual(result["fix"], "核对手柄和 Select 映射")
+
     def test_physical_stop_fallback_only_in_fresh_motion_control(self):
         stop = EStop()
         stop.finish("timeout", "未确认", now=1)
@@ -3020,6 +3035,15 @@ class ParseTest(unittest.TestCase):
         self.assertEqual([P.pad_kind(n) for n in ("Xbox Wireless Controller", "DualSense Wireless Controller",
                                                   "Wireless Controller", "Pro Controller", "GameSir-Nova 2 Lite")],
                          ["xbox", "ps", "ps", "switch", "generic"])
+
+    def test_nintendo_needs_a_switch_model_before_showing_switch_controls(self):
+        for name in ("Nintendo RVL-CNT-01", "Nintendo RVL-CNT-01-TR", "Nintendo Wii Remote",
+                     "Wiimote", "Nintendo", "Microduck Wii Remote", "Microduck Wii Remote v2"):
+            with self.subTest(name=name):
+                self.assertEqual(P.pad_kind(name), "generic")
+                self.assertEqual(P.pad_kind(name, 0x057E), "generic")
+        for name in ("Pro Controller", "Nintendo Switch Pro Controller", "Joy-Con (R)"):
+            self.assertEqual(P.pad_kind(name, 0x057E), "switch")
 
     def test_bluetoothctl_lines(self):
         line = "\x01\x1b[0;94m\x02[Pro Controller]\x01\x1b[0m\x02# [CHG] Device 98:B6:E9:28:06:09 RSSI: -61\r"
