@@ -54,7 +54,7 @@ import tempfile
 import threading
 import time
 
-from .estop import STARTING_LONG_S, STARTING_PHASES
+from .estop import STARTING_LONG_S, STARTING_PHASES, WII_ADAPTERS, wii_adapter
 from .imu import mount_of
 from .robotd import fresh_calib
 from .state import JOINT_CN, MAX_AGE, STILL_STARTING, posture, starting_secs, viewed_bus
@@ -530,6 +530,13 @@ ESTOP_ASK = {"never": "确定{q}？没测过：手柄 Select 能不能停住它�
              "bad": "确定{q}？急停现在不管用（{why}）：{v}也不会变好用"}
 
 
+def _current_wii(pad):
+    if not pad or not pad.get("attached"):
+        return None
+    mac, _ = _current_pad(pad)
+    return wii_adapter(pad.get("device"), mac)
+
+
 def estop_row(inp, rec, head):
     pad = inp.get("pad")
     r = rec.get("estop") if isinstance(rec.get("estop"), dict) else None
@@ -560,6 +567,13 @@ def estop_row(inp, rec, head):
     if es.get("state") == "bad":
         return _row("estop", "todo", f"测过，但现在急停不管用：{bad_why}", when=r.get("at"), actions=[("estop", "去看看")],
                     found=f"测过，但现在急停不管用（{bad_why}）：{{v}}也不会变好用，先把它弄好")
+    adapter = _current_wii(pad)
+    if adapter and r.get("adapter") != adapter:
+        return _row("estop", "todo", "当前 Wii 适配器还没测过急停，请重新测试 Select（默认 Home）。",
+                    when=r.get("at"), actions=[("estop", "去测急停")], ask=ESTOP_ASK["pad"])
+    if not adapter and r.get("adapter") in WII_ADAPTERS:
+        return _row("estop", "unk", "请连接 Wii 并打开手柄页，核对急停测试时的适配器版本。",
+                    when=r.get("at"), actions=[("estop", "去测急停")])
     ms = r.get("ms")
     return _row("estop", "ok", f"{r.get('name') or '手柄'} 测过：松开 Select 到卸力 {ms} ms" if _num(ms)
                 else f"{r.get('name') or '手柄'} 测过", when=r.get("at"))
@@ -600,7 +614,9 @@ def step_fp(key, inp):
         if mac is None and _no_physical_pad(inp.get("pad")):
             mac = "无实体手柄"            # 只用网页：之后配上手柄，指纹就变了，跳过作废、要测一次
         build = bus.get("build")
-        return True, (_hash([mac, build]) if mac and build else None)
+        adapter = _current_wii(inp.get("pad"))
+        identity = [mac, build, adapter] if adapter else [mac, build]
+        return True, (_hash(identity) if mac and build else None)
     if key == "walk":
         return True, inp.get("fp")
     return False, None                          # 配手柄：不绑
@@ -670,7 +686,9 @@ def with_mark(row, inp, rec):
             row["note"] = f"之前{MARKED_WORD[kind]}，但现在主程序明说这一步不行：{'跳过' if kind == 'skip' else '标的'}不管用"
             continue
         old = m.get("fp")
-        if bound and fp is not None and old is not None and old != fp:
+        # A legacy mark without a fingerprint cannot prove which Wii layout was tested.
+        missing_wii = key == "estop" and old is None and _current_wii(inp.get("pad")) is not None
+        if bound and fp is not None and (old is not None or missing_wii) and old != fp:
             row = dict(row, state="todo", text=f"{CHANGED_WORD[kind]}以后{SKIP_CHANGED[key]}改过了：{row['text']}")
             continue
         out = _row(key, "ok" if kind == "done" else "skip", MARKED_TEXT[kind], when=m.get("at"))
@@ -878,6 +896,8 @@ class Onboarding:
         try:
             rec = {"at": self.wall(), "ms": r.get("ms"), "mac": (str(r["mac"]).upper() if r.get("mac") else None),
                    "name": r.get("name"), "build": r.get("build")}
+            if r.get("adapter") in WII_ADAPTERS:
+                rec["adapter"] = r["adapter"]
             self._put("estop", rec, say=f"上手清单：记下「测急停过了」（{rec['name'] or rec['mac'] or '手柄'}，主程序 {rec['build']}）",
                       cat="安全")
             return True

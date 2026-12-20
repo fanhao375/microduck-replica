@@ -32,6 +32,18 @@ robot.relax 在运动模式下只是把请求放进槽里，马上回 accepted:t
 """
 import time
 
+WII_ADAPTERS = ("Microduck Wii Remote", "Microduck Wii Remote v2")
+
+
+def wii_adapter(device, mac):
+    """Only the virtual input device identifies the layout. Both versions use the same Bluetooth MAC."""
+    if device and mac and str(device.get("unique") or "").upper() == str(mac).upper():
+        name = device.get("name")
+        if name in WII_ADAPTERS:
+            return name
+    return None
+
+
 STARTING_PHASES = ("configuring_bus", "waiting_for_bus", "configuration_error")
 # 标定模式起来了：robot.busStatus 回的是 feetech_commissioning.rs 的实时快照（Status，fork 1083 行附近），phase 是这几个。
 # 启动时那份报告（{"mode":"commissioning","phase":"configuring_bus",...}）的 phase 在 STARTING_PHASES 里；
@@ -175,7 +187,7 @@ class EStop:
         mode = bus.get("mode") if isinstance(bus, dict) else None
         phase = bus.get("phase") if isinstance(bus, dict) else None
         no_pad = "只能关电源" if (not present or phase in STARTING_PHASES or mode == "commissioning") \
-            else "用手柄 − 或关电源"
+            else "按手柄 Select（Wii 默认 Home）或关电源"
         if self.active:
             # 先于「主程序不在」：robotd 刚回来、轮询还在退避里睡时按下，回执已经到了，别显示「不在」（复核 #6）
             return {"state": "pending", "why": "卸力中…"}

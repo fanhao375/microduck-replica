@@ -1,3 +1,4 @@
+import { wiiVersion, WiiLegend } from './wii.js';
 import { t as tr } from './i18n/core.js';
 // 手柄区块（并进了总览，往下一刷就是：总览重排方案 §1.2）：看手柄现在怎么样、配新手柄（可视化向导）、测急停、
 // 网页手柄（图上的键就能按）、网页遥控（站起来 / 开始走 / 坐下、摇杆、技能、动作）。#/pad 是总览上的锚点，打开就滚到这一块。
@@ -251,19 +252,13 @@ export function GamepadSvg({ kind, live, seen, ctl, keys, learn, mappingView, ca
       onLostPointerCapture: (e) => ctl.up(r, e), onContextMenu: (e) => e.preventDefault(),
     } };
   };
-  if (ctl?.mirror && live?.device?.name === 'Microduck Wii Remote') {
-    // Both Minus and Home report Select. Show their shared action only once.
-    const key = (label, active) => html`<kbd class=${active ? 'pd-on' : ''}>${label}</kbd>`;
-    return html`<div class="pd-wii" role="group" aria-label="Wii Remote">
-      <dl>
-        <dt>${key('↑', ax.ly < -0.1)} ${key('↓', ax.ly > 0.1)}</dt><dd>走路</dd>
-        <dt>${key('←', ax.rx < -0.1)} ${key('→', ax.rx > 0.1)}</dt><dd>转弯</dd>
-        <dt>${key('B', b.start)} + ${key('+', b.start)}</dt><dd>站起来 / 开始走</dd>
-        <dt><button type="button" class=${cx('pd-estop', b.select && 'pd-on')} ...${act('select').props}
-          onClick=${e => { if (e.detail === 0) { ctl.down('select', e); ctl.up('select', e); } }}>− / Home</button></dt>
-        <dd>卸力（急停）</dd>
-      </dl>
-    </div>`;
+  if ((ctl?.mirror || callouts) && !learn && !mappingView && wiiVersion(live)) {
+    const stop = ctl?.mirror ? {
+      ...act('select').props,
+      'aria-label': 'Home · ' + tr('卸力（急停）'),
+      onClick: e => { if (e.detail === 0) { ctl.down('select', e); ctl.up('select', e); } },
+    } : null;
+    return html`<${WiiLegend} live=${live} stop=${stop} callouts=${callouts} hi=${hi} />`;
   }
   const tip = (a) => (a.info ? html`<title>${a.say}</title>` : null);
   // 镜像时图在显示实体手柄：不画成灰的（只是网页上按了不收，title 里写着）
@@ -466,6 +461,12 @@ function testStepState(t, i) {
 }
 
 function EStopTest({ pad, op }) {
+  const wii = wiiVersion(pad?.live);
+  const steps = wii ? [
+    ['torque', tr('扶稳鸭子，按住 B 再按 ＋ 站起，随后松开两个键。')],
+    ['press', tr('短按 Home 测试卸力，松开所有按键。')],
+    TEST_STEPS[2],
+  ] : TEST_STEPS;
   const t = pad?.estop_test || { state: 'idle' };
   const ok = pad?.estop?.ok;
   const running = !['idle', 'passed', 'failed'].includes(t.state);
@@ -473,8 +474,9 @@ function EStopTest({ pad, op }) {
     <h3>手柄急停有效吗</h3>
     <${EStopChecks} pad=${pad} />
     <div class="pd-test">
+      ${wii ? html`<p class="pd-small-p">Wii 默认用 Home 急停，B + ＋ 对应 Start。</p>` : null}
       ${t.state === 'idle' ? html`<p class="pd-small-p">上面几条都 ✓ 只说明「路是通的」。真按一次 Select、看到舵机真卸力了，才算测过。</p>` : null}
-      ${t.state !== 'idle' ? html`<ol class="pd-steps">${TEST_STEPS.map(([key, text], i) => {
+      ${t.state !== 'idle' ? html`<ol class="pd-steps">${steps.map(([key, text], i) => {
         const s = testStepState(t, i);
         return html`<li class=${'pd-s-' + s}><span class="pd-mark">${STEP_ICON[s] || ''}</span><span>${text}
           ${key === 'press' && t.state === 'pressed' ? html`<small>按着 ${t.held_s ?? 0} 秒…松开</small>` : null}</span></li>`;
@@ -783,7 +785,7 @@ function useVpad({ pad, st, link }) {
     const p = link.cmd('relax', {}, 7000);
     if (fromCard === true) releaseAll(tr('按了遥控卡上的「卸力」'));
     else releaseAll(tr('按了图上的 Select（卸力）'), 'select');
-    p.then((r) => { if (S.alive) say(r.ok ? tr('✓ 卸力发出去了：鸭子会软下来，扶住') : (r.reason || r.error || tr('卸力没发出去：用手柄 − 或关电源')), !r.ok); });
+    p.then((r) => { if (S.alive) say(r.ok ? tr('✓ 卸力发出去了：鸭子会软下来，扶住') : (r.reason || r.error || tr('卸力没发出去：按手柄 Select（Wii 默认 Home）或关电源')), !r.ok); });
   };
   const startKey = async () => {
     const s = S.pad?.motion?.start;

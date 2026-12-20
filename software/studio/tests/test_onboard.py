@@ -242,6 +242,35 @@ class RowTest(unittest.TestCase):
         self.assertEqual(r["state"], "ok")                                     # 旁路看到 attached 当证据
         self.assertEqual(row(O.evaluate(dict(inp(), pad=None), {}), "pad")["state"], "unk")   # 台架模式没有手柄后端
 
+    def test_wii_estop_proof_requires_same_adapter_on_same_bluetooth_remote(self):
+        device = {"name": "Microduck Wii Remote v2", "unique": XBOX.lower()}
+        pad = pad_view(pads=[dict(XPAD, name="Nintendo")], attached=True, device=device)
+        proof = {"at": 1.7e9, "ms": 180, "mac": XBOX, "name": "Nintendo", "build": BUILD}
+        def state():
+            return row(O.evaluate(inp(pad=pad), {"estop": proof}), "estop")["state"]
+        self.assertEqual(state(), "todo")
+        proof["adapter"] = "Microduck Wii Remote"
+        self.assertEqual(state(), "todo")
+        proof["adapter"] = device["name"]
+        self.assertEqual(state(), "ok")
+        device["name"] = "Microduck Wii Remote"
+        self.assertEqual(state(), "todo")
+        pad["attached"] = False
+        self.assertEqual(state(), "unk")
+
+    def test_wii_manual_estop_marks_do_not_survive_adapter_change(self):
+        device = {"name": "Microduck Wii Remote", "unique": XBOX}
+        current = inp(pad=pad_view(pads=[XPAD], attached=True, device=device))
+        for kind, field in (("done", "done"), ("skip", "skipped")):
+            device["name"] = "Microduck Wii Remote"
+            mark = {"at": 1.7e9, "fp": O.step_fp("estop", current)[1]}
+            rec = {field: {"estop": mark}}
+            self.assertEqual(row(O.evaluate(current, rec), "estop")["marked"], kind)
+            device["name"] = "Microduck Wii Remote v2"
+            for old in (mark["fp"], O._hash([XBOX, BUILD]), None):
+                mark["fp"] = old
+                self.assertEqual(row(O.evaluate(current, rec), "estop")["state"], "todo")
+
     def test_estop_four_states(self):
         rec = {"estop": {"at": 1.7e9, "ms": 180, "mac": XBOX, "name": "Xbox", "build": BUILD}}
         p = pad_view(pads=[XPAD])
@@ -316,6 +345,12 @@ class OnboardingTest(unittest.TestCase):
         self.assertEqual(len(ob.view()["rows"]), 6)
         (self.dir / "onboarding.json").write_text("[1, 2]", encoding="utf-8")  # 顶层不是对象也一样
         self.assertEqual(O.Onboarding(str(self.dir), self.log).rec, {})
+
+    def test_wii_adapter_version_survives_reload(self):
+        ob = O.Onboarding(str(self.dir), self.log)
+        ob.note_estop({"ms": 120, "mac": XBOX, "name": "Nintendo", "build": BUILD, "adapter": "Microduck Wii Remote v2"})
+        self.assertTrue(ob.save())
+        self.assertEqual(O.Onboarding(str(self.dir), self.log).rec["estop"]["adapter"], "Microduck Wii Remote v2")
 
     def test_save_is_atomic_and_reloads(self):
         ob = O.Onboarding(str(self.dir), self.log)

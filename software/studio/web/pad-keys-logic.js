@@ -260,7 +260,7 @@ export function functionRows(cfg, actions) {
 }
 
 /** 图上每个键旁边写什么（callouts）。 */
-export function calloutsOf(cfg, names = {}) {
+export function calloutsOf(cfg, names = {}, { compact = true } = {}) {
   const out = {};
   const inUse = modifiersInUse(cfg);
   for (const k of KEYS) {
@@ -268,7 +268,7 @@ export function calloutsOf(cfg, names = {}) {
     const combos = Object.keys(cfg.keys).filter((s) => s.startsWith(k + '+')).length;
     let text = f ? functionLabel(f, names) : '不用';
     if (inUse.includes(k)) text = `修饰×${combos} · 松开${f ? functionLabel(f, names) : '无'}`;
-    out[k] = { text: text.length > 13 ? text.slice(0, 12) + '…' : text, mark: f ? null : 'off' };
+    out[k] = { text: compact && text.length > 13 ? text.slice(0, 12) + '…' : text, mark: f ? null : 'off' };
   }
   const axis = (a) => STICK_CN[cfg.sticks[a].use] + (cfg.sticks[a].invert ? '（反）' : '');
   const short = (t) => t.replace('（左右平移）', '').replace('头：', '头');

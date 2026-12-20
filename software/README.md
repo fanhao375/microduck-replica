@@ -8,7 +8,7 @@
 
 [2026.12.9](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.9) 的可选驱动为 [control.69](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)，基于官方 0.23.2。下表中的 0.15.1 是原始镜像内的版本。当前源码新增的[界面语言选择](studio/docs/i18n.zh.md)和密码写入断电保护还未随 12.9 发布。
 
-- [Xbox 蓝牙断线排查](../docs/Xbox手柄蓝牙反复断线-20261208.md)是操作说明。[Wii 适配器](wii-remote/README.md)需单独安装，减号或 Home 都会短按 Select。
+- [Xbox 蓝牙断线排查](../docs/Xbox手柄蓝牙反复断线-20261208.md)是操作说明。[Wii 适配器](wii-remote/README.md)需单独安装，默认用 Home 急停。旧版减号也会急停，v2 单按减号对应 LT。更新前请先核对适配器版本和手柄映射。
 - [IMX219 室内低噪补丁](firmware-overrides/mediad/camera-indoor-low-gain.md)针对 0.15.2，不可直接用于 control.69。[AirPods 麦克风补丁](firmware-overrides/bluez-alsa/airpods-microphone.md)需另编译 BlueALSA。更新 Studio 不会自动启用这两项。
 
 核对驱动时，可将 `MICRODUCK_RELEASE_ROOT` 指向包含 `artifacts/` 的目录，将 `MICRODUCK_CONTROL_SOURCE` 指向已检出的配套驱动源码根目录。两者只用于测试。
@@ -19,7 +19,7 @@
 |---|---|---|---|
 | **复刻镜像** | 烧卡开机就能用的整套系统：主程序、模型、Studio、首次开机和配网 | [`image/`](image/)：用户看[烧录和第一次使用](image/烧录和第一次使用.md)，做镜像的人看 [image/README.md](image/README.md)。已发布版本见 [Releases](https://github.com/fanhao375/microduck-replica/releases/latest) | 构建脚本 Apache-2.0；镜像里各部分的许可见镜像内 `/usr/share/doc/microduck/` |
 | **Microduck Studio** | 装在鸭子上的网页中控：状态、卸力、舵机零位、IMU 方向、写进主程序、手柄、遥控、日志 | [`studio/`](studio/)。用复刻镜像的不用另装 | 代码 Apache-2.0 |
-| **Wii Remote（可选，实验性）** | 用 Studio 原有的蓝牙配对，连接 Wii Remote 后自动把方向键转换为摇杆输入 | [单独安装](wii-remote/) | 代码 Apache-2.0 |
+| **Wii Remote（可选，实验性）** | 用 Studio 原有的蓝牙配对，连接后自动把方向键和 B 组合键转换为标准手柄的摇杆、按键和扳机输入 | [单独安装](wii-remote/) | 代码 Apache-2.0 |
 | **网页软件更新** | 签名组件包、独立更新服务、离线上传、安装与回退 | [`updater/`](updater/)，20261027镜像预装；旧卡先一次性SSH引导，[操作说明](../docs/软件更新与语音使用说明-20261027.md) | Apache-2.0 |
 | **本地坐站语音** | R3单击监听开关、中文坐下/站起来、鸭叫提示 | [`duck-echo/`](duck-echo/)，20261027镜像附中文模型与ARM64依赖；无需云端Key | 代码Apache-2.0，模型与依赖按各自许可 |
 | **主程序 robotd / padd / mediad** | 在官方 0.15.1 上加了飞特 HD-1910 舵机总线、I²C IMU 模块、陀螺融合、UDP 手柄 | 复刻镜像里已经装好。各版本构建、提交号和下载见 [镜像说明](image/README.md)及[公开发布页](https://github.com/fanhao375/microduck-replica/releases) | Apache-2.0 |

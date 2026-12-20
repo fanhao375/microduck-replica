@@ -1269,7 +1269,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
                     accepted, reason = await robotd.relax(by)
             except Exception as e:  # noqa: BLE001 —— 不该发生；发生了也要给页面一个回执
                 log.error("处理卸力命令时 Studio 出错", cat="命令", raw=f"{type(e).__name__}: {e}", exc=True,
-                          hint="这是 Studio 自己的 bug；先用手柄 − 或关电源，再把诊断包发出来")
+                          hint="这是 Studio 自己的 bug；先按手柄 Select（Wii 默认 Home）或关电源，再把诊断包发出来")
                 accepted, reason = False, f"Studio 出错：{type(e).__name__}"
             try:
                 await send({"t": "result", "id": cid, "ok": accepted, "reason": reason})

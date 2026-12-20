@@ -1,3 +1,4 @@
+import { wiiVersion } from './wii.js';
 import { t as tr } from './i18n/core.js';
 // 「手柄 → 按键设置」（#/pad-keys）：像游戏的按键设置——左边一行一个功能（走路 / 动作 / 开关 / 系统），写着现在是哪个键、
 // 跟出厂不一样的标「改过」，点「改」再按手柄上的键（或者从下拉里挑）；右边是手柄图，每个键拉一条线写它现在做什么，选中哪一行就描黄哪个键。
@@ -219,8 +220,10 @@ export function PadKeysPage({ api, link, pd }) {
         </div>
       </section>
       <section class="pk-side" aria-label="手柄图">
-        <div class="pd-page pk-diagram"><${GamepadSvg} kind=${kind} live=${live} callouts=${calloutsOf(cfg, names)} hi=${hi} /></div>
-        <p class="pk-dim">图是${tr(kindOf(kind).label)}的样子；黑的是现在按着的键，黄框是左边选中的那一行。</p>
+        <div class="pd-page pk-diagram"><${GamepadSvg} kind=${kind} live=${live} callouts=${calloutsOf(cfg, names, { compact: !wiiVersion(live) })} hi=${hi} /></div>
+        ${wiiVersion(live)
+          ? html`<p class="pk-dim">左列是 Wii 按法，右列是虚拟手柄输入。黄色框标出选中的键。</p>`
+          : html`<p class="pk-dim">图是${tr(kindOf(kind).label)}的样子；黑的是现在按着的键，黄框是左边选中的那一行。</p>`}
         <div class="pk-box"><h2>修饰键</h2>
           <p class="pk-dim">设成修饰键的键：按住它再按别的键 = 组合键（组合只能放按一下就做的功能）。有组合在用时，它自己的功能改成「松开、而且中间没按组合」才做；没组合用它就跟原来一样按下就做。</p>
           <div class="pk-acts">${MODIFIER_KEYS.map((m) => html`<label class="pk-check"><input type="checkbox" disabled=${dis} checked=${(cfg.modifiers || []).includes(m)} onChange=${() => toggleModifier(m)} />${tr(KEY_CN[m])}</label>`)}</div>

@@ -993,6 +993,33 @@ class PairTest(PadTestBase):
 # ---------------- 急停 ----------------
 
 class EStopTest(PadTestBase):
+    def test_estop_proof_keeps_wii_adapter_separate_from_bluetooth_name(self):
+        self.cfg.connect_pad(XBOX, "Nintendo")
+        self.watch()
+        self.tap.attach(dict(XBOX_DEV, name="Microduck Wii Remote v2"))
+        wait_until(lambda: self.ops.snapshot()["estop"]["ok"], what="Wii connected")
+        records = []
+        self.ops.on_estop_passed = records.append
+        self.ops.test = {"state": "passed", "ms": 100}
+        self.ops._estop_passed_record()
+        self.assertEqual(records[0]["name"], "Nintendo")
+        self.assertEqual(records[0].get("adapter"), "Microduck Wii Remote v2")
+        self.tap.attach(dict(XBOX_DEV, name="Microduck Wii Remote"))
+        self.assertEqual(self.state(), "idle")
+        self.ops._estop_passed_record()
+        self.assertEqual(len(records), 1)
+
+    def test_wii_disconnect_during_estop_does_not_credit_a_replacement(self):
+        self.cfg.connect_pad(XBOX, "Nintendo")
+        self.watch()
+        self.tap.attach(dict(XBOX_DEV, name="Microduck Wii Remote"))
+        wait_until(lambda: self.ops.snapshot()["estop"]["ok"], what="Wii connected")
+        self.ops.handle({"op": "estop_test", "action": "start"})
+        wait_until(lambda: self.state() == "armed", what="Wii test armed")
+        self.ops._on_tap_report({"report": "detached", "why": "disconnected"})
+        self.tap.attach(dict(XBOX_DEV, name="Microduck Wii Remote v2"))
+        self.assertEqual(self.state(), "idle")
+
     def ready(self):
         self.cfg.connect_pad(XBOX, "Xbox Wireless Controller")
         self.watch()

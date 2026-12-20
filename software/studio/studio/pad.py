@@ -34,7 +34,7 @@ import tomllib
 from collections import deque
 
 from . import helper as helper_api
-from .estop import STARTING_PHASES, relaxed, torque_off
+from .estop import STARTING_PHASES, WII_ADAPTERS, relaxed, torque_off, wii_adapter
 from .pad_combo import Refused
 from .motion_studio import MotionStudio, _digest
 from .pad_diaglog import PadDiagLog
@@ -735,6 +735,8 @@ class PadOps(DriveMixin):
             return
         now = self.clock()
         with self._lk:
+            if self.test.get("state") != "passed":
+                return
             status = self._status_view(now)
             a = status["active"] or {}
             dev = self.live.device or {}
@@ -742,6 +744,9 @@ class PadOps(DriveMixin):
             name = a.get("name") or dev.get("name")
             bus = (self._robot or {}).get("bus") if isinstance((self._robot or {}).get("bus"), dict) else {}
             rec = {"ms": self.test.get("ms"), "mac": mac, "name": name, "build": bus.get("build")}
+            adapter = wii_adapter(dev, mac) if self.tap_state == "attached" else None
+            if adapter:
+                rec["adapter"] = adapter
         try:
             hook(rec)
         except Exception as e:  # noqa: BLE001
@@ -1121,6 +1126,14 @@ class PadOps(DriveMixin):
         now = self.clock()
         kind = rep.get("report")
         with self._lk:
+            if kind in ("attached", "detached"):
+                # A replacement adapter can reuse the same Bluetooth address but change Select.
+                old = self.live.device or {}
+                new = (rep.get("device") or {}) if kind == "attached" else {}
+                if (old.get("name") in WII_ADAPTERS or new.get("name") in WII_ADAPTERS) and (
+                        old.get("name"), old.get("unique")) != (new.get("name"), new.get("unique")):
+                    self.test = {"state": "idle"}
+                    self._test_evt.set()
             if kind == "attached":
                 self.live.attach(rep.get("device"), now)
                 self.tap_state, self.tap_why = "attached", None
