@@ -104,32 +104,36 @@ class Auth:
             raise ValueError("密码至少 6 位")
         salt = secrets.token_bytes(16)
         digest = _hash(password, salt, **SCRYPT)
-        _write_private(self.pw_path, {"scrypt": {**SCRYPT, "salt": salt.hex(), "hash": digest.hex()},
-                                      "set_at": int(time.time())})
-        kept = False
+        # 密码文件先落盘。即使第二个文件没有写成，之前的会话也不能匹配新代次。
+        generation = secrets.token_hex(16)
         with self._lock:
-            if keep_token and keep_token in self._sessions:
-                self._sessions = {keep_token: self._sessions[keep_token]}
-                kept = True
-                self._flush_locked()
-            else:
-                self._sessions.clear()
-                self._flush_locked()
+            current = self._sessions.get(keep_token)
+            kept = bool(current and self._valid_session(current, self._read_record(), time.time()))
+            _write_private(self.pw_path, {"scrypt": {**SCRYPT, "salt": salt.hex(), "hash": digest.hex()},
+                                          "set_at": int(time.time()), "session_generation": generation})
+            self._sessions = {keep_token: {**current, "generation": generation}} if kept else {}
+            self._flush_locked()
         self._log("info", "管理员密码已更新，其他登录全部作废" if kept else "管理员密码已更新，旧的登录全部作废")
 
     def clear_password(self):
         """清掉管理员密码，回到「同一网络里打开就能用」。跟 set_password 一样只动 Studio 自己的文件。"""
-        try:
-            self.pw_path.unlink()
-        except FileNotFoundError:
-            pass
-        self.revoke_all()
+        with self._lock:
+            try:
+                self.pw_path.unlink()
+            except FileNotFoundError:
+                pass
+            self._sessions.clear()
+            self._flush_locked()
         self._log("info", "管理员密码已清掉，Studio 回到不用登录的模式")
 
     def _read_record(self):
-        """读出密码记录 (hash, salt, n, r, p, dklen)；文件读不出来或内容不对返回 None。"""
+        """读出密码记录和会话代次，旧版记录的代次为 None。损坏时拒绝登录和恢复会话。"""
         try:
-            rec = json.loads(self.pw_path.read_text(encoding="utf-8"))["scrypt"]
+            data = json.loads(self.pw_path.read_text(encoding="utf-8"))
+            rec = data["scrypt"]
+            generation = data.get("session_generation")
+            if "session_generation" in data and (not isinstance(generation, str) or len(generation) != 32):
+                return None
             want, salt = bytes.fromhex(rec["hash"]), bytes.fromhex(rec["salt"])
             params = tuple(rec[k] for k in ("n", "r", "p", "dklen"))
         except (OSError, ValueError, KeyError, TypeError):
@@ -139,17 +143,20 @@ class Auth:
         n, _, _, dklen = params
         if len(want) != dklen or n < 2 or n & (n - 1):
             return None
-        return (want, salt, *params)
+        return (want, salt, *params, generation)
 
     def password_damaged(self):
         """密码文件在、但读不出来（比如写到一半断电）。这时输什么都对不上，不能当成「密码不对」。"""
         return self.has_password() and self._read_record() is None
 
     def check_password(self, password):
-        rec = self._read_record()
+        return self._check_record(password, self._read_record())
+
+    @staticmethod
+    def _check_record(password, rec):
         if rec is None:
             return False
-        want, salt, n, r, p, dklen = rec
+        want, salt, n, r, p, dklen, _ = rec
         try:
             got = _hash(password, salt, n, r, p, dklen)
         except (ValueError, OverflowError, MemoryError):
@@ -170,7 +177,8 @@ class Auth:
             return None, "还没设管理员密码：用安装器设，或者在鸭子上运行 set-password", 0
         # 文件坏了不是输错：不记失败次数、不罚等待，直接说清楚怎么办。
         # 不能因此放开登录——坏文件照样锁着，只能在鸭子上重设。
-        if self.password_damaged():
+        record = self._read_record()
+        if record is None:
             self._log("warn", "密码文件读不出来，登录全部被拒", cat="系统",
                       raw=f"{self.pw_path}（来自 {ip}）", hint=DAMAGED_HINT)
             return None, DAMAGED_MSG, 0
@@ -186,15 +194,18 @@ class Auth:
                 wait = min(FAIL_BASE_S * 2 ** (f["n"] - FAIL_FREE), FAIL_MAX_S)
                 f["until"] = now + wait
             n = f["n"]
-        if not self.check_password(password):
+        if not self._check_record(password, record):
             self._log("warn", "登录失败", cat="连接", raw=f"来自 {ip}，连续第 {n} 次")
             return None, "密码不对" + (f"，{wait} 秒后再试" if wait else ""), wait
         token = secrets.token_urlsafe(32)
         sess = {"created": now, "last": now, "remember": bool(remember), "ip": ip,
-                "csrf": secrets.token_urlsafe(24), "auth_at": now}
+                "csrf": secrets.token_urlsafe(24), "auth_at": now, "generation": record[-1]}
         with self._lock:
+            # 哈希计算不占锁。这段时间网页或命令行都可能已经改过密码。
+            if self._read_record() != record:
+                return None, "密码不对", 0
             self._fails.pop(ip, None)
-            self._sessions = {t: v for t, v in self._sessions.items() if not self._expired(v, now)}
+            self._sessions = {t: v for t, v in self._sessions.items() if self._valid_session(v, record, now)}
             self._sessions[token] = sess
             self._flush_locked()
         self._log("info", f"登录成功（来自 {ip}{'，记住 30 天' if remember else ''}）", cat="连接")
@@ -210,26 +221,29 @@ class Auth:
             s = self._sessions.get(token)
             if not s:
                 return None
-            if self._expired(s, now):
+            # 命令行重设密码时，正在运行的 Studio 也要拒绝内存里的旧会话。
+            record = self._read_record()
+            if not self._valid_session(s, record, now):
                 self._sessions.pop(token, None)
-                self._flush_locked()
+                if record is not None and s.get("generation") == record[-1]:
+                    self._flush_locked()  # 同一代次的会话过期，清掉磁盘上的记录。
                 return None
-            if not touch:
-                return dict(s)
-            s["last"] = now
-            if self._dirty_at is None:
-                self._dirty_at = now
-            elif now - self._dirty_at > FLUSH_EVERY_S:
-                self._flush_locked()
-            return dict(s)
+            if touch:
+                s["last"] = now
+                if self._dirty_at is None:
+                    self._dirty_at = now
+                elif now - self._dirty_at > FLUSH_EVERY_S:
+                    self._flush_locked()
+            return {k: v for k, v in s.items() if k != "generation"}
 
     def reauth(self, token, password):
         """危险操作前再输一次密码。"""
-        if not self.check_password(password):
+        record = self._read_record()
+        if not self._check_record(password, record):
             return False
         with self._lock:
             s = self._sessions.get(token)
-            if not s:
+            if not s or self._read_record() != record or not self._valid_session(s, record, time.time()):
                 return False
             s["auth_at"] = time.time()
             self._flush_locked()
@@ -262,6 +276,10 @@ class Auth:
             return now - created > REMEMBER_S
         return now - (s.get("last") or created) > IDLE_S
 
+    def _valid_session(self, session, record, now):
+        return (record is not None and session.get("generation") == record[-1]
+                and not self._expired(session, now))
+
     def _load_sessions(self):
         try:
             data = json.loads(self.sess_path.read_text(encoding="utf-8"))
@@ -270,15 +288,16 @@ class Auth:
         now = time.time()
         if not isinstance(data, dict):
             return
+        record = self._read_record()
         self._sessions = {t: s for t, s in data.items()
                           if isinstance(s, dict) and isinstance(s.get("created"), (int, float))
-                          and isinstance(s.get("csrf"), str) and not self._expired(s, now)}
+                          and isinstance(s.get("csrf"), str) and self._valid_session(s, record, now)}
 
     def _flush_locked(self):
         try:
             _write_private(self.sess_path, self._sessions)
         except OSError as e:
-            self._log("warn", "会话存盘失败，Studio 重启后要重新登录", cat="系统", raw=str(e))
+            self._log("warn", "会话存盘失败，Studio 重启后要重新登录", cat="系统", raw=type(e).__name__)
         self._dirty_at = None
 
     def _log(self, level, msg, cat="连接", **kw):

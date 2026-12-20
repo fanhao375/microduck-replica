@@ -129,6 +129,105 @@ class AuthTest(unittest.TestCase):
         self.assertIsNotNone(self.auth.session(token))
         self.assertIsNone(self.auth.session(other))
         self.assertTrue(self.auth.check_password("duck-654321"))
+        restarted = Auth(self.tmp.name)
+        self.assertIsNotNone(restarted.session(token))
+        self.assertIsNone(restarted.session(other))
+
+    def test_session_write_failure_after_password_change_cannot_restore_old_logins(self):
+        self.auth.set_password("duck-123456")
+        keep, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+        old, _, _ = self.auth.login("duck-123456", "2.2.2.2", remember=True)
+        self.auth.log = mock.Mock()
+        before = self.auth.sess_path.read_bytes()
+        real_replace = os.replace
+
+        def fail_sessions(src, dst):
+            if Path(dst) == self.auth.sess_path:
+                raise OSError(f"session write failed {old}")
+            real_replace(src, dst)
+
+        with mock.patch.object(auth_mod.os, "replace", fail_sessions):
+            self.auth.set_password("duck-654321", keep_token=keep)
+        self.assertTrue(self.auth.sess_path.read_bytes() == before)
+        self.assertFalse(old in str(self.auth.log.write.call_args_list))
+        self.assertIsNotNone(self.auth.session(keep))
+        self.assertIsNone(self.auth.session(old))
+        restarted = Auth(self.tmp.name)
+        self.assertTrue(restarted.check_password("duck-654321"))
+        self.assertIsNone(restarted.session(old))
+        new, why, _ = restarted.login("duck-654321", "3.3.3.3")
+        self.assertIsNotNone(new, why)
+        self.assertIsNone(Auth(self.tmp.name).session(old))
+
+    def test_cli_reset_invalidates_cached_and_replayed_sessions_even_with_same_password(self):
+        with mock.patch("studio.auth.time.time", return_value=time.time()):
+            self.auth.set_password("duck-123456")
+            old, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+            saved = self.auth.sess_path.read_bytes()
+            # The CLI uses a separate Auth instance in the same state directory.
+            Auth(self.tmp.name).set_password("duck-123456")
+            self.auth.sess_path.write_bytes(saved)
+            self.assertIsNone(Auth(self.tmp.name).session(old))
+            self.assertIsNone(self.auth.session(old, touch=False))
+            self.assertFalse(self.auth.reauth(old, "duck-123456"))
+            self.auth.flush()
+            self.assertIsNone(Auth(self.tmp.name).session(old))
+
+    def test_legacy_password_and_session_files_work_only_until_password_changes(self):
+        self.auth.set_password("duck-123456")
+        record = json.loads(self.auth.pw_path.read_text(encoding="utf-8"))
+        legacy = {key: record[key] for key in ("scrypt", "set_at")}
+        self.auth.pw_path.write_text(json.dumps(legacy), encoding="utf-8")
+        sessions = {"legacy-browser": {"csrf": "original", "created": time.time(), "remember": True}}
+        self.auth.sess_path.write_text(json.dumps(sessions), encoding="utf-8")
+        old = Auth(self.tmp.name)
+        self.assertTrue(old.check_password("duck-123456"))
+        self.assertIsNotNone(old.session("legacy-browser"))
+        old.set_password("duck-654321", keep_token="legacy-browser")
+        self.assertIsNotNone(Auth(self.tmp.name).session("legacy-browser"))
+        self.auth.sess_path.write_text(json.dumps(sessions), encoding="utf-8")
+        self.assertIsNone(Auth(self.tmp.name).session("legacy-browser"))
+
+    def test_missing_or_corrupt_password_does_not_restore_cached_sessions(self):
+        self.auth.set_password("duck-123456")
+        token, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+        self.auth.pw_path.write_bytes(b"\xff")
+        self.assertIsNone(Auth(self.tmp.name).session(token))
+        self.auth.pw_path.unlink()
+        self.assertIsNone(Auth(self.tmp.name).session(token))
+
+    def test_login_cannot_issue_a_session_if_password_changes_during_verification(self):
+        self.auth.set_password("duck-123456")
+        real_hash = auth_mod._hash
+
+        def change_password(password, *args, **kwargs):
+            result = real_hash(password, *args, **kwargs)
+            if password == "duck-123456":
+                self.auth.set_password("duck-654321")
+            return result
+
+        with mock.patch.object(auth_mod, "_hash", change_password):
+            token, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+        self.assertIsNone(token)
+        self.assertTrue(self.auth.check_password("duck-654321"))
+
+    def test_password_write_failure_preserves_previous_password_and_session(self):
+        self.auth.set_password("duck-123456")
+        token, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+        with mock.patch.object(auth_mod.os, "replace", side_effect=OSError("read only")):
+            with self.assertRaises(OSError):
+                self.auth.set_password("duck-654321")
+        self.assertIsNotNone(self.auth.session(token))
+        again = Auth(self.tmp.name)
+        self.assertTrue(again.check_password("duck-123456"))
+        self.assertIsNotNone(again.session(token))
+
+    def test_expired_sessions_are_removed_from_disk(self):
+        self.auth.set_password("duck-123456")
+        token, _, _ = self.auth.login("duck-123456", "1.1.1.1")
+        with mock.patch("studio.auth.time.time", return_value=time.time() + auth_mod.IDLE_S + 10):
+            self.assertIsNone(self.auth.session(token))
+        self.assertFalse(token in json.loads(self.auth.sess_path.read_text(encoding="utf-8")))
 
     def test_clear_password_removes_file_and_sessions(self):
         self.auth.set_password("duck-123456")
