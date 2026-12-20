@@ -6,10 +6,11 @@ import unittest
 from pathlib import Path
 
 
+BASH = shutil.which("bash")
 HOOK = Path(__file__).resolve().parents[1] / "radxa-zero3w" / "sdio.sh"
 
 
-@unittest.skipUnless(shutil.which("bash"), "requires Bash")
+@unittest.skipUnless(BASH, "requires Bash")
 class RadxaSDIO(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -17,10 +18,10 @@ class RadxaSDIO(unittest.TestCase):
         self.root = Path(tmp.name)
         (self.root / "etc").mkdir()
         self.release = self.root / "etc/armbian-release"
-        self.release.write_text("BOARD=radxa-zero3\nARCH=arm64\n")
+        self.release.write_text("BOARD=radxa-zero3\nARCH=arm64\n", newline="\n")
 
     def run_hook(self, root, *options):
-        return subprocess.run(["bash", HOOK, root, *options], capture_output=True, text=True)
+        return subprocess.run([BASH, HOOK.as_posix(), Path(root).as_posix(), *options], capture_output=True, text=True)
 
     def test_fixed_1104_never_skips_board_validation(self):
         for marker in ("BOARD=radxa-cubie-a7z\n", None):
@@ -28,13 +29,13 @@ class RadxaSDIO(unittest.TestCase):
                 if marker is None:
                     self.release.unlink()
                 else:
-                    self.release.write_text(marker)
+                    self.release.write_text(marker, newline="\n")
                 result = self.run_hook(self.root, "--require-zero3w")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("expected Radxa ZERO 3W", result.stderr)
 
     def test_required_mode_still_checks_architecture(self):
-        self.release.write_text("BOARD=radxa-zero3\nARCH=amd64\n")
+        self.release.write_text("BOARD=radxa-zero3\nARCH=amd64\n", newline="\n")
         result = self.run_hook(self.root, "--require-zero3w")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("wrong architecture", result.stderr)
@@ -48,7 +49,7 @@ class RadxaSDIO(unittest.TestCase):
         for board in ("orangepi-zero3w", "radxa-cubie-a7z"):
             with self.subTest(board=board):
                 original = f"BOARD={board}\nARCH=arm64\n"
-                self.release.write_text(original)
+                self.release.write_text(original, newline="\n")
                 result = self.run_hook(self.root)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.release.read_text(), original)
@@ -58,7 +59,7 @@ class RadxaSDIO(unittest.TestCase):
     def test_unexpected_device_tree(self):
         boot = self.root / "boot/extlinux"
         boot.mkdir(parents=True)
-        (boot / "extlinux.conf").write_text("  fdt /boot/dtb/other.dtb\n")
+        (boot / "extlinux.conf").write_text("  fdt /boot/dtb/other.dtb\n", newline="\n")
         result = self.run_hook(self.root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unexpected boot device tree", result.stderr)
@@ -67,7 +68,7 @@ class RadxaSDIO(unittest.TestCase):
     def test_unverified_kernel_stops_build_before_download(self):
         boot = self.root / "boot/extlinux"
         boot.mkdir(parents=True)
-        (boot / "extlinux.conf").write_text("  fdt /boot/dtb/rockchip/rk3566-radxa-zero3.dtb\n")
+        (boot / "extlinux.conf").write_text("  fdt /boot/dtb/rockchip/rk3566-radxa-zero3.dtb\n", newline="\n")
         kernel = self.root / "boot/vmlinuz-6.1.115-vendor-rk35xx"
         kernel.write_bytes(b"other kernel")
         result = self.run_hook(self.root)
