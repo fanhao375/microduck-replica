@@ -1999,15 +1999,17 @@ def imu_redo_gate(op, mode, source=None):
             raise Stop(EXIT_STATE, "refused", f"主程序状态读不回：{err}")
         native = bus.get("native") if isinstance(bus.get("native"), dict) else {}
         hd = native.get("hd1910") if isinstance(native.get("hd1910"), dict) else {}
-        safe = bus.get("mode") == mode and bus.get("torque_off_pending") is not True and not bus.get("home_recovery")
+        safe = (bus.get("mode") == mode and bus.get("torque_off_pending") in (None, False)
+                and not bus.get("home_recovery") and not bus.get("power_pending"))
         if mode == "motion":
             safe = (safe and bus.get("phase") == "control" and bus.get("policy_enabled") is False
                     and native.get("torque_state_confirmed") is False
                     and hd.get("restore_pending") is False and hd.get("temporary_gains_applied") is False)
         else:
-            safe = (safe and bus.get("phase") in COMMISSIONING_UP and bus.get("torque_state") == "off"
-                    and not bus.get("motion") and not (bus.get("hold") or {}).get("active")
-                    and bus.get("policy_motion_enabled") is not True)
+            safe = (safe and bus.get("phase") == "ready" and bus.get("torque_state") == "off"
+                    and not bus.get("motion") and not bus.get("hold")
+                    and native.get("torque_state_confirmed") is not True and native.get("torque_enabled") is not True
+                    and not bus.get("policy_enabled") and not bus.get("policy_motion_enabled"))
         if not safe:
             raise Stop(EXIT_STATE, "refused", "先扶稳鸭子并卸力，等主程序明确确认全部失能、临时增益恢复，再重做初次 IMU 校准")
         if source is not None:

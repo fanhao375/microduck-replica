@@ -268,19 +268,17 @@ try {
   await wait(`document.querySelector('#main-imu').textContent==='ft6'`, 'Main prior daemon control identity');
   await js(`mainListener({...controlState,imu:{...controlState.imu,context_current:false,generation:100.1}})`);
   await wait(`document.querySelector('#main-imu').textContent==='unknown'`, 'Main new hello clears same-phase prior daemon identity');
-  // The actual reported entry is motion/HOME with torque already enabled.
+  // A controller with in-place verification can stay powered in motion HOME.
   // It must expose collection in place, without sending redo-start or relax.
   await js(`window.calls=[];window.replies=[];
     props.st={mode:'motion',posture:'holding',gravity:[0,0,-1],joints_age_ms:5,imu:{status:'ok'},hold:null};
     props.imu={source:'bus',mode:'motion',mount:{quat:[1,0,0,0],verified:true},
       imu_bus:{protocol:'feetech',board:'imu_to_dxl',identity:[1,1,0,68,77]},
-      coarse_sampling:{available:true,reason:null,needs_unload:true},
+      coarse_sampling:{available:true,live_verify:true,reason:null,verify_reason:null,needs_unload:false},
       redo:{can_start:false,reason:'先扶稳并卸力，等主程序确认全部失能'}};
     props.live=true;draw()`);
   await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='重新标定方向'&&!b.disabled)`, 'motion HOME installation entry enabled');
   await js(`clickText('重新标定方向')`);
-  await pause(750);
-  await js(`clickText('保持 HOME，确认采集安装方向？')`);
   await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='采静止（3 秒）'&&!b.disabled)`, 'motion HOME can collect still');
   assert.equal(await js(`calls.length`),0, 'opening collection never changes mode or torque');
   await js(`clickText('采静止（3 秒）')`);
@@ -294,18 +292,45 @@ try {
   await wait(`calls.length===3`, 'motion HOME solve request');
   await js(`replies.shift()({ok:true,data:{ok:true,mount:[1,0,0,0],confirm:[],notes:[],
     parts:{pitch_deg:8.6,roll_deg:-2.4,total_deg:24.8}}})`);
-  await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='交给主程序验证'&&b.disabled)`, 'motion HOME final write requires unload');
+  await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'motion HOME supports in-place verification');
   assert.equal(await js(`!!document.querySelector('.imu-coarse .imu-parts')`), true, 'coarse confirmation shows correction angles');
   const correction = await js(`document.querySelector('.imu-coarse .imu-parts').innerText`);
   assert.match(correction, /俯仰[\s\S]*\+8\.6°/);
   assert.match(correction, /横滚[\s\S]*-2\.4°/);
   assert.match(correction, /总改变量[\s\S]*24\.8°/);
   assert.match(await js(`document.querySelector('.imu-coarse').innerText`), /静止时躯干姿态.*折入.*安装方向/);
-  await js(`props.imu={...props.imu,coarse_sampling:{...props.imu.coarse_sampling,needs_unload:false}};draw()`);
-  await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'motion HOME unload preserves solved candidate');
   assert.equal(await js(`calls.some(c=>c.args.op==='redo-start'||c.name==='relax'||c.args.op==='verify')`),false);
-  // A persisted redo session may hold HOME for sampling, but must unload before
-  // final verification/cancellation. Unloading must keep the solved samples.
+  // A legacy motion controller must switch before capture. Never switch or release torque implicitly.
+  await js(`window.calls=[];props.imu={...props.imu,coarse_sampling:{available:true,live_verify:false,needs_unload:true}};draw()`);
+  await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='重新标定方向'&&b.disabled)`, 'legacy entry waits for a safe mode switch');
+  assert.equal(await js(`!!document.querySelector('.imu-coarse-steps')`),false);
+  assert.equal(await js(`calls.length`),0);
+  // Legacy HOME measurements remain available as a separate read-only check.
+  await js(`clickText('只测偏差（不写入）')`);
+  await wait(`!!document.querySelector('.imu-coarse-steps')`, 'optional read-only HOME measurement');
+  await js(`clickText('采静止（3 秒）')`);
+  await wait(`calls.length===1`, 'read-only still');
+  await js(`replies.shift()({ok:true,data:{n:30,samples:[{step:'still',g:[0,0,-1]}]}})`);
+  await wait(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='采前倾（3 秒）'&&!b.disabled)`, 'read-only forward ready');
+  await js(`clickText('采前倾（3 秒）')`);
+  await wait(`calls.length===2`, 'read-only forward');
+  await js(`replies.shift()({ok:true,data:{n:30,samples:[{step:'fwd',g:[.34,0,-.94]}]}})`);
+  await wait(`calls.length===3`, 'read-only solve');
+  await js(`replies.shift()({ok:true,data:{ok:true,mount:[1,0,0,0],confirm:[],notes:[],parts:{pitch_deg:0,roll_deg:0,total_deg:0}}})`);
+  await wait(`!!document.querySelector('.imu-coarse .imu-parts')`, 'preview shows corrections');
+  assert.equal(await js(`document.querySelector('.imu-coarse').innerText.includes('交给主程序验证')`),false);
+  assert.deepEqual(await js(`calls.map(c=>c.args.op)`),['coarse-capture','coarse-capture','solve']);
+  await js(`clickText('退出测量')`);
+  await js(`window.calls=[];props.st={...props.st,posture:'limp'};props.imu={...props.imu,redo:{can_start:true},coarse_sampling:{available:true,live_verify:false,needs_unload:false}};draw()`);
+  await wait(`[...document.querySelectorAll('.imu-coarse button')].some(b=>b.textContent.trim()==='重新标定方向'&&!b.disabled)`, 'legacy can enter after release');
+  await js(`clickText('重新标定方向')`);
+  await pause(800);
+  assert.equal(await js(`calls.length`),0);
+  await js(`clickText('扶好并已卸力，确认重启并进入标定模式？')`);
+  await wait(`calls.length===1`, 'confirmed legacy entry');
+  assert.deepEqual(await js(`calls[0]`),{name:'imu.op',args:{op:'redo-start',confirmed:true}});
+  await js(`replies.shift()({ok:true,data:{}})`);
+  // A persisted commissioning session must allow capture, verification and saving while standing.
   await js(`window.calls=[];window.replies=[];window.confirm=()=>true;
     props.st={mode:'commissioning',posture:'commissioning',gravity:[0,0,-1],joints_age_ms:5,imu:{status:'ok'},hold:null};
     props.imu={source:'bus',mode:'commissioning',mount:{quat:[1,0,0,0],verified:true},hold:null,
@@ -331,12 +356,19 @@ try {
   await js(`replies.shift()({ok:true,data:{n:30,samples:[{step:'fwd',g:[0.34,0,-0.94]}]}})`);
   await wait(`calls.some(c=>c.args.op==='solve')`, 'held samples solved');
   await js(`replies.shift()({ok:true,data:{ok:true,mount:[1,0,0,0],confirm:[],notes:[],quality:{grade:'coarse'}}})`);
-  await wait(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='交给主程序验证'&&b.disabled)`, 'redo verification requires unloading');
-  assert.match(await js(`document.querySelector('.imu-coarse').innerText`), /卸力/);
-  await js(`props.st={...props.st,hold:null};props.imu={...props.imu,hold:null};draw()`);
-  await wait(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'unloading preserves the solved candidate');
+  await wait(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='交给主程序验证'&&!b.disabled)`, 'verified standing redo can save without release');
+  assert.equal(await js(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='取消并恢复原参数'&&b.disabled)`),true);
   assert.equal(await js(`calls.filter(c=>c.args.op==='coarse-capture').length`),2);
-  assert.equal(await js(`calls.some(c=>c.args.op==='verify')`),false, 'UI never auto-verifies or auto-relaxes');
+  assert.equal(await js(`calls.some(c=>c.args.op==='verify')`),false);
+  await js(`clickText('交给主程序验证')`);
+  await wait(`calls.some(c=>c.args.op==='verify')`, 'held verification submitted');
+  assert.deepEqual(await js(`calls.at(-1)`),{name:'imu.op',args:{op:'verify',confirmed:true,mount_wxyz:[1,0,0,0]}});
+  await js(`replies.shift()({ok:true,data:{finish_pending:true}});
+    props.imu={...props.imu,redo:{...props.imu.redo,finish_pending:true}};draw()`);
+  await wait(`/方向已保存/.test(document.querySelector('.imu-coarse').innerText)&&!document.querySelector('.imu-coarse-steps')`, 'save confirmed before returning to motion');
+  assert.equal(await js(`document.querySelector('.imu-coarse').innerText.includes('取消并恢复原参数')`),false);
+  assert.equal(await js(`calls.some(c=>c.name==='relax'||c.args.op==='redo-cancel')`),false);
+  await js(`props.st={...props.st,hold:null};props.imu={...props.imu,hold:null,redo:{active:false}};draw()`);
   // Importing an existing mounting sends only the chip type and the four numbers.
   const pickFile = (doc) => js(`(() => { const input=document.querySelector('.imu-import-file'); const dt=new DataTransfer();
     dt.items.add(new File([${JSON.stringify(doc)}], 'mount.json', {type:'application/json'})); input.files=dt.files;
