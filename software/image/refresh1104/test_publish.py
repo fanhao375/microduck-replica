@@ -14,6 +14,18 @@ import publish as pub
 
 VERSION = "2026.11.22"
 PACKAGE = "a" * 64
+REVIEWED_BUNDLE = b"""
+PENDING_SOURCE='0'*40
+ROBOTD_BUILD='replica-0232-feetech-control.69'
+ROBOTD_SOURCE='79e1cb804a18683d3c34d9648b591c65b9d5aa72'
+PADD_SOURCE='79e1cb804a18683d3c34d9648b591c65b9d5aa72'
+MEDIAD_SOURCE='79e1cb804a18683d3c34d9648b591c65b9d5aa72'
+AUTOD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+MAPD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+TOFD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+BTD_SOURCE='7eb719bde9520b80b6d58bcd35ba103717db5986'
+raise AssertionError('controller_bundle.py must never execute')
+"""
 
 
 def digest(data):
@@ -45,6 +57,8 @@ class Publication(unittest.TestCase):
         self.upload(pub.IMAGE, b"original factory image")
         self.upload("licenses.txt", b"factory licenses")
         self.fail_on = None
+        self.bundle = REVIEWED_BUNDLE
+        self.bundle_reads = []
         self.built_sha = PACKAGE
         self.release_version = VERSION
         for name, func in {"api": self.api, "gh": self.gh, "target": self.target, "pages": self.catalog}.items():
@@ -69,6 +83,11 @@ class Publication(unittest.TestCase):
 
     def gh(self, *args):
         if args[0] == "api":
+            if "/contents/" in args[-1]:
+                self.bundle_reads.append(args[-1])
+                if self.bundle is None:
+                    raise OSError("missing bundle")
+                return self.bundle
             return self.files[int(args[-1].split("/")[-1])][1]
         self.assertEqual(args[:3], ("release", "upload", pub.IMAGE_TAG))
         path = Path(args[3])
@@ -114,6 +133,47 @@ class Publication(unittest.TestCase):
             self.promote()
         self.assertIn(f"/tree/{revision}/software/image/radxa-zero3w", self.release["body"])
         self.assertIn("radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11", self.release["body"])
+
+    def test_driver_sources_follow_the_packaged_software_revision(self):
+        with patch.dict(pub.os.environ, {"GITHUB_SHA": "b" * 40}):
+            self.promote()
+        self.assertEqual(self.bundle_reads,
+                         [f"repos/{pub.REPO}/contents/software/studio/deploy/controller_bundle.py?ref={'e' * 40}"])
+        body = self.release["body"]
+        self.assertIn("可选配套驱动", body)
+        self.assertIn("保留底图", body)
+        base = "https://github.com/fanhao375/microduck"
+        for tag, commit, programs in (
+                ("69", "4d60c300c6d271feaafe75aa9b342cae42b4b9fe", ("robotd", "padd-feetech", "padd", "mediad")),
+                ("62", "f7ff66ad83be8d29156f8e468d05d3857cb06c77", ("autod", "mapd", "tofd", "btd"))):
+            line, = (line for line in body.splitlines() if f"{base}/tree/replica-control.{tag}" in line)
+            self.assertIn(f"{base}/tree/{commit}", line)
+            for name in programs:
+                self.assertIn(f"`{name}`", line)
+        self.assertIn(f"{base}/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md", body)
+        self.assertNotIn("源码待公开", body)
+        self.promote()
+        self.assertEqual(len(self.bundle_reads), 1)
+
+    def test_unknown_driver_combination_does_not_inherit_source_links(self):
+        for name in ("ROBOTD", "PADD", "MEDIAD", "AUTOD", "MAPD", "TOFD", "BTD"):
+            with self.subTest(name=name):
+                changed = self.bundle.replace(f"{name}_SOURCE='7".encode(), f"{name}_SOURCE='8".encode())
+                self.assertNotEqual(changed, self.bundle)
+                notes = pub.controller_notes(changed)
+                self.assertIn("源码待公开", notes)
+                self.assertNotIn("replica-control.", notes)
+        for changed in (self.bundle.replace(b"control.69", b"control.70"),
+                        self.bundle + b"NEW_SOURCE = 'unknown'\n", self.bundle + b"BTD_SOURCE = PENDING_SOURCE\n",
+                        self.bundle + b"BTD_SOURCE: str = 'unknown'\n", b"not valid Python!"):
+            self.assertIn("源码待公开", pub.controller_notes(changed))
+
+    def test_unavailable_controller_source_is_explicit_in_release(self):
+        self.bundle = None
+        self.promote()
+        self.assertIn("源码待公开", self.release["body"])
+        self.assertNotIn("replica-control.", self.release["body"])
+        self.assertTrue(pub.complete(*self.target(), VERSION, PACKAGE))
 
     def test_newest_uses_numeric_versions_and_only_published_stable_tags(self):
         release, = self.catalog("")
