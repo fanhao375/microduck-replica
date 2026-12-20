@@ -231,6 +231,10 @@ test('startup, servo and IMU messages render on the checklist and in the header'
     '确定跳过？主程序没确认 IMU 方向：跳过了鸭子也站不起来',
     '确定跳过？只用网页的话急停是空格 / 顶上红按钮，以后配了手柄要再测',
     '按了 8 秒还没确认卸力，只能关电源',
+    '扶稳鸭子，紧急时关电源',
+    '没有确认卸力。扶稳鸭子，紧急时关电源。',
+    '舵机可能仍在用力。扶稳鸭子，紧急时关电源。请提供诊断包。',
+    'Studio 处理卸力时出错。扶稳鸭子，紧急时关电源。请提供诊断包。',
     '读不到舵机电压：舵机没电（没接电池？）或者主程序没在跑',
     '检查 IMU 模块的接线', '主程序在线', '去看日志页', '舵机页没开着总线',
     '苹果手机、Mac 用这个', 'Windows 电脑用这个：开着代理也能打开',
@@ -414,6 +418,11 @@ test('Wii Remote legend localizes movement, Start and emergency stop', () => {
     ]) {
       setLocale(locale);
       assert.equal(start(), label);
+      assert.ok(t('Wii 的摇杆轴已固定。请保留默认映射，到「按键设置」调整按键功能。').includes(t('按键设置')));
+      for (const key of ['核对手柄和 Select 映射', '手柄身份或映射无法确认，请重新连接并核对 Select', 'Select 映射已改变，请重新测试急停。']) {
+        assert.match(t(key), /Select/);
+        assert.equal(/\p{Script=Han}/u.test(t(key)), locale === 'zh-CN', key);
+      }
       for (const key of ['走路', '转弯', '卸力（急停）']) {
         assert.equal(t(key) === key, locale === 'zh-CN', key);
       }

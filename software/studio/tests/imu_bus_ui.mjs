@@ -52,6 +52,14 @@ try {
     draw();
   })()`);
   await wait('document.querySelector(".imu-page")', 'IMU page');
+  for (const reply of [{ok:false}, {ok:false,reason:'RPC timeout'}]) {
+    await js(`document.querySelector('.imu-relax').click()`);
+    assert.equal(await js('calls.pop().name'), 'relax');
+    await js(`replies.shift()(${JSON.stringify(reply)})`);
+    await wait(`document.querySelector('.imu-stance').innerText.includes('紧急时关电源')`, 'commissioning power fallback');
+    if (reply.reason) await wait(`document.querySelector('.imu-stance').innerText.includes('RPC timeout')`, 'failure detail retained');
+    assert.doesNotMatch(await js(`document.querySelector('.imu-stance .banner.bad').innerText`), /Wii|Select|Home/);
+  }
   assert.equal(await js(`!!document.querySelector('.imu-diagnostic')`), false, 'normal control without startup evidence keeps its normal health display');
   // The actual IMU component must show a diagnostic board even while all motion
   // samples and servo responses are unavailable; it cannot call this calibrated.
@@ -190,14 +198,26 @@ try {
     const {t:tr,getLocale}=await import('/i18n/core.js');
     const EStop=Function('html','useState','useEffect','useCallback','link','tr','getLocale',component+';return EStop;')(
       html,useState,useEffect,useCallback,props.link,tr,getLocale);
-    const root=document.createElement('aside');document.body.append(root);
-    render(h(EStop,{st:{mode:'commissioning'},live:true,open:true}),root);
+    const root=document.createElement('aside');root.id='stop-fixture';document.body.append(root);
+    window.drawStop=(st,open)=>render(h(EStop,{st,live:false,open}),root);
+    drawStop({},false);
   })()`);
+  for (const st of [{}, {mode:'commissioning'}, {mode:'motion',posture:'starting'}]) {
+    await js(`drawStop(${JSON.stringify(st)},false)`);
+    const text = await js("document.querySelector('#stop-fixture').innerText");
+    assert.match(text, /关电源/);
+    assert.doesNotMatch(text, /Wii|Select|Home/);
+  }
+  await js(`drawStop({mode:'motion',estop:{state:'unavailable',why:'超时，按手柄 Select（Wii 默认 Home）或关电源'}},true)`);
+  assert.doesNotMatch(await js(`document.querySelector('#stop-fixture').innerText`), /Wii|Select|Home/);
+  await js(`drawStop({mode:'commissioning'},true)`);
   await pause(120);
   await js(`window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}));`);
   await wait(`calls.some(c=>c.name==='relax')`, 'Space emergency relax retained');
   assert.deepEqual(await js(`calls.find(c=>c.name==='relax').args`), {});
-  await js(`replies.shift()({ok:true,data:{}})`);
+  await js(`replies.shift()({ok:false,error:'RPC timeout'})`);
+  await wait(`document.querySelector('#stop-fixture').innerText.includes('紧急时关电源')`, 'stale status keeps power fallback');
+  assert.match(await js(`document.querySelector('#stop-fixture').innerText`), /RPC timeout/);
   // Render the real overview band with only unrelated dependencies supplied by
   // the fixture. Missing servos and diagnostic IMU evidence are separate cells.
   await js(`(async()=>{

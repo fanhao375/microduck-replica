@@ -698,7 +698,8 @@ function StanceCard({ st, imu, pd, link, live }) {
   const relax = async () => {
     setMsg(null);
     const r = await link.cmd('relax', {}, 7000);
-    setMsg(r.ok ? { ok: true, text: tr('卸力发出去了：鸭子会软下来，扶住') } : { ok: false, text: r.reason || r.error || tr('卸力没发出去：按手柄 Select（Wii 默认 Home）或关电源') });
+    setMsg(r.ok ? { ok: true, text: tr('卸力发出去了：鸭子会软下来，扶住') }
+      : { ok: false, text: [tr('没有确认卸力。扶稳鸭子，紧急时关电源。'), tr(r.reason || r.error)].filter(Boolean).join(' ') });
   };
   return html`<section class="board imu-card imu-stance">
     <h3>站姿 <span class="sv-small">站着校准要它先站住</span></h3>

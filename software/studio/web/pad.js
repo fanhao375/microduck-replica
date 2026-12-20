@@ -785,7 +785,10 @@ function useVpad({ pad, st, link }) {
     const p = link.cmd('relax', {}, 7000);
     if (fromCard === true) releaseAll(tr('按了遥控卡上的「卸力」'));
     else releaseAll(tr('按了图上的 Select（卸力）'), 'select');
-    p.then((r) => { if (S.alive) say(r.ok ? tr('✓ 卸力发出去了：鸭子会软下来，扶住') : (r.reason || r.error || tr('卸力没发出去：按手柄 Select（Wii 默认 Home）或关电源')), !r.ok); });
+    p.then((r) => {
+      if (S.alive) say(r.ok ? tr('✓ 卸力发出去了：鸭子会软下来，扶住')
+        : [tr('没有确认卸力。扶稳鸭子，紧急时关电源。'), tr(r.reason || r.error)].filter(Boolean).join(' '), !r.ok);
+    });
   };
   const startKey = async () => {
     const s = S.pad?.motion?.start;
@@ -1353,6 +1356,7 @@ export function PadPage({ st, pad, link, api, previewActive = false, live: duckL
       <button class="btn-light" type="button" data-map-open onClick=${() => { setMappingOpen(true); requestAnimationFrame(() => document.querySelector('.pad-mapping')?.scrollIntoView({ block: 'start' })); }}>重新映射／校准</button>
       ${!showWizard ? html`<button class="btn-dark" onClick=${() => setWizardOpen(true)}>${connected ? tr('再配一个手柄') : tr('配对手柄')}</button>` : null}
     </header>
+    ${wiiVersion(live) ? html`<p class="pd-small-p">Wii 的摇杆轴已固定。请保留默认映射，到「按键设置」调整按键功能。</p>` : null}
     ${mappingOpen ? html`<${PadMapping} mapping=${pad?.mapping} link=${link} active=${previewActive} Diagram=${GamepadSvg} onClose=${() => setMappingOpen(false)} />` : null}
     ${msg ? html`<div class="banner bad" role="alert"><b>${tr(msg)}</b><a href="#" onClick=${(e) => { e.preventDefault(); setMsg(null); }}>知道了</a></div>` : null}
     ${s.error && live.state !== 'attached' ? html`<div class="banner warn" role="status"><b>读不到 configd 的手柄状态</b><span class="more">${tr(s.error)}</span></div>` : null}

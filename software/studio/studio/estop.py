@@ -186,21 +186,21 @@ class EStop:
         now = time.monotonic() if now is None else now
         mode = bus.get("mode") if isinstance(bus, dict) else None
         phase = bus.get("phase") if isinstance(bus, dict) else None
-        no_pad = "只能关电源" if (not present or phase in STARTING_PHASES or mode == "commissioning") \
-            else "按手柄 Select（Wii 默认 Home）或关电源"
+        fresh = bus is not None and bus_age_s is not None and 0 <= bus_age_s <= CONFIRMED_FRESH_S
+        pad_control = present is True and fresh and mode == "motion" and phase == "control"
+        fallback = "按手柄 Select（Wii 默认 Home）或关电源" if pad_control else "只能关电源"
         if self.active:
             # 先于「主程序不在」：robotd 刚回来、轮询还在退避里睡时按下，回执已经到了，别显示「不在」（复核 #6）
             return {"state": "pending", "why": "卸力中…"}
         if not present:
-            return {"state": "unavailable", "why": f"主程序不在，{no_pad}"}
-        fresh = bus is not None and bus_age_s is not None and bus_age_s <= CONFIRMED_FRESH_S
+            return {"state": "unavailable", "why": f"主程序不在，{fallback}"}
         if fresh and phase in STARTING_PHASES:
-            return {"state": "unavailable", "why": f"主程序还在启动，{no_pad}"}
+            return {"state": "unavailable", "why": f"主程序还在启动，{fallback}"}
         if fresh and relaxed(bus) is True:
             return {"state": "confirmed", "why": "15 颗都已卸力"}
         recent = self.outcome_at is not None and now - self.outcome_at < OUTCOME_SHOW_S
         if recent and self.outcome in ("timeout", "send_failed", "refused"):
-            return {"state": "unavailable", "why": f"{self.outcome_why}，{no_pad}"}
+            return {"state": "unavailable", "why": f"{self.outcome_why}，{fallback}"}
         if not fresh:
             return {"state": "ready", "why": "读不到鸭子的状态，按了照样会发"}
         return {"state": "ready", "why": ""}

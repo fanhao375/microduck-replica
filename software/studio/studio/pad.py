@@ -38,7 +38,7 @@ from .estop import STARTING_PHASES, WII_ADAPTERS, relaxed, torque_off, wii_adapt
 from .pad_combo import Refused
 from .motion_studio import MotionStudio, _digest
 from .pad_diaglog import PadDiagLog
-from .pad_mapping import MappingClient, MappingError, PadMapping
+from .pad_mapping import MappingClient, MappingError, PadMapping, select_input
 from .pad_drive import (DRIVING, FAST_WORKERS, MAX_V, MAX_W, RELAX_CLEAR_DELAY_S, RELAX_GUARD_S,  # noqa: F401 —— MAX_V / MAX_W 给别处 import
                         DriveMixin, parse_speed_limits)
 from .rpc import LINE_LIMIT, RpcError, Timeout, Unreachable, parse_addr
@@ -636,8 +636,11 @@ class PadOps(DriveMixin):
             live = self.live.view(now)
             live.update(state=self.tap_state if self._tap_on else "off", why=self.tap_why)
             mapping = self.mapping.snapshot(conn)
+            binding = self._estop_input(status, mapping)
+            if (live.get("device") or {}).get("name") in WII_ADAPTERS:
+                live.update(mapping_unknown=binding is None, mapping_custom=bool(binding))
             mapped = mapping.get('mapped')
-            if (mapping.get('available') and mapping.get('profile') and mapped
+            if (binding and mapping.get('available') and mapping.get('profile') and mapped
                     and (mapping.get('device') or {}).get('node') == (live.get('device') or {}).get('node')):
                 live.update(buttons=mapped['buttons'], axes=mapped['axes'], mapping_custom=True)
                 if live.get('device'):
@@ -668,7 +671,7 @@ class PadOps(DriveMixin):
                        "keys": [] if ks is None or ks.get("end") else sorted(ks["held"]),
                        "inputs": self._inputs, "pad_imu_head": self._imu_head, "pad_imu_head_why": self._imu_head_why,
                        "latch": {k: v is not None for k, v in self._latch.items()}}
-            return {"t": "pad", "status": status, "estop": self._estop_checks(now, status), "live": live,
+            return {"t": "pad", "status": status, "estop": self._estop_checks(now, status, binding), "live": live,
                     "wizard": wiz, "estop_test": test, "virtual": virtual, "motion": self._motion_view(now),
                     "motion_studio": self.motion_studio.snapshot(conn, now),
                     "audio": self.audio.snapshot() if self.audio is not None else {"available":False,"why":"语音服务尚未配置"},
@@ -712,7 +715,9 @@ class PadOps(DriveMixin):
         """只要「急停有效」这一个结论（总览 state.py 将来调它，不用每帧算完整 snapshot：审查 23）。"""
         now = self.clock()
         with self._lk:
-            return self._estop_checks(now, self._status_view(now))["ok"]
+            status = self._status_view(now)
+            binding = self._estop_input(status, self.mapping.snapshot())
+            return self._estop_checks(now, status, binding)["ok"]
 
     def onboard_view(self):
         """总览上手清单第 3、4 步要的（onboard.py 每 0.5 秒调）：跟手柄快照同一份 status / estop（总览重排审查 O7），
@@ -722,8 +727,10 @@ class PadOps(DriveMixin):
             status = self._status_view(now)
             attached = self._tap_on and self.tap_state == "attached"
             dev = dict(self.live.device or {}) if attached else None
-            es = self._estop_checks(now, status)
+            binding = self._estop_input(status, self.mapping.snapshot())
+            es = self._estop_checks(now, status, binding)
         return {"known": status["known"], "error": status["error"], "pads": status["pads"], "active": status["active"],
+                "select_input": binding,
                 "attached": attached, "device": {"name": (dev or {}).get("name"), "unique": (dev or {}).get("unique")} if dev else None,
                 "estop": {"state": es["state"], "checks": es["checks"]}}
 
@@ -731,13 +738,12 @@ class PadOps(DriveMixin):
         """测急停过了：把「是哪只手柄、哪个版本的主程序测的」交给上手清单（审查 O6：换了手柄、主程序升级都要再测）。
         测急停线程里、不拿锁时调；钩子出错只记日志。"""
         hook = getattr(self, "on_estop_passed", None)
-        if hook is None:
-            return
         now = self.clock()
         with self._lk:
-            if self.test.get("state") != "passed":
-                return
             status = self._status_view(now)
+            binding = self._estop_input(status, self.mapping.snapshot())
+            if hook is None or binding is None or self.test.get("state") != "passed":
+                return
             a = status["active"] or {}
             dev = self.live.device or {}
             mac = a.get("mac") or (dev.get("unique") if self.tap_state == "attached" else None)
@@ -747,6 +753,8 @@ class PadOps(DriveMixin):
             adapter = wii_adapter(dev, mac) if self.tap_state == "attached" else None
             if adapter:
                 rec["adapter"] = adapter
+            if binding:
+                rec["select_input"] = binding
         try:
             hook(rec)
         except Exception as e:  # noqa: BLE001
@@ -876,7 +884,25 @@ class PadOps(DriveMixin):
             return None, f"主程序在 {bus.get('mode')} 模式"
         return True, None
 
-    def _estop_checks(self, now, status):
+    def _estop_input(self, status, mapping):
+        """Under _lk, bind the torque test to the device and raw input that produced it."""
+        dev = self.live.device or {}
+        wii = dev.get("name") in WII_ADAPTERS
+        mac = (status["active"] or {}).get("mac") or dev.get("unique")
+        if wii and (not self._tap_on or self.tap_state != "attached" or not wii_adapter(dev, mac)):
+            binding = None
+        elif not dev or (not wii and not mapping.get("profile")):
+            binding = ""
+        elif self.mapping.client is None and "profile" not in mapping:
+            binding = ""  # No mapping backend configured.
+        else:
+            binding = select_input(mapping, dev)
+        if (binding is None or self.test.get("_select_input", binding) != binding) and self.test.get("state") != "idle":
+            self.test = {"state": "idle"}
+            self._test_evt.set()
+        return binding
+
+    def _estop_checks(self, now, status, binding):
         """「急停有效」四条（方案 v3.1 §3）：手柄连着、padd 在跑、主程序在跑、没开 netpad。
         旁路开着时多看一条：padd 真的打开了这个手柄（连着但没输入设备的情况，pair-a-gamepad.md:184-189）。
         configd 读不到、但旁路看到 attached：用旁路当证据（它比 configd 还直接：审查 16）。
@@ -884,6 +910,9 @@ class PadOps(DriveMixin):
         checks = []
         tap_ok = self._tap_on and self.tap_state == "attached"
         dev = (self.live.device or {}).get("name") if tap_ok else None
+        if binding is None:
+            checks.append({"key": "select_input", "label": "核对手柄和 Select 映射", "ok": False,
+                           "why": "手柄身份或映射无法确认，请重新连接并核对 Select"})
         if not status["known"]:
             if tap_ok:
                 checks.append({"key": "pad", "label": "手柄连着", "ok": True,
@@ -1145,6 +1174,8 @@ class PadOps(DriveMixin):
             elif kind == "frame":
                 sel = self.live.frame(rep, now)
                 mapping = self.mapping.snapshot()
+                if self.test.get("state") != "idle":
+                    self._estop_input(self._status_view(now), mapping)
                 bind = ((mapping.get('profile') or {}).get('bindings') or {}).get('select')
                 if bind and (mapping.get('device') or {}).get('node') == (self.live.device or {}).get('node'):
                     sel = None
@@ -1987,7 +2018,9 @@ class PadOps(DriveMixin):
                 raise Refused("正在配对：配完再测")
             if self.test.get("state") not in FINAL:
                 raise Refused("已经在测了")
-            checks = self._estop_checks(now, self._status_view(now))
+            status = self._status_view(now)
+            binding = self._estop_input(status, self.mapping.snapshot())
+            checks = self._estop_checks(now, status, binding)
             bad = next((c for c in checks["checks"] if c["ok"] is not True and c["key"] in ("pad", "padd", "robotd")), None)
             if bad or not checks["ok"]:
                 c = bad or next(c for c in checks["checks"] if c["ok"] is not True)
@@ -1996,6 +2029,7 @@ class PadOps(DriveMixin):
                 raise Refused("读不到手柄按键（padd 旁路）：要先在这页看到手柄图跟着你按的键动")
             token = object()
             self.test = {"state": "need_torque", "started": now, "why": None, "fix": None, "ms": None,
+                         "_select_input": binding,
                          "held_long": False, "failed_at": None, "_token": token, "_phase_at": now,
                          "_presses0": self._relax_presses, "_noted0": self._relax_noted, "_pressed_at": None, "_released_at": None,
                          "_on_while_pressed": None, "_press_err": None}
@@ -2129,6 +2163,8 @@ class PadOps(DriveMixin):
                 asked, bus, err, got = self._probe_bus()
                 if bus is not None and asked >= released_at and relaxed(bus) is True:
                     with self._lk:
+                        # The mapping or the active Bluetooth device can change during readback.
+                        self._estop_input(self._status_view(self.clock()), self.mapping.snapshot())
                         if self.test is not t or t["state"] != "released":
                             return
                         relax_pressed = (self._relax_presses is not None and p0 is not None and self._relax_presses > p0) \

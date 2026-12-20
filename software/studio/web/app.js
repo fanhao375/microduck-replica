@@ -199,7 +199,7 @@ function EStop({ st, live, open }) {
     if (performance.now() - sentAt < 200) return;           // 按住空格自动重复：最多每秒 5 次
     setSentAt(performance.now()); setErr(null);
     const r = await link.cmd('relax', {}, 7000);       // 后端最坏 3 + 0.1 + 3 秒
-    if (!r.ok) setErr(tr(r.reason || r.error) || tr('没发出去'));
+    if (!r.ok) setErr([tr('扶稳鸭子，紧急时关电源'), tr(r.reason || r.error || '卸力没发出去')].join(' · '));
   }, [sentAt]);
 
   useEffect(() => {
@@ -219,7 +219,8 @@ function EStop({ st, live, open }) {
   useEffect(() => { if (es.state === 'confirmed') setErr(null); }, [es.state]);
   const click = (e) => { e.currentTarget.blur(); fire(); };
   const note = (text, detail) => text ? html`<span class="why" title=${detail} role=${err ? 'alert' : undefined}>${text}</span>` : null;
-  const fallback = st?.mode === 'commissioning' ? tr('只能关电源') : tr('按手柄 Select（Wii 默认 Home）或关电源');
+  // 失联时无法确认手柄是否在接管，不能把默认按键当作备用停机通道。
+  const fallback = tr('扶稳鸭子，紧急时关电源');
   if (!open) {
     // 跟 Studio 的连接断了：按了也发不出去
     return html`<span class="estop-wrap">${note(fallback)}
@@ -235,7 +236,7 @@ function EStop({ st, live, open }) {
   if (es.state === 'unavailable') {
     const compact = getLocale() !== 'zh-CN';
     const startup = compact && !err && es.why === '主程序还在启动，只能关电源';
-    const reason = err || tr(es.why) || fallback;
+    const reason = err || (live && tr(es.why)) || fallback;
     return html`<span class="estop-wrap">
       ${startup ? note(tr('启动中，只能关电源'), reason) : note(reason)}
       <button class="estop unavailable" onClick=${click} title=${compact ? tr('卸力 · 不一定有效') : undefined}>

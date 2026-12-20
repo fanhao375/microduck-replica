@@ -4,7 +4,7 @@ import { KEY_CN } from './pad-keys-logic.js';
 
 // The separate Linux adapter defines physical bindings. A custom evdev map supersedes them.
 export function wiiVersion(live) {
-  if (live?.mapping_custom) return 0;
+  if (live?.mapping_custom || live?.mapping_unknown || (live?.state && live.state !== 'attached')) return 0;
   switch (live?.device?.name) {
     case 'Microduck Wii Remote': return 1;
     case 'Microduck Wii Remote v2': return 2;

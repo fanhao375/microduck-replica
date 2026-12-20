@@ -11,7 +11,8 @@ const text = v => Array.isArray(v) ? v.map(text).join(' ') : v?.props ? text(v.p
 test('only recognized, unmodified Wii adapters get physical button instructions', () => {
   assert.equal(wiiVersion(legacy), 1);
   assert.equal(wiiVersion(current), 2);
-  for (const live of [null, { device: { name: 'Xbox' } }, { ...current, mapping_custom: true }]) {
+  for (const live of [null, { device: { name: 'Xbox' } }, { ...current, mapping_custom: true },
+    { ...current, mapping_unknown: true }, { ...current, state: 'waiting' }]) {
     assert.equal(wiiVersion(live), 0);
     assert.equal(wiiStageHint(live, 'holding'), '');
   }

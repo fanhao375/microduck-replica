@@ -558,6 +558,61 @@ class ImuBackendTest(unittest.TestCase):
                     asyncio.run(b.handle(args, "测试"))
                 self.assertIn("HOME", str(cm.exception))
 
+    def test_home_verify_rechecks_stance_and_candidate_after_capability_query(self):
+        for change in ("relax", "policy", "unsteady", "board", "reconnect", "result", "context", "legacy-reenable"):
+            with self.subTest(change=change):
+                bus = commissioning_bus(mode="motion")
+                bus.update(policy_enabled=False, homed=True, imu_calibration_hold_ready=True,
+                           fresh_sample=True, all_joints_fresh=True, imu_bus=bus_transport())
+                bus["native"].update(torque_enabled=True, torque_state_confirmed=True,
+                                     imu_ready=True, imu_age_ms=4,
+                                     hd1910={"restore_pending": False, "temporary_gains_applied": False})
+                status = dict(factory_calib(), imu_home_verification_contract="home_mount_v1")
+                if change == "legacy-reenable":
+                    del status["imu_home_verification_contract"]
+                    bus["native"].update(torque_state_confirmed=False, torque_enabled=False)
+                b = self.backend(bus=bus, calib=status)
+                b.view()
+                q = [1., 0., 0., 0.]
+                b.last_result = {"ok": True, "mode": "coarse", "mount": q}
+                b._result_basis = b._sampling_basis(bus)
+                current = copy.deepcopy(bus)
+                readings = [bus, current]
+                if change == "legacy-reenable":
+                    readings.insert(1, copy.deepcopy(bus))
+
+                async def query(method, params, timeout, name):
+                    self.assertEqual(params["action"], "calibration-status")
+                    if change == "relax":
+                        current["native"].update(torque_state_confirmed=False, torque_enabled=False)
+                    elif change == "policy":
+                        current["policy_enabled"] = True
+                    elif change == "unsteady":
+                        current["imu_calibration_hold_ready"] = False
+                    elif change == "board":
+                        current["imu_bus"] = bus_transport(identity=[4, 5, 6])
+                    elif change == "reconnect":
+                        b.rd.hello = SimpleNamespace(at=1)
+                    elif change == "result":
+                        b.last_result = dict(b.last_result)
+                    elif change == "legacy-reenable":
+                        current["native"].update(torque_state_confirmed=True, torque_enabled=True)
+                    else:
+                        b._context_generation += 1
+                    return status
+
+                with mock.patch.object(b, "_bus_once", side_effect=readings) as read, \
+                     mock.patch.object(b, "_rpc_once", side_effect=query) as rpc, \
+                     mock.patch("studio.helper.available", return_value=True), \
+                     mock.patch("studio.helper.imu_recalibrate") as switch:
+                    with self.assertRaises(Refused):
+                        asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                self.assertEqual(read.await_count, len(readings))
+                self.assertEqual(rpc.await_count, len(readings) - 1)
+                switch.assert_not_called()
+                if change in ("relax", "policy", "unsteady"):
+                    self.assertEqual(b.last_result["mount"], q)
+
     def test_verify_readback_failure_or_mismatch_is_not_success(self):
         for corrupt in ("unreachable", "wrong-source", "wrong-quat", "unverified", "not-normalized", "contradictory-top"):
             b = self.backend(bus=commissioning_bus(), calib=factory_calib())

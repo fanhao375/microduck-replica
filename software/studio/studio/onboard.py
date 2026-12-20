@@ -537,6 +537,14 @@ def _current_wii(pad):
     return wii_adapter(pad.get("device"), mac)
 
 
+def _select_input(pad):
+    pad = pad or {}
+    if (pad.get("attached") and (pad.get("device") or {}).get("name") in WII_ADAPTERS
+            and not _current_wii(pad)):
+        return None
+    return pad.get("select_input", "")
+
+
 def estop_row(inp, rec, head):
     pad = inp.get("pad")
     r = rec.get("estop") if isinstance(rec.get("estop"), dict) else None
@@ -544,6 +552,9 @@ def estop_row(inp, rec, head):
     first_bad = next((c for c in es.get("checks") or [] if c.get("ok") is False), None)
     bad_why = f"{first_bad.get('label')}：{first_bad.get('why') or '×'}" if first_bad else None
     many = _many_unconnected(pad)
+    binding = _select_input(pad)
+    if binding is None:
+        return _row("estop", "unk", "手柄身份或映射无法确认，请重新连接并核对 Select", actions=[("estop", "去测急停")])
     if r is None:
         # 没配实体手柄、只用网页：网页上的急停是空格 / 顶上红按钮（跟遥控卡的卸力同一条路），不经过手柄，用不着测（用户 10-18）
         web = _no_physical_pad(pad)
@@ -574,6 +585,9 @@ def estop_row(inp, rec, head):
     if not adapter and r.get("adapter") in WII_ADAPTERS:
         return _row("estop", "unk", "请连接 Wii 并打开手柄页，核对急停测试时的适配器版本。",
                     when=r.get("at"), actions=[("estop", "去测急停")])
+    if r.get("select_input", "") != binding:
+        return _row("estop", "todo", "Select 映射已改变，请重新测试急停。", when=r.get("at"),
+                    actions=[("estop", "去测急停")], ask=ESTOP_ASK["pad"])
     ms = r.get("ms")
     return _row("estop", "ok", f"{r.get('name') or '手柄'} 测过：松开 Select 到卸力 {ms} ms" if _num(ms)
                 else f"{r.get('name') or '手柄'} 测过", when=r.get("at"))
@@ -616,6 +630,11 @@ def step_fp(key, inp):
         build = bus.get("build")
         adapter = _current_wii(inp.get("pad"))
         identity = [mac, build, adapter] if adapter else [mac, build]
+        binding = _select_input(inp.get("pad"))
+        if binding is None:
+            return True, None
+        if binding:
+            identity.append(binding)
         return True, (_hash(identity) if mac and build else None)
     if key == "walk":
         return True, inp.get("fp")
@@ -676,7 +695,11 @@ def with_mark(row, inp, rec):
     if row["state"] == "ok":
         return row
     bound, fp = step_fp(key, inp)
+    pad = inp.get("pad")
+    specific_input = key == "estop" and bool(_current_wii(pad) or _select_input(pad))
     for kind, m in _marks(rec, key).items():
+        if key == "estop" and (_select_input(pad) is None or (specific_input and fp is None)):
+            continue
         ack = m.get("ack") if isinstance(m.get("ack"), list) else []
         if row.get("found") and "found" not in ack:
             row["note"] = f"之前{MARKED_WORD[kind]}；测出了问题以后{'跳过' if kind == 'skip' else '标的'}不算了"
@@ -686,9 +709,8 @@ def with_mark(row, inp, rec):
             row["note"] = f"之前{MARKED_WORD[kind]}，但现在主程序明说这一步不行：{'跳过' if kind == 'skip' else '标的'}不管用"
             continue
         old = m.get("fp")
-        # A legacy mark without a fingerprint cannot prove which Wii layout was tested.
-        missing_wii = key == "estop" and old is None and _current_wii(inp.get("pad")) is not None
-        if bound and fp is not None and (old is not None or missing_wii) and old != fp:
+        # Old unbound marks do not identify the adapter or the physical Select key.
+        if bound and fp is not None and (old is not None or specific_input) and old != fp:
             row = dict(row, state="todo", text=f"{CHANGED_WORD[kind]}以后{SKIP_CHANGED[key]}改过了：{row['text']}")
             continue
         out = _row(key, "ok" if kind == "done" else "skip", MARKED_TEXT[kind], when=m.get("at"))
@@ -898,6 +920,8 @@ class Onboarding:
                    "name": r.get("name"), "build": r.get("build")}
             if r.get("adapter") in WII_ADAPTERS:
                 rec["adapter"] = r["adapter"]
+            if r.get("select_input"):
+                rec["select_input"] = r["select_input"]
             self._put("estop", rec, say=f"上手清单：记下「测急停过了」（{rec['name'] or rec['mac'] or '手柄'}，主程序 {rec['build']}）",
                       cat="安全")
             return True
@@ -1138,6 +1162,8 @@ class Onboarding:
             named = []
             for step, e in list(d.items()):
                 if step not in BOUND or not isinstance(e, dict) or e.get("fp") is not None:
+                    continue
+                if step == "estop" and (_current_wii(inp.get("pad")) or _select_input(inp.get("pad"))):
                     continue
                 _bound, fp = step_fp(step, inp)
                 if fp is not None:

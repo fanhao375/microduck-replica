@@ -21,6 +21,37 @@ class MappingError(ValueError):
     pass
 
 
+def select_input(mapping, device):
+    """Return the raw Select identity, '' for stock controls or None when unverified."""
+    if mapping.get('output_blocked') or not mapping.get('available') or mapping.get('stale'):
+        return None
+    current = mapping.get('device') or {}
+    if not device.get('node') or current.get('node') != device['node']:
+        return None
+    if current.get('name') and current['name'] != device.get('name'):
+        return None
+    if current.get('unique') and str(current['unique']).upper() != str(device.get('unique') or '').upper():
+        return None
+    if 'profile' not in mapping:
+        return None
+    if mapping['profile'] is None:
+        return ''
+    profile = mapping['profile']
+    bindings = profile.get('bindings') if isinstance(profile, dict) else None
+    binding = bindings.get('select') if isinstance(bindings, dict) else None
+    if not isinstance(binding, dict):
+        return None
+    code = binding.get('code')
+    if type(code) is not int or code < 0:
+        return None
+    if binding.get('kind') == 'key':
+        return f'key:{code}'
+    value = binding.get('value')
+    if binding.get('kind') == 'axis_button' and type(value) is int and value in (-1, 1):
+        return f'axis_button:{code}:{value}'
+    return None
+
+
 class MappingClient:
     def __init__(self, address='unix:/run/padd/mapping.sock', timeout=.8):
         self.address, self.timeout = address, timeout

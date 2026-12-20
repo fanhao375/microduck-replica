@@ -92,6 +92,22 @@ class FakeRd:
 # ---------------- 清单每一步 ----------------
 
 class RowTest(unittest.TestCase):
+    def test_wii_select_binding_is_part_of_proof_and_manual_marks(self):
+        device = {"name": "Microduck Wii Remote v2", "unique": XBOX}
+        pad = pad_view(pads=[XPAD], attached=True, device=device)
+        pad["select_input"] = "key:304"
+        current = inp(pad=pad)
+        rec = {"estop": {"mac": XBOX, "build": BUILD, "adapter": device["name"], "select_input": "key:304"}}
+        mark = {"at": 1.7e9, "fp": O.step_fp("estop", current)[1]}
+        self.assertEqual(row(O.evaluate(current, rec), "estop")["state"], "ok")
+        for binding in ("key:305", "axis_button:16:1", "", None):
+            pad["select_input"] = binding
+            for record in (rec, {"done": {"estop": mark}}, {"skipped": {"estop": mark}}):
+                self.assertNotIn(row(O.evaluate(current, record), "estop")["state"], ("ok", "skip"))
+        pad["select_input"] = "key:304"
+        device["unique"] = ""
+        self.assertNotIn(row(O.evaluate(current, {"done": {"estop": mark}}), "estop")["state"], ("ok", "skip"))
+
     def test_header(self):
         self.assertTrue(O.header_of(inp())["ok"])
         self.assertEqual(O.header_of(inp(present=False))["kind"], "absent")
@@ -348,9 +364,12 @@ class OnboardingTest(unittest.TestCase):
 
     def test_wii_adapter_version_survives_reload(self):
         ob = O.Onboarding(str(self.dir), self.log)
-        ob.note_estop({"ms": 120, "mac": XBOX, "name": "Nintendo", "build": BUILD, "adapter": "Microduck Wii Remote v2"})
+        ob.note_estop({"ms": 120, "mac": XBOX, "name": "Nintendo", "build": BUILD,
+                       "adapter": "Microduck Wii Remote v2", "select_input": "axis_button:16:-1"})
         self.assertTrue(ob.save())
-        self.assertEqual(O.Onboarding(str(self.dir), self.log).rec["estop"]["adapter"], "Microduck Wii Remote v2")
+        proof = O.Onboarding(str(self.dir), self.log).rec["estop"]
+        self.assertEqual(proof["adapter"], "Microduck Wii Remote v2")
+        self.assertEqual(proof["select_input"], "axis_button:16:-1")
 
     def test_save_is_atomic_and_reloads(self):
         ob = O.Onboarding(str(self.dir), self.log)
@@ -862,6 +881,13 @@ class SkipTest(unittest.TestCase):
     def tick(self):
         self.ob.tick(self.rd, self.pad)
         return self.ob.view()
+
+    def test_unbound_manual_estop_cannot_auto_bind_to_a_wii(self):
+        self.ob.rec["skipped"] = {"estop": {"at": 1.7e9, "fp": None}}
+        device = {"name": "Microduck Wii Remote v2", "unique": XBOX}
+        self.pad.view = pad_view(pads=[XPAD], attached=True, device=device)
+        self.assertEqual(row(self.tick(), "estop")["state"], "todo")
+        self.assertIsNone(self.ob.rec["skipped"]["estop"]["fp"])
 
     def test_each_step_skip_and_unskip(self):
         rec_fp = {"servo": O.joints_fp(CALIB), "imu": O.mount_fp("lsm6dsv16x", CALIB["imu_mount"]["quat"]),

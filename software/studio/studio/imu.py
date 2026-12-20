@@ -828,7 +828,7 @@ class ImuBackend:
 
     async def _verify_from_home(self, bus, args, by):
         """Use the running controller when it supports an in-place verification."""
-        self._coarse_guard(bus)
+        redo = self._coarse_guard(bus)
         self.view()
         mount = args.get("mount_wxyz") or args.get("mount")
         last = self.last_result
@@ -836,13 +836,32 @@ class ImuBackend:
                 or (last.get("mode") != "coarse" and last.get("live_verify") is not True)
                 or last.get("mount") != mount):
             raise Refused("这份方向不是刚刚标定算出来的：重新采数并确认后再验证")
-        if self._result_basis != self._sampling_basis(bus):
+        basis = self._sampling_basis(bus)
+        if self._result_basis != basis:
             self.last_result = None
             raise Refused("实时读回的 IMU 来源、板卡、原方向或连接已改变：重新采静止和前倾")
         source, old_mount = mount_of(bus, fresh_calib(self.rd))
-        transport = calibration_context(bus, source, {})[1]
+        context = calibration_context(bus, source, redo)
+        transport = context[1]
+        generation = self._context_generation
+        held = self._motion_sampling(bus, source, redo)["hold_ready"]
+
+        async def recheck():
+            # Capability queries can outlive the stance, connection or candidate.
+            current = await self._bus_once()
+            current_redo = self._coarse_guard(current)
+            if (self._context_generation != generation or self.last_result is not last
+                    or self._result_basis != basis or self._sampling_basis(current) != basis
+                    or calibration_context(current, source, current_redo) != context):
+                self.last_result = None
+                raise Refused("IMU 验证期间上下文已改变：重新采数再验证")
+            if self._motion_sampling(current, source, current_redo)["hold_ready"] != held:
+                raise Refused("站姿使能或卸力状态已改变，未发送验证请求。请扶稳后重新验证。")
+            return current
+
         status = await self._rpc_once("robot.busCommand", {"action": "calibration-status"},
                                       5.0, "核对原地 IMU 核验能力")
+        bus = await recheck()
         if isinstance(status, dict) and status.get("imu_home_verification_contract") == IMU_HOME_CONTRACT:
             if reason := self._motion_sampling(bus, source, {})["verify_reason"]:
                 raise Refused(reason)
@@ -868,7 +887,8 @@ class ImuBackend:
                         raise Refused(self._translate_verify_error(err)) from err
                     raise Refused("连接中断，未收到验证结果：重新连接后检查当前保存的方向") from err
                 self._require_verification_proof(reply, source)
-                status = await self._verified_readback(source, mount, motion=True, transport=transport)
+                status = await self._verified_readback(source, mount, motion=True, transport=transport,
+                                                       generation=generation)
             except asyncio.CancelledError:
                 self.job = {"kind": "coarse", "title": "IMU 验证连接已断开", "failed": True,
                             "msg": "重连后检查当前保存的方向"}
@@ -877,7 +897,8 @@ class ImuBackend:
                 # The request can lose its reply after the on-board commit.
                 # Reconcile a live readback without claiming an unreceived proof.
                 try:
-                    await self._verified_readback(source, mount, motion=True, transport=transport)
+                    await self._verified_readback(source, mount, motion=True, transport=transport,
+                                                  generation=generation)
                 except (RpcError, Timeout, Unreachable, Refused):
                     pass
                 self.job = {"kind": "coarse", "title": "IMU 核验或读回未确认", "failed": True, "msg": str(err)}
@@ -908,7 +929,7 @@ class ImuBackend:
         await self._require_verification_contract(source)
         if not helper.available():
             raise Refused("验证写入需要新版 root 小助手和 sudoers")
-        basis = self._sampling_basis(bus)
+        await recheck()
         self._redo_busy = True
         self.job = {"kind": "coarse", "title": "进入安装方向验证", "msg": "已采结果保留；备份原方向并切换验证模式"}
         try:

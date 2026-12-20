@@ -247,7 +247,7 @@ class Robotd:
             return True, None
 
     def _relax_failed(self, t, started, why, reply=None):
-        t.fail(why, hint="要停住它：按手柄 Select（Wii 默认 Home）或关电源", raw=reply)
+        t.fail(why, hint="没有确认卸力。扶稳鸭子，紧急时关电源。", raw=reply)
         self.estop.send_failed(started, why)
         return False, why
 
@@ -263,7 +263,7 @@ class Robotd:
                 self.log.error("卸力 8 秒还没确认", cat="安全", step="busStatus 回读",
                                ctx=dict(evidence(bus), bus_age_s=_round(self.bus.age()),
                                         saw_torque_off=self.estop.saw_off, send_error=self.estop.send_error),
-                               hint="舵机可能还顶着：按手柄 Select（Wii 默认 Home）或关电源；把诊断包发出来")
+                               hint="舵机可能仍在用力。扶稳鸭子，紧急时关电源。请提供诊断包。")
                 return
             # 2 秒还没确认，补发一次。回读里已经看到扭矩关了（只差 hd1910 标志）就不补：
             # 那时别人可能已经用手柄让它站起来了，补发会把它又卸软（复核 #5）

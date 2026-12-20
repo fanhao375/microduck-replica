@@ -2,7 +2,21 @@ import copy
 import threading
 import unittest
 
-from studio.pad_mapping import MappingError, PadMapping
+from studio.pad_mapping import MappingError, PadMapping, select_input
+
+
+class SelectInputTest(unittest.TestCase):
+    def test_match_node_and_unique_and_preserve_axis_direction(self):
+        dev = {'node': 'event5', 'name': 'Microduck Wii Remote v2', 'unique': 'example'}
+        view = {'available': True, 'device': dict(dev), 'profile': None}
+        self.assertEqual(select_input(view, dev), '')
+        for sign in (-1, 1):
+            view['profile'] = {'bindings': {'select': {'kind': 'axis_button', 'code': 16, 'value': sign}}}
+            self.assertEqual(select_input(view, dev), f'axis_button:16:{sign}')
+        for bad in ({'device': dict(dev, node='event6')}, {'device': dict(dev, unique='other')},
+                    {'stale': True}, {'output_blocked': True}, {'available': False},
+                    {'profile': {}}, {'profile': {'bindings': {'select': {'kind': 'key', 'code': False}}}}):
+            self.assertIsNone(select_input(view | bad, dev))
 
 
 def device():
