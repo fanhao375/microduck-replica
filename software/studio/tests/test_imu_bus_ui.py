@@ -41,7 +41,7 @@ class ImuBusUiTest(unittest.TestCase):
         edge = None
         try:
             with tempfile.TemporaryDirectory(prefix="imu-bus-ui-") as directory:
-                cdp = _port(9368)
+                cdp = _port(0)
                 with open(Path(directory) / "edge.log", "w", encoding="utf-8") as log:
                     edge = subprocess.Popen([EDGE, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
                         "--no-default-browser-check", "--enable-unsafe-swiftshader",

@@ -548,6 +548,105 @@ class ImuBackendTest(unittest.TestCase):
         self.assertIn("超时没看到往前低头", msg)
         self.assertIn("Nothing saved", msg)
 
+    def _home_draft(self, *, other_board=False):
+        from studio.commit import save_pending
+        bus = commissioning_bus(mode="motion")
+        bus.update(policy_enabled=False, homed=True, imu_calibration_hold_ready=True,
+                   fresh_sample=True, all_joints_fresh=True, imu_bus=bus_transport("feetech", "ft6"))
+        bus["native"].update(torque_enabled=True, torque_state_confirmed=True,
+                             imu_ready=True, imu_age_ms=4,
+                             hd1910={"restore_pending": False, "temporary_gains_applied": False})
+        status = dict(factory_calib(), imu_home_verification_contract="home_mount_v1")
+        status["calibration"]["imu_mount_verified"] = True
+        b = self.backend(bus=bus, calib=status)
+        b.view()
+        b.last_result = {"ok": True, "mode": "coarse", "mount": [0.5] * 4}
+        b._result_basis = b._sampling_basis(bus)
+        board = bus_transport("feetech", "ft6", [4, 5, 6]) if other_board else bus["imu_bus"]
+        save_pending(b.state_dir, "bus", [1., 0., 0., 0.], imu_bus=board)
+        return b
+
+    def test_home_lost_reply_discards_only_the_superseded_draft(self):
+        from studio.commit import CommitService, load_pending
+        from studio.rpc import Timeout
+        for case in ("lost", "missing-proof", "unsaved", "unchanged", "other-board", "bad-readback"):
+            with self.subTest(case=case):
+                b = self._home_draft(other_board=case == "other-board")
+                if case == "unchanged":
+                    b.last_result["mount"] = list(b.rd.calib.value["calibration"]["imu_mount_quat"])
+                q = b.last_result["mount"]
+                b.commit = CommitService(b.rd, self.log, b.state_dir, simulate=True)
+
+                async def command(method, params, timeout):
+                    if params["action"] == "calibration-status":
+                        return b.rd.calib.value
+                    self.assertEqual(params["action"], "verify-imu-home")
+                    if case != "unsaved":
+                        b.rd.verify(params)
+                    if case == "bad-readback":
+                        b.rd.calib.value["calibration"]["imu_mount_verified"] = False
+                    if case == "missing-proof":
+                        return {"home_held": True}
+                    raise Timeout("reply lost")
+
+                expected = "核验结果" if case == "missing-proof" else "未收到验证结果"
+                with mock.patch.object(b.rd.cmd, "call", side_effect=command), \
+                        mock.patch("studio.helper.imu_recalibrate") as switch, \
+                        self.assertRaisesRegex(Refused, expected):
+                    asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                switch.assert_not_called()
+                self.assertTrue(b.job["failed"])
+                self.assertIsNone(b.home_verification_task)
+                if case in ("lost", "missing-proof"):
+                    self.assertIsNone(load_pending(b.state_dir))
+                    self.assertIsNone(b.last_result)
+                    b.commit.reload(force=True)
+                    self.assertEqual(b.commit._payload()["imu"]["quat"], q)
+                else:
+                    self.assertEqual(load_pending(b.state_dir)["quat"], [1., 0., 0., 0.])
+
+    def test_home_draft_cleanup_failure_is_visible_even_after_readback(self):
+        from studio.commit import CommitService, Refused as CommitRefused, load_pending, save_pending
+        from studio.rpc import Timeout
+        for lost in (True, False):
+            with self.subTest(lost=lost):
+                b = self._home_draft()
+                b.commit = CommitService(b.rd, self.log, b.state_dir, simulate=True)
+                q = b.last_result["mount"]
+
+                async def command(method, params, timeout):
+                    if params["action"] == "calibration-status":
+                        return b.rd.calib.value
+                    self.assertEqual(params["action"], "verify-imu-home")
+                    response = b.rd.verify(params)
+                    if lost:
+                        raise Timeout("reply lost")
+                    return response
+
+                with mock.patch.object(b.rd.cmd, "call", side_effect=command), \
+                        mock.patch("studio.commit.clear_pending", side_effect=PermissionError("locked")) as clear, \
+                        self.assertRaisesRegex(Refused, "旧.*草稿.*第 3 步") as failure:
+                    asyncio.run(b.handle({"op": "verify", "confirmed": True, "mount_wxyz": q}))
+                clear.assert_called_once_with(b.state_dir)
+                self.assertTrue(b.job["failed"])
+                self.assertEqual(b.job["msg"], str(failure.exception))
+                if lost:
+                    self.assertIn("未收到", b.job["msg"])
+                self.assertIsNone(b.last_result)
+                self.assertIsNone(b.home_verification_task)
+                self.assertFalse(b._redo_busy)
+                draft = load_pending(b.state_dir)
+                self.assertIsNotNone(draft)
+                for refresh in (False, True):
+                    if refresh:
+                        b.commit.reload(force=True)
+                    with self.assertRaisesRegex(CommitRefused, "草稿"):
+                        b.commit._payload()
+                # An explicit replacement is a new calibration, even on the same board.
+                save_pending(b.state_dir, draft["source"], q, imu_bus=draft.get("imu_bus"))
+                b.commit.reload(force=True)
+                self.assertEqual(b.commit._payload()["imu"]["quat"], q)
+
     def test_motion_mode_without_confirmed_home_refuses_coarse(self):
         b = self.backend(bus=commissioning_bus(mode="motion"), calib=factory_calib())
         for args in ({"op": "solve", "mode": "coarse", "samples": [{"step": "still", "g": [0, 0, -1]}]},

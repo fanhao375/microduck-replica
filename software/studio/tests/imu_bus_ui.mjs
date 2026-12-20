@@ -159,8 +159,15 @@ try {
   await js(`const select=document.querySelector('select[aria-label="总线 IMU 类型"]'); select.value='legacy'; select.dispatchEvent(new Event('change',{bubbles:true}));`);
   await pause(100);
   await js(`clickText('保存类型并重新连接')`);
-  await pause(750);
-  await js(`clickText('已扶稳，确认重连并重新标定')`);
+  await wait(`[...document.querySelectorAll('#fixture button')].some(
+    b => b.textContent.trim() === '已扶稳，确认重连并重新标定' && !b.disabled)`,
+    'profile reconnect confirmation becomes enabled');
+  // TwoStep also ignores clicks during its guard even when the button is enabled.
+  await js(`(async () => {
+    const { ARM_GUARD_MS } = await import('/confirm.js');
+    await new Promise(resolve => setTimeout(resolve, ARM_GUARD_MS + 50));
+    clickText('已扶稳，确认重连并重新标定');
+  })()`);
   await wait('calls.some(c=>c.args.op==="profile-select")', 'profile selection command');
   assert.deepEqual(await js(`calls.find(c=>c.args.op==='profile-select').args`), {op:'profile-select',profile:'legacy',confirmed:true});
   await js(`replies.shift()({ok:true,data:{}})`);

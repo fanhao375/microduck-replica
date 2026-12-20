@@ -826,6 +826,28 @@ class ImuBackend:
                       ctx={"by": by, "source": self.view().get("source"), "mount": mount})
         return {"ok": True, "note": "主程序验证通过，安装方向已经写进标定文件", "reply": r, "calibration": status}
 
+    def _discard_home_draft(self, source, bus, *, confirmed):
+        # Step 3 would use a matching draft ahead of the live, verified mount.
+        # Never discard another board's calibration during HOME verification.
+        from .commit import clear_pending, load_pending, pending_matches
+        self.last_result = None
+        self._result_basis = None
+        draft = load_pending(self.state_dir)
+        if not pending_matches(draft, source, bus):
+            return
+        try:
+            clear_pending(self.state_dir)
+        except OSError as err:
+            title = "新 IMU 方向已保存，旧的精校草稿未能清理" if confirmed else "IMU 核验或读回未确认"
+            msg = ("方向已核验并保存，但旧草稿未能清理。请先重新校准并核验，暂勿执行第 3 步。" if confirmed else
+                   "已读回新方向，但未收到有效核验结果，旧草稿未能清理。请先重新校准并核验，暂勿执行第 3 步。")
+            self.job = {"kind": "coarse", "title": title, "failed": True, "msg": msg}
+            self.log.warn(msg, cat="IMU", raw=str(err))
+            raise Refused(msg) from err
+        finally:
+            if self.commit is not None:
+                self.commit.supersede_draft(draft)
+
     async def _verify_from_home(self, bus, args, by):
         """Use the running controller when it supports an in-place verification."""
         redo = self._coarse_guard(bus)
@@ -897,23 +919,19 @@ class ImuBackend:
                 # The request can lose its reply after the on-board commit.
                 # Reconcile a live readback without claiming an unreceived proof.
                 try:
-                    await self._verified_readback(source, mount, motion=True, transport=transport,
-                                                  generation=generation)
+                    status = await self._verified_readback(source, mount, motion=True, transport=transport,
+                                                           generation=generation)
                 except (RpcError, Timeout, Unreachable, Refused):
                     pass
+                else:
+                    if old_mount != mount_of(bus, status)[1]:
+                        self._discard_home_draft(source, bus, confirmed=False)
                 self.job = {"kind": "coarse", "title": "IMU 核验或读回未确认", "failed": True, "msg": str(err)}
                 raise Refused(str(err)) from err
             finally:
                 self.home_verification_task = None
                 self._redo_busy = False
-            self.last_result = None
-            from .commit import clear_pending, load_pending, pending_matches
-            pending = load_pending(self.state_dir)
-            if pending_matches(pending, source, bus):
-                try:
-                    clear_pending(self.state_dir)
-                except OSError as err:
-                    self.log.warn("新 IMU 方向已保存，旧的精校草稿未能清理", cat="IMU", raw=str(err))
+            self._discard_home_draft(source, bus, confirmed=True)
             note = "安装方向已核验、保存并生效"
             if reply.get("home_held") is True:
                 note += "，保持当前站姿"

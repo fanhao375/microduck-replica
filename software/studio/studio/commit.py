@@ -551,6 +551,7 @@ class CommitService:
         self.rd, self.log, self.state_dir = robotd, log, state_dir
         self.simulate = simulate
         self.centered, self.pending, self.directions = {}, None, {}
+        self._superseded_draft = None
         self._mt = {}
         self.file_calib = None
         self._file_calib_at = -1e9
@@ -563,6 +564,12 @@ class CommitService:
         self.job = self._job_from_last_result()
 
     # ---- 状态文件：按修改时间缓存（state.summarize 每帧都会调 view，不能每帧读盘） ----
+
+    def supersede_draft(self, draft):
+        # A HOME verification has replaced this orientation. Never offer it again
+        # from the one-second cache or a failed unlink. A new draft has a new timestamp.
+        self._superseded_draft = draft
+        self.reload(force=True)
 
     def stage_import(self, source, quat, by, imu_bus):
         if not self._writing.acquire(blocking=False):
@@ -840,6 +847,8 @@ class CommitService:
             imu_ok, imu_text = False, "主程序还没报用的是哪颗 IMU"
         elif protocol_changed:
             imu_ok, imu_text = False, "总线 IMU 协议与安装方向标定不匹配：去 IMU 页重新标定，并交给主程序验证"
+        elif self.pending and self.pending == self._superseded_draft:
+            imu_ok, imu_text = False, "旧 IMU 草稿已失效，请重新校准并核验"
         elif self.pending and self.pending.get("source") != source:
             imu_ok = False
             imu_text = (f"IMU 芯片换过了（现在用 {CHIP_CN.get(source, source)}，"
@@ -956,6 +965,8 @@ class CommitService:
         # （最后这种只有「先看看要写什么」走得到：准备情况不满足时写不了）
         dflt = None
         if self.pending:
+            if self.pending == self._superseded_draft:
+                raise Refused("旧 IMU 草稿已失效，请重新校准并核验")
             if self.pending.get("source") != source:
                 raise Refused("IMU 芯片换过了，重校一次")
             if not pending_matches(self.pending, source, bus):
