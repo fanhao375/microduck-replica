@@ -1,5 +1,30 @@
 # Cubie A7Z 鸭子整机镜像
 
+## A7Z 新卡推荐使用 RC1
+
+[下载 RC1 整卡镜像（.img.xz）](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [下载压缩包 SHA-256 校验文件](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256) · [作者发布说明与全部附件](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)
+
+这是 @qianruiluo 于 2026-12-12 发布的社区候选版，适用于 **Radxa Cubie A7Z、飞特 HD-1910 和总线 IMU**。请先核对主板丝印。A7Z 请勿使用瑞莎 ZERO 3W 的 1104 镜像、在线更新准备工具或修复包。
+
+- **硬件**　默认使用板载 UART（`/dev/ttyS2`）和 kissqy 音频配置。使用 USB URT-2 需另配串口。其他扩展板请先核对[作者的 HAT 配置说明](https://github.com/qianruiluo/microduck-replica-a7z/blob/e38553f9ad3aa9bd6c49abbe34a11ba9e380e7c1/radxa-cubie-a7z/audio/HARDWARE-PROFILES.md)。
+- **校验**　下载 `a7z-duck-image-20261212-rc1.img.xz` 和同名 `.img.xz.sha256`。压缩包的 SHA-256 应为 `7d28393ad64660a71dc8ab3baa3c04684b89723dce425ba0e46690917523f52c`。解压后的 `.img` 请用[单独的校验文件](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.sha256)核对。
+
+### 烧录与首次使用
+
+1. 保留原卡，解压得到 `.img`。选择容量至少 8 GB 的备用 microSD 卡，确认目标后写入并启用写后校验。**写卡会清空目标卡。**
+2. 插卡启动，等首次驱动准备完成。手机连接 `miniduck_XXXX` 热点，打开 `http://10.42.0.1/` 配网。
+3. 手机切回同一 Wi-Fi，用 `http://duck-xxxx.local:8000/` 或 `http://cubie-xxxx.local:8000/` 打开 Studio。将 `xxxx` 换成本机四位编号。若域名无法解析，改用设备 IP 和端口 8000。
+4. 支撑好机器人，按向导核对电压、舵机方向和 IMU，完成本机标定并确认可以卸力后再尝试运动。使用 IMX219 时，在「视觉与测距 → 摄像头」点「开始预览」。
+
+**回退**　关机断电后换回原卡。需要旧版镜像时可下载 [preview6](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)，按 [preview6 首次使用说明](first-use-preview6.md)操作。
+
+RC1 的实机验证范围见作者发布说明。适配源码与合并进度见 [PR #82](https://github.com/fanhao375/microduck-replica/pull/82)。本仓尚未独立验收这份整卡。
+
+## preview1
+
+<details>
+<summary>历史镜像、烧录步骤和构建记录（仅适用于 preview1）</summary>
+
 此镜像面向 **Radxa Cubie A7Z + 当前项目的 HD1910 舵机/总线 IMU 装配**，把系统、联网配网、Studio、A7Z 主控程序和动作模型一起交付。候选文件为：
 
 ```text
@@ -12,7 +37,7 @@ artifacts/cubie-a7z-duck-20261109-preview1.img.xz.manifest.json
 
 已发布的 preview1 是修复前构建的历史预览镜像。当前源码中的只读安装器、镜像目录权限和 Wi-Fi 配网修复仍待重新打包和实机验证。构建期间原板 `BOARD_IP` 连接超时，历史镜像的烧录启动、实物联网、动作和声音也仍待验收。
 
-## 烧录和首次使用
+### 烧录和首次使用
 
 1. 核对同名 `.sha256`，用支持 `.img.xz` 的烧录工具写入至少 8 GB 的 microSD 卡（解压后为 6,776,878,080 字节）。写入会清除目标卡的数据。**不要使用 Zero 3W 镜像替代。**
 2. 将卡放入 A7Z，接好对应硬件并供电。首次启动会完成系统初始化、分区扩容、生成设备身份和声音文件；等待配网热点出现。
@@ -23,7 +48,7 @@ artifacts/cubie-a7z-duck-20261109-preview1.img.xz.manifest.json
 
 设备的 machine-id、热点/主机名后缀和 SSH 主机密钥在新设备启动时生成，不把原板的 Wi-Fi 密码、Studio 登录状态或 SSH 主机密钥复制给别人。已保存 Wi-Fi 后，后续开机会尝试重连；没有可用网络时恢复配网热点。
 
-## 已打包的功能
+### 已打包的功能
 
 - Studio 调试、舵机与 IMU 标定、网页虚拟手柄和当前中控前端 `20261109-console1`。
 - 行走/保持、坐下/站起、低头捡取、前滚翻、左右踢球模型；另保留随包滑轮模型资源。
@@ -34,7 +59,7 @@ artifacts/cubie-a7z-duck-20261109-preview1.img.xz.manifest.json
 
 实体手柄、Studio 内的 configd 配网、相机、ToF、持续语音识别以及关节跟踪后端没有在此版本启用。首次联网使用独立配网页；网页虚拟手柄不依赖实体手柄服务。此前安装有实物迈步反馈，也有尚未解决的总线偶发读取失败记录；本次打包没有修复该根因。持续步态、捡取和翻滚仍待现场验证。
 
-## 维护者重建
+### 维护者重建
 
 构建需要下方列出的固定外部输入；普通源码检出不包含完整依赖，不能直接一键重建。脚本保留原构建目录布局的默认值，维护者须准备匹配版本、摘要和目录位置的输入，或显式配置对应脚本的输入参数；`create_image.py` 入口目前只提供 `--base`、`--output`、`--release`。
 
@@ -58,7 +83,7 @@ python3 create_image.py \
 
 `prepare_runtime.py` 生成新装配配置和运行时覆盖层；`prepare_image.py` 加入最新 Studio、首启、配网和服务配置；`build_image.py` 在原系统根分区应用覆盖层。旧 R17 `service.sh` 与通用升级流程不适合作为本镜像的 A7Z 升级入口。分发时保留随包许可、模型来源和第三方声明。
 
-## 历史 preview1 验证记录
+### 历史 preview1 验证记录
 
 本机已通过 99 项相关测试：镜像工具 17 项、配网 12 项、温控 9 项、前端安装器 43 项、首次启动契约 18 项。另已静态核对全部动作模型路径、推理库依赖及 Studio 标定构建/校验流程；`units_verified=false` 不阻止正常标定提交，它表示尚未确认电流换算。
 
@@ -74,3 +99,5 @@ cat /var/lib/cubie-duck/audio-devices.txt
 ```
 
 镜像内发布信息位于 `/usr/share/cubie-duck/image-release.json`；运行时摘要位于 `/usr/share/cubie-duck/runtime-manifest.json`。初始标定未完成或缺少舵机/IMU 时，应先处理页面报告的问题，再验证动作。
+
+</details>

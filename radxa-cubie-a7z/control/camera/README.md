@@ -1,6 +1,8 @@
 # Cubie A7Z IMX219 摄像头预览
 
-此目录提供可选的 A7Z 源码适配。开发者报告已在适配板上用桌面和手机查看 960×720、15 fps 的完整 4:3 WebRTC 画面，配置起始码率为 3 Mbps。已发布的 A7Z 整卡为 preview1，摄像头在该镜像上默认关闭。preview2 摄像头整卡未公开发布，空白 SD 卡冷启动仍待验收。[A7Z preview1 镜像及附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1)
+**使用 [A7Z RC1 镜像](../../image/README.md) 时**，在 Studio 的「视觉与测距 → 摄像头」点「开始预览」。无需按下文安装 preview1 的补丁。
+
+下文记录 preview1 的可选源码适配。开发者报告已在适配板上用桌面和手机查看 960×720、15 fps 的完整 4:3 WebRTC 画面，配置起始码率为 3 Mbps。历史镜像 preview1 默认关闭摄像头。preview2 摄像头整卡未公开发布，空白 SD 卡冷启动仍待验收。[A7Z preview1 镜像及附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1)
 
 ## 准备板端运行时
 

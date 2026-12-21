@@ -13,11 +13,11 @@
 | Плата | Скачать образ | Первый запуск |
 |---|---|---|
 | **Radxa ZERO 3W** | [Образ ZERO 3W · 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) · [Предыдущий стабильный образ](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027) | [Прошивка и настройка ZERO 3W](software/image/烧录和第一次使用.md) |
-| **Radxa Cubie A7Z** | [Предварительный образ A7Z preview1](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) | [Прошивка и настройка](radxa-cubie-a7z/image/README.md) · [Исходники поддержки камеры IMX219, добавленной после preview1](radxa-cubie-a7z/control/camera/README.md) |
+| **Radxa Cubie A7Z** | [Релиз-кандидат A7Z RC1 от сообщества (.img.xz)](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [SHA-256](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256) | [Установка RC1 (на китайском)](radxa-cubie-a7z/image/README.md) · [Описание выпуска](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1) |
 | **Orange Pi Zero 3W (Allwinner A733)** | [Предварительный образ Orange Pi R2](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [Первый запуск и установка пароля Studio](software/orangepi-zero3w/image/README.md) · Управляющая программа запускается в режиме только чтения. Загрузка с SD-карты на плате A733 ещё требует проверки. |
 | **Плата SigmaStar** | Планируется перенос силами сообщества; опубликованного образа пока нет | [Ветка интеграции](https://github.com/fanhao375/microduck-replica/tree/community/sigmastar) · Точная модель платы и инструкции по прошивке и первому запуску пока не определены. |
 
-**Новая карта:** запишите образ 1104 из таблицы. Он запускается со стабильной версией ПО, указанной на странице релиза. **Уже используемая карта:** откройте **Studio → Настройки → Обновление ПО**, чтобы проверить наличие обновления и установить его. Исходным картам 1104 перед первым обновлением по сети нужна однократная подготовка и перезагрузка. [Подготовка исходных карт — на китайском](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
+**Только для Radxa ZERO 3W.** На новую карту запишите образ 1104 из таблицы. Он запускается со стабильной версией ПО, указанной на странице релиза. **Уже используемая карта:** откройте **Studio → Настройки → Обновление ПО**, чтобы проверить наличие обновления и установить его. Исходным картам 1104 перед первым обновлением по сети нужна однократная подготовка и перезагрузка. [Подготовка исходных карт — на китайском](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
 
 **Сборка на Feetech HD-1910 проверена на реальном роботе: вставание, ходьба, кувырок вперёд и подъём после него.** Основная сборка использует **15 сервоприводов Feetech HD-1910**. Проект предоставляет **готовый образ системы** и **веб-панель Microduck Studio** для настройки Wi-Fi, калибровки и управления из браузера телефона или компьютера.
 
@@ -61,7 +61,7 @@
 ### Поддерживаемые сборки
 
 - **Feetech HD-1910 + Radxa Zero 3W:** используйте образ системы и веб-панель Studio из этого репозитория.
-- **Feetech HD-1910 + Radxa Cubie A7Z — предварительная версия:** [исходники и описание переноса](radxa-cubie-a7z/README.md) · [образ для вашей платы](#образ-для-вашей-платы). Объём проверки на оборудовании указан в описании релиза.
+- Для **Feetech HD-1910 и Radxa Cubie A7Z** рекомендуем [релиз-кандидат RC1 от сообщества](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1). По умолчанию используются встроенный UART и аудиопрофиль kissqy. Для USB URT-2 нужно отдельно настроить последовательный порт. [Версии и откат](radxa-cubie-a7z/README.md)
 - **Orange Pi Zero 3W (A733):** [перенос силами сообщества](software/orangepi-zero3w/README.md) с настройкой Wi-Fi и Studio. Движение ещё требует проверки на оборудовании.
 - **Dynamixel XL330:** доступны соответствующие CAD-модели и материалы по сборке; необходимо совместимое управляющее ПО.
 

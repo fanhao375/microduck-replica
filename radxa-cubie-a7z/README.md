@@ -1,16 +1,24 @@
 # Radxa Cubie A7Z 适配（预览）
 
-本目录提供 **Radxa Cubie A7Z + 飞特 HD-1910 舵机/总线 IMU 装配** 的配网、控制、Studio、温控与整机镜像准备源码。主仓库默认镜像仍面向 Zero 3W；A7Z 使用独立镜像和硬件适配。
+本目录提供 **Radxa Cubie A7Z + 飞特 HD-1910 + 总线 IMU** 的配网、控制、Studio、温控和镜像构建资料。A7Z 使用独立镜像，不能与瑞莎 ZERO 3W 或香橙派 Zero 3W 混刷。
 
-## 2026-11-27 · A7Z Studio 与行走模型 preview6
+## 推荐下载 · A7Z RC1（2026-12-12）
 
-[下载烧录镜像](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz) · [SHA256 校验文件](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz.sha256) · [全部附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)
+[下载 RC1 整卡镜像（.img.xz）](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [SHA-256 校验文件](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256) · [烧录、配网与标定](image/README.md) · [发布说明](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)
+
+A7Z 新装推荐使用 **RC1**，由 @qianruiluo 基于 preview6 发布。默认使用板载 UART（`/dev/ttyS2`）和 kissqy 音频配置，支持 IMX219 预览与摇杆同屏。USB URT-2 需另配串口。请保留原卡，用备用卡试用。
+
+[PR #82](https://github.com/fanhao375/microduck-replica/pull/82) 提供了适配改动，尚未合入本仓。作者在发布页记录了实机验证范围，本项目尚未独立完成 RC1 整卡验收。下面的历史构建步骤仅适用于对应版本。
+
+## 回退版本 · A7Z Studio 与行走模型 preview6（2026-11-27）
+
+[下载 preview6 镜像](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz) · [SHA256 校验文件](https://github.com/Liangjin5437/microduck-replica/releases/download/a7z-duck-image-20261127-studio-preview6/cubie-a7z-duck-20261127-studio-preview6.img.xz.sha256) · [全部附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261127-studio-preview6)
 
 适用于 Cubie A7Z、飞特 HD1910 和总线 IMU。烧录后用热点配网，在 Studio 完成本机标定，再使用网页手柄。预装的 9600 用于默认行走及独立恢复，9000 可在模型库中切换。[首次调试与行走](image/first-use-preview6.md) · [构建与校验](image/release-studio-preview6.md)
 
 ## 历史版本与适配源码
 
-[下载 A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) · [镜像烧录、首次使用与构建说明](image/README.md) · [维护分支源码](https://github.com/Liangjin5437/microduck-replica/tree/codex/cubie-a7z-preview/radxa-cubie-a7z)
+[下载 A7Z preview1 历史镜像及校验附件](https://github.com/Liangjin5437/microduck-replica/releases/tag/a7z-duck-image-20261109-preview1) · [preview1 烧录与构建记录](image/README.md#preview1) · [维护分支源码](https://github.com/Liangjin5437/microduck-replica/tree/codex/cubie-a7z-preview/radxa-cubie-a7z)
 
 Release 的 `cubie-a7z-duck-20261109-preview1.img.xz` 是修复前发布的历史预览版。当前源码中的只读安装器、镜像目录权限和 Wi-Fi 配网修复仍待重新打包和实机验证。历史镜像已有文件结构、摘要、文件系统和压缩校验记录，尚未完成烧录后的实机启动、联网、完整动作或声音验收。既有总线偶发读取失败仍待排查。
 
@@ -26,13 +34,13 @@ IMX219 摄像头适配以源码提供，在准备好板端运行库后可选启�
 
 源码不包含完整系统镜像、外部上游 checkout、模型/运行时安装归档、完整 Python 发行版或本机运行状态。下载文件放在 Release 附件中；`artifacts/`、`workspace/` 和板端 `evidence/` 不作为 PR 源码提交。
 
-## 维护者重建边界
+## preview1 维护者重建边界
 
-这些工具记录了本次镜像的构建步骤和固定摘要，但普通源码检出不能一键完整重建。须另外准备官方 A7Z 基础系统、固定 R17 动作/声音/推理库归档、A7Z `robotd`、Studio 独立 Python 安装归档和固定提交的 Studio 源码；具体名称、提交、SHA256、工具版本及默认目录布局见 [镜像说明](image/README.md)。部分脚本仍使用原构建布局的相邻外部项目默认路径；重建前应核对实际输入，不能用未知版本替代后跳过摘要检查。
+这些工具记录了 preview1 的构建步骤和固定摘要，但普通源码检出不能一键完整重建。须另外准备官方 A7Z 基础系统、固定 R17 动作/声音/推理库归档、A7Z `robotd`、Studio 独立 Python 安装归档和固定提交的 Studio 源码；具体名称、提交、SHA256、工具版本及默认目录布局见 [镜像说明](image/README.md)。部分脚本仍使用原构建布局的相邻外部项目默认路径；重建前应核对实际输入，不能用未知版本替代后跳过摘要检查。
 
 文档中的 `BOARD_IP` 和 `cubie-XXXX` 是板卡局域网地址与设备名占位符，请替换为实际值；`10.42.0.1` 为配网热点固定地址。
 
-## 使用与验证范围
+## preview1 使用与验证范围
 
 镜像以新装配 commissioning 标定模式首次启动，不沿用原设备的运动授权；应先完成本机舵机和 IMU 标定，再由现场操作者验证活动范围与动作。相机、ToF、实体手柄、持续语音和关节跟踪后端未在该镜像中启用。
 
