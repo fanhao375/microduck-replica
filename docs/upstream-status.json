@@ -180280,6 +180280,104 @@
           "closed_at_jst": null,
           "merged_at_utc": null,
           "merged_at_jst": null
+        },
+        {
+          "head_sha": "6cf2101d1f35375accadc088a75bfb1ab69b5184",
+          "parent_sha": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/6cf2101d1f35375accadc088a75bfb1ab69b5184",
+          "checked_at_utc": "2026-12-21T07:48:50.805149Z",
+          "source_committed_at_utc": "2026-12-21T07:12:43Z",
+          "source_committed_at_jst": "2026-12-21T16:12:43+09:00",
+          "api_version": 93,
+          "MODEL_API": 3,
+          "source_version": "0.24.2",
+          "minimum_policy_set": "v10",
+          "head_tree_sha": "c9ba39f3419242be55c1fad68d498ba2f98e1cff",
+          "repository": "pollen-robotics/microduck",
+          "number": 741,
+          "title": "Ducks around: a steadier signal, the duck's own beacon id, and who robotctl hears",
+          "url": "https://github.com/pollen-robotics/microduck/pull/741",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "merged_at": null,
+          "merge_commit_sha": null,
+          "base_sha": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+          "base_branch": "autod-v2",
+          "head_branch": "social-ducks-extras",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/180cb39913767a04ad475d66c3e2dab2d36e07dd...6cf2101d1f35375accadc088a75bfb1ab69b5184",
+          "commit_count": 1,
+          "changed_file_count": 6,
+          "additions": 143,
+          "deletions": 20,
+          "replica_integration": "公版 master、Studio 2026.12.20 与 1104 预装的 control.69 均未接入。公开驱动保留 chorale 状态，缺少 ducks 列表与 beacon_id。",
+          "impact": [
+            "合唱监听按蓝牙信号强弱列出附近鸭子的 ID 和可用的 dBm 值。信号以最近一次有效读数为基准，取三秒内样本的中位数，缺值时沿用已有读数。",
+            "robot.state.beacon_id 为可选字段。#740 同标 API 93，扩展的是 media.detect 手部识别，需分别核对字段。"
+          ],
+          "priority": "P2",
+          "included_in_main": false,
+          "included_in_formal_release": false,
+          "classification": "面向 autod-v2 的待合并 PR，未进入 #718 或开发包 dev.2185。",
+          "source_audit": {
+            "fixed_source_lines": [
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/duck-ipc-proto/src/lib.rs#L892-L898",
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/duck-ipc-proto/src/lib.rs#L6655-L6663",
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/robotd/src/main.rs#L5616-L5621",
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/robotd/src/chorale.rs#L428-L447",
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/robotd/src/chorale.rs#L641-L654",
+              "https://github.com/pollen-robotics/microduck/blob/6cf2101d1f35375accadc088a75bfb1ab69b5184/robotctl/src/main.rs#L2016-L2030",
+              "https://github.com/pollen-robotics/microduck/blob/002820bbc35eb25155674a8b4aef6c90db68c873/duck-ipc-proto/src/lib.rs#L892-L898"
+            ],
+            "previous_api_version": 92,
+            "api_version": 93,
+            "files": [
+              "docs/robot/cheatsheet.md",
+              "duck-ipc-proto/src/lib.rs",
+              "robotctl/src/main.rs",
+              "robotctl/src/monitor.rs",
+              "robotd/src/chorale.rs",
+              "robotd/src/main.rs"
+            ],
+            "comparison": {
+              "status": "ahead",
+              "ahead_by": 1,
+              "behind_by": 0,
+              "from_sha": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+              "to_sha": "6cf2101d1f35375accadc088a75bfb1ab69b5184",
+              "merge_base_sha": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+              "fixed_url": "https://github.com/pollen-robotics/microduck/compare/180cb39913767a04ad475d66c3e2dab2d36e07dd...6cf2101d1f35375accadc088a75bfb1ab69b5184",
+              "commit_count": 1,
+              "file_count": 6,
+              "additions": 143,
+              "deletions": 20
+            },
+            "rssi_window_seconds": 3,
+            "rssi_reference": "latest_valid_sample",
+            "rssi_even_sample_selection": "upper_median",
+            "beacon_id": "Option<u16>",
+            "other_api_93": {
+              "pull_request": 740,
+              "head_sha": "002820bbc35eb25155674a8b4aef6c90db68c873",
+              "field": "SeenObject.hand",
+              "beacon_id": false
+            },
+            "public_driver_source": "https://github.com/fanhao375/microduck/blob/4d60c300c6d271feaafe75aa9b342cae42b4b9fe/duck-ipc-proto/src/lib.rs#L5653-L5661",
+            "review": "合唱监听按蓝牙信号强弱列出附近鸭子的 ID 和可用的 dBm 值。信号以最近一次有效读数为基准，取三秒内样本的中位数，缺值时沿用已有读数。",
+            "upstream_report": {
+              "url": "https://github.com/pollen-robotics/microduck/pull/741",
+              "two_physical_ducks_verified": false,
+              "scope": "作者报告在 macOS arm64 上完成软件检查，未在两只实体鸭上验证。"
+            }
+          },
+          "created_at_utc": "2026-12-21T07:16:01Z",
+          "created_at_jst": "2026-12-21T16:16:01+09:00",
+          "updated_at_utc": "2026-12-21T07:16:01Z",
+          "updated_at_jst": "2026-12-21T16:16:01+09:00",
+          "closed_at_utc": null,
+          "closed_at_jst": null,
+          "merged_at_utc": null,
+          "merged_at_jst": null
         }
       ],
       "previous_stable_releases": [
@@ -291287,12 +291385,12 @@
       "previous_url": "https://pollen-robotics.com/microduck/blog/microduck-odometry/"
     }
   ],
-  "checked_at_utc": "2026-12-21T04:45:47.166552Z",
+  "checked_at_utc": "2026-12-21T07:48:50.805149Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2026-12-21T04:40:49.865Z",
-    "previous_substantive_review_utc": "2026-12-20T14:59:11.122885Z",
-    "source_snapshot_utc": "2026-12-21T04:45:47.166552Z",
-    "source_snapshot_jst": "2026-12-21T13:45:47.166552+09:00",
+    "heartbeat_trigger_utc": "2026-12-21T07:44:53.023Z",
+    "previous_substantive_review_utc": "2026-12-21T04:45:47.166552Z",
+    "source_snapshot_utc": "2026-12-21T07:48:50.805149Z",
+    "source_snapshot_jst": "2026-12-21T16:48:50.805149+09:00",
     "default_branch_changes": {},
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.25.0",
@@ -291300,15 +291398,16 @@
     "stable_api_version": 79,
     "stable_model_api": 3,
     "main_api_version": 79,
-    "new_pull_requests": {},
+    "new_pull_requests": {
+      "pollen-robotics/microduck": [
+        741
+      ]
+    },
     "merged_only_into_development_branch": {},
     "merged_to_default_branch": {},
     "new_development_tags": [],
     "moved_development_tags": [],
-    "retired_development_tags": [
-      "daemon-dev-av2/petting-reactions",
-      "daemon-dev-av2/fmt"
-    ],
+    "retired_development_tags": [],
     "active_development_tag_count": 60,
     "retired_development_tag_count": 114,
     "unique_tracked_development_tag_count": 174,
@@ -291337,19 +291436,29 @@
     "private_model_availability_changed": false,
     "newly_visible_organization_models": [],
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-21T04:45:47.166552Z",
-      "total_PR_snapshots": 921,
+      "checked_at_utc": "2026-12-21T07:48:50.805149Z",
+      "total_PR_snapshots": 922,
       "old_tracked_PRs": 367,
-      "catalog_changes": [],
+      "catalog_changes": [
+        {
+          "repository": "pollen-robotics/microduck",
+          "number": 741,
+          "new": true,
+          "state": "open",
+          "draft": false,
+          "merged_at": null,
+          "head_sha": "6cf2101d1f35375accadc088a75bfb1ab69b5184",
+          "merge_commit_sha": null,
+          "target": "autod-v2",
+          "updated_at": "2026-12-21T07:16:01Z"
+        }
+      ],
       "old_tracked_changes": [],
       "older_closed_PRs_first_recorded": [],
-      "new_tracked_total": 367,
+      "new_tracked_total": 368,
       "moved_tags": {},
       "new_tags": {},
-      "newly_retired_tags": [
-        "daemon-dev-av2/petting-reactions",
-        "daemon-dev-av2/fmt"
-      ],
+      "newly_retired_tags": [],
       "retired_tags_observed_again": [],
       "retired_tags_restored": [],
       "development_tag_counts": {
@@ -291360,7 +291469,7 @@
       "blog_articles": 3,
       "blog_latest_date": "2026-10-23",
       "existing_model_pins_unchanged": true,
-      "scope": "六仓共 921 个可见 PR，已跟踪的 367 项未见新增合并或代码变动。#504 仍不可见，保留未知状态。两项开发发布退役。",
+      "scope": "六仓共 922 个可见 PR，新增 #741。原 367 项跟踪记录未见合并或代码变化，#504 仍不可见，保留未知状态。",
       "within_review_tag_movements": [],
       "old_tracked_unavailable": [
         {
@@ -291405,19 +291514,19 @@
     "replica_public_prs_reviewed": [],
     "substantive_update_detected": true,
     "impact": {
-      "HD1910": "P0，公版未接入技能中单独张嘴轻放的逻辑，嘴部限位和停止条件仍须独立验证。",
-      "camera": "P2，无检测或跟随改动，IMX219 低噪补丁仍选装。",
-      "ToF": "P2，未变更测距、避障或防坠。",
-      "model_management": "P1，保留固定源码与旧清单。公版鸭和人检测模型不变，抚摸识别默认关闭。",
-      "training": "P2，训练仓与策略集 v11 无变化。",
-      "actions": "P1，抚摸回应和轻放物品保留在 autod-v2 草稿 #718，未进入正式版或公版。",
-      "sound": "P2，识别使用麦克风。日志排版不改变声音处理，公版情绪音效与可选补丁不变。",
-      "image_boot": "P2，公版 Studio 2026.12.20 与 1104 镜像预装软件来源一致，未重新发布。"
+      "HD1910": "P2，无飞特舵机、关节限位或停止逻辑变化。",
+      "camera": "P2，信标识别使用蓝牙，手部识别仍在另一草稿 #740。",
+      "ToF": "P2，RSSI 只表示信号强弱，不提供测距或防坠依据。",
+      "model_management": "P2，不变更模型、模型 API 或公版检测器。",
+      "training": "P2，训练仓和策略版本未变。",
+      "actions": "P2，不改动作或合唱参与条件。",
+      "sound": "P2，调整合唱监听列表和状态字段，不变更曲目、音频处理或麦克风补丁。",
+      "image_boot": "P2，公版 master 与 2026.12.20 下载包、1104 预装应用一致。"
     },
     "notes": [
-      "定时清理记录了两次删除操作。经 Git、标签与分支 API、Release 标签及原 ID 交叉核对，保留两次开发发布的固定来源。",
-      "dev.2185 与 #718 仍在 180cb399，正式版和主干未变。",
-      "公版 master 比正式软件源码仅多跟踪文档，镜像沿用同一应用与驱动组合。"
+      "新增 #741，目标为 autod-v2。#718 草稿更新时间变化，源码仍在 180cb399。正式版、主干、开发标签均未变。",
+      "合唱监听按蓝牙信号强弱列出附近鸭子的 ID 和可用的 dBm 值。信号以最近一次有效读数为基准，取三秒内样本的中位数，缺值时沿用已有读数。",
+      "#740 和 #741 虽同标 API 93，提供的字段各异。公版 master、Studio 2026.12.20 与 1104 预装的 control.69 均未接入。公开驱动保留 chorale 状态，缺少 ducks 列表与 beacon_id。"
     ],
     "final_verification": {
       "default_heads_and_formals": [
@@ -291427,7 +291536,7 @@
           "head_sha": "73e7e31dc125d616ba00f10799683a1272535f7b",
           "formal_tag": "daemon-v0.25.0",
           "formal_sha": "3115056a205ac51f06e6938239820f43a360fbcb",
-          "pr_count": 660
+          "pr_count": 661
         },
         {
           "repository": "pollen-robotics/microduck_rl",
@@ -291553,7 +291662,7 @@
         "daemon-dev-av2/petting": null,
         "daemon-dev-av2/pet-off": null
       },
-      "active_development_refs_unchanged": false,
+      "active_development_refs_unchanged": true,
       "active_development_refs_verified": 60,
       "retired_refs_absent": 114,
       "active_refs_with_release": 59,
@@ -291578,8 +291687,8 @@
       "PR504_state": "unknown",
       "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
       "PR740_draft_head": "002820bbc35eb25155674a8b4aef6c90db68c873",
-      "checked_at_utc": "2026-12-21T04:45:47.166552Z",
-      "observed_replica_master_sha": "a07b150afb0c38010ba1e5b1a3a70aee756fa42d",
+      "checked_at_utc": "2026-12-21T07:48:50.805149Z",
+      "observed_replica_master_sha": "42d3a4f2f57a7507940c31695ba39661f3386348",
       "public_driver_check": {
         "controller_bundle_url": "https://github.com/fanhao375/microduck-replica/blob/d0ab9f0b34fd9284665e60a330541cffdbedee73/software/studio/deploy/controller_bundle.py",
         "controller_bundle_blob": "3a929de4bd937137e40426df5b3be8e5c8931a64",
@@ -291595,37 +291704,11 @@
         "package_and_image_sha256_match": true
       },
       "existing_model_pins_unchanged": true,
-      "replica_master_change": "相对 2026.12.20 正式软件仅两份跟踪文档有差异。"
-    },
-    "prune_workflow": {
-      "workflow_url": "https://github.com/pollen-robotics/microduck/blob/73e7e31dc125d616ba00f10799683a1272535f7b/.github/workflows/prune-dev-releases.yml",
-      "run_url": "https://github.com/pollen-robotics/microduck/actions/runs/50727692445/job/156534180325",
-      "run_started_at_utc": "2026-12-21T04:23:09Z",
-      "conclusion": "success",
-      "events": [
-        {
-          "tag": "daemon-dev-av2/petting-reactions",
-          "last_known_source_sha": "1c8c786b3aa8b532aebe42fc0e461f7d47e74ab2",
-          "release_id": 488336582,
-          "delete_log_utc": "2026-12-21T04:23:23.8730792Z",
-          "delete_log_jst": "2026-12-21T13:23:23.8730792+09:00",
-          "pull_request": 737,
-          "merged_into": "autod-v2",
-          "merged_as": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
-          "source_url": "https://github.com/pollen-robotics/microduck/commit/1c8c786b3aa8b532aebe42fc0e461f7d47e74ab2"
-        },
-        {
-          "tag": "daemon-dev-av2/fmt",
-          "last_known_source_sha": "1b5b77ccf0ea7e4191c55b49440c8732aaef687f",
-          "release_id": 488336647,
-          "delete_log_utc": "2026-12-21T04:23:25.3561730Z",
-          "delete_log_jst": "2026-12-21T13:23:25.3561730+09:00",
-          "pull_request": 739,
-          "merged_into": "autod-v2",
-          "merged_as": "9bf2a8553108e7bfd4b04bd4391d56eab348ff6a",
-          "source_url": "https://github.com/pollen-robotics/microduck/commit/1b5b77ccf0ea7e4191c55b49440c8732aaef687f"
-        }
-      ]
+      "replica_master_change": "相对 2026.12.20 正式软件仅两份跟踪文档有差异。",
+      "PR741_head": "6cf2101d1f35375accadc088a75bfb1ab69b5184",
+      "PR741_target": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+      "PR741_open_unmerged": true,
+      "PR718_metadata_updated_at_utc": "2026-12-21T07:16:09Z"
     }
   },
   "replica_migration": {
@@ -331494,6 +331577,346 @@
         },
         "existing_model_pins_unchanged": true,
         "replica_master_change": "公版完成 #85、#90、#92 和站姿重采等调整，软件与镜像已发布。"
+      }
+    },
+    {
+      "heartbeat_trigger_utc": "2026-12-21T04:40:49.865Z",
+      "previous_substantive_review_utc": "2026-12-20T14:59:11.122885Z",
+      "source_snapshot_utc": "2026-12-21T04:45:47.166552Z",
+      "source_snapshot_jst": "2026-12-21T13:45:47.166552+09:00",
+      "default_branch_changes": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.25.0",
+      "stable_release_actual_sha": "3115056a205ac51f06e6938239820f43a360fbcb",
+      "stable_api_version": 79,
+      "stable_model_api": 3,
+      "main_api_version": 79,
+      "new_pull_requests": {},
+      "merged_only_into_development_branch": {},
+      "merged_to_default_branch": {},
+      "new_development_tags": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [
+        "daemon-dev-av2/petting-reactions",
+        "daemon-dev-av2/fmt"
+      ],
+      "active_development_tag_count": 60,
+      "retired_development_tag_count": 114,
+      "unique_tracked_development_tag_count": 174,
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_os_development_channels_changed": false,
+      "official_os_stable_channels_changed": false,
+      "official_os_release_tag": "microduck-os-v1.5.0",
+      "official_blog_new_articles": [],
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "policy_set_added": false,
+      "local_migration_record_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "unavailable_pull_requests": {
+        "pollen-robotics/microduck": [
+          504
+        ]
+      },
+      "updated_pull_requests": {},
+      "model_metadata_changed": false,
+      "private_model_availability_changed": false,
+      "newly_visible_organization_models": [],
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-21T04:45:47.166552Z",
+        "total_PR_snapshots": 921,
+        "old_tracked_PRs": 367,
+        "catalog_changes": [],
+        "old_tracked_changes": [],
+        "older_closed_PRs_first_recorded": [],
+        "new_tracked_total": 367,
+        "moved_tags": {},
+        "new_tags": {},
+        "newly_retired_tags": [
+          "daemon-dev-av2/petting-reactions",
+          "daemon-dev-av2/fmt"
+        ],
+        "retired_tags_observed_again": [],
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 60,
+          "retired": 114,
+          "unique": 174
+        },
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "existing_model_pins_unchanged": true,
+        "scope": "六仓共 921 个可见 PR，已跟踪的 367 项未见新增合并或代码变动。#504 仍不可见，保留未知状态。两项开发发布退役。",
+        "within_review_tag_movements": [],
+        "old_tracked_unavailable": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 504,
+            "observed_at_utc": "2026-12-18T15:02:27.850758Z",
+            "observed_at_jst": "2026-12-19T00:02:27.850758+09:00",
+            "last_visible_snapshot_utc": "2026-12-18T14:07:39.075434Z",
+            "last_known_state": "open",
+            "last_known_head_sha": "20d48383999712401485c7923aaa36ac2ea14141",
+            "last_known_head_url": "https://github.com/pollen-robotics/microduck/commit/20d48383999712401485c7923aaa36ac2ea14141",
+            "last_known_merged_at": null,
+            "listed": false,
+            "rest_pull_status": 404,
+            "rest_issue_status": 404,
+            "anonymous_page_status": 404,
+            "graphql": "NOT_FOUND",
+            "git_pull_head": "20d48383999712401485c7923aaa36ac2ea14141",
+            "git_test_merge_ref": "b0a13eae028395e3a21d25eb6be7ca0792d56719",
+            "head_to_main_compare_url": "https://github.com/pollen-robotics/microduck/compare/20d48383999712401485c7923aaa36ac2ea14141...73e7e31dc125d616ba00f10799683a1272535f7b",
+            "head_to_main": {
+              "ahead_by": 493,
+              "behind_by": 8,
+              "merge_base": "997808c1d71056d31bd6f05fc5fde848c849d2bc",
+              "status": "diverged"
+            },
+            "last_known_scope": [
+              "scripts/endurance-plot.py",
+              "scripts/test_endurance_plot.py"
+            ],
+            "merged_now": null,
+            "review": "离线续航绘图 PR #504 从列表消失。PR、issue 和匿名页面返回 404，GraphQL 未找到。Git 保留原头提交与试合并引用，当前合并状态未知。"
+          }
+        ]
+      },
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "replica_main_integrations_changed": false,
+      "replica_master_merges": [],
+      "replica_public_release_notes_changed": false,
+      "replica_public_image_finding_changed": false,
+      "replica_public_prs_reviewed": [],
+      "substantive_update_detected": true,
+      "impact": {
+        "HD1910": "P0，公版未接入技能中单独张嘴轻放的逻辑，嘴部限位和停止条件仍须独立验证。",
+        "camera": "P2，无检测或跟随改动，IMX219 低噪补丁仍选装。",
+        "ToF": "P2，未变更测距、避障或防坠。",
+        "model_management": "P1，保留固定源码与旧清单。公版鸭和人检测模型不变，抚摸识别默认关闭。",
+        "training": "P2，训练仓与策略集 v11 无变化。",
+        "actions": "P1，抚摸回应和轻放物品保留在 autod-v2 草稿 #718，未进入正式版或公版。",
+        "sound": "P2，识别使用麦克风。日志排版不改变声音处理，公版情绪音效与可选补丁不变。",
+        "image_boot": "P2，公版 Studio 2026.12.20 与 1104 镜像预装软件来源一致，未重新发布。"
+      },
+      "notes": [
+        "定时清理记录了两次删除操作。经 Git、标签与分支 API、Release 标签及原 ID 交叉核对，保留两次开发发布的固定来源。",
+        "dev.2185 与 #718 仍在 180cb399，正式版和主干未变。",
+        "公版 master 比正式软件源码仅多跟踪文档，镜像沿用同一应用与驱动组合。"
+      ],
+      "final_verification": {
+        "default_heads_and_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "head_sha": "73e7e31dc125d616ba00f10799683a1272535f7b",
+            "formal_tag": "daemon-v0.25.0",
+            "formal_sha": "3115056a205ac51f06e6938239820f43a360fbcb",
+            "pr_count": 660
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 83
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "head_sha": "74c56e26fbec7817a674986337ae7bb3b009a394",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "head_sha": "d6cd3aea05d4b2b492aa929dcdbb4ebb94907c9a",
+            "formal_tag": "microduck-os-v1.5.0",
+            "formal_sha": "fca0be14a95cfc06c7be5176aaa860ce2fceef04",
+            "pr_count": 173
+          },
+          {
+            "repository": "pollen-robotics/duck_detector",
+            "default_branch": "main",
+            "head_sha": "f1e65299882a8603a9649026299e757d5c6065e9",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 3
+          }
+        ],
+        "formal_daemon_actual_sha": "3115056a205ac51f06e6938239820f43a360fbcb",
+        "formal_daemon_API_VERSION": 79,
+        "main_API_VERSION": 79,
+        "PR682_head": "beee206d2700720116b0b243d754cc218ea59496",
+        "PR682_headIMU_still_unmerged": true,
+        "PR690_draft_head": "4000df1301026e761775bbc663b71322ec3d5555",
+        "duck_detector_main": "f1e65299882a8603a9649026299e757d5c6065e9",
+        "duck_detector_PR3_actual_sha": "6218e635ff2482dfdd93c3bda84904cae44d134d",
+        "duck_detector_PR3_open_unmerged": true,
+        "policy_v10_unchanged": true,
+        "policy_v11_actual_sha": "df9dd1a8dc0d266234776c71637a34a3da255644",
+        "OS_channel_manifests_unchanged": true,
+        "OS_stable_channels_unchanged": true,
+        "source_tag_snapshot": {
+          "daemon-dev-autod-v2": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+          "daemon-dev-autonomous-default": "3986d13fa517dbdcc52db281cb1be0bc528cdcf7",
+          "daemon-dev-autonomous-map": "79ed15ec1ebd395c57b4230c3b100293c7d373fa",
+          "daemon-dev-autonomous-object-grasping": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-autonomous-revive": "911c0933e7a6746f14e0ef3effda93692ba32b35",
+          "daemon-dev-av2/dock": "8a1e0d59eedee4a0ddddbef0111c6ad380ff495a",
+          "daemon-dev-av2/fmt": null,
+          "daemon-dev-av2/hands": "002820bbc35eb25155674a8b4aef6c90db68c873",
+          "daemon-dev-av2/longer-walks": "f6e6e543832bca64fecb9d39993bc95679d8a8ec",
+          "daemon-dev-av2/petting-reactions": null,
+          "daemon-dev-ball-mode": "441bb9dd85e58ccee3ea316c3eaaffed13f69d26",
+          "daemon-dev-bench-follow-laser": "b4094b6853e207cedcebd64b2ef306f40f450fc1",
+          "daemon-dev-bumblebee/docs-1580613092797190275": "e86f79d22a93f3b41ec008e863fd2765084a544c",
+          "daemon-dev-chorale-rick-roll": "b8cd955e3f638b7a00e8de1edd6e148bc46093ad",
+          "daemon-dev-claude/footsteps-port-e14857": "f993c34afbd5307c7ec9b47f5a9a28f780160991",
+          "daemon-dev-claude/object-detector-21a48f": "09d7c0cdb17acb3bf6602accb7c9630e660aec6d",
+          "daemon-dev-codex/bluetooth-diagnostics-integration": "f72c19bf7e58cf0d16e00591728b39f887d4c8e0",
+          "daemon-dev-codex/gamepad-connection": "d6f77afaa11ea5eb6e88004bbc7fcd0bd211d594",
+          "daemon-dev-codex/robot-diagnostics-design": "9187d5e3d8eff92b85c13ba7a82fdd3406e37be0",
+          "daemon-dev-crouchstand": "084b8bccd2dfed8f4e7aedc946c65df4ac00492d",
+          "daemon-dev-demo_antoine": "cbd07c995597c378f1b5991effed4946d6f246db",
+          "daemon-dev-dev-build-refusal-message": "2e4743b258890d762dc9f055b1d9a96758b951c0",
+          "daemon-dev-docs-encoder-imports-dmabuf": "3c65a06e874fb3cef7cfc6344b41e9a2a57b4842",
+          "daemon-dev-docs/ble-robustness-review": "c916b0ad0c0a2dce17ff053ddf1d3a4f779019c4",
+          "daemon-dev-docs/hardware-page": "30cb061a64d7d428bbf2aaab6c9e72d6593ec782",
+          "daemon-dev-ep5-footsteps": "a9f70e5581feabd617cac50186023080d5ff8ed5",
+          "daemon-dev-ep5-footsteps-side": "6844f912af1a2eceb893dce89c0c6e5d497d481e",
+          "daemon-dev-ep5-scoot": "36ae166425bd3d6f48cc8c72a693ee1c84b7fcad",
+          "daemon-dev-footsteps": "af425e31863bd93342e474c9ef701f367f6c2b62",
+          "daemon-dev-golden-factory-reset": "2555c6a5c8cbc5ef803fcd2eab05bde6a3e1c8fd",
+          "daemon-dev-ground-grasp-x": "abc903c7dc0610718756f2e05d421a340fee18c9",
+          "daemon-dev-ground-pick-mouth": "ec406c901cebb216b2b0d9d46e4912d8d4b2ad36",
+          "daemon-dev-ideas-autonomous-cognition": "0a494190be74d9326a25d6fe6a29a0f3b7227b88",
+          "daemon-dev-impact-guard-v3-stress-test": "a13eb1d3d65c9e30c034815864a4a0b9c4b87638",
+          "daemon-dev-kicks-on-main": "e603c93f00fa7a32aec1e1c11cc7b9e4ea66e075",
+          "daemon-dev-main": "73e7e31dc125d616ba00f10799683a1272535f7b",
+          "daemon-dev-mediad-mic-track": "36366dc26bc741886c6e2459b34d798e7368b8a2",
+          "daemon-dev-mpegts_udp": "764b98f316b219d457920f1255c888ff658fbdfe",
+          "daemon-dev-navette": "d312b09f0e9b92a0e947985a8266ed6c2949d98c",
+          "daemon-dev-navette-proto": "dadb1bb578d8f8c06e662053d6514447b2c896d4",
+          "daemon-dev-nfc-mode-tags-poll-less": "cf7bcfef9727e2a4648dba3018fd5fce7675aaad",
+          "daemon-dev-nfc-read": "843a2340d8f8fa3c44d7d78e13f1663e2248f314",
+          "daemon-dev-nfc-tag-pad-address": "ae343360ee9210d10cd41a456ca7ecca3294f3ee",
+          "daemon-dev-object-offer": "e31fcbc39b104507e3534d9e6805d76d7a185cf0",
+          "daemon-dev-pad-pairing-cleanup": "b69b5ff040fa5fe59b23bd13f144e4e4320c2af2",
+          "daemon-dev-photo-gallery": "cb2c63eddd1a6b73b2ee3b78246e68b2dbbd1fc9",
+          "daemon-dev-pr-474-pad-reconnect": "14e096948d631356318c779c0e4a3c74b150f162",
+          "daemon-dev-precision-pad": "614acd6eac926931f5bd4ea22ca5910246c89355",
+          "daemon-dev-release-lookup-by-tag": "a927c3d577c5261f222dcf256283877c0c68be81",
+          "daemon-dev-revert-698-claude/console-video-freeze": "b5c7ce4acb2d851ff837c35d5bc94a8f58beb74f",
+          "daemon-dev-rga-detect": "fbbf076e417483f35fe5ff371a91cfde2c143201",
+          "daemon-dev-robotctl-set-limits": "7a4d917362a99cd0ee7c718e77a4b5c303dee6b0",
+          "daemon-dev-robotd-holds-sit-toggle": "5ae34e6ba571e138ea3cfd326b951e5a493a3a4a",
+          "daemon-dev-roller-pad-lost-crouch": "c0efd78d5e27c8a5fa323517246d1de9779b4614",
+          "daemon-dev-snapshot/fetch-first-loop-2026-12-11": "36901271053ace32a20a951866adedbb27b77907",
+          "daemon-dev-snapshot/fetch-footsteps-fixed-2026-12-15": "6986f652020eaf6f31b09cabf899b8dbbd7ce124",
+          "daemon-dev-snapshot/fetch-v2-2026-12-16": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-snapshot/fetch-v3c-2026-12-15": "10bd4d1c84b6b2cb1bd97f16c4f16cf1c3992f8b",
+          "daemon-dev-snapshot/fetch-velstand-approach-2026-12-14": "7be83b87102d978ac331ac2b0311e0aed6636d4a",
+          "daemon-dev-static-grasp-default": "48dabadc41f42af11b6479d3aa7b12c9dc3fe920",
+          "daemon-dev-stress-test": "ea30c74ded994070f70ac06abae2a2ab9a45f48c",
+          "daemon-dev-stress-test-v2": "6193e4eaf5a5090f7cb22a8e6d4b810080ff49ce",
+          "daemon-v0.25.0": "3115056a205ac51f06e6938239820f43a360fbcb",
+          "daemon-v0.18.2": "e1b49bf20c5efcbe187553e7b2210ec3df2cd788",
+          "daemon-v0.23.2": "65d691407d802aa4b2725310d7a79003706d5ccd",
+          "daemon-v0.24.2": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+          "daemon-dev-av2/petting": null,
+          "daemon-dev-av2/pet-off": null
+        },
+        "active_development_refs_unchanged": false,
+        "active_development_refs_verified": 60,
+        "retired_refs_absent": 114,
+        "active_refs_with_release": 59,
+        "historical_tag_only": "daemon-dev-release-lookup-by-tag",
+        "blog_url": "https://pollen-robotics.com/blog/",
+        "blog_articles": 3,
+        "blog_article_urls": [
+          "https://pollen-robotics.com/blog/introducing-microduck/",
+          "https://pollen-robotics.com/blog/microduck-odometry/",
+          "https://pollen-robotics.com/blog/microduck-slam/"
+        ],
+        "blog_latest_date": "2026-10-23",
+        "anonymous_model_status": {
+          "https://huggingface.co/api/models/apirrone/microduck-object-detector": 401,
+          "https://huggingface.co/api/models/apirrone/microduck-footsteps-v2": 401,
+          "https://huggingface.co/api/models/pollen-robotics/microduck-object-detector": 200,
+          "https://huggingface.co/api/models/pollen-robotics/microduck-footsteps-v2": 200,
+          "https://huggingface.co/api/models/pollen-robotics/microduck-object-grasp-v2": 200,
+          "https://huggingface.co/api/models/pollen-robotics/microduck-hand-detector": 401
+        },
+        "PR718_draft_head": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+        "PR504_state": "unknown",
+        "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
+        "PR740_draft_head": "002820bbc35eb25155674a8b4aef6c90db68c873",
+        "checked_at_utc": "2026-12-21T04:45:47.166552Z",
+        "observed_replica_master_sha": "a07b150afb0c38010ba1e5b1a3a70aee756fa42d",
+        "public_driver_check": {
+          "controller_bundle_url": "https://github.com/fanhao375/microduck-replica/blob/d0ab9f0b34fd9284665e60a330541cffdbedee73/software/studio/deploy/controller_bundle.py",
+          "controller_bundle_blob": "3a929de4bd937137e40426df5b3be8e5c8931a64",
+          "driver_sources": {
+            "replica-control.69": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
+            "replica-control.62": "f7ff66ad83be8d29156f8e468d05d3857cb06c77"
+          },
+          "software_source_sha": "d0ab9f0b34fd9284665e60a330541cffdbedee73",
+          "release_tag": "microduck-software-v2026.12.20",
+          "image_tag": "microduck-replica-image-20261104",
+          "build_manifest_matches_software": true,
+          "controller_bundle_unchanged": true,
+          "package_and_image_sha256_match": true
+        },
+        "existing_model_pins_unchanged": true,
+        "replica_master_change": "相对 2026.12.20 正式软件仅两份跟踪文档有差异。"
+      },
+      "prune_workflow": {
+        "workflow_url": "https://github.com/pollen-robotics/microduck/blob/73e7e31dc125d616ba00f10799683a1272535f7b/.github/workflows/prune-dev-releases.yml",
+        "run_url": "https://github.com/pollen-robotics/microduck/actions/runs/50727692445/job/156534180325",
+        "run_started_at_utc": "2026-12-21T04:23:09Z",
+        "conclusion": "success",
+        "events": [
+          {
+            "tag": "daemon-dev-av2/petting-reactions",
+            "last_known_source_sha": "1c8c786b3aa8b532aebe42fc0e461f7d47e74ab2",
+            "release_id": 488336582,
+            "delete_log_utc": "2026-12-21T04:23:23.8730792Z",
+            "delete_log_jst": "2026-12-21T13:23:23.8730792+09:00",
+            "pull_request": 737,
+            "merged_into": "autod-v2",
+            "merged_as": "180cb39913767a04ad475d66c3e2dab2d36e07dd",
+            "source_url": "https://github.com/pollen-robotics/microduck/commit/1c8c786b3aa8b532aebe42fc0e461f7d47e74ab2"
+          },
+          {
+            "tag": "daemon-dev-av2/fmt",
+            "last_known_source_sha": "1b5b77ccf0ea7e4191c55b49440c8732aaef687f",
+            "release_id": 488336647,
+            "delete_log_utc": "2026-12-21T04:23:25.3561730Z",
+            "delete_log_jst": "2026-12-21T13:23:25.3561730+09:00",
+            "pull_request": 739,
+            "merged_into": "autod-v2",
+            "merged_as": "9bf2a8553108e7bfd4b04bd4391d56eab348ff6a",
+            "source_url": "https://github.com/pollen-robotics/microduck/commit/1b5b77ccf0ea7e4191c55b49440c8732aaef687f"
+          }
+        ]
       }
     }
   ],
