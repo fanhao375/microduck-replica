@@ -1,0 +1,47 @@
+#!/bin/sh
+# Microduck RK3566 / Radxa Zero 3W thermal & power tuning.
+#
+# Armbian's armbian-hardware-optimization sets `ondemand` with up_threshold=25
+# and sampling_down_factor=10, pinning all four Cortex-A55 cores at 1.8 GHz /
+# 1.05 V for ~80-87% of idle uptime. Switching to `schedutil` (408-1800 MHz)
+# lets idle cores drop to 408 MHz while keeping full 1.8 GHz boost intact so
+# robotd's 50 Hz (20 ms) control loop never misses ticks.
+#
+# When `[follow]` is not enabled in robotd.toml, also parks the idle RK3566 NPU
+# devfreq at 200 MHz (`powersave`) instead of idling at 900 MHz.
+set -eu
+
+CPU_MIN_KHZ="${MICRODUCK_CPU_MIN_KHZ:-408000}"
+CPU_MAX_KHZ="${MICRODUCK_CPU_MAX_KHZ:-1800000}"
+ROBOTD_TOML="${MICRODUCK_ROBOTD_TOML:-/etc/robot/feetech-ft5/robotd.toml}"
+
+for policy in /sys/devices/system/cpu/cpufreq/policy*; do
+    [ -d "$policy" ] || continue
+    if [ -w "$policy/scaling_governor" ] && grep -qw schedutil "$policy/scaling_available_governors" 2>/dev/null; then
+        printf '%s\n' schedutil > "$policy/scaling_governor" 2>/dev/null || true
+    fi
+    if [ -w "$policy/scaling_max_freq" ]; then
+        printf '%s\n' "$CPU_MAX_KHZ" > "$policy/scaling_max_freq" 2>/dev/null || true
+    fi
+    if [ -w "$policy/scaling_min_freq" ]; then
+        printf '%s\n' "$CPU_MIN_KHZ" > "$policy/scaling_min_freq" 2>/dev/null || true
+    fi
+done
+
+NPU_DEV="/sys/class/devfreq/fde40000.npu"
+if [ -w "$NPU_DEV/governor" ] && grep -qw powersave "$NPU_DEV/available_governors" 2>/dev/null; then
+    follow_on=0
+    if [ -r "$ROBOTD_TOML" ]; then
+        # Only park NPU at 200 MHz when [follow] / ["follow"] is not explicitly enabled.
+        if awk '
+            /^[[:space:]]*\[/ { in_follow = ($0 ~ /^[[:space:]]*\["?follow"?\][[:space:]]*$/) }
+            in_follow && /^[[:space:]]*"?enabled"?[[:space:]]*=[[:space:]]*true([[:space:]]|#|$)/ { found=1 }
+            END { exit(found ? 0 : 1) }
+        ' "$ROBOTD_TOML" 2>/dev/null; then
+            follow_on=1
+        fi
+    fi
+    if [ "$follow_on" -eq 0 ]; then
+        printf '%s\n' powersave > "$NPU_DEV/governor" 2>/dev/null || true
+    fi
+fi
