@@ -49,8 +49,12 @@ def test_hd1910_preserves_geometry_pose_and_policy_contract(task, play):
                    and not model.joint(i).name.startswith("passive_")]
     assert joint_names == JOINTS
     assert model.nu == 14
-    np.testing.assert_array_equal(model.body_mass, base_model.body_mass)
-    np.testing.assert_array_equal(model.body_inertia, base_model.body_inertia)
+    # Feetech build: mass+inertia scaled uniformly to the HD1910 total, CoM kept.
+    from mjlab_microduck.tasks.microduck_hd1910_env_cfg import hd1910_total_mass_kg
+    factor = hd1910_total_mass_kg() / base_model.body_mass.sum()
+    np.testing.assert_allclose(model.body_mass, base_model.body_mass * factor, rtol=1e-9)
+    np.testing.assert_allclose(model.body_inertia, base_model.body_inertia * factor, rtol=1e-6)
+    np.testing.assert_allclose(model.body_ipos, base_model.body_ipos)
     assert robot.init_state == original.init_state
     assert list(cfg.observations["actor"].terms) == list(base.observations["actor"].terms)
     assert cfg.actions == base.actions
@@ -79,3 +83,45 @@ def test_hd1910_factories_do_not_mutate_other_tasks():
     assert original_actuator.kp_fw == 200.0
     assert load_rl_cfg(FLAT).experiment_name != load_rl_cfg(BASE).experiment_name
     assert load_rl_cfg(FLAT).actor.obs_normalization
+
+
+def test_hd1910_mass_defaults_and_env_override(monkeypatch):
+    from mjlab_microduck.tasks import microduck_hd1910_env_cfg as h
+
+    monkeypatch.delenv(h.HD1910_MASS_ENV_VAR, raising=False)
+    model = h.make_microduck_hd1910_velocity_env_cfg().scene.entities["robot"].spec_fn().compile()
+    assert model.body_mass.sum() == pytest.approx(h.HD1910_DEFAULT_MASS_KG)
+    monkeypatch.setenv(h.HD1910_MASS_ENV_VAR, "0.85")
+    model = h.make_microduck_hd1910_velocity_env_cfg().scene.entities["robot"].spec_fn().compile()
+    assert model.body_mass.sum() == pytest.approx(0.85)
+    monkeypatch.setenv(h.HD1910_MASS_ENV_VAR, "85")
+    with pytest.raises(ValueError):
+        h.make_microduck_hd1910_velocity_env_cfg()
+    # The XL330 task keeps the original 737 g model.
+    base = load_env_cfg(BASE).scene.entities["robot"].spec_fn().compile()
+    assert base.body_mass.sum() == pytest.approx(h.XL330_MODEL_MASS_KG, abs=1e-4)
+
+
+@pytest.mark.parametrize("task", [FLAT, ROUGH, "Mjlab-Balance-Flat-MicroDuck-HD1910"])
+def test_hd1910_mass_dr_covers_all_bodies(task):
+    import math
+    from mjlab_microduck.tasks.microduck_hd1910_env_cfg import HD1910_MASS_DR_RANGE
+
+    cfg = load_env_cfg(task)
+    term = cfg.events["randomize_mass_inertia"]
+    assert term.params["asset_cfg"].body_names == (".*",)
+    lo, hi = (math.exp(2 * a) for a in term.params["alpha_range"])
+    assert (lo, hi) == pytest.approx(HD1910_MASS_DR_RANGE)
+    model = cfg.scene.entities["robot"].spec_fn().compile()
+    from mjlab_microduck.tasks.microduck_hd1910_env_cfg import hd1910_total_mass_kg
+    assert model.body_mass.sum() == pytest.approx(hd1910_total_mass_kg())
+    base = load_env_cfg(BASE).events["randomize_mass_inertia"]
+    assert base.params["asset_cfg"].body_names == ("trunk_base",)
+
+
+def test_hd1910_voltage_covers_2s_battery_sag():
+    actuator = load_env_cfg(FLAT).scene.entities["robot"].articulation.actuators[0]
+    lo, hi = actuator.vin_range
+    assert lo <= 6.5 and hi >= 8.4  # 2S Li: ~6.4 V cutoff .. 8.4 V full
+    assert actuator.vin_min <= 5.0  # bench sag reached 4.6–6.5 V
+    assert actuator.vin_drop_gain_range[1] > 0.2

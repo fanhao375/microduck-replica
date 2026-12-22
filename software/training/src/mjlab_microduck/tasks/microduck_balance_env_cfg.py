@@ -17,6 +17,7 @@ from mjlab_microduck.robot.microduck_constants import get_standup_spec
 from . import mdp
 from .microduck_hd1910_env_cfg import (
     MicroduckHD1910RlCfg,
+    hd1910_spec_fn,
     make_microduck_hd1910_velocity_env_cfg,
 )
 
@@ -28,7 +29,8 @@ def make_microduck_balance_env_cfg(play=False, rough=False):
     # Walking has no head/trunk terrain collision. Full collision geometry is
     # needed to measure and reject head/knee/body props, with identical joints,
     # mass and HD1910 actuators. Only this newly registered task uses it.
-    cfg.scene.entities["robot"].spec_fn = get_standup_spec
+    # Keep the Feetech mass scaling when swapping to the all-collision model.
+    cfg.scene.entities["robot"].spec_fn = hd1910_spec_fn(get_standup_spec)
     cfg.scene.sensors += (ContactSensorCfg(
         name="nonfoot_ground_contact",
         primary=ContactMatch(mode="body", pattern=r"^(?!ankle_left$|ankle_right$).*",
