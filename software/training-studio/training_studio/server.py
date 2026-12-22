@@ -191,7 +191,10 @@ def create_server(service, host="127.0.0.1", port=8093, *, web_root=None, shared
                     raise StudioError("未找到 API", 404)
                 if path.startswith("/shared/"):
                     relative = path[len("/shared/"):]
-                    if relative not in ("duck3d.js", "model-worker.js") and not relative.startswith(("vendor/", "model/")):
+                    # duck3d.js imports ./i18n/core.js (and, for non-Chinese locales,
+                    # the dictionaries next to it), so the i18n directory is part of
+                    # the viewer's module graph.
+                    if relative not in ("duck3d.js", "model-worker.js") and not relative.startswith(("vendor/", "model/", "i18n/")):
                         raise StudioError("未找到共享资源", 404)
                     return self._file(safe_file(shared_root, relative))
                 return self._file(safe_file(web_root, "index.html" if path == "/" else path.lstrip("/")))
