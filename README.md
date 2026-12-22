@@ -63,7 +63,7 @@
 ### 适用版本
 
 - **飞特 HD-1910 + Radxa Zero 3W**：使用本仓复刻镜像和 Studio 网页中控。
-- **飞特 HD-1910 + Radxa Cubie A7Z** 推荐使用[社区候选版 RC1](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)。默认使用板载串口和 kissqy 音频配置，使用 USB URT-2 前需另配串口。[版本说明与回退](radxa-cubie-a7z/README.md)
+- **飞特 HD-1910 + Radxa Cubie A7Z** 推荐使用[社区候选版 RC1](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)。
 - **香橙派 Orange Pi Zero 3W（A733）**：社区移植提供热点配网和 Studio，运动能力待实板验证。[适配源码与说明](software/orangepi-zero3w/README.md)
 - **Dynamixel XL330**：提供对应 CAD 与装配资料，需使用匹配的运行软件。
 
