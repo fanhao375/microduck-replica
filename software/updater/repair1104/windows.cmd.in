@@ -1,0 +1,30 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+chcp 65001 >nul
+pushd "%~dp0" || exit /b 1
+echo Microduck 1104 旧卡更新修复工具 ^(#74^) - 仅限瑞莎 Radxa ZERO 3W 公版
+echo 不适用于 A7Z、香橙派或星宸。请先结束动作、标定和更新任务，保持供电，关闭 Studio 页面。
+echo 请先核对压缩包来源。SSH 主机指纹不符时请停止，不要忽略警告。
+set "DUCK="
+set /p "DUCK=输入鸭子的局域网 IPv4 地址: "
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop'; if ($env:DUCK -notmatch '\A(?:[0-9]{1,3}\.){3}[0-9]{1,3}\z' -or ([Net.IPAddress]::Parse($env:DUCK)).ToString() -ne $env:DUCK) {throw 'Invalid IPv4'}; if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes([IO.Path]::GetFullPath('repair-1104-health.pyz')))).Replace('-','') -ne '@SHA@') {throw 'File checksum mismatch'}"
+if errorlevel 1 goto fail
+echo [1] 只检查   [2] 检查并修复   [Q] 退出
+"%SystemRoot%\System32\choice.exe" /c 12Q /n
+if errorlevel 3 goto cancel
+if errorlevel 2 (set "MODE=apply") else (set "MODE=check")
+echo 可能多次要求输入 SSH 系统密码，输入时屏幕不显示字符。请勿断电。
+"%SystemRoot%\System32\OpenSSH\scp.exe" -o ConnectTimeout=12 ".\repair-1104-health.pyz" radxa@%DUCK%:repair-1104-health.pyz
+if errorlevel 1 goto fail
+"%SystemRoot%\System32\OpenSSH\ssh.exe" -o ConnectTimeout=12 -t radxa@%DUCK% "@COMMAND@--%MODE%"
+if errorlevel 1 goto fail
+echo 已结束。请以上面的检查或修复结果为准。
+pause
+:cancel
+popd
+exit /b 0
+:fail
+echo 工具未完成，请保留上方提示。不要强制升级或反复断电。
+pause
+popd
+exit /b 1

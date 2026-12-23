@@ -39,6 +39,9 @@ jobs:
         run: |
           python3 -I -m unittest discover -s software/image/refresh1104
           python3 -I -m unittest discover -s software/image/tests -p test_radxa_sdio.py
+          python3 -I -m unittest discover -s software/updater/tests -p test_health.py
+          python3 -I -m unittest discover -s software/updater/tests -p test_repair_1104.py
+          python3 -I -m unittest discover -s software/updater/tests -p test_control.py
       - name: Select the newest published stable software
         id: select
         env:
@@ -54,7 +57,9 @@ jobs:
             build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu kmod curl ca-certificates fakeroot
       - name: Check board-scoped repair in a temporary root filesystem
         if: steps.select.outputs.version != ''
-        run: fakeroot python3 -I -m unittest discover -s software/image/tests -p test_apply_rootfs.py -k zero3w_journald
+        run: |
+          fakeroot python3 -I -m unittest discover -s software/image/tests -p test_apply_rootfs.py -k zero3w_journald
+          fakeroot python3 -I -m unittest discover -s software/image/refresh1104 -p test_build_health.py
       - name: Download original factory image and signed inputs
         if: steps.select.outputs.version != ''
         env:

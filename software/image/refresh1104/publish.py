@@ -26,6 +26,8 @@ SDIO_FILES.add("usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.b
 BASE = "factory-1104-source.xz"
 BASE_HASH = "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78"
 PREP_HASH = "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07"
+HEALTH_HASH = "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f"
+PENDING_SOURCE = "**源码待公开**"
 VERSION = r"(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){2}"
 MARKER = re.compile(r"<!-- refresh1104 version=(" + VERSION + r") package=([a-f0-9]{64}) sums=([a-f0-9]{64}) -->")
 OBSOLETE = {"README.txt", "update-summary.txt", "runtime-provenance.json", "validation-report.json",
@@ -138,6 +140,7 @@ def verify(out, version, package):
     record = json.loads((out / BUILD).read_bytes())
     fields = {"schema": 1, "base_version": "1104", "software_version": version, "base_sha256": BASE_HASH,
               "package_sha256": package, "prepare_sha256": PREP_HASH, "image_sha256": digests[IMAGE],
+              "updater_health_sha256": HEALTH_HASH,
               "image_bytes": (out / IMAGE).stat().st_size, "hardware_boot_verified": False,
               "compressed_image_readback": True, "ext4_checked": True, "arm_studio_http": True,
               "stale_browser_revalidation": True}
@@ -163,6 +166,9 @@ def marker_and_floor(release, assets, version, package):
             data = gh("api", "--hostname", "github.com", "-H", "Accept: application/octet-stream", f"{API}/assets/{asset['id']}")
             require(hashlib.sha256(data).hexdigest() == asset_hash(asset), "Remote build record digest mismatch")
             record = json.loads(data)
+            if name == BUILD and record["software_version"] == version:
+                require(record.get("updater_health_sha256") == HEALTH_HASH,
+                        "Review the published 1104 updater_health_sha256 before replacing this version")
             installed.append((record["software_version"], record["package_sha256"]))
     for old, old_package in installed:
         require(version_key(version) >= version_key(old), f"Refusing to roll factory software back from {old} to {version}")
@@ -195,11 +201,10 @@ def controller_bundle(revision):
 
 def controller_notes(bundle):
     # Read only literal pins. Never import software from the release into the write-enabled job.
-    pending = "**源码待公开**"
     try:
         tree = ast.parse(bundle.decode("utf-8"))
     except (SyntaxError, UnicodeDecodeError, RecursionError):
-        return pending
+        return PENDING_SOURCE
     # Require exactly one direct module-level assignment per reviewed pin.
     targets = {node for node in ast.walk(tree)
                if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
@@ -208,7 +213,7 @@ def controller_notes(bundle):
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and node.targets[0] in targets
             and isinstance(node.value, ast.Constant)}
     if len(pins) != len(targets) or pins != CONTROLLER_PINS:
-        return pending
+        return PENDING_SOURCE
     repo = "https://github.com/fanhao375/microduck"
     return f"""[Rust 构建说明]({repo}/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)
 
@@ -217,6 +222,8 @@ def controller_notes(bundle):
 
 
 def release_notes(version, package, image_hash, sums_hash, bundle=b""):
+    drivers = controller_notes(bundle)
+    require(drivers != PENDING_SOURCE, "配套驱动源码待公开或构建来源未核对，暂停更新镜像")
     root = f"https://github.com/{REPO}/releases"
     download = f"{root}/download/{IMAGE_TAG}"
     revision = os.environ.get("GITHUB_SHA", "")
@@ -229,7 +236,9 @@ def release_notes(version, package, image_hash, sums_hash, bundle=b""):
 
 本次构建沿用 1104 底图和飞特适配，修复已知的日志配置损坏，更新 [Radxa 无线驱动和固件](https://github.com/radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11)。普通 Studio 更新不更换无线内核模块。详见 [SDIO 构建脚本和验证说明](https://github.com/{REPO}/tree/{source}/software/image/radxa-zero3w) 和 [1104-build.json]({download}/{BUILD})。新卡启动、断电重连、热点切换和实际运动仍需实机验收。
 
-**可选配套驱动源码**　镜像保留底图原有的控制程序。以下信息对应正式软件中可另行安装的配套驱动。{controller_notes(bundle)}
+**更新服务**　新镜像包含 [#74 健康检查修复](https://github.com/{REPO}/blob/{source}/software/updater/health.py)。旧卡的独立更新服务不会随 Studio 升级自动替换。如果重启后看不到版本、更新按钮变灰，请先核对[旧卡适用范围](https://github.com/{REPO}/blob/{source}/software/updater/repair1104/README.md)。
+
+**可选配套驱动源码**　镜像保留底图原有的控制程序。以下信息对应正式软件中可另行安装的配套驱动。{drivers}
 
 `factory-1104-source.xz` 是维护者重建镜像时使用的原始底图，历史验收记录针对该底图。当前烧卡文件使用上方的整卡镜像链接。完整附件校验见 [SHA256SUMS.txt]({download}/{SUMS})。模型仅供个人非商业复刻，各组件许可见附件。
 

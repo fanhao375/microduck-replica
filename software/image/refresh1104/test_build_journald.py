@@ -21,7 +21,7 @@ SETTINGS = b"[Journal]\n"
 
 
 class BuildJournaldTest(unittest.TestCase):
-    def exercise_build(self, original, *, corrupt_readback=False, corrupt_sdio=False):
+    def exercise_build(self, original, *, corrupt_readback=False, corrupt_sdio=False, corrupt_health=False):
         with tempfile.TemporaryDirectory() as tmp:
             top = Path(tmp)
             base, work, out = top / "base.xz", top / "work", top / "out"
@@ -35,6 +35,14 @@ class BuildJournaldTest(unittest.TestCase):
             modules = Path("usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms")
             firmware = Path("usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin")
             files = [modules / f"aic8800_{m}_sdio.ko" for m in ("bsp", "btlpm", "fdrv")] + [firmware]
+            health = work / "root/health.py"
+            fixed = hashlib.sha256(b"approved").hexdigest()
+
+            def online_health(root, prepare, *, upgrade=False):
+                if upgrade:
+                    self.assertFalse(health.exists())
+                    health.write_bytes(b"approved")
+                return build.sha(health)
 
             @contextmanager
             def mounted(_raw, root, *, readonly):
@@ -42,6 +50,8 @@ class BuildJournaldTest(unittest.TestCase):
                     config.write_bytes(BROKEN)
                 if readonly and corrupt_sdio:
                     (root / firmware).write_bytes(b"changed")
+                if readonly and corrupt_health:
+                    health.write_bytes(b"stale")
                 self.assertEqual(root, work / "root")
                 yield
 
@@ -67,11 +77,14 @@ class BuildJournaldTest(unittest.TestCase):
                 else:
                     self.assertEqual(command, "unshare")
 
-            with patch.multiple(build, BASE=hashlib.sha256(base.read_bytes()).hexdigest(),
+            with patch.object(build, "online_health", online_health), \
+                 patch.multiple(build, BASE=hashlib.sha256(base.read_bytes()).hexdigest(),
                                 mounted=mounted, install=install, run=run, verify=lambda *_: 0), \
                  patch.object(build.os, "geteuid", return_value=0):
-                if corrupt_readback or corrupt_sdio:
+                if corrupt_readback or corrupt_sdio or corrupt_health:
                     expected = "journald.conf" if corrupt_readback else "Radxa SDIO readback mismatch"
+                    if corrupt_health:
+                        expected = "health.py"
                     with self.assertRaisesRegex(ValueError, expected):
                         build.build(base, package, top / "prepare.pyz", version, out, work)
                     self.assertEqual(list(out.iterdir()), [])
@@ -79,6 +92,7 @@ class BuildJournaldTest(unittest.TestCase):
                 build.build(base, package, top / "prepare.pyz", version, out, work)
             self.assertTrue((out / build.IMAGE).is_file())
             record = json.loads((out / "1104-build.json").read_text())
+            self.assertEqual(record["updater_health_sha256"], fixed)
             self.assertEqual(record["radxa_sdio_sha256"], {
                 str(p): hashlib.sha256(p.name.encode()).hexdigest() for p in files
             })
@@ -98,6 +112,9 @@ class BuildJournaldTest(unittest.TestCase):
 
     def test_rejects_changed_sdio_firmware_on_delivery(self):
         self.exercise_build(BROKEN, corrupt_sdio=True)
+
+    def test_rejects_old_health_on_delivery_without_repairing_readback(self):
+        self.exercise_build(BROKEN, corrupt_health=True)
 
     def test_idempotent_and_rejects_other_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:
