@@ -21,6 +21,8 @@
 
 **瑞莎 ZERO 3W 新卡**下载上表的 1104 镜像，开机即可使用发布页标明的正式软件。**已有 1104 卡**在 Studio → 设置 → 软件更新 检查并安装新版。最初的 1104 卡若从未准备过在线更新，先运行一次准备工具并重启。[原卡首次准备说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
 
+**瑞莎 ZERO 3W 旧卡查不到版本、更新按钮一直灰色**　预装 2026.12.20 的 1104 镜像已修复 [#74](https://github.com/fanhao375/microduck-replica/issues/74)。旧卡仅升级 Studio 仍可能保留旧的独立更新服务。请先看[适用范围和恢复步骤](software/updater/repair1104/README.md)及[验收记录](docs/1104-旧卡更新修复验收.md)。当前提供源码供备份卡验证，尚未正式发放离线 ZIP。
+
 **飞特 HD-1910 版本已完成整机实机验证：站立、行走、前滚翻后起身均已跑通。** 主线使用 **15 颗飞特 HD-1910 舵机**，提供可烧录的**复刻镜像**和 **Microduck Studio 网页中控**，通过手机或电脑浏览器完成配网、标定和遥控。
 
 **首次上手流程已在实机跑通：** 烧录镜像 → 热点配网 → 舵机与 IMU 标定 → 配手柄、测试急停 → 站立行走。[查看实机验证记录](docs/历史更新.md#最近更新)
