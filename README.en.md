@@ -94,12 +94,12 @@ Scroll horizontally to see more motions. The GIFs are silent previews; click a G
 
 A WeChat group for people working on the same thing — build progress, pitfalls, sourcing.
 
-The code below is for **Duck Replica Group 19** (WeChat disables QR joins once a group reaches 200 members).
+The code below is for **Duck Replica Group 20** (WeChat disables QR joins once a group reaches 200 members).
 
 <div align="center">
-  <img src="assets/wechat-group-19-20261220.png" alt="Duck Replica Group 19 WeChat QR code" width="280">
+  <img src="assets/wechat-group-20-20261224.png" alt="Duck Replica Group 20 WeChat QR code" width="280">
   <br>
-  <sub><b>Duck Replica Group 19 · QR code valid before 2026-12-27</b> — WeChat group codes are valid for 7 days<br>
+  <sub><b>Duck Replica Group 20 · QR code valid before 2026-12-31</b> — WeChat group codes are valid for 7 days<br>
   If it has expired, open an <a href="https://github.com/fanhao375/microduck-replica/issues">issue</a> and I will post a fresh one</sub>
 </div>
 
