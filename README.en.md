@@ -18,13 +18,6 @@ The 2026.12.9 optional driver bundle uses [control.69](https://github.com/fanhao
 - [Xbox Bluetooth troubleshooting](docs/Xbox手柄蓝牙反复断线-20261208.md) is a guide in Chinese.
 - The [IMX219 indoor patch](software/firmware-overrides/mediad/camera-indoor-low-gain.md) targets daemon 0.15.2. Do not apply it to control.69. The [AirPods microphone patch](software/firmware-overrides/bluez-alsa/airpods-microphone.md) requires rebuilding BlueALSA. Installing Studio alone enables neither patch.
 
-<p>
-  <a href="https://nexamaker.com/product/microduck-biped-robot-diy-kit/">
-    <img src="assets/partners/nexamaker-microduck-kit.png" alt="NexaMaker: optional MicroDuck DIY kits. Partner link. Code fanhao: US$10 off eligible orders." width="640">
-  </a><br>
-  <sub>Affiliate link</sub>
-</p>
-
 A third-party full-robot replica project based on [Pollen Robotics' Microduck](https://pollen-robotics.com/microduck/). **The main Feetech HD-1910 + Radxa ZERO 3W build is assembled and operational, with real hardware validation.** Resources cover sourcing, printing, assembly, calibration, control and training. [Hardware demos](#the-ducks-in-action) · [Current completion scope](#where-things-stand).
 
 ## Download the image for your board
