@@ -24,6 +24,8 @@ class HttpTests(unittest.TestCase):
         self.shared.mkdir()
         (self.shared / "duck3d.js").write_text("export{}", encoding="utf-8")
         (self.shared / "app.js").write_text("secret", encoding="utf-8")
+        (self.shared / "i18n").mkdir()
+        (self.shared / "i18n" / "core.js").write_text("export{}", encoding="utf-8")
         self.service = StudioService(self.root / "state", self.root / "engine", demo=True)
         self.server = create_server(self.service, "127.0.0.1", 0, web_root=self.web, shared_root=self.shared, token="secret-token")
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -84,6 +86,7 @@ class HttpTests(unittest.TestCase):
 
     def test_shared_and_static_routes_contained(self):
         self.assertEqual(self.request("GET", "/shared/duck3d.js")[0], 200)
+        self.assertEqual(self.request("GET", "/shared/i18n/core.js")[0], 200)
         for path in ("/shared/app.js", "/shared/../app.js", "/%2e%2e/run.py", "/shared/vendor/%2e%2e/app.js", "/api/artifacts/missing/../run.json"):
             self.assertIn(self.request("GET", path)[0], (403, 404))
 
