@@ -12,6 +12,8 @@
      software/image/       复刻镜像的构建脚本和开机脚本 / replica image build and boot scripts
      software/updater/     签名软件包、网页升级协调与引导工具 / signed software update tooling
      software/duck-echo/   本地语音与音频互动代码 / local voice and audio interaction code
+     software/fanduck-app/ 安卓 App 的代码（鸭子渲染图和字体除外，见下）
+                           Android app code (except duck renders and fonts, see below)
      docs/motion-plaza/
                            动作广场网站的代码（预览图、视频和收录的第三方模型除外，见下）
                            Motion plaza website code (except the preview images,
@@ -32,6 +34,8 @@
                            网页显示模型 / web visualization geometry
      software/studio/web/model/
                            Studio 网页里的 3D 鸭子 / 3D duck in the Studio web console
+     software/fanduck-app/assets/img/
+                           App 里的鸭子渲染图 / duck renders in the Android app
      docs/motion-plaza/ 的预览图和视频 / preview images and videos in docs/motion-plaza/
                            用上面那只 3D 鸭子渲染的仿真回放，以及两张实拍小图
                            simulation replays rendered with that 3D duck, plus two build photos
@@ -83,6 +87,10 @@
   是原样收录的第三方软件，保留各自的许可证，许可证文件在原目录里。
   Vendored third-party code in software/studio/web/vendor/ and software/studio/deps/
   keeps its own licences; the licence files sit next to the code.
+
+- software/fanduck-app/assets/fonts/ 的 Rubik 字体采用 SIL OFL 1.1，许可全文在同目录。
+  The Rubik fonts in software/fanduck-app/assets/fonts/ are under SIL OFL 1.1;
+  the licence text sits next to them.
 
 - docs/motion-plaza/motions/crouch/ 里的深蹲模型原样取自 Ley-WL/microduck-rl，
   保留其 Apache-2.0 许可，许可全文和来源记录在 files/ 目录里。
