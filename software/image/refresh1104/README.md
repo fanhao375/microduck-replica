@@ -2,6 +2,12 @@
 
 发布前先完成[公版发布与旧卡升级检查清单](../../../docs/公版发布与旧卡升级检查清单.md)。同时核对最终压缩镜像、实际挂载的更新脚本和旧卡原地升级，尤其是重启后仍能读取版本的 #74 回归。
 
+### 预装与读回
+
+构建器只扩展从固定摘要底图解出的工作副本。原卡的 GPT 根分区只剩约 101 MiB，公版签名包预检需要约 151 MiB。副本尾部增加 320 MiB，保留分区起点和标识，迁移 GPT 备份并扩展 ext4。任何检查失败都丢弃本轮临时成品，不能关闭升级器的空间检查。构建环境需提供 `fdisk` 包中的 `sfdisk`。
+
+安装软件后，按同一公版源码的 [驱动清单](../../studio/deploy/controller_bundle.py) 核对原厂 control.48，再从签名套件预装 control.69。包含七个程序和服务、模型、情绪文件等共 58 项。为 autod 和 mapd 建立系统账户，写入出厂标记。只读复查最终压缩镜像中的每一项、文件权限、出厂标记、四个随包动作和可选 J6 资源。镜像不启用灯控，也不在构建时驱动舵机。首次进入兼容的空闲状态后，Studio 在设备上补装动作。已有卡的软件更新仍保留正在使用的驱动和独立服务。
+
 新卡始终从 [1104 镜像发布页](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104)下载。页面显示镜像内的正式软件版本、镜像 SHA-256，以及原版 1104 卡首次升级的方法。烧录文件名固定为 [microduck-replica-20261104.img.xz](https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz)。1104 表示 Radxa ZERO 3W + 飞特 HD-1910 的整卡底图。已经烧好的卡继续由用户在 Studio 中确认软件更新。
 
 每次刷新整卡镜像时，构建器自动安装 [Radxa ZERO 3W 的 AIC8800D80 SDIO 驱动与固件](../radxa-zero3w/README.md)。普通 Studio 软件更新不包含这个内核驱动。镜像构建记录中的 `radxa_sdio_sha256` 可用于核对三个模块及 D80 U02 固件。

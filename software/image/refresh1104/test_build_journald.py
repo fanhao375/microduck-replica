@@ -77,9 +77,11 @@ class BuildJournaldTest(unittest.TestCase):
                 else:
                     self.assertEqual(command, "unshare")
 
-            with patch.object(build, "online_health", online_health), \
+            with patch.object(build.factory_control.Preload, "provision", return_value={}), \
+                 patch.object(build, "online_health", online_health), \
                  patch.multiple(build, BASE=hashlib.sha256(base.read_bytes()).hexdigest(),
-                                mounted=mounted, install=install, run=run, verify=lambda *_: 0), \
+                                mounted=mounted, install=install, run=run, grow=lambda _: None,
+                                verify_tree=lambda _: {"source_revision": "fixture"}, verify=lambda *_: 0), \
                  patch.object(build.os, "geteuid", return_value=0):
                 if corrupt_readback or corrupt_sdio or corrupt_health:
                     expected = "journald.conf" if corrupt_readback else "Radxa SDIO readback mismatch"

@@ -44,6 +44,8 @@ class Publication(unittest.TestCase):
                      for name in ("bsp", "btlpm", "fdrv")}
         self.sdio["usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin"] = digest(b"fw")
         record = dict(schema=1, base_version="1104", software_version=VERSION,
+                      factory_controller={"build": "replica-0232-feetech-control.69", "targets": 58,
+                                          "marker_sha256": "c" * 64},
                       radxa_sdio_sha256=self.sdio, updater_health_sha256=HEALTH,
                       base_sha256=pub.BASE_HASH, prepare_sha256=pub.PREP_HASH, package_sha256=PACKAGE,
                       source_revision="e" * 40, image_sha256=digest(image), image_bytes=len(image),
@@ -142,6 +144,25 @@ class Publication(unittest.TestCase):
                     self.promote()
                 self.assertEqual(self.files, original)
 
+    def test_requires_preloaded_controller_evidence_before_upload(self):
+        path = self.out / pub.BUILD
+        record = json.loads(path.read_bytes())
+        original = record.pop("factory_controller")
+        for value in (None, dict(original, targets=57), dict(original, build="control.48"),
+                      dict(original, marker_sha256="missing")):
+            path.write_text(json.dumps(dict(record, factory_controller=value)))
+            with self.assertRaisesRegex(ValueError, "controller"):
+                pub.verify(self.out, VERSION, PACKAGE)
+
+    def test_fanduck_download_and_credit_survive_refresh(self):
+        intro = "## fanduck\n[APK](fanduck-v1.0.46) @Liangjin5437\n\n"
+        self.release["body"] = intro + "**新卡烧录** old notes"
+        self.promote()
+        self.assertTrue(self.release["body"].startswith(intro + "**新卡烧录**"))
+        self.assertNotIn("old notes", self.release["body"])
+        with self.assertRaisesRegex(ValueError, "fanduck"):
+            pub.preserve_app("unknown fanduck download", "new")
+
     def test_notes_link_the_image_hook_at_the_workflow_revision(self):
         revision = "b" * 40
         with patch.dict(pub.os.environ, {"GITHUB_SHA": revision}):
@@ -157,8 +178,9 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.bundle_reads,
                          [f"repos/{pub.REPO}/contents/software/studio/deploy/controller_bundle.py?ref={'e' * 40}"])
         body = self.release["body"]
-        self.assertIn("可选配套驱动", body)
-        self.assertIn("保留底图", body)
+        self.assertIn("预装配套驱动", body)
+        self.assertIn("control.69", body)
+        self.assertIn("J6", body)
         base = "https://github.com/fanhao375/microduck"
         for tag, commit, programs in (
                 ("69", "4d60c300c6d271feaafe75aa9b342cae42b4b9fe", ("robotd", "padd-feetech", "padd", "mediad")),

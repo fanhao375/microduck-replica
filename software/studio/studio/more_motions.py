@@ -415,10 +415,7 @@ class MoreMotions:
         return seen
 
     async def loop(self):
-        try:
-            await asyncio.to_thread(self.seed)
-        except Exception as exc:  # noqa: BLE001
-            self._note(f"动作包放进动作库时出错：{exc}", "warn")
+        # 模型库统一负责四个动作的入库和安装，这里只启动状态观察。
         while True:
             try:
                 await self.tick()

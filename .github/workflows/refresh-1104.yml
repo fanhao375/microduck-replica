@@ -53,7 +53,7 @@ jobs:
         if: steps.select.outputs.version != ''
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux iproute2 \
+          sudo apt-get install --no-install-recommends -y qemu-user-static minisign xz-utils zstd e2fsprogs util-linux fdisk iproute2 \
             build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu kmod curl ca-certificates fakeroot
       - name: Check board-scoped repair in a temporary root filesystem
         if: steps.select.outputs.version != ''

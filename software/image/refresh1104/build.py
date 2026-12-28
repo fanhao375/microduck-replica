@@ -16,6 +16,8 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'updater'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import factory_control
 from bootstrap import profile, verify_tree
 from control import Engine
 import journald_config
@@ -175,9 +177,6 @@ def verify(root, version, manifest):
     require(not any((root / 'etc/NetworkManager/system-connections').glob('*')), 'populated Wi-Fi settings')
     require('--commissioning' in (root / 'etc/systemd/system/robotd.service.d/zzzz-zz-microduck-commissioning.conf').read_text(),
             'missing commissioning configuration')
-    components = json.loads((root / 'usr/share/doc/microduck/software-components.json').read_text())
-    for name, digest in components['controller_bundle']['components'].items():
-        require(sha(root / 'opt/robot/feetech-ft5-r5' / name) == digest, 'factory controller changed: ' + name)
     return len(meta['files'])
 
 
@@ -187,6 +186,33 @@ def sdio_files(root):
     firmware = Path('usr/lib/firmware/aic8800_fw/SDIO/aic8800D80')
     paths.append(firmware / 'fmacfw_8800d80_u02.bin')
     return {str(path): sha(root / path) for path in paths}
+
+
+def grow(raw):
+    """Give the updater and controller room on the freshly extracted factory copy."""
+    require(raw.is_file() and not raw.is_symlink() and raw.stat().st_size == 3157262336,
+            'unexpected factory image size or type')
+    def layout():
+        table = json.loads(subprocess.check_output(['sfdisk', '--json', raw]))['partitiontable']
+        require(table['label'] == 'gpt' and len(table['partitions']) == 1 and table['sectorsize'] == 512,
+                'unexpected 1104 partition table')
+        return table['partitions'][0]
+
+    before = layout()
+    require((before['start'], before['size']) == (32768, 6131712), 'unexpected 1104 root partition')
+    run('truncate', '-s', '+320M', raw)
+    run('sfdisk', '--relocate', 'gpt-bak-std', raw)
+    run('sfdisk', '--no-reread', '--no-tell-kernel', '-N', '1', raw, input=b', +\n')
+    after = layout()
+    require(after['size'] > before['size'] and dict(after, size=before['size']) == before,
+            '1104 partition identity changed')
+    loop = subprocess.check_output(['losetup', '--find', '--show', '--partscan', raw], text=True).strip()
+    try:
+        require(re.fullmatch(r'/dev/loop[0-9]+', loop), 'invalid loop device')
+        run('e2fsck', '-f', '-n', loop + 'p1')
+        run('resize2fs', loop + 'p1')
+    finally:
+        run('losetup', '-d', loop)
 
 
 def build(base, package, prepare, version, out, work):
@@ -203,17 +229,21 @@ def build(base, package, prepare, version, out, work):
     raw = work / 'disk.img'
     with raw.open('xb') as f:
         run('xz', '-dc', '-T4', base, stdout=f)
+    grow(raw)
     package_hash = sha(package)
     with mounted(raw, root, readonly=False):
         manifest = install(root, work, package, prepare, version)
         health_digest = online_health(root, prepare, upgrade=True)
+        release = root / SUITE / 'releases' / version
+        require(verify_tree(release)['source_revision'] == manifest['source_revision'], 'wrong controller source')
+        controller = factory_control.Preload(root, version).provision(install=True)
         journal_config = journald_config.repair(root)
         run('bash', Path(__file__).resolve().parents[1] / 'radxa-zero3w/sdio.sh', root, '--require-zero3w')
         factory = {'schema': 1, 'base_version': '1104', 'software_version': version,
                    'source_revision': manifest['source_revision'], 'base_sha256': BASE,
                    'package_sha256': package_hash, 'prepare_sha256': PREP,
                    'updater_health_sha256': health_digest,
-                   'radxa_sdio_sha256': sdio_files(root)}
+                   'factory_controller': controller, 'radxa_sdio_sha256': sdio_files(root)}
         dump(root / 'usr/share/doc/microduck/factory-preload.json', factory)
     # Read back the distributable into an independent raw file before inspecting its filesystem.
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -229,6 +259,7 @@ def build(base, package, prepare, version, out, work):
             journald_config.verify(root, journal_config)
             require(online_health(root, prepare) == factory['updater_health_sha256'], 'health.py readback mismatch')
             count = verify(root, version, manifest)
+            require(factory_control.Preload(root, version).provision() == controller, 'factory controller mismatch')
             require(sdio_files(root) == factory['radxa_sdio_sha256'], 'Radxa SDIO readback mismatch')
             require(json.loads((root / 'usr/share/doc/microduck/factory-preload.json').read_text()) == factory,
                     'factory preload record mismatch')

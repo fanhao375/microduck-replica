@@ -147,6 +147,10 @@ def verify(out, version, package):
     for name, value in fields.items():
         require(record.get(name) == value and type(record[name]) is type(value), f"Build record mismatch: {name}")
     require(re.fullmatch(r"[0-9a-f]{40}", record.get("source_revision", "")), "Invalid software source revision")
+    preload = record.get("factory_controller")
+    require(isinstance(preload, dict) and preload.get("build") == CONTROLLER_PINS["ROBOTD_BUILD"]
+            and preload.get("targets") == 58 and re.fullmatch(r"[0-9a-f]{64}", preload.get("marker_sha256", "")),
+            "Invalid factory controller readback record")
     sdio = record.get("radxa_sdio_sha256")
     require(isinstance(sdio, dict) and set(sdio) == SDIO_FILES
             and all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) for value in sdio.values()),
@@ -238,11 +242,23 @@ def release_notes(version, package, image_hash, sums_hash, bundle=b""):
 
 **更新服务**　新镜像包含 [#74 健康检查修复](https://github.com/{REPO}/blob/{source}/software/updater/health.py)。旧卡的独立更新服务不会随 Studio 升级自动替换。如果重启后看不到版本、更新按钮变灰，请先核对[旧卡适用范围](https://github.com/{REPO}/blob/{source}/software/updater/repair1104/README.md)。
 
-**可选配套驱动源码**　镜像保留底图原有的控制程序。以下信息对应正式软件中可另行安装的配套驱动。{drivers}
+**动作与灯光**　首次启动后，兼容驱动空闲时会尝试补装抖一抖、深蹲、跳跃和倒立，不会自动播放。请先核对手柄映射，十字键左和 L3 可能已绑定倒立和跳跃。J6 灯控默认只预览，关机断电接好灯板后再在「灯」页启用。详见 [灯板说明](https://github.com/{REPO}/tree/{source}/software/studio/deploy/j6)。
+
+**预装配套驱动与源码**　新卡预装飞特 control.69。已有卡升级 Studio 时保留在用驱动，按需在「配套驱动更新」中单独安装。{drivers}
 
 `factory-1104-source.xz` 是维护者重建镜像时使用的原始底图，历史验收记录针对该底图。当前烧卡文件使用上方的整卡镜像链接。完整附件校验见 [SHA256SUMS.txt]({download}/{SUMS})。模型仅供个人非商业复刻，各组件许可见附件。
 
 <!-- refresh1104 version={version} package={package} sums={sums_hash} -->"""
+
+
+def preserve_app(body, notes):
+    # The Android client has its own release cycle. Keep its download and attribution verbatim.
+    if "fanduck" not in body.lower():
+        return notes
+    prefix, boundary, _ = body.partition("**新卡烧录**")
+    require(boundary and "fanduck" in prefix.lower() and not MARKER.search(prefix),
+            "Unexpected fanduck section, review the image release notes")
+    return prefix + notes
 
 
 def promote(out, version):
@@ -257,6 +273,7 @@ def promote(out, version):
     sums_data = checksum_file(keep | local)
     local[SUMS] = hashlib.sha256(sums_data).hexdigest()
     notes = release_notes(version, package, local[IMAGE], local[SUMS], controller_bundle(revision))
+    notes = preserve_app(release.get("body") or "", notes)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix="refresh1104-") as temporary:
         temp = Path(temporary)
         staged = {}

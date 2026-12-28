@@ -197,6 +197,23 @@ class Service(unittest.IsolatedAsyncioTestCase):
             return {"accepted": True}
         return S.MoreMotions(rd, None, call=call, clock=lambda: self.now), rd
 
+    async def test_guard_startup_leaves_seeding_to_model_library(self):
+        svc, _ = self.make()
+        self.now = 0
+        warnings = []
+        svc.log = SimpleNamespace(warn=lambda text, **kw: warnings.append(text))
+        ready = asyncio.Event()
+        svc.rd.set_motion_guard = lambda _: ready.set()
+        task = asyncio.create_task(svc.loop())
+        try:
+            await asyncio.wait_for(ready.wait(), timeout=2)
+        finally:
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+        self.assertEqual(warnings, [])
+        self.assertEqual(self.sent, [])
+
     async def test_tick_streams_while_loaded_and_never_stops_on_its_own(self):
         """看门循环从不发 robot.stop / robot.enable off（只有按手柄 Start 或点「停止」才退出模型接管）。
         回放真机上的两次跳（主程序摔倒判断翻成 fallen、重力 z 掠过 0.1 / -0.44），再加倒立断流、到时间还倒着。"""
