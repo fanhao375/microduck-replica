@@ -1,6 +1,7 @@
 import { t as tr } from './i18n/core.js';
 import { html, useState, useEffect, useRef } from './i18n/ui.js';
 import { CameraLink } from './camera-link.js';
+import { CameraLight } from './light.js';
 import { CameraAeSettings } from './play.js';
 
 if (typeof document !== 'undefined' && !document.getElementById('sensors-css')) {
@@ -313,6 +314,7 @@ export function InlineCamera({ api, active = false }) {
         <button class="btn-light inline-camera-retry" type="button" onClick=${reconnect} disabled=${['loading', 'connecting', 'signaling', 'negotiating', 'receiving'].includes(connection.state)}>重新检测</button></div>
     </div>
     <${CameraScreen} connection=${connection} video=${video} compact />
+    ${active && inView ? html`<${CameraLight} api=${api} />` : null}
     <div class="inline-camera-meta"><span class="inline-camera-source">${tr(config ? source.label : tr('鸭子前方的画面'))}</span></div>
   </section>`;
 }
@@ -334,6 +336,7 @@ export function CameraPage({ api }) {
       <button type="button" class="camera-reconnect" onClick=${reconnect}>重新连接</button>`}
       <${PowerButton} api=${api} kind="camera" off=${stopped} onDone=${reconnect} />
     </div>
+    <${CameraLight} api=${api} />
     <${CameraScreen} connection=${connection} video=${video} />
     <div class="board sensor-board sensor-metrics"><div><span>实际画面</span><b class="camera-size">${connection.state === 'playing' ? `${connection.width} × ${connection.height}` : '—'}</b></div>
       <div><span>接收情况</span><b class="camera-received">${connection.state === 'playing' ? tr`画面正在更新${connection.frames != null ? tr` · ${connection.frames} 帧` : ''}` : tr('等待有效画面')}</b></div></div>

@@ -41,7 +41,7 @@ from starlette.staticfiles import NotModifiedResponse, StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .auth import COOKIE, REMEMBER_S, Auth, OriginGuard
-from . import helper, voice_bluetooth
+from . import helper, light, voice_bluetooth
 from .voice_components import VoiceComponents
 from .rpc import open_conn
 from .servo import boot_id, readonly_view
@@ -99,7 +99,7 @@ class HostGuard:
         self.app, self.guard, self.log = app, guard, log
 
     async def __call__(self, scope, receive, send):
-        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/microphone', '/api/voice-bluetooth',
+        if scope['type'] == 'http' and (scope.get('path') in ('/api/ai', '/api/light', '/api/microphone', '/api/voice-bluetooth',
                                                                '/api/voice-components', '/api/microphone-test')
                                        or scope.get('path','').startswith('/api/updates')):
             original_send = send
@@ -859,6 +859,42 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
 
     async def api_tof(request):
         return await sensor_read(request, "tof")
+
+    async def api_light(request):
+        def reply(data, status=200):
+            return JSONResponse(data, status_code=status, headers={"Cache-Control": "no-store"})
+
+        _, sess = session_of(request)
+        if not sess:
+            return reply({"ok": False, "error": "请先登录。"}, 401)
+        if not auth.has_password():
+            return reply({"ok": False, "error": "请先设置管理员密码。"}, 403)
+        write = request.method == "POST"
+        if (request.headers.get("x-csrf") != sess["csrf"] or
+                ((write or "origin" in request.headers) and not origin_ok(request))):
+            return reply({"ok": False, "error": "请求校验失败，请刷新页面。"}, 403)
+        command = {"action": "status"}
+        if write:
+            try:
+                command = json.loads(await limited_body(request, 512))
+                enable = isinstance(command, dict) and command.get("action") == "enable"
+                if enable:
+                    if set(command) != {"action", "confirmed"} or command["confirmed"] is not True:
+                        raise ValueError
+                else:
+                    light.validate(command)
+                    if command["action"] == "status":
+                        raise ValueError
+            except OverflowError:
+                return reply({"ok": False, "error": "灯控请求过大。"}, 413)
+            except (ValueError, RecursionError):
+                return reply({"ok": False, "error": "灯控参数不正确。"}, 400)
+            if command["action"] != "off" and updates.installing():
+                return reply({"ok": False, "error": "软件更新中，请稍后试灯。"}, 409)
+
+            if enable:
+                return reply(*await light.enable())
+        return reply(*await light.request(command))
 
     async def api_sensor_power(request):
         """摄像头 / ToF 开关：{kind: "camera"|"tof", on: true|false}。"""
@@ -2274,6 +2310,7 @@ def build_app(*, auth, robotd, log, web_dir, duck, names=(), state_dir=None, dev
         Route("/api/profile", api_profile),
         Route("/api/camera", api_camera),
         Route("/api/tof", api_tof),
+        Route("/api/light", api_light, methods=["GET", "POST"]),
         Route("/api/sensors/power", api_sensor_power, methods=["POST"]),
         Route("/api/more-motions", api_more_motions, methods=["GET", "POST"]),
         Route("/api/play", api_play, methods=["GET", "POST"]),

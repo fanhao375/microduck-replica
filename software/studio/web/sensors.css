@@ -53,8 +53,8 @@
 .tof-zone-detail { min-height: 44px; }
 .tof-metrics { flex-direction: column; }
 @media (max-width: 700px) {
-  /* Eight full touch targets remain reachable at 320px; reserve the same safe-area height below content. */
-  .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, 44px); height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 20; }
+  /* Ten full touch targets remain reachable at 320px; reserve the same safe-area height below content. */
+  .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, 44px); height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 20; }
   .tabbar a { justify-content: center; min-width: 0; min-height: 44px; font-size: 12px; white-space: nowrap; }
   .main { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
   .sensor-board { padding: 14px 12px; }

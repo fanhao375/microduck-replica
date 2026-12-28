@@ -1,0 +1,21 @@
+[Unit]
+Description=Microduck RGB v1 on J6
+Requires=microduck-j6.socket
+After=microduck-j6.socket
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/microduck-j6/controller.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+DevicePolicy=closed
+DeviceAllow=char-gpiochip r
+Nice=5
+CPUQuota=25%
+# Allow short bursts when preparing a new effect, retain the same CPU limit.
+CPUQuotaPeriodSec=500ms
+MemoryMax=48M
+TimeoutStopSec=4

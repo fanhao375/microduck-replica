@@ -1,0 +1,11 @@
+[Unit]
+Description=Microduck J6 RGB local control socket
+
+[Socket]
+ListenStream=/run/microduck-j6.sock
+SocketUser=radxa
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

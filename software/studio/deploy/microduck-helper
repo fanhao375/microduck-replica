@@ -78,7 +78,7 @@ import types
 VERSION = "0.9.0"
 VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
-         "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls",
+         "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls", "j6-enable",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
          "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components", "follow-set", "chorale-set",
          "play-set", "pad-keys-set")
@@ -4142,8 +4142,8 @@ def verb_ssh_password(op, args):
 
 # ---------------------------------------------------------------------------
 
-def load_native_update(op):
-    """Compile already verified bytes from this installed signed release only.
+def managed_release(op):
+    """Return a bounded file reader for the installed signed release only.
 
     current is the sole permitted symlink. Every resolved parent, the suite,
     helper, module and optional native pair must be root owned and immutable to
@@ -4164,17 +4164,30 @@ def load_native_update(op):
         if st.st_size>limit: raise ValueError('release file exceeds bound')
         with open(ctx.p(path),'rb') as stream: return stream.read(limit+1)
 
+    current = os.path.realpath(ctx.p(root+'/current'))
+    releases = os.path.abspath(ctx.p(root+'/releases'))
+    version = os.path.basename(current)
+    if (not os.path.islink(ctx.p(root+'/current')) or os.path.dirname(current)!=releases
+            or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?',version)
+            or os.path.normcase(os.path.realpath(__file__))!=os.path.normcase(os.path.join(current,'studio','deploy','microduck-helper'))):
+        raise ValueError('helper is not the current managed release')
+    release = root+'/releases/'+version
+    suite = json.loads(read(release+'/suite-version.json',4*1024*1024))
+    if suite.get('version')!=version or not isinstance(suite.get('files'),dict): raise ValueError('invalid suite provenance')
+
+    def verified(name, limit=32*1024*1024):
+        data = read(release+'/'+name, limit)
+        if hashlib.sha256(data).hexdigest() != suite['files'].get(name):
+            raise ValueError('signed suite hash mismatch')
+        return data
+
+    return release, suite, verified
+
+
+def load_native_update(op):
+    ctx = op.ctx
     try:
-        current = os.path.realpath(ctx.p(root+'/current'))
-        releases = os.path.abspath(ctx.p(root+'/releases'))
-        version = os.path.basename(current)
-        if (not os.path.islink(ctx.p(root+'/current')) or os.path.dirname(current)!=releases
-                or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?',version)
-                or os.path.normcase(os.path.realpath(__file__))!=os.path.normcase(os.path.join(current,'studio','deploy','microduck-helper'))):
-            raise ValueError('helper is not the current managed release')
-        release = root+'/releases/'+version
-        suite = json.loads(read(release+'/suite-version.json',4*1024*1024))
-        if suite.get('version')!=version or not isinstance(suite.get('files'),dict): raise ValueError('invalid suite provenance')
+        release, suite, read = managed_release(op)
         names = ['studio/deploy/microduck-helper','studio/deploy/native_update.py']
         native = ['studio/deploy/native/robotd','studio/deploy/native/manifest.json']
         companion = ['studio/deploy/native/padd','studio/deploy/native/mediad','studio/deploy/native/controller-manifest.json']
@@ -4188,11 +4201,7 @@ def load_native_update(op):
             if type(contract) is not int or contract!=1:raise ValueError('voice mapping contract missing')
             names+=companion+['duck-echo/duck_echo.py','duck-echo/pad_mapping.py']
         if has_companion or any(os.path.lexists(ctx.p(release+'/'+name)) or name in suite['files'] for name in native): names += native
-        verified = {}
-        for name in names:
-            data = read(release+'/'+name,32*1024*1024)
-            if hashlib.sha256(data).hexdigest()!=suite['files'].get(name): raise ValueError('signed suite hash mismatch')
-            verified[name] = data
+        verified = {name: read(name) for name in names}
         namespace = {'__name__':'microduck_trusted_native_update','__file__':ctx.p(release+'/studio/deploy/native_update.py')}
         exec(compile(verified['studio/deploy/native_update.py'],namespace['__file__'],'exec'),namespace)
         if controller in verified:
@@ -4244,6 +4253,50 @@ def native_update_conflict(op):
             active=active or m['active'] or m['restore_pending'] or m['cleanup_pending']
         except (OSError,ValueError,TypeError,AttributeError,Stop):active=True
     if active:raise Stop(EXIT_STATE,'native_update_active','主程序更新尚未完成：先完成或恢复更新，再操作总线 / 标定')
+
+
+def verb_j6_enable(op, args):
+    """One optional socket, from the active suite. No web-supplied path, GPIO or command."""
+    if set(args) != {"confirmed"} or args["confirmed"] is not True:
+        raise Stop(EXIT_ARGS, "bad_args", "请先确认 J6 灯板。")
+    import fcntl
+    ctx = op.ctx
+    op.take_lock("灯控安装")
+    op.service_lock_handle = ctx.lock(SERVICE_LOCK)
+    if op.service_lock_handle is None:
+        raise Stop(EXIT_BUSY, "busy", "服务正在切换。")
+    # Do not create or replace the motion gate of a missing updater.
+    try:
+        fd = os.open(ctx.p("/run/microduck-updater/motion.lock"), os.O_RDWR | os.O_NOFOLLOW)
+    except OSError:
+        raise Stop(EXIT_STATE, "j6_gate", "无法核对更新服务。")
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or (ctx.check_owner and (info.st_uid != 0 or info.st_mode & 0o022)):
+            raise Stop(EXIT_STATE, "j6_gate", "无法核对更新锁。")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Stop(EXIT_BUSY, "busy", "请等待更新或动作结束。")
+        if any(exists(ctx, path) for path in (SOFTWARE_MARKER, FLAG, MARKER)):
+            raise Stop(EXIT_BUSY, "busy", "更新或总线交接进行中。")
+        native_update_conflict(op)
+        imu_redo_conflict(op)
+        try:
+            release, _, read = managed_release(op)
+            read("studio/deploy/microduck-helper")
+            for name in ("install.py", "controller.py", "rgb.py", "protocol.py", "pwm.c",
+                         "microduck-j6.socket", "microduck-j6.service"):
+                read("studio/deploy/j6/" + name, 256 * 1024)
+        except (OSError, ValueError, TypeError, AttributeError, KeyError) as error:
+            raise Stop(EXIT_STATE, "j6_untrusted", "请先核对已安装的签名软件包。") from error
+        script = ctx.p(release + "/studio/deploy/j6/install.py")
+        code, _, err = ctx.run(["/usr/bin/python3", "-ISB", script, "install"], timeout=240)
+        if code:
+            raise Stop(EXIT_FAIL, "j6_failed", "灯控安装失败：" + err.strip()[:240])
+    finally:
+        os.close(fd)
+    return op.finish(EXIT_OK, "j6_enabled", "J6 灯控已启用，未点灯。", record=False)
 
 
 def run(argv, ctx):
@@ -4332,6 +4385,8 @@ def run(argv, ctx):
             return verb_calib_commit(op, args, raw)
         if verb == "imu-recalibrate":
             return verb_imu_recalibrate(op, args, raw)
+        if verb == "j6-enable":
+            return verb_j6_enable(op, args)
         if verb == "robotd-update":
             return verb_robotd_update(op, args, raw)
         if verb == "ssh-status":

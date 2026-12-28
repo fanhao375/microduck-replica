@@ -1,0 +1,151 @@
+.j6 { width: 100%; max-width: 1020px; margin: 12px auto 0; }
+.j6-heading, .j6-state, .j6-row, .j6-buttons, .j6-palette, .j6-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.j6-heading { flex-wrap: wrap; margin-bottom: 18px; }
+.j6-heading h1 { margin: 0; font-size: 28px; }
+.j6-heading small { margin-left: 8px; color: var(--text-2); font-size: 15px; font-weight: 500; }
+.j6-state { flex-wrap: wrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+.j6-state span:not(.j6-error)::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--ok);
+}
+.j6-error { color: var(--danger); font-size: 14px; }
+.j6-setup {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  margin-bottom:14px; padding:16px 20px; gap:12px; font-size:14px; line-height:1.5;
+}
+.j6-setup p { margin:4px 0 10px; color:var(--text-2); }
+.j6-setup label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.j6-setup input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--blue); }
+.j6-setup button { min-height:44px; white-space:normal; }
+.j6-panel { display:grid;grid-template-columns:38% minmax(0,1fr);padding:10px }
+.j6-preview {
+  --tint: white; --power: .45; position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between;
+  color:white; background:radial-gradient(ellipse at 50% 44%,#292d38,#12151e 76%);
+  border-radius:12px; padding:24px; font-size:14px;
+}
+.j6-caption { color:#ffffffbd }
+.j6-lens {
+  position:absolute; z-index:-1; width:44%; aspect-ratio:1; border-radius:50%;
+  left:50%; top:46%; transform:translate(-50%,-50%);
+  background:linear-gradient(145deg,#686d75 0%,#2e323f 26%,#12151a 68%,#424653);
+  box-shadow:0 12px 24px #0004,inset 0 0 0 1px #ffffff18;
+}
+.j6-lens::before,.j6-lens::after {
+  content:"";position:absolute;inset:-18%;border-radius:50%;border:1px solid #ffffff14;
+}
+.j6-lens::after { inset:-44%; border-color:#ffffff0c }
+.j6-glow { position:absolute;inset:-85%;border-radius:50%;background:radial-gradient(closest-side,var(--tint),transparent);opacity:var(--power);z-index:-1 }
+.j6-orb { position:absolute;inset:6%;border-radius:50%;background:#11151e;box-shadow:0 0 0 3px #0e1119 }
+.j6-orb::before,.j6-orb::after { content:"";position:absolute;inset:0;border-radius:50% }
+.j6-orb::before { background:var(--tint);opacity:var(--power);box-shadow:0 0 20px var(--tint),0 0 68px var(--tint) }
+.j6-orb::after { background:radial-gradient(circle at 40% 31%,#ffffff44,transparent 55%);box-shadow:inset 0 2px 4px #fff4,inset 0 -5px 10px #0003 }
+.j6-legend { font-size:13px; color:#ffffffc9; font-variant-numeric:tabular-nums }
+.j6-legend strong { font-size:23px;display:block;color:white;margin-bottom:3px }
+.j6-strip { height:8px;border-radius:6px;box-shadow:inset 0 0 0 1px #0001 }
+.j6-legend .j6-strip {height:4px;width:100%;margin-top:18px}
+.j6-controls { min-width:0;display:grid;gap:14px;padding:10px clamp(14px,2vw,28px) 12px }
+.j6-row strong { font-size:15px;font-weight:600 }
+.j6-link { display:inline-flex;align-items:center;gap:6px;font-size:14px;border:0;background:none;color:var(--link);padding:3px 0;white-space:nowrap }
+.j6-link:hover { text-decoration:underline }
+.j6-effects { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px }
+.j6-effects button,.j6-switch button {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;overflow-wrap:anywhere;
+  border:0;background:var(--page);font-size:14px;border-radius:9px;padding:9px 1px;color:var(--text);
+}
+.j6-effects button:hover, .j6-saved button:hover { background:#e7e9ef }
+.j6-effects button[aria-pressed=true], .j6-switch button[aria-pressed=true] {
+  background:#e7f2ff;box-shadow:inset 0 0 0 1px var(--blue);color:var(--link);font-weight:600;
+}
+.j6 i { display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001;flex-shrink:0 }
+.j6-color,.j6-palette-fixed { display:grid;gap:10px;min-height:74px;align-content:center }
+.j6-palette-fixed span { color:var(--text-2);font-size:14px }
+.j6-palette-fixed .j6-strip {height:19px;border-radius:9px}
+.j6-palette { gap:6px;padding:2px 4px }
+.j6-palette button { width:min(8.2%,32px);aspect-ratio:1;padding:0;border-radius:50%;border:1px solid #0002 }
+.j6-palette button[aria-pressed=true] {box-shadow:0 0 0 2px white,0 0 0 4px var(--text)}
+.j6-custom { display:flex;align-items:center;gap:7px;color:var(--link);font-size:14px;cursor:pointer }
+.j6-custom input { border:0;width:34px;height:26px;cursor:pointer;padding:0;background:transparent }
+.j6-switch { display:flex;gap:4px }
+.j6-switch button {padding:5px 9px;font-size:13px;gap:5px}
+.j6-range { display:grid;gap:2px }
+.j6-range input { margin:0;width:100%;height:24px;cursor:pointer;accent-color:var(--blue) }
+.j6-range output { color:var(--link);font-size:14px;font-variant-numeric:tabular-nums;font-weight:600 }
+.j6-buttons {margin-top:2px}
+.j6-buttons button {height:44px}
+.j6-buttons .btn-dark {flex:2;background:var(--blue)}
+.j6-buttons .btn-stop {flex:1}
+.j6 button:disabled {opacity:.48}
+.j6-faves {padding:16px 20px;margin-top:14px}
+.j6-faves p,.j6-footer {margin:6px 0 0;color:var(--text-2);font-size:13px}
+.j6-faves p.j6-error {color:var(--danger)}
+.j6-faves small {font-size:12px;font-weight:400;color:var(--text-2);margin-left:5px}
+.j6-saved {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.j6-saved > div {display:flex;align-items:stretch;background:var(--page);border-radius:10px;overflow:hidden}
+.j6-saved button {display:flex;align-items:center;gap:8px;border:0;background:transparent;font-size:14px;text-align:left;padding:7px 11px}
+.j6-saved button + button {font-size:19px;color:var(--text-2)}
+.j6-saved small {display:block;margin:0}
+.j6-saved i {width:24px;height:24px}
+.j6-footer {margin:8px 6px}
+@media(max-width:1000px) {
+  .j6-panel {grid-template-columns:33% minmax(0,1fr)}
+  .j6-controls {padding:10px 12px}
+  .j6-effects button {font-size:13px;gap:4px}
+}
+@media(max-width:870px) {
+  .j6-panel {grid-template-columns:minmax(0,1fr)}
+  .j6-preview {height:148px;padding:15px}
+  .j6-lens {width:83px;left:76%;top:50%}
+  .j6-legend .j6-strip {width:43%;margin-top:10px}
+  .j6-controls {padding:12px 5px 4px;gap:10px}
+  .j6-faves {padding:12px 14px}
+  .j6-buttons button {padding:0 8px}
+}
+@media(max-width:460px) {
+  .j6-effects button {flex-direction:column;padding:6px 0;gap:4px;font-size:12px}
+  .j6-heading {gap:6px;margin-bottom:10px}
+  .j6-switch button {padding:5px 6px}
+  .j6-row {gap:5px}
+  .j6-footer {flex-wrap:wrap}
+  .j6-palette {gap:4px}
+  .j6-saved {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .j6-saved button {padding:6px;gap:4px}
+  .j6-saved > div {justify-content:space-between}
+  .j6-saved i {width:14px;height:14px}
+}
+.j6-fill, .j6-fill-label, .j6-fill-level, .j6-fill-buttons {
+  display:flex; align-items:center; gap:8px; min-width:0;
+}
+.j6-fill {
+  flex-wrap:wrap; gap:10px 20px; padding:10px 14px; border-radius:16px;
+  background:#fff; border:1px solid var(--line); font-size:14px; color:var(--text);
+}
+.j6-fill-label {flex-wrap:wrap}
+.j6-fill-label span {font-size:13px;color:var(--text-2)}
+.j6-fill-label svg {color:var(--text-2)}
+.j6-fill-label[data-on=true] svg {color:#b07800;fill:#ffdb70}
+.j6-fill-level {flex:1 1 176px;max-width:370px;white-space:nowrap}
+.j6-fill-level input {flex:1;min-width:50px;width:100%;margin:0;accent-color:var(--blue);height:32px}
+.j6-fill-level output {min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+.j6-fill-buttons {margin-left:auto;flex-wrap:wrap}
+.j6-fill-buttons button {min-height:40px;height:auto;white-space:nowrap;font-size:14px;padding:8px 16px}
+.inline-camera .j6-fill {padding:8px 0 0;border:none;gap:6px 10px}
+.inline-camera .j6-fill-level {flex-basis:150px}
+@media(max-width:560px) {
+  .j6-fill {gap:4px 10px}
+  .j6-fill-level {order:3;flex-basis:100%;max-width:none}
+  .j6-fill-buttons button {padding:7px 12px}
+}
+
+html:is([lang="en"], [lang="ru"]) .j6-effects button {flex-direction:column;gap:4px;font-size:12px;overflow-wrap:anywhere}
+html:is([lang="en"], [lang="ru"]) .j6-buttons button {height:auto;min-height:44px;white-space:normal}
