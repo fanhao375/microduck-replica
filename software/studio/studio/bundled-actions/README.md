@@ -1,10 +1,14 @@
 # 随 Studio 一起发的动作包
 
-升级后 Studio 把这里的包放进「我的动作」，之后鸭子卸力、停在运动模式时自动装上（登记到主程序），只装一次。放过和装过的记在鸭子上 `/var/lib/microduck-studio/models/actions/.bundled.json`：只放一次，用户删了不会再放；装成了、或者用户自己卸下 / 删掉以后不会再自动装。
+新卡首次启动或旧卡升级后，Studio 会在运动模式、已卸力、策略停止、主程序和助手可用且没有软件更新任务时，自动安装「深蹲」「抖一抖」和[「跳跃」「倒立」](../more-motions/README.md)。无需打开动作页。跳跃和倒立仅支持已核对的配套驱动。自动安装不播放动作，不改按键。原有手柄映射可能随之生效，默认十字键左为倒立，L3 为跳跃。
+
+安装记录位于 `/var/lib/microduck-studio/models/actions/` 下，前两项用 `.bundled.json`，后两项用 `.more-motions.json`。首次安装记录能唯一对应动作、模型与随包原件摘要匹配、无占用或冲突时，Studio 会从原件补齐缺失文件，损坏文件先备份再替换。提前点「装上」也能完成。主程序确认加载后记录完成，以后不会自动重装。自导入、已删除和有明确卸下记录的动作保持原样。
+
+旧版仅记录了入库名称，无法区分从未安装和曾经卸下。迁移时，同一摘要在库里只有一份、文件完好且未登记的原版动作会补装一次，包括旧版曾卸下但仍留在库里的同款模型。仅靠旧记录推断的条目如有损坏，须本人点「恢复随包模型」确认，再点「装上」。多个副本不自动认领，已在用的模型不替换。
 
 | 文件 | 动作 | 来源 | 许可 |
 |---|---|---|---|
 | `crouch.zip` | 深蹲（蹲下 3 秒，1.5 秒站回） | [Ley-WL/microduck-rl](https://github.com/Ley-WL/microduck-rl) `models/crouch_hd1910_823g_3000`，提交 4a4a34a5 | Apache-2.0（包里有 LICENSE） |
 | `idle_chest.zip` | 抖一抖（3.1 秒，带记忆的模型） | 社区成员用本仓库训练台训的，作者同意随 Studio 发布 | 随 Studio 发布 |
 
-两个都要幅度 1.0（包里的 `skill.toml` 已写好）。加新包：把 zip 放进来，在 `studio/models.py` 的 `BUNDLED_ACTIONS` 加一行 `(文件名, 中文名)`。这个目录必须在 `software/studio/studio/` 里面：升级包只收 Studio 的 studio/、web/、deps/、deploy/，放外面会被丢掉。
+两个动作的幅度都为 1.0，已写入 `skill.toml`。新增随包动作时，把 ZIP 放在 `software/studio/studio/bundled-actions/`，在 `studio/models.py` 的 `BUNDLED_ACTIONS` 中登记文件名和中文名。发布前按[公版检查清单](../../../../docs/公版发布与旧卡升级检查清单.md)验证升级与回退。本次自动修复待实机验收。

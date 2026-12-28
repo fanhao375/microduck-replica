@@ -13,7 +13,7 @@
 主程序版本：Studio 装的动作只有 ONNX、旁边没有部署合同。配套驱动 .60 / .61 / .62 的
 selftrained_profile.rs accept() 要求动作表里每个模型都有合同，登记一个这样的动作，下次启动 / 重新加载时整套模型连走路都
 起不来。control.66 只要求固定槽（走路、站、坐站、捡球）有合同，动作照 0.15.1 线的老规矩跑。所以：
-这两个动作只在 control.66 / .68 上能装能用；要求合同的那几版上任何动作都不让装（深蹲、抖一抖也一样），页面写明先换配套驱动。
+这两个动作只在 control.66 / .68 / .69 上能装能用；要求合同的那几版上任何动作都不让装（深蹲、抖一抖也一样），页面写明先换配套驱动。
 
 安全规矩：
 - **除了按手柄 Start、或者在页面上点「停止」，什么都不许让鸭子退出模型接管**（robot.enable off / 关策略）。
@@ -33,11 +33,8 @@ selftrained_profile.rs accept() 要求动作表里每个模型都有合同，登
 训练里的 kp 跟飞特固件的 P 单位不一定一样，页面上写明了。
 """
 import asyncio
-import hashlib
 import json
-import re
 import time
-import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -239,7 +236,7 @@ class MoreMotions:
         if models is not None:
             models.action_policy = self.action_policy
             models.action_annotate = self.annotate
-            models.extra_seed = self.seed
+            models.extra_bundles = (MARK, DIR, MOTIONS)
 
     # ── 主程序版本 ──
     def _build(self, snap=None):
@@ -282,50 +279,6 @@ class MoreMotions:
                 "kp": {"value": self.kp.get(motion.key), "walk_p": walk_p(self.root),
                        "supported": kp_supported((snap or {}).get("bus")), "min": KP_MIN, "max": KP_MAX,
                        "note": KP_UNIT_NOTE}}
-
-    def seed(self):
-        """把两个包放进「我的动作」（只进库，不登记、不自动装）。只放一次：删了不再放。线程里跑。"""
-        models = self.models
-        if models is None or not DIR.is_dir():
-            return
-        with models._disk_lock:
-            try:
-                models._init_actions_dir()
-                marker = models.actions_dir / MARK
-                done = set()
-                if marker.exists():
-                    rows = json.loads(marker.read_text(encoding="utf-8")).get("seeded")
-                    if not isinstance(rows, list) or not all(isinstance(r, str) for r in rows):
-                        raise ValueError("记录格式不对")
-                    done = set(rows)
-            except (OSError, ValueError) as exc:
-                self._note(f"动作包的记录读不出来，这次不放：{exc}", "warn")
-                return
-            have = set()
-            for child in models.actions_dir.iterdir():
-                meta = child / ".studio-model.json"
-                if re.fullmatch(r"[a-f0-9]{32}", child.name) and meta.is_file():
-                    try:
-                        have.add(json.loads(meta.read_text(encoding="utf-8")).get("sha256"))
-                    except (OSError, ValueError):
-                        continue
-            for motion in MOTIONS:
-                package = DIR / (motion.key + ".zip")
-                if motion.key in done or not package.is_file():
-                    continue
-                try:
-                    with zipfile.ZipFile(package) as z:
-                        digest = hashlib.sha256(z.read("policy.onnx")).hexdigest()
-                    if digest != motion.sha256:
-                        raise ValueError("包里的模型跟记下的 sha256 不一样")
-                    if digest not in have:
-                        models._install_action(package, motion.title)
-                        self._note(f"动作「{motion.title}」已放进动作库（还没装到鸭子上）")
-                    done.add(motion.key)
-                    from .models import _atomic_json
-                    _atomic_json(marker, {"seeded": sorted(done)})
-                except Exception as exc:  # noqa: BLE001  放不进去只记日志，下次再试
-                    self._note(f"动作「{motion.title}」没放进动作库：{exc}", "warn")
 
     # ── 开始之前（手柄页 / 动作页的「做」都走 pad_drive 的 skill，这里是它的闸） ──
     def skill_gate(self, skill):

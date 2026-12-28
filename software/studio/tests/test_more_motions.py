@@ -3,7 +3,7 @@
 证明：
   (a) 两个包就是记下的模型（sha256），包里的参数照训练时的试跑流程（跳：[1,0,0] 跑 duration_s → 零速 unwind_s → 交回走路）；
   (b) 哪个主程序能用：control.66 能；.60/.61/.62 要求合同，任何动作都不让装；别的（出厂 .48 等）先装配套驱动；
-  (c) 装上时参数固定（页面填什么都按合同登记），版本不对就拒；第一次看动作页时两个包放进库、只放一次、不自动装；
+  (c) 装上时参数固定（页面填什么都按合同登记），版本不对就拒；单独打开页面只进库，后台首次安装四个动作、补损并尊重用户卸下 / 删除；
   (d) 开始前的判定：跳要走路模型零速站正，倒立要已经倒过来；
   (e) 看门：开始以后什么都不叫停（只有手柄 Start 或页面「停止」能退出模型接管），只记「哪个在做」和一条姿态观察；
   (f) 手柄页的技能按钮走同一个闸；
@@ -20,7 +20,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from studio import more_motions as S
-from studio.models import ModelError
+from studio.models import AUTO_BY, BUNDLED_DIR, BUNDLED_MARK, ModelError
 from tests import test_models
 
 UP = [0.0, 0.0, -1.0]
@@ -290,6 +290,167 @@ class Library(test_models.LibraryTest):
         v = await self.view()
         return next(a for a in v["actions"] if (a.get("pack") or {}).get("key") == key)
 
+    # 真实随包 ZIP + test_models.Runtime。只模拟主程序、助手和 ONNX 预检。
+    def shipped_service(self, build=S.CONTROL69):
+        self.service = self.new_service()
+        self.service.bundled = BUNDLED_DIR
+        self.service.auto_helper = lambda: True
+        self.rpc.build = build
+        self.rpc.features = {"skill_feetech_p": True} if build == S.CONTROL69 else {}
+
+    def shipped_record(self, marker):
+        return json.loads((self.state / "models/actions" / marker).read_text(encoding="utf-8"))
+
+    def assert_four_registered_once(self):
+        sent = self.sent_skills()
+        names = {"crouch", "idle_chest", "hop_stable", "handstand"}
+        self.assertCountEqual([p["name"] for p in sent], names)
+        self.assertTrue(names.issubset(self.runtime.known_skills))
+        for marker, keys in ((BUNDLED_MARK, {"crouch", "idle_chest"}), (S.MARK, {"hop_stable", "handstand"})):
+            record = self.shipped_record(marker)
+            self.assertCountEqual(record["seeded"], keys)
+            self.assertEqual({k: v["state"] for k, v in record["auto"].items()}, dict.fromkeys(keys, "done"))
+            for key in keys:
+                row = next(p for p in sent if p["name"] == key)
+                path = self.service.actions_dir / record["auto"][key]["id"] / "policy.onnx"
+                self.assertEqual(self.service._local(row["path"]), path)
+                self.assertEqual(self.runtime.loaded[key], row["path"])
+                folder = S.DIR if marker == S.MARK else BUNDLED_DIR
+                with zipfile.ZipFile(folder / (key + ".zip")) as z:
+                    self.assertEqual(path.read_bytes(), z.read("policy.onnx"))
+        for motion in S.MOTIONS:
+            row = next(p for p in sent if p["name"] == motion.skill)
+            self.assertEqual({k: row[k] for k in motion.spec}, motion.spec)
+            self.assertEqual(row["feetech_p"], 0)
+        self.assertEqual(self.runtime.binds, test_models.DEFAULT)
+        self.assertFalse([m for m, _ in self.runtime.calls if m in ("pad.bind", "robot.do", "robot.enable")])
+
+    async def test_shipped_boot_without_opening_actions_then_restart(self):
+        self.shipped_service()
+        await self.service.auto_install_once()  # 故意不调 view()，模拟没人打开动作页。
+        self.assert_four_registered_once()
+        self.shipped_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assert_four_registered_once()
+
+    async def test_shipped_waits_for_compatible_build(self):
+        self.shipped_service("replica-0232-feetech-control.62")
+        await self.service.auto_install_once()
+        self.assertEqual(self.sent_skills(), [])
+        self.shipped_service("unknown-driver")
+        await self.service.auto_install_once()
+        self.assertFalse({"handstand", "hop_stable"} & {p["name"] for p in self.sent_skills()})
+        self.shipped_service()
+        await self.service.auto_install_once()
+        self.assert_four_registered_once()
+
+    async def test_shipped_restart_keeps_uninstalled_and_deleted_choices(self):
+        self.shipped_service()
+        await self.service.auto_install_once()
+        self.assert_four_registered_once()
+        auto = self.shipped_record(S.MARK)["auto"]
+        for row in auto.values():
+            await self.service.handle({"op": "action_uninstall", "id": row["id"]})
+        await self.service.handle({"op": "delete", "id": auto["hop_stable"]["id"]})
+        self.shipped_service()
+        self.assertFalse(await self.service.auto_install_once())
+        actions = {a["id"]: a for a in (await self.view())["actions"]}
+        self.assertNotIn(auto["hop_stable"]["id"], actions)
+        self.assertEqual(actions[auto["handstand"]["id"]]["state"], "none")
+        self.assertEqual(len(actions), 3)
+        self.assertFalse({"handstand", "hop_stable"} & set(self.runtime.known_skills))
+        self.assertEqual(len(self.sent_skills()), 4)
+
+    async def test_driver_change_during_preflight_must_not_register(self):
+        self.shipped_service()
+        hop = await self.pack_item("hop_stable")
+        def driver_change(path):
+            self.rpc.build = S.STRICT_BUILDS[-1]
+            return {"valid": True}
+        self.service.validator = driver_change
+        with self.assertRaises(ModelError) as error:
+            await self.service.handle(dict(op="action_install", id=hop["id"]), by=AUTO_BY)
+        self.assertEqual(error.exception.code, "needs_contract_driver")
+        self.assertFalse(self.sent_skills())
+
+    async def check_pending_repair(self, missing):
+        self.shipped_service()
+        paths = {}
+        for motion in S.MOTIONS:
+            item = await self.pack_item(motion.key)
+            path = self.service._local(item["path"])
+            if missing:
+                path.unlink()
+            else:
+                path.write_bytes(b"truncated")
+            paths[motion.key] = path
+        self.runtime.torque = True
+        await self.service.auto_install_once()
+        self.assertFalse(self.sent_skills())
+        for path in paths.values():
+            self.assertEqual(path.read_bytes() if path.exists() else None, None if missing else b"truncated")
+        self.runtime.torque = False
+        self.shipped_service()
+        await self.service.auto_install_once()
+        self.assert_four_registered_once()
+        for path in paths.values():
+            copies = [f.read_bytes() for f in path.parent.glob(".before-repair-*")]
+            self.assertEqual(copies, [] if missing else [b"truncated"])
+
+    async def test_shipped_damaged_jump_and_handstand_restore_with_backups(self):
+        await self.check_pending_repair(missing=False)
+
+    async def test_shipped_missing_jump_and_handstand_restore_without_backups(self):
+        await self.check_pending_repair(missing=True)
+
+    async def old_public_actions(self):
+        # 12.20 recorded only seeded keys for jump / handstand, with no id or opt-out flag.
+        self.shipped_service()
+        await self.view()
+        marker = self.service.actions_dir / S.MARK
+        rows = self.shipped_record(S.MARK)
+        marker.write_text(json.dumps({"seeded": rows["seeded"]}), encoding="utf8")
+        return {k: v["id"] for k, v in rows["auto"].items()}
+
+    async def test_upgrade_adds_original_jump_and_handstand_once_using_existing_ids(self):
+        ids = await self.old_public_actions()
+        self.shipped_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assert_four_registered_once()
+        self.assertEqual({k: v["id"] for k, v in self.shipped_record(S.MARK)["auto"].items()}, ids)
+        await self.service.handle({"op": "action_uninstall", "id": ids["handstand"]})
+        self.shipped_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertNotIn("handstand", self.runtime.known_skills)
+        self.assertEqual(len(self.sent_skills()), 4)
+
+    async def test_upgrade_preserves_deleted_or_duplicate_models(self):
+        ids = await self.old_public_actions()
+        await self.service.handle(dict(op="delete", id=ids["hop_stable"]))
+        await self.service.import_package(S.DIR / "handstand.zip", kind="action")
+        self.shipped_service()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual({p["name"] for p in self.sent_skills()}, {"crouch", "idle_chest"})
+        self.assertFalse(self.shipped_record(S.MARK)["auto"])
+        self.assertFalse((self.service.actions_dir / ids["hop_stable"]).exists())
+
+    async def test_upgrade_does_not_silently_repair_an_inferred_entry(self):
+        ids = await self.old_public_actions()
+        path = self.service.actions_dir / ids["hop_stable"] / "policy.onnx"
+        path.write_bytes(b"custom")
+        self.shipped_service()
+        await self.service.auto_install_once()
+        self.assertEqual(path.read_bytes(), b"custom")
+        self.assertNotIn("hop_stable", self.runtime.known_skills)
+        with self.assertRaises(ModelError) as error:
+            await self.service.handle(dict(op="action_install", id=ids["hop_stable"]))
+        self.assertEqual(error.exception.code, "action_repairable")
+        await self.service.handle(dict(op="action_repair", id=ids["hop_stable"], confirmed=True))
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertNotIn("hop_stable", self.runtime.known_skills)
+        await self.service.handle(dict(op="action_install", id=ids["hop_stable"]))
+        self.assert_four_registered_once()
+
     async def test_kp_is_registered_with_the_action_and_changed_by_registering_again(self):
         """(g)"""
         self.driver64()
@@ -359,7 +520,7 @@ class Library(test_models.LibraryTest):
         self.assertTrue(mine["hop_stable"]["pack"]["available"])
         # 删了不再放回来
         await self.service.handle({"op": "delete", "id": mine["handstand"]["id"]})
-        self.service._extra_seeded = False
+        self.service._bundled_checked = False
         v = await self.view()
         self.assertEqual({a["pack"]["key"] for a in v["actions"] if a.get("pack")}, {"hop_stable"})
 

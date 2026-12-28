@@ -7,6 +7,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import tempfile
 import threading
@@ -14,10 +15,14 @@ import time
 import tomllib
 import uuid
 import zipfile
+import zlib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 from . import emotions as official_emotions
-from .model_package import ACTION_NAME, PackageError, extract_action_package, extract_package, validate_policy
+from .model_package import (ACTION_NAME, ACTION_SUGGEST_LIMIT, MAX_FILE_BYTES, PackageError, action_suggestion,
+                            extract_action_package, extract_package, validate_policy)
 from .rpc import call_once
 
 SCHEMA = 'microduck-studio-model-library/v1'
@@ -72,6 +77,27 @@ def _json(path, limit=8 << 20):
     return value
 
 
+def _sync_dir(directory):
+    if os.name != 'nt':
+        fd = os.open(directory, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _policy_sha(path, *, sync=False):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_FILE_BYTES:
+        raise ModelError('动作模型文件不安全，请重新导入')
+    with path.open('rb') as stream:
+        if not os.path.samestat(info, os.fstat(stream.fileno())):
+            raise ModelError('动作文件发生变化，请刷新后重试')
+        if sync and os.name != 'nt':
+            os.fsync(stream.fileno())
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
 def _atomic_json(path, value):
     """同目录临时文件、落盘、原子替换，避免掉电留下半份库记录。"""
     fd, name = tempfile.mkstemp(prefix='.write-', dir=path.parent)
@@ -81,12 +107,7 @@ def _atomic_json(path, value):
             f.flush()
             os.fsync(f.fileno())
         os.replace(name, path)
-        if os.name != 'nt':
-            dfd = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-            try:
-                os.fsync(dfd)
-            finally:
-                os.close(dfd)
+        _sync_dir(path.parent)
     finally:
         if os.path.exists(name):
             os.unlink(name)
@@ -126,6 +147,50 @@ def _signature(contract):
         raise ModelError(f'无法确认模型控制合同（HOME / 舵机 P / 关节顺序）：{exc}') from exc
 
 
+@dataclass(frozen=True)
+class _Bundle:
+    package: Path
+    title: str
+    pinned_sha: str | None = None
+
+    def read(self):
+        if self.package.parent.is_symlink() or self.package.is_symlink():
+            raise ValueError('动作包不能是链接')
+        with zipfile.ZipFile(self.package) as archive:
+            if archive.getinfo('policy.onnx').file_size > MAX_FILE_BYTES:
+                raise ValueError('模型文件过大')
+            with archive.open('policy.onnx') as policy:
+                digest = hashlib.file_digest(policy, 'sha256').hexdigest()
+            if self.pinned_sha and self.pinned_sha != digest:
+                raise ValueError('随包动作记录不一致，已停止自动安装')
+            suggest = {}
+            if 'skill.toml' in archive.namelist():
+                if archive.getinfo('skill.toml').file_size > ACTION_SUGGEST_LIMIT:
+                    raise ValueError('动作参数文件过大')
+                policy = tomllib.loads(archive.read('skill.toml').decode('utf8')).get('policy')
+                rows = policy.get('skill') if isinstance(policy, dict) else None
+                if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+                    suggest = action_suggestion(rows[0])
+            return digest, suggest
+
+
+_PACKAGE_ERRORS = (OSError, ValueError, RuntimeError, KeyError, EOFError, zipfile.BadZipFile, zlib.error)
+
+
+class _BundleRecord(NamedTuple):
+    marker: Path
+    key: str
+    bundle: _Bundle
+    row: dict
+
+
+class _Repair(NamedTuple):
+    path: Path
+    package: Path
+    damaged_sha: str | None
+    first_install: bool
+
+
 class Models:
     def __init__(self, rd, log, state_dir, tune=None, root='/', validator=None, rpc=None, skill_table=None, bundled=None):
         self.rd, self.log, self.tune = rd, log, tune
@@ -139,11 +204,10 @@ class Models:
         # 改动作表格式要 root（配置归 root），走小助手；测试里换成假的
         self.skill_table = skill_table
         # more_motions.py 装上的钩子（台架模式和测试里是 None）：装上动作前改参数 / 拒、给动作列表加说明、
-        # 第一次看动作页时把倒立 / 跳的动作包放进库
+        # 倒立 / 跳跃的原件和原有登记文件。首次看动作页或启动后台时入库。
         self.action_policy = None
         self.action_annotate = None
-        self.extra_seed = None
-        self._extra_seeded = False
+        self.extra_bundles = None
         self.root = Path(root)
         self.directory = Path(state_dir) / 'models'
         self.catalog = self.directory / 'library.json'
@@ -445,12 +509,16 @@ class Models:
             self._init_actions_dir()
             data = extract_action_package(Path(path), stage)
             self._preflight(stage / data['onnx'])
+            # Persist and re-read the model before publishing its digest and the seed marker.
+            if _policy_sha(stage / data['onnx'], sync=True) != data['sha256']:
+                raise ModelError('动作模型写入校验失败，请检查存储后重新导入')
             suggest = data.get('suggest') or {}
             record = {'id': ident, 'kind': 'action',
                       'name': self._name(name or suggest.get('title') or suggest.get('name') or '新动作'),
                       'task': None, 'sha256': data['sha256'], 'files': data['files'], 'suggest': suggest}
             _atomic_json(stage / META, record)
             os.replace(stage, final)
+            _sync_dir(self.actions_dir)
         except (PackageError, OSError, KeyError, TypeError) as exc:
             raise ModelError(f'动作导入失败：{exc}') from exc
         finally:
@@ -467,16 +535,26 @@ class Models:
                 and isinstance(v.get('id'), str) and re.fullmatch(r'[a-f0-9]{32}', v['id'])
                 and v.get('state') in ('pending', 'done')}
 
+    def _bundle_groups(self):
+        # Keep each original marker for upgrades and downgrades. Extra motions require their policy hook.
+        if self.bundled is not None:
+            yield self.actions_dir / BUNDLED_MARK, {
+                k: _Bundle(self.bundled / (k + '.zip'), title) for k, title in BUNDLED_ACTIONS}
+        if self.extra_bundles and self.action_policy is not None:
+            marker, directory, motions = self.extra_bundles
+            yield self.actions_dir / marker, {
+                m.key: _Bundle(directory / (m.key + '.zip'), m.title, m.sha256) for m in motions}
+
     def _seed_bundled(self):
-        """把随 Studio 发的动作包放进「我的动作」（只进库，不登记到主程序）。出错只记日志，下次启动再试。"""
-        if self.bundled is None or not self.bundled.is_dir():
-            return
+        for marker, bundles in self._bundle_groups():
+            self._seed_group(marker, bundles)
+
+    def _seed_group(self, marker, bundles):
         with self._disk_lock:
-            marker = self.actions_dir / BUNDLED_MARK
             try:
                 self._init_actions_dir()
                 done, auto, legacy = set(), {}, False
-                if marker.exists():
+                if os.path.lexists(marker):
                     record = _json(marker, 64 << 10)
                     rows = record.get('seeded')
                     if not isinstance(rows, list) or not all(isinstance(r, str) for r in rows):
@@ -499,14 +577,13 @@ class Models:
                 except (OSError, ValueError, RecursionError):
                     continue
             if legacy:
-                self._adopt_legacy(marker, done, auto, owners)
-            for key, title in BUNDLED_ACTIONS:
-                package = self.bundled / (key + '.zip')
+                self._adopt_legacy(marker, bundles, done, auto, owners)
+            for key, bundle in bundles.items():
+                package, title = bundle.package, bundle.title
                 if key in done or not package.is_file():
                     continue
                 try:
-                    with zipfile.ZipFile(package) as z:
-                        digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
+                    digest, _ = bundle.read()
                     if digest not in have:
                         ident = self._install_action(package, title)
                         have.add(digest)
@@ -515,19 +592,18 @@ class Models:
                         self._note(f'出厂动作「{title}」已放进动作库（还没装到鸭子上）')
                     done.add(key)
                     _atomic_json(marker, {'seeded': sorted(done), 'auto': auto})
-                except (ModelError, OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+                except _PACKAGE_ERRORS as exc:
                     self._note(f'出厂动作「{title}」没放进动作库：{exc}')
 
-    def _adopt_legacy(self, marker, done, auto, owners):
+    def _adopt_legacy(self, marker, bundles, done, auto, owners):
         """旧记录里放过的出厂动作补记成 pending（库里还有、正好一条同模型的）；写回带 auto，只补这一次。"""
-        for key, title in BUNDLED_ACTIONS:
-            package = self.bundled / (key + '.zip')
-            if key not in done or key in auto or not package.is_file():
+        for key, bundle in bundles.items():
+            title = bundle.title
+            if key not in done or key in auto or not bundle.package.is_file():
                 continue
             try:
-                with zipfile.ZipFile(package) as z:
-                    digest = hashlib.sha256(z.read('policy.onnx')).hexdigest()
-            except (OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
+                digest, _ = bundle.read()
+            except _PACKAGE_ERRORS as exc:
                 self._note(f'出厂动作「{title}」读不出来，旧记录这次不补：{exc}')
                 return
             ids = owners.get(digest, [])
@@ -553,31 +629,56 @@ class Models:
     # 同样的预检、_ensure_skill_table、读回确认和失败撤回；参数照包里 skill.toml 的建议值，跟页面预填一样。
     # 卸力 + 策略停 + 运动模式 = 鸭子不在站、走、做动作（这几样都要上力和策略），所以不另加判断。
 
-    def _auto_pending(self):
-        """{出厂动作: 库里的 id}，只列还没装的；记录读不出来当没有。"""
-        with self._disk_lock:
-            marker = self.actions_dir / BUNDLED_MARK
+    def _recorded_bundles(self):
+        """Only trust a unique id, in the matching package group, recorded as seeded."""
+        found, seen = {}, set()
+        for marker, bundles in self._bundle_groups():
             try:
-                if not marker.is_file():
-                    return {}
-                auto = self._auto_rows(_json(marker, 64 << 10).get('auto'))
+                record = _json(marker, 64 << 10)
             except (OSError, ValueError, RecursionError):
-                return {}
-            return {k: v['id'] for k, v in auto.items() if v['state'] == 'pending'}
+                continue
+            seeded = record.get('seeded')
+            for key, row in self._auto_rows(record.get('auto')).items():
+                ident = row['id']
+                if ident in seen:
+                    found.pop(ident, None)
+                elif key in bundles and isinstance(seeded, list) and seeded.count(key) == 1:
+                    found[ident] = _BundleRecord(marker, key, bundles[key], row)
+                seen.add(ident)
+        return found
+
+    def _auto_pending(self):
+        with self._disk_lock:
+            return {key: ident for ident, (_, key, _, row) in self._recorded_bundles().items()
+                    if row['state'] == 'pending'}
+
+    def _auto_args(self, item):
+        # Use the shipped parameters even if the local form defaults have been edited.
+        with self._disk_lock:
+            source = self._recorded_bundles().get(item['id'])
+            if source and source.row['state'] == 'pending':
+                _, key, bundle, _ = source
+                try:
+                    digest, suggest = bundle.read()
+                    if digest == item['sha256'] and suggest.get('name') == key:
+                        return {k: suggest[k] for k in AUTO_ARGS if k in suggest}
+                except _PACKAGE_ERRORS:
+                    pass
+            raise ModelError('随包动作记录不一致，已停止自动安装', status=409)
 
     def _auto_settle(self, ident, why, by=None):
         """这个库条目要是还等着自动装，记成不再装（装成了、本来就装着、用户自己装 / 卸 / 删过）。不抛异常。"""
         if not isinstance(ident, str):
             return
         with self._disk_lock:
-            marker = self.actions_dir / BUNDLED_MARK
+            source = self._recorded_bundles().get(ident)
+            if not source or source.row['state'] != 'pending':
+                return
+            marker, key, _, row = source
             try:
-                if not marker.is_file():
-                    return
                 record = _json(marker, 64 << 10)
                 auto = self._auto_rows(record.get('auto'))
-                key = next((k for k, v in auto.items() if v['id'] == ident and v['state'] == 'pending'), None)
-                if key is None:
+                if auto.get(key) != row:
                     return
                 auto[key] = {'id': ident, 'state': 'done', 'why': why, 'by': by, 'at': int(time.time())}
                 record['auto'] = auto
@@ -593,67 +694,82 @@ class Models:
         if self.log:
             self.log.write('随软件带的动作还没自动装上，过一会儿再试：' + reason, cat='models', level=level, dedup=False)
 
-    async def auto_install_once(self):
-        """走一轮；回 True = 还有没装上的，过一会儿再来。"""
-        if self.bundled is None:
-            return False
-        if not self._bundled_checked:
-            self._bundled_checked = True
-            await asyncio.to_thread(self._seed_bundled)
-        pending = await asyncio.to_thread(self._auto_pending)
-        if not pending:
-            return False
-        if self.auto_busy():
-            self._auto_wait('软件正在更新')
-            return True
+    def _helper_available(self):
         available = self.auto_helper
         if available is None:
             from . import helper
             available = helper.available
-        if not await asyncio.to_thread(available):
-            self._auto_wait('鸭子上的小助手不可用')
+        return available()
+
+    async def auto_install_once(self):
+        """走一轮；回 True = 还有没装上的，过一会儿再来。"""
+        if self.bundled is None and not self.extra_bundles:
+            return False
+        # Never settle an in-flight manual install before its load confirmation or rollback.
+        if self._lock.locked():
             return True
+        async with self._lock:
+            pending = await self._pending_when_idle()
+        if pending is None:
+            return True
+        errors = []
+        for key, ident in pending.items():
+            try:
+                await self.handle(dict(op='action_install', id=ident), by=AUTO_BY)
+            except ModelError as exc:
+                errors.append(f'「{key}」没装上：{exc}')
+                continue
+            self._note(f'随软件带的动作「{key}」已自动装上')
+        if errors:
+            self._auto_wait('。'.join(errors), level='warn')
+        return bool(await asyncio.to_thread(self._auto_pending))
+
+    async def _pending_when_idle(self):
+        """Return ready actions, {} for none, or None to retry later."""
+        await self._seed_once()
+        pending = await asyncio.to_thread(self._auto_pending)
+        if not pending:
+            return {}
+        if self.auto_busy():
+            self._auto_wait('软件正在更新')
+            return None
+        if not await asyncio.to_thread(self._helper_available):
+            self._auto_wait('鸭子上的小助手不可用')
+            return None
         snap = await self._snapshot()
         if snap['error']:
             self._auto_wait(snap['error'])
-            return True
+            return None
         try:
             _, entries, error = await self._disk(self._read_library, snap)
         except ModelError as exc:
             error = str(exc)
         if error:
             self._auto_wait(error)
-            return True
+            return None
         items = {e['id']: e for e in entries if e.get('kind') == 'action'}
         for key, ident in list(pending.items()):
             item = items.get(ident)
             if item is None:
                 await asyncio.to_thread(self._auto_settle, ident, 'removed')
-            elif self._action_rows(snap, item['path']):
-                await asyncio.to_thread(self._auto_settle, ident, 'already')
+            elif rows := self._action_rows(snap, item['path']):
+                policies = snap.get('policies') or {}
+                if policies.get('change_error'):
+                    self._auto_wait('等待主程序确认动作已加载')
+                    return None
+                if all(r.get('name') in (policies.get('skills') or []) for r in rows):
+                    await asyncio.to_thread(self._auto_settle, ident, 'already')
+                # A configured but unloaded skill stays pending. Do not issue a duplicate write.
             else:
                 continue
             del pending[key]
         if not pending:
-            return False
+            return {}
         reason = self._idle_reason(snap)
         if reason:
             self._auto_wait(reason)
-            return True
-        for key, ident in pending.items():
-            item = items[ident]
-            suggest = item.get('suggest') or {}
-            args = {k: suggest[k] for k in AUTO_ARGS if k in suggest}
-            try:
-                await self.handle(dict(args, op='action_install', id=ident), by=AUTO_BY)
-            except ModelError as exc:
-                self._auto_wait(f'「{item["name"]}」没装上：{exc}', level='warn')
-                continue
-            # handle 成功时已经记成 done；这里只补一条日志
-            if self.log:
-                self.log.write(f'随软件带的动作「{item["name"]}」已自动装上（动作名 {args.get("name")}）',
-                               cat='models', dedup=False)
-        return bool(await asyncio.to_thread(self._auto_pending))
+            return None
+        return pending
 
     async def auto_install_loop(self):
         """Studio 启动后在后台跑：先等一会儿（主程序可能还没起来），没装上就隔得越来越久再试，全装好或不用装就退出。"""
@@ -767,13 +883,13 @@ class Models:
             return '模型仍被运行槽、技能或持久化配置引用，请先切换或恢复默认'
         return None
 
-    async def view(self):
+    async def _seed_once(self):
         if not self._bundled_checked:
-            self._bundled_checked = True
             await asyncio.to_thread(self._seed_bundled)
-        if self.extra_seed is not None and not self._extra_seeded:
-            self._extra_seeded = True
-            await asyncio.to_thread(self.extra_seed)
+            self._bundled_checked = True
+
+    async def view(self):
+        await self._seed_once()
         snap = await self._snapshot()
         try:
             catalog, entries, library_error = await asyncio.to_thread(self._read_library, snap)
@@ -808,6 +924,12 @@ class Models:
                              'model_id': slots_by_name.get(slot, {}).get('model_id'), 'default_skill': DEFAULT_KEYS[b],
                              'overridden': row.get('overridden'), 'error': row.get('error')})
         actions, manual = self._actions_view(entries, snap, refs, config_error)
+        # A missing file normally disables Install. Only offer it if a matching original exists.
+        missing = {a['id']: a for a in actions if not a['installed'] and a['can_delete']}
+        if missing and not library_error:
+            for entry in entries:
+                if entry['id'] in missing and await self._disk(self._repair_source, entry, snap):
+                    missing[entry['id']]['can_restore'] = True
         names = {a['skill']: a['name'] for a in actions + manual if a.get('skill')}
         for b in bindings:
             if b['slot'] is None and b.get('skill') in names:
@@ -1213,17 +1335,119 @@ class Models:
                 raise ModelError('动作加载未确认：' + last, status=503, code='load_unconfirmed')
             await asyncio.sleep(READBACK_POLL)
 
-    def _check_action_file(self, item):
-        if not item.get('installed'):
+    def _action_path(self, item, *, allow_missing=False):
+        # _remote resolves links. Always check the original entry before opening its file.
+        if (item.get('kind') != 'action' or item.get('source') != 'imported'
+                or not re.fullmatch(r'[a-f0-9]{32}', item['id'])):
+            raise ModelError('请选择动作库里的动作')
+        folder = self.actions_dir / item['id']
+        path = folder / 'policy.onnx'
+        if (any(p.is_symlink() for p in (self.directory.parent, self.directory, self.actions_dir, folder, path))
+                or self._remote(path) != item['path']
+                or (not item['installed'] and (not allow_missing or os.path.lexists(path)))):
             raise ModelError('动作的模型文件缺失或不安全，请重新导入')
-        digest = hashlib.sha256(self._local(item['path']).read_bytes()).hexdigest()
-        if digest != item['sha256']:
-            raise ModelError('动作的模型文件已改变，SHA256 校验不通过，请重新导入')
-        if any(p.name == 'deployment-contract.json' for p in self._local(item['path']).parent.iterdir()):
+        if os.path.lexists(folder / 'deployment-contract.json'):
             raise ModelError('动作模型旁边出现了部署合同文件；为免主程序下次开机失败，请删除后重新导入')
-        self._preflight(self._local(item['path']))
+        return path
 
-    async def _action_install(self, item, args, snap):
+    def _check_action_file(self, item):
+        path = self._action_path(item, allow_missing=True)
+        if not item['installed']:
+            raise ModelError('动作的模型文件缺失，请重新导入', code='action_missing')
+        if _policy_sha(path) != item['sha256']:
+            raise ModelError('动作的模型文件已改变，SHA256 校验不通过，请重新导入', code='action_changed')
+        self._preflight(path)
+        if _policy_sha(self._action_path(item)) != item['sha256']:
+            raise ModelError('动作文件发生变化，请刷新后重试', status=409)
+
+    def _repair_source(self, item, snap):
+        """Only a unique seed record and an exact bundled ONNX match qualify. Never use the title."""
+        try:
+            path = self._action_path(item, allow_missing=True)
+            record = self._recorded_bundles().get(item['id'])
+            if not record:
+                return None
+            _, _, bundle, row = record
+            refs, error = self._configured_refs()
+            refs.update(self._references(snap))
+            if self._delete_reason(item, snap, self._normalize_refs(refs), error):
+                return None
+            if bundle.read()[0] != item['sha256']:
+                return None
+            current = _policy_sha(path) if item['installed'] else None
+            if current != item['sha256']:
+                # Older markers have no originating id. They can identify a candidate for
+                # manual recovery, but cannot authorize replacing a possible hand import.
+                return _Repair(path, bundle.package, current, row['state'] == 'pending' and 'from' not in row)
+        except _PACKAGE_ERRORS:
+            return None
+
+    def _prepare_repair(self, package, stage, expected):
+        data = extract_action_package(package, stage)
+        candidate = stage / 'policy.onnx'
+        if data['sha256'] != expected:
+            raise ModelError('随包模型与原记录不符，请重新导入原动作包')
+        self._preflight(candidate)
+        if _policy_sha(candidate, sync=True) != expected:
+            raise ModelError('动作模型写入校验失败，请检查存储后重新导入')
+        return candidate
+
+    @staticmethod
+    def _backup_damage(path, damaged, stage):
+        # Only publish a complete copy. A retry after interruption can reuse a verified backup.
+        backup = path.with_name('.before-repair-' + damaged)
+        if not os.path.lexists(backup):
+            tmp = stage / 'backup'
+            with tmp.open('xb') as out, path.open('rb') as old:
+                shutil.copyfileobj(old, out)
+                out.flush()
+                os.fsync(out.fileno())
+            if _policy_sha(tmp) != damaged:
+                raise ModelError('动作文件发生变化，请刷新后重试', status=409)
+            os.replace(tmp, backup)
+        _sync_dir(path.parent)
+        if _policy_sha(backup) != damaged or _policy_sha(path) != damaged:
+            raise ModelError('动作文件发生变化，请刷新后重试', status=409)
+
+    def _finish_repair(self, item, snap, source, candidate, installing):
+        with self._disk_lock:
+            if self._repair_source(item, snap) != source or _policy_sha(candidate) != item['sha256']:
+                raise ModelError('动作文件发生变化，请刷新后重试', status=409)
+            path, _, damaged, _ = source
+            if damaged is not None:
+                self._backup_damage(path, damaged, candidate.parent)
+            # Manual recovery must stop auto-install before publishing. First-time installs
+            # stay pending until robotd confirms loading, including after a failed registration.
+            if not installing:
+                self._auto_settle(item['id'], 'repaired')
+            record = self._recorded_bundles().get(item['id'])
+            if (not record or record.bundle.package != source.package
+                    or record.row['state'] != ('pending' if installing else 'done')):
+                raise ModelError('自动安装记录已变化，未替换模型', status=409)
+            _sync_dir(self.actions_dir)
+            if self.auto_busy() or (os.path.lexists(path) if damaged is None else _policy_sha(path) != damaged):
+                raise ModelError('软件正在更新或模型已变化，请稍后再试', status=409)
+            os.replace(candidate, path)
+            _sync_dir(path.parent)
+
+    async def _repair_action(self, item, snap, *, source=None, install_spec=None):
+        if source is None:
+            source = await self._disk(self._repair_source, item, snap)
+        if not source:
+            raise ModelError('仅能恢复未使用且与原记录匹配的随包动作，请刷新列表', status=409)
+        if self.auto_busy() or (install_spec and not await asyncio.to_thread(self._helper_available)):
+            raise ModelError('软件正在更新或小助手不可用，请稍后再试', status=409)
+        with tempfile.TemporaryDirectory(dir=self.actions_dir, prefix='.repair-') as tmp:
+            candidate = await self._disk(self._prepare_repair, source.package, Path(tmp) / 'new', item['sha256'])
+            snap = await self._require_idle()
+            _, entries = await self._library(snap)
+            if self._item(entries, item['id']) != item:
+                raise ModelError('动作文件发生变化，请刷新后重试', status=409)
+            if install_spec is not None:
+                self._install_changes(item, install_spec, snap)
+            await self._disk(self._finish_repair, item, snap, source, candidate, install_spec is not None)
+
+    async def _action_install(self, item, args, snap, *, automatic):
         if item.get('kind') != 'action':
             raise ModelError('这个模型不是「更多动作」，请用上面的「使用此模型」')
         if self.action_policy is not None:
@@ -1233,10 +1457,40 @@ class Models:
         if policies.get('change_error'):
             raise ModelError('主程序上一次加载动作有错误，先处理它再装新动作：' + str(policies['change_error']), status=409)
         try:
-            await asyncio.to_thread(self._check_action_file, item)
-        except (OSError, ValueError) as exc:
-            raise ModelError(f'无法读取或预检动作模型：{exc}') from exc
+            await self._disk(self._check_action_file, item)
+        except ModelError as exc:
+            if exc.code not in ('action_changed', 'action_missing'):
+                raise
+            source = await self._disk(self._repair_source, item, snap)
+            if not source:
+                raise
+            if not source.first_install:
+                message = ('动作模型缺失。可恢复随包模型后再装上。' if exc.code == 'action_missing' else
+                           '动作模型与导入记录不符，SHA256 校验失败。可恢复随包模型后再装上。')
+                raise ModelError(message, code='action_repairable', status=409) from exc
+            await self._repair_action(item, snap, source=source, install_spec=spec)
+            # Re-read the final file, including a previously missing policy, before registration.
+            await self._disk(self._check_action_file, dict(item, installed=True))
         snap = await self._require_idle()
+        if self.action_policy is not None:
+            spec = self._action_spec(self.action_policy(item, args, snap))
+        old_rows, old_names, renamed = self._install_changes(item, spec, snap)
+        await self._ensure_skill_table()
+        if self.auto_busy():
+            raise ModelError('软件正在更新，请稍后再试', status=409)
+        if automatic:
+            if old_rows or item['id'] not in (await self._disk(self._auto_pending)).values():
+                raise ModelError('自动安装记录已变化，请刷新列表', status=409)
+        elif item['id'] in (await self._disk(self._auto_pending)).values():
+            # An explicit custom name or parameter must not revert to factory defaults on failure.
+            default = await self._disk(self._auto_args, item)
+            if self.action_policy is not None:
+                default = self.action_policy(item, default, snap)
+            if spec != self._action_spec(default):
+                await self._disk(self._auto_settle, item['id'], 'custom')
+        await self._register_action(item, spec, old_rows, old_names, renamed)
+
+    def _install_changes(self, item, spec, snap):
         old_rows = self._action_rows(snap, item['path'])
         old_names = {r.get('name') for r in old_rows}
         config = {r.get('name'): r for r in self._rows(snap.get('skills'), 'skills') if isinstance(r, dict)}
@@ -1252,8 +1506,10 @@ class Models:
             raise ModelError('改名前先把这个动作从手柄键上取下来：' + '、'.join(BUTTONS.get(b, b) for b in bound), status=409)
         if spec['name'] not in old_names and len(config) >= MAX_ACTIONS:
             raise ModelError(f'鸭子上已经登记了 {len(config)} 个动作，到上限了；先卸下几个再装', status=409, code='too_many')
+        return old_rows, old_names, renamed
+
+    async def _register_action(self, item, spec, old_rows, old_names, renamed):
         params = dict(spec, path=item['path'])
-        await self._ensure_skill_table()
         try:
             await self._write_rpc('robot.setSkill', params)
             for name in renamed:
@@ -1319,7 +1575,7 @@ class Models:
 
     async def handle(self, args, by=None):
         if not isinstance(args, dict) or args.get('op') not in ('rename', 'select', 'restore', 'delete', 'bind', 'unbind', 'reset_bindings',
-                                                                'action_install', 'action_uninstall'):
+                                                                'action_install', 'action_uninstall', 'action_repair'):
             raise ModelError('不支持的模型管理操作')
         op = args['op']
         async with self._lock:
@@ -1342,7 +1598,16 @@ class Models:
                 if reason:
                     raise ModelError(reason, status=409, code='not_idle')
                 if op == 'action_install':
-                    await self._action_install(self._item(entries, args.get('id')), args, snap)
+                    item = self._item(entries, args.get('id'))
+                    if by == AUTO_BY:
+                        if self.auto_busy() or self._action_rows(snap, item['path']):
+                            raise ModelError('自动安装记录已变化，请刷新列表', status=409)
+                        args = dict(await self._disk(self._auto_args, item), id=item['id'], op=op)
+                    await self._action_install(item, args, snap, automatic=by == AUTO_BY)
+                elif op == 'action_repair':
+                    if args.get('confirmed') is not True or set(args) != {'op', 'id', 'confirmed'}:
+                        raise ModelError('请先确认恢复随包模型')
+                    await self._repair_action(self._item(entries, args.get('id')), snap)
                 elif op == 'action_uninstall':
                     await self._action_uninstall(self._item(entries, args.get('id')), snap)
                 elif op in ('select', 'restore'):
