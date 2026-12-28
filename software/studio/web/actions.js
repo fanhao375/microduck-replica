@@ -144,6 +144,9 @@ function Thumb({ item, big }) {
     <svg viewBox="0 0 40 40"><path d="M11 24a9 8 0 0 1 18 0z" fill="currentColor" opacity=".55"/><rect x="11" y="24" width="18" height="3" rx="1.5" fill="currentColor" opacity=".8"/></svg></span>`;
 }
 
+// installed 表示模型文件在库里。缺文件时，只有服务端确认能从随包副本恢复才允许装上。
+const hasInstallSource = (action) => action.installed === true || (action.state === 'none' && action.can_restore === true);
+
 /** 倒立 / 跳：不填参数，装上时由 Studio 按训练时的合同登记。 */
 function PackPanel({ item, busy, cap, onOp, onConfirm }) {
   const a = item.action;
@@ -157,7 +160,7 @@ function PackPanel({ item, busy, cap, onOp, onConfirm }) {
     ${su.note ? html`<p>${su.note}</p>` : null}
     ${!su.available ? html`<p class="ac-bad">${su.reason}</p>` : null}
     <div class="ac-row">
-      <button class="ac-btn blue" type="button" disabled=${busy || !cap.select || !a.installed || !su.available}
+      <button class="ac-btn blue" type="button" disabled=${busy || !cap.select || !hasInstallSource(a) || !su.available}
         title=${!su.available ? su.reason : !cap.select ? cap.reason : undefined}
         onClick=${() => onOp({ op: 'action_install', id: a.id }, tr`「${item.name}」装上了。`)}>装上</button>
       <button class="ac-btn danger" type="button" disabled=${busy || !cap.delete || !a.can_delete} title=${a.can_delete ? undefined : a.reason}
@@ -225,9 +228,10 @@ function InstallPanel({ item, busy, cap, onOp, onConfirm, onCancel }) {
   const set = (k) => (e) => { setTouched(true); setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); };
   const parsed = actionArgs(form);
   const installed = a.state !== 'none';
+  const disabled = busy || !cap.select || !hasInstallSource(a);
   return html`<form class="ac-install" onSubmit=${async (e) => {
     e.preventDefault(); setTouched(true);
-    if (!parsed.ok) return;
+    if (disabled || !parsed.ok) return;
     const ok = await onOp({ op: 'action_install', id: a.id, ...parsed.args },
       installed ? tr`「${item.name}」的参数改好了` : tr`「${item.name}」装上了。第一次做请把鸭子架起来。`);
     if (ok && onCancel) onCancel();
@@ -250,7 +254,7 @@ function InstallPanel({ item, busy, cap, onOp, onConfirm, onCancel }) {
     </details>
     ${touched && !parsed.ok ? html`<p class="ac-bad">${tr(parsed.reason)}</p>` : null}
     <div class="ac-row">
-      <button class="ac-btn blue" type="submit" disabled=${busy || !cap.select || !a.installed} title=${tr(!cap.select ? cap.reason : undefined)}>${installed ? tr('保存参数') : tr('装上')}</button>
+      <button class="ac-btn blue" type="submit" disabled=${disabled} title=${tr(!cap.select ? cap.reason : undefined)}>${installed ? tr('保存参数') : tr('装上')}</button>
       ${onCancel ? html`<button class="ac-btn" type="button" disabled=${busy} onClick=${onCancel}>取消</button>` : null}
       ${!installed ? html`<button class="ac-btn danger" type="button" disabled=${busy || !cap.delete || !a.can_delete} title=${tr(a.can_delete ? undefined : a.reason)}
         onClick=${() => onConfirm({ lines: [tr`删除「${item.name}」？`, tr('删除后要再用，得重新导入动作包。')], label: tr('删除'),
@@ -307,6 +311,16 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   // 键：按键设置读得到就用它（padd 实际在用的），读不到退回模型库报的 [pad] 绑定
   const items = actionList(view).map((x) => { const k = padKeysOf(padKeys, x.skill); return k ? { ...x, keys: k, keyNames: k.map(specLabel) } : { ...x, keyNames: x.keys.map(keyLabel) }; });
   const item = items.find((x) => x.key === sel) || items[0];
+  // 同名的动作可能来自不同包。只认这次「装上」失败的库条目，换选或回读状态变化后撤销确认。
+  const repairTarget = item?.kind === 'imported' && item.state === 'none' && hasInstallSource(item.action)
+    && (!item.pack || item.pack.available)
+    ? item.action.id : null;
+  const repairable = Boolean(repairTarget && message?.repairId === repairTarget);
+  const confirmingRepair = confirm?.args?.op === 'action_repair';
+  useEffect(() => {
+    if (message?.repairId && !repairable) setMessage(null);
+    if (confirmingRepair && (!repairable || !cap.select)) setConfirm(null);
+  }, [message, repairable, confirmingRepair, cap.select]);
   const pick = (key) => { if (key !== sel) { setSel(key); setEditing(false); setSwap((n) => n + 1); } };
   const groups = filterCounts(items, filter);
   const shownItems = groups.active === 'all' ? items : items.filter((x) => filterOf(x) === groups.active);
@@ -328,11 +342,17 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
 
   const onOp = async (args, success, after) => {
     if (working.current) return false;
+    if (args.op === 'action_repair' && (!repairable || args.id !== repairTarget || !cap.select)) return false;
     working.current = true; reader.current.invalidate();
     setPending(tr('正在保存，等鸭子确认…')); setMessage(null);
     try {
       const r = await api('/api/models/op', args, 60000);
-      if (!r.ok || !r.data) throw new Error(r.error || tr('没有成功，请刷新确认现在的状态。'));
+      if (!r.ok || !r.data) {
+        const repairId = args.op === 'action_install' && r.ok === false && r.code === 'action_repairable'
+          && args.id === repairTarget ? repairTarget : null;
+        if (mounted.current) setMessage({ kind: 'bad', text: r.error || tr('没有成功，请刷新确认现在的状态。'), repairId });
+        return false;
+      }
       if (mounted.current) { setView(r.data); setMessage({ kind: 'ok', text: success }); if (after === 'reset') setSel('b:roulade'); }
       return true;
     } catch (e) {
@@ -435,9 +455,17 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
     </header>
     ${loadError ? html`<div class="ac-note bad" role="alert">${tr(loadError)}</div>` : null}
     ${view && !cap.select && !loadError ? html`<div class="ac-note warn" role="status">${tr(cap.reason)}（看动作、让鸭子做不受影响；换键、装动作要先卸力）</div>` : null}
-    ${message ? html`<div class=${`ac-note ${message.kind}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>${tr(message.text)}</div>` : null}
+    ${message ? html`<div class=${`ac-note ${message.kind}${repairable ? ' ac-row' : ''}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>
+      ${tr(message.text)}
+      ${repairable ? html`<button class="ac-btn" type="button" disabled=${busy || !cap.select}
+        title=${tr(!cap.select ? cap.reason : undefined)} onClick=${() => ask({
+          lines: [a.installed ? tr`只恢复「${item.name}」的随包模型，原文件会保留备份。`
+            : tr`原文件已缺失，只恢复「${item.name}」的随包模型。`, tr('不会安装或播放动作。恢复后请手动点「装上」。')],
+          label: tr('确认恢复模型'), args: { op: 'action_repair', id: a.id, confirmed: true },
+          success: tr`「${item.name}」的模型已恢复。请手动点「装上」。` })}>恢复随包模型</button>` : null}
+    </div>` : null}
     ${pending ? html`<div class="ac-note progress" role="status">${pending}</div>` : null}
-    <div ref=${confirmArea}>${confirm ? html`<${ConfirmBox} lines=${confirm.lines} confirmLabel=${tr(confirm.label)} cancelLabel="取消" busy=${busy}
+    <div ref=${confirmArea}>${confirm && (!confirmingRepair || (repairable && cap.select)) ? html`<${ConfirmBox} lines=${confirm.lines} confirmLabel=${tr(confirm.label)} cancelLabel="取消" busy=${busy}
       onCancel=${() => setConfirm(null)} onConfirm=${() => onOp(confirm.args, confirm.success, confirm.after)} cls="ac-confirm" />` : null}</div>
 
     <div class="ac-grid">

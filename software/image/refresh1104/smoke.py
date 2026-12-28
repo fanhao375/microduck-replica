@@ -74,7 +74,8 @@ def smoke(lower, work, version):
         if health.get('ok') is not True or health.get('suite_version') != version:
             raise ValueError(f'Unexpected Studio health response: {health}')
         web = lower / 'opt/microduck/software/current/studio/web'
-        for path, file in [('/', 'index.html'), ('/app.js', 'app.js'), ('/m.html', 'm.html')]:
+        for path, file in [('/', 'index.html'), ('/app.js', 'app.js'), ('/m.html', 'm.html'),
+                           ('/actions.js', 'actions.js'), ('/light.js', 'light.js')]:
             print('ARM Studio HTTP cache check:', path, flush=True)
             code, headers, body = request(path, **{'If-Modified-Since': 'Thu, 01 Jan 1970 00:00:00 GMT',
                                                    'If-None-Match': '"former-version"'})
@@ -86,6 +87,8 @@ def smoke(lower, work, version):
                 raise ValueError('Date-only revalidation failed for ' + path)
             if request(path, **{'If-None-Match': headers['ETag']})[0] != 304:
                 raise ValueError('Content validator failed for ' + path)
+        if "object has no attribute 'seed'" in log.read_text():
+            raise RuntimeError('Obsolete action seeding on Studio startup')
     finally:
         process.terminate()
         try:

@@ -2,6 +2,7 @@
 import asyncio
 import io
 import json
+import os
 import sys
 import tarfile
 import tempfile
@@ -425,6 +426,310 @@ class ActionServiceTest(test_models.LibraryTest):
     def installed_skills(self):
         return sorted(s['name'] for s in self.runtime.skills if s.get('overridden'))
 
+    async def damaged_chest(self):
+        from studio.models import BUNDLED_DIR
+        self.service = self.bundled_service(BUNDLED_DIR)
+        self.service.auto_helper = lambda: True
+        view = await self.service.view()
+        action = next(row for row in view['actions'] if row['suggest']['name'] == 'idle_chest')
+        self.chest = self.service._local(action['path'])
+        self.original = self.chest.read_bytes()
+        self.chest.write_bytes(b'broken')
+        self.install_chest = dict(op='action_install', id=action['id'], name='idle_chest', duration=3.1)
+        self.repair = dict(op='action_repair', id=action['id'], confirmed=True)
+        return action
+
+    async def test_pending_damage_repaired_and_loaded_once_after_upgrade(self):
+        from studio.models import BUNDLED_DIR
+        action = await self.damaged_chest()
+        for _ in range(2):
+            self.service = self.bundled_service(BUNDLED_DIR)
+            self.service.auto_helper = lambda: True
+            self.assertFalse(await self.service.auto_install_once())
+            self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+            self.assertEqual(self.chest.read_bytes(), self.original)
+            self.assertEqual(self.auto_record()['idle_chest']['why'], 'installed')
+            self.assertEqual([p.read_bytes() for p in self.chest.parent.glob('.before-repair-*')], [b'broken'])
+            row = next(a for a in (await self.service.view())['actions'] if a['id'] == action['id'])
+            self.assertEqual((row['state'], row['buttons']), ('loaded', []))
+        self.assertEqual(len(self.sent('robot.setSkill')), 2)
+        self.assertFalse(self.sent('pad.bind'))
+        self.assertFalse(self.sent('robot.do'))
+
+    async def test_pending_missing_file_restored_on_first_click_only(self):
+        action = await self.damaged_chest()
+        self.chest.unlink()
+        rows = (await self.service.view())['actions']
+        self.assertTrue(next(a for a in rows if a['id'] == action['id']).get('can_restore'))
+        await self.service.handle(self.install_chest)
+        self.assertEqual(self.chest.read_bytes(), self.original)
+        self.assertFalse(list(self.chest.parent.glob('.before-repair-*')))
+        self.assertEqual(self.installed_skills(), ['idle_chest'])
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(len(self.sent('robot.setSkill')), 2)
+
+    async def test_pending_damage_waits_for_idle_and_retries_failed_registration(self):
+        await self.damaged_chest()
+        self.runtime.torque = True
+        self.assertTrue(await self.service.auto_install_once())
+        self.runtime.torque = False
+        self.service.auto_busy = lambda: True
+        self.assertTrue(await self.service.auto_install_once())
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.install_chest)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.service.auto_busy = lambda: False
+        self.runtime.fail_load.add('idle_chest')
+        self.assertTrue(await self.service.auto_install_once())
+        self.assertEqual(self.chest.read_bytes(), self.original)
+        self.assertEqual(self.auto_record()['idle_chest']['state'], 'pending')
+        self.assertEqual(self.installed_skills(), ['crouch'])
+        self.runtime.fail_load.clear()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+        self.assertEqual(len(list(self.chest.parent.glob('.before-repair-*'))), 1)
+
+    async def test_pending_repair_stops_for_conflict_or_update_during_preflight(self):
+        await self.damaged_chest()
+        self.runtime.skills.append(dict(name='idle_chest', path='/another/model.onnx', overridden=True))
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.install_chest)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.runtime.skills.pop()
+        def updating(path):
+            self.service.auto_busy = lambda: True
+            return {'valid': True}
+        self.service.validator = updating
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.install_chest)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertFalse(self.sent('robot.setSkill'))
+
+    async def test_auto_does_not_settle_unconfirmed_manual_registration(self):
+        await self.damaged_chest()
+        self.service._auto_settle(self.auto_record()['crouch']['id'], 'deleted')
+        self.runtime.fail_load.add('idle_chest')
+        wait = self.service._wait_actions
+        async def concurrent_round(present, absent):
+            if present:
+                self.assertTrue(await asyncio.wait_for(self.service.auto_install_once(), 1))
+            await wait(present, absent)
+        with patch.object(self.service, '_wait_actions', side_effect=concurrent_round):
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.install_chest)
+        self.assertEqual(self.auto_record()['idle_chest']['state'], 'pending')
+        self.runtime.fail_load.clear()
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.installed_skills(), ['idle_chest'])
+
+    async def test_repair_cannot_overwrite_a_file_changed_after_backup(self):
+        from studio.models import _sync_dir
+        await self.damaged_chest()
+        def change(directory):
+            _sync_dir(directory)
+            if directory == self.service.actions_dir:
+                self.chest.write_bytes(b'new')
+        with patch('studio.models._sync_dir', side_effect=change):
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.install_chest)
+        self.assertEqual(self.chest.read_bytes(), b'new')
+        self.assertFalse(self.sent('robot.setSkill'))
+
+    async def test_failed_manual_custom_install_is_not_retried_with_different_defaults(self):
+        await self.damaged_chest()
+        self.runtime.fail_load.add('custom_chest')
+        with self.assertRaises(ModelError) as error:
+            await self.service.handle(dict(self.install_chest, name='custom_chest'))
+        self.assertEqual(error.exception.code, 'load_failed')
+        self.runtime.fail_load.clear()
+        await self.service.auto_install_once()
+        self.assertEqual(self.installed_skills(), ['crouch'])
+
+    async def test_corrupt_shipped_action_can_be_restored_but_not_implicitly_installed(self):
+        action = await self.damaged_chest()
+        self.service._auto_settle(action['id'], 'uninstalled')
+        before = self.chest.with_name('.studio-model.json').read_bytes()
+        with self.assertRaises(ModelError) as err:
+            await self.service.handle(self.install_chest)
+        self.assertEqual(err.exception.code, 'action_repairable')
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertEqual(self.sent('robot.setSkill'), [])
+        with self.assertRaises(ModelError):
+            await self.service.handle(dict(self.repair, confirmed=1))
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        view = await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), self.original)
+        self.assertEqual(self.chest.with_name('.studio-model.json').read_bytes(), before)
+        self.assertEqual(next(a for a in view['actions'] if a['id']==action['id']), action)
+        self.assertEqual(self.sent('robot.setSkill'), [])
+        self.assertEqual([p.read_bytes() for p in self.chest.parent.glob('.before-repair-*')], [b'broken'])
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        await self.service.auto_install_once()
+        self.assertEqual(self.installed_skills(), ['crouch'])
+        await self.service.handle(self.install_chest)
+        self.assertEqual(self.installed_skills(), ['crouch', 'idle_chest'])
+
+    async def test_only_seeded_unreferenced_bundles_can_be_repaired(self):
+        action = await self.damaged_chest()
+        self.runtime.torque = True
+        with self.assertRaises(ModelError) as err:
+            await self.service.handle(self.repair)
+        self.assertEqual(err.exception.code, 'not_idle')
+        self.runtime.torque = False
+        cfg = self.config.read_text(encoding='utf8')
+        self.config.write_text(cfg + '\n[[policy.skill]]\npath = "' + action['path'] + '"\n', encoding='utf8')
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        self.config.write_text(cfg, encoding='utf8')
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertEqual(self.sent('robot.setSkill'), [])
+        # A hand import with the very same model bytes and skill name has no seed marker.
+        view = await self.service.import_package(self.service.bundled/'idle_chest.zip', kind='action')
+        other = next(a for a in view['actions'] if a['id']!=action['id'] and a['suggest']['name']=='idle_chest')
+        path = self.service._local(other['path'])
+        path.write_bytes(b'custom')
+        with self.assertRaisesRegex(ModelError, 'SHA256') as err:
+            await self.service.handle(dict(self.install_chest, id=other['id']))
+        self.assertNotEqual(err.exception.code, 'action_repairable')
+        with self.assertRaises(ModelError):
+            await self.service.handle(dict(self.repair, id=other['id']))
+        self.assertEqual(path.read_bytes(), b'custom')
+
+    async def test_refuse_wrong_bundle_or_failed_preflight_or_changed_target(self):
+        await self.damaged_chest()
+        original = self.service.bundled
+        self.service.bundled = self.bundled_dir()
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        self.service.bundled = original
+        self.service.validator = lambda p: {'valid':False}
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        def change_target(path):
+            self.chest.write_bytes(b'new data')
+            return {'valid':True}
+        self.service.validator = change_target
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), b'new data')
+        self.assertFalse(self.sent('robot.setSkill'))
+
+    async def test_import_checks_the_persisted_policy_after_preflight(self):
+        def changed(path):
+            path.write_bytes(b'bad')
+            return {'valid':True}
+        self.service.validator = changed
+        with self.assertRaises(ModelError):
+            await self.import_action()
+        self.assertEqual((await self.service.view())['actions'], [])
+
+    async def test_repair_refuses_links_and_a_stale_automatic_install(self):
+        from studio.models import AUTO_BY
+        await self.damaged_chest()
+        sibling = self.chest.with_name('shared')
+        os.link(self.chest, sibling)
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.repair)
+        self.assertEqual(sibling.read_bytes(), b'broken')
+        sibling.unlink()
+        if os.name == 'posix':
+            self.chest.rename(sibling)
+            self.chest.symlink_to(sibling)
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.repair)
+            self.assertEqual(sibling.read_bytes(), b'broken')
+            self.chest.unlink()
+            sibling.rename(self.chest)
+        await self.service.handle(self.repair)
+        # A pending background request may have read its marker before the user repaired the model.
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.install_chest, by=AUTO_BY)
+        self.assertFalse(self.sent('robot.setSkill'))
+
+    async def test_repair_rechecks_idle_and_failure_keeps_bad_bytes_for_retry(self):
+        await self.damaged_chest()
+        def became_busy(path):
+            self.runtime.torque = True
+            return {'valid':True}
+        self.service.validator = became_busy
+        with self.assertRaises(ModelError) as err:
+            await self.service.handle(self.repair)
+        self.assertEqual(err.exception.code, 'not_idle')
+        self.runtime.torque = False
+        self.service.validator = lambda path: {'valid':True}
+        replace = os.replace
+        def interrupt(src, dest):
+            if dest == self.chest:
+                raise OSError('test storage failure')
+            replace(src, dest)
+        with patch('studio.models.os.replace', side_effect=interrupt):
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertFalse(self.sent('robot.setSkill'))
+        await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), self.original)
+
+    async def test_truncated_and_same_length_damage_recover_after_restart(self):
+        from studio.models import BUNDLED_DIR
+        action = await self.damaged_chest()
+        self.service._auto_settle(action['id'], 'uninstalled')
+        for bad in (self.original[:-1], bytes([self.original[0] ^ 1]) + self.original[1:]):
+            self.chest.write_bytes(bad)
+            self.service = self.bundled_service(BUNDLED_DIR)
+            rows = (await self.service.view())['actions']
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(next(a for a in rows if a['id'] == action['id']), action)
+            with self.assertRaises(ModelError) as err:
+                await self.service.handle(self.install_chest)
+            self.assertEqual(err.exception.code, 'action_repairable')
+            await self.service.handle(self.repair)
+            self.assertEqual(self.chest.read_bytes(), self.original)
+            self.assertIn(bad, [p.read_bytes() for p in self.chest.parent.glob('.before-repair-*')])
+            self.assertFalse(self.sent('robot.setSkill'))
+            self.assertFalse(self.sent('pad.bind'))
+
+    async def test_marker_flush_failure_cannot_publish_a_repaired_model(self):
+        from studio.models import _sync_dir
+        await self.damaged_chest()
+        def fail_marker(directory):
+            if directory == self.service.actions_dir:
+                raise OSError('simulated directory sync failure')
+            _sync_dir(directory)
+        with patch('studio.models._sync_dir', side_effect=fail_marker):
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertFalse(self.sent('robot.setSkill'))
+        await self.service.handle(self.repair)
+        self.assertEqual(self.chest.read_bytes(), self.original)
+        self.assertEqual(len(list(self.chest.parent.glob('.before-repair-*'))), 1)
+
+    async def test_failed_backup_never_leaves_a_partial_copy_in_the_library(self):
+        await self.damaged_chest()
+        def disk_full(source, destination):
+            destination.write(source.read(1))
+            raise OSError('no space')
+        with patch('studio.models.shutil.copyfileobj', side_effect=disk_full):
+            with self.assertRaises(ModelError):
+                await self.service.handle(self.repair)
+        self.assertFalse(list(self.chest.parent.glob('.before-repair-*')))
+        self.assertEqual(self.chest.read_bytes(), b'broken')
+        self.assertFalse(self.sent('robot.setSkill'))
+
+    async def test_install_rechecks_bytes_after_validator_before_registration(self):
+        await self.damaged_chest()
+        self.chest.write_bytes(self.original)
+        def mutate(path):
+            path.write_bytes(b'changed during preflight')
+            return {'valid': True}
+        self.service.validator = mutate
+        with self.assertRaises(ModelError):
+            await self.service.handle(self.install_chest)
+        self.assertFalse(self.sent('robot.setSkill'))
+
     async def test_new_card_installs_both_once_with_package_params(self):
         self.service = self.auto_service()
         self.assertFalse(await self.service.auto_install_once())
@@ -537,6 +842,20 @@ class ActionServiceTest(test_models.LibraryTest):
         self.assertFalse(self.sent('robot.setSkill'))
         self.assertEqual({v['why'] for v in self.auto_record().values()}, {'already'})
 
+    async def test_partial_registration_does_not_prevent_other_actions_from_loading(self):
+        self.service = self.auto_service()
+        crouch = next(a for a in (await self.service.view())['actions'] if a['suggest']['name'] == 'crouch')
+        self.runtime.skills.append(dict(name='crouch', path=crouch['path'], duration=3.0, overridden=True))
+        self.runtime.binds['rb'] = 'custom'
+        self.assertTrue(await self.service.auto_install_once())
+        self.assertEqual(self.auto_record()['crouch']['state'], 'pending')
+        self.assertEqual(self.auto_record()['idle_chest']['state'], 'done')
+        self.assertEqual(self.runtime.binds['rb'], 'custom')
+        self.assertEqual([p['name'] for p in self.sent('robot.setSkill')], ['idle_chest'])
+        self.runtime.known_skills.append('crouch')
+        self.assertFalse(await self.service.auto_install_once())
+        self.assertEqual(self.auto_record()['crouch']['why'], 'already')
+
     # ── 2026.11.27 / 11.28 写的旧记录（没有 auto）：库里还在、没登记的也自动装一次 ──────
 
     async def old_record(self, before=None):
@@ -612,6 +931,19 @@ class ActionServiceTest(test_models.LibraryTest):
         self.assertFalse(await self.service.auto_install_once())
         self.assertEqual(self.installed_skills(), ['idle_chest'])
         self.assertEqual(list(self.auto_record()), ['idle_chest'])
+
+    async def test_old_record_cannot_replace_damaged_hand_import_without_confirmation(self):
+        async def reimport(actions):
+            await self.service.handle(dict(op='delete', id=actions['idle_chest']['id']))
+            view = await self.service.import_package(self.bundled_dir() / 'idle_chest.zip', kind='action')
+            self.chest = self.service._local(next(a['path'] for a in view['actions']
+                                                  if a['suggest']['name'] == 'idle_chest'))
+            self.chest.write_bytes(b'mine')
+        await self.old_record(reimport)
+        self.service = self.auto_service()
+        await self.service.auto_install_once()
+        self.assertEqual(self.chest.read_bytes(), b'mine')
+        self.assertEqual(self.installed_skills(), ['crouch'])
 
     async def test_helper_missing_updating_or_robot_offline_does_nothing(self):
         for kwargs, online in (({'helper_ok': False}, True), ({'busy': True}, True), ({}, False)):
