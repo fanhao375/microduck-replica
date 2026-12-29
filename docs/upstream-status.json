@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_on": "2026-12-28",
+  "recorded_on": "2026-12-29",
   "display_timezone": "Asia/Tokyo",
   "scope": "Upstream documentation tracking; this snapshot does not certify integration into the replica image.",
   "repositories": {
@@ -94308,43 +94308,70 @@
           "state": "open",
           "draft": false,
           "created_at": "2026-10-24T20:42:52Z",
-          "updated_at": "2026-11-25T20:19:25Z",
+          "updated_at": "2026-12-29T09:42:32Z",
           "merged_at": null,
-          "head_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-          "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+          "head_sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+          "base_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
           "base_branch": "main",
-          "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-          "source_version": "0.23.1",
-          "api_version": 70,
-          "commit_count": 14,
+          "actual_merge_base": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+          "source_version": "0.25.1",
+          "api_version": 80,
+          "commit_count": 16,
           "changed_file_count": 11,
-          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-          "classification": "Open unmerged existing proposal synchronized with current main; API70",
-          "priority": "medium before phase skill integration",
+          "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/40f02ee9a4d21d5dd97a4194ff83a688341cf137...5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+          "classification": "待合并 PR，已同步 0.25.1 主干，未发布。",
+          "priority": "P0，接入前核对 IPC 字段、模型清单、姿态及退出条件。",
           "replica_integration": "not_integrated",
-          "previous_head_sha": "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
+          "previous_head_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
           "latest_increment": {
-            "kind": "One merge of upstream main into the existing feature branch; do not count accumulated main ancestry as new feature commits.",
-            "merge_commit_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-            "parents": [
-              "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
-              "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+            "kind": "同步主干的两次合并，PR 仍开放",
+            "merges": [
+              {
+                "sha": "ec89f74eeac9b05669dd653bb0d31c0498942105",
+                "parents": [
+                  "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+                  "73e7e31dc125d616ba00f10799683a1272535f7b"
+                ],
+                "committed_at_utc": "2026-12-19T19:26:18Z",
+                "committed_at_jst": "2026-12-20T04:26:18+09:00",
+                "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/ec89f74eeac9b05669dd653bb0d31c0498942105"
+              },
+              {
+                "sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+                "parents": [
+                  "ec89f74eeac9b05669dd653bb0d31c0498942105",
+                  "40f02ee9a4d21d5dd97a4194ff83a688341cf137"
+                ],
+                "committed_at_utc": "2026-12-29T09:42:04Z",
+                "committed_at_jst": "2026-12-29T18:42:04+09:00",
+                "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/5c00082e0b4edd4a02363a195d47af3a3f5e2529"
+              }
             ],
-            "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-            "current_pr_file_count": 11,
-            "current_head_check_runs": [],
-            "author_validation_scope": "Existing PR body test reports are historical, not evidence of a new post-merge rerun."
+            "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/5c00082e0b4edd4a02363a195d47af3a3f5e2529"
           },
           "feature_review": {
-            "change": "Phase skill contract on top of entry_pose main: API70, fixed period_s, episodic hand-back or perpetual hold/wrap/unwind; per-run musical phase-rate override remains absent.",
+            "change": "固定周期的相位策略可独立登记。单次技能在 end_phase 交回控制，循环技能没有声明时长时需 --hold。未新增训练权重或音乐同步。",
+            "model_api": 3,
+            "policy_set": "v12",
+            "phase_fields": [
+              "encoding",
+              "period_s",
+              "end_phase"
+            ],
+            "sources": [
+              "https://github.com/pollen-robotics/microduck/blob/5c00082e0b4edd4a02363a195d47af3a3f5e2529/duck-ipc-proto/src/lib.rs#L791-L800",
+              "https://github.com/pollen-robotics/microduck/blob/5c00082e0b4edd4a02363a195d47af3a3f5e2529/robotctl/src/main.rs#L5140-L5219",
+              "https://github.com/pollen-robotics/microduck/blob/5c00082e0b4edd4a02363a195d47af3a3f5e2529/robotd-params/src/lib.rs#L2678-L2695",
+              "https://github.com/pollen-robotics/microduck/blob/5c00082e0b4edd4a02363a195d47af3a3f5e2529/robotd/src/control.rs#L349-L391"
+            ],
             "impact": {
-              "HD1910": "High before adoption: map seated scale/gain, pose gates and hand-back to Feetech semantics; no physical acceptance.",
-              "camera": "No new camera or ISP change.",
-              "ToF": "No new sampling, geometry or avoidance change.",
-              "model_management": "High: preserve entry_pose, phase encoding, downgrade/config and branch-specific protocol contracts. No weights replaced.",
-              "training": "No new weights or recipe; chorale room tests are seeded radio simulation, not policy training or hardware transfer.",
-              "motion": "High: seated/standing skill gating and seat tuning changed on main; phase skills remain unmerged.",
-              "sound": "Medium: independent chorale draft changes synchronization and BLE wire format; no new audio assets or acoustic acceptance."
+              "HD1910": "P0。核对飞特姿态、增益和退出条件。",
+              "camera": "P2。未改变摄像头采集。",
+              "ToF": "P2。未涉及测距。",
+              "model_management": "P0。核对周期、编码及 IPC 字段。同为 IPC 80 的 #682 不能据此视为兼容。",
+              "training": "P2。训练仓、模型 API 3 和 v12 未变。#449 需要模型声明有效周期，未提供新权重。",
+              "actions": "P0。核对额外指令拒绝、连播时钟复位及退出。",
+              "sound": "P2。#449 按固定周期计时，未接入实时音乐同步。声音和情绪素材未变。"
             }
           },
           "history": [
@@ -95147,43 +95174,126 @@
                   "sound": "No tempo-lock implementation or new sound assets introduced by this sync."
                 }
               }
+            },
+            {
+              "number": 449,
+              "title": "Phase-encoded policies can run as skills",
+              "url": "https://github.com/pollen-robotics/microduck/pull/449",
+              "state": "open",
+              "draft": false,
+              "created_at": "2026-10-24T20:42:52Z",
+              "updated_at": "2026-11-25T20:19:25Z",
+              "merged_at": null,
+              "head_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+              "base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+              "base_branch": "main",
+              "actual_merge_base": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+              "source_version": "0.23.1",
+              "api_version": 70,
+              "commit_count": 14,
+              "changed_file_count": 11,
+              "fixed_diff_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+              "classification": "Open unmerged existing proposal synchronized with current main; API70",
+              "priority": "medium before phase skill integration",
+              "replica_integration": "not_integrated",
+              "previous_head_sha": "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
+              "latest_increment": {
+                "kind": "One merge of upstream main into the existing feature branch; do not count accumulated main ancestry as new feature commits.",
+                "merge_commit_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+                "parents": [
+                  "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
+                  "4024f6ee4373d38ac0a60a79157bcfb57642be9c"
+                ],
+                "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+                "current_pr_file_count": 11,
+                "current_head_check_runs": [],
+                "author_validation_scope": "Existing PR body test reports are historical, not evidence of a new post-merge rerun."
+              },
+              "feature_review": {
+                "change": "Phase skill contract on top of entry_pose main: API70, fixed period_s, episodic hand-back or perpetual hold/wrap/unwind; per-run musical phase-rate override remains absent.",
+                "impact": {
+                  "HD1910": "High before adoption: map seated scale/gain, pose gates and hand-back to Feetech semantics; no physical acceptance.",
+                  "camera": "No new camera or ISP change.",
+                  "ToF": "No new sampling, geometry or avoidance change.",
+                  "model_management": "High: preserve entry_pose, phase encoding, downgrade/config and branch-specific protocol contracts. No weights replaced.",
+                  "training": "No new weights or recipe; chorale room tests are seeded radio simulation, not policy training or hardware transfer.",
+                  "motion": "High: seated/standing skill gating and seat tuning changed on main; phase skills remain unmerged.",
+                  "sound": "Medium: independent chorale draft changes synchronization and BLE wire format; no new audio assets or acoustic acceptance."
+                }
+              },
+              "updated_at_jst": "2026-11-26T05:19:25+09:00",
+              "closed_at": null,
+              "created_at_jst": "2026-10-25T05:42:52+09:00",
+              "source_committed_at_utc": "2026-11-25T18:56:03Z",
+              "source_committed_at_jst": "2026-11-26T03:56:03+09:00",
+              "development_release_observed": false,
+              "included_in_formal_release": false,
+              "merge_commit_sha": null,
+              "review": "Synchronized with API69 main. Phase skill contract is now API70; no fresh head CI or new weight delivery observed.",
+              "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+              "merged_at_jst": null,
+              "closed_at_jst": null,
+              "head_committed_at_utc": "2026-11-25T18:56:03Z",
+              "head_committed_at_jst": "2026-11-26T03:56:03+09:00",
+              "comparison_to_previous_head": {
+                "status": "ahead",
+                "ahead_by": 30,
+                "behind_by": 0,
+                "from_sha": "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
+                "to_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+                "file_count": 37,
+                "scope": "This comparison includes accumulated upstream main changes; the new feature-branch tip itself is one merge, not this many new feature commits."
+              },
+              "comparison_to_current_main": {
+                "status": "ahead",
+                "ahead_by": 14,
+                "behind_by": 0,
+                "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+                "to_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+                "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
+                "commit_count": 14,
+                "file_count": 11,
+                "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471"
+              },
+              "sync_review": "Synchronized with API69 main. Phase skill contract is now API70; no fresh head CI or new weight delivery observed."
             }
           ],
-          "updated_at_jst": "2026-11-26T05:19:25+09:00",
+          "updated_at_jst": "2026-12-29T18:42:32+09:00",
           "closed_at": null,
           "created_at_jst": "2026-10-25T05:42:52+09:00",
-          "source_committed_at_utc": "2026-11-25T18:56:03Z",
-          "source_committed_at_jst": "2026-11-26T03:56:03+09:00",
+          "source_committed_at_utc": "2026-12-29T09:42:04Z",
+          "source_committed_at_jst": "2026-12-29T18:42:04+09:00",
           "development_release_observed": false,
           "included_in_formal_release": false,
           "merge_commit_sha": null,
-          "review": "Synchronized with API69 main. Phase skill contract is now API70; no fresh head CI or new weight delivery observed.",
-          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+          "review": "相位技能按内部时钟生成指令，拒绝传入额外运动指令。连续重播从零重新计时，收尾按配置回位。",
+          "fixed_source_url": "https://github.com/pollen-robotics/microduck/commit/5c00082e0b4edd4a02363a195d47af3a3f5e2529",
           "merged_at_jst": null,
           "closed_at_jst": null,
-          "head_committed_at_utc": "2026-11-25T18:56:03Z",
-          "head_committed_at_jst": "2026-11-26T03:56:03+09:00",
+          "head_committed_at_utc": "2026-12-29T09:42:04Z",
+          "head_committed_at_jst": "2026-12-29T18:42:04+09:00",
           "comparison_to_previous_head": {
             "status": "ahead",
-            "ahead_by": 30,
+            "ahead_by": 145,
             "behind_by": 0,
-            "from_sha": "1fe4355f8b2bb83f8cf3e9fe61e37c5f246d530b",
-            "to_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-            "file_count": 37,
-            "scope": "This comparison includes accumulated upstream main changes; the new feature-branch tip itself is one merge, not this many new feature commits."
+            "from_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+            "to_sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+            "file_count": 194,
+            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471...5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+            "scope": "含上游主干历史。新增的两个合并提交见 latest_increment。"
           },
           "comparison_to_current_main": {
             "status": "ahead",
-            "ahead_by": 14,
+            "ahead_by": 16,
             "behind_by": 0,
-            "from_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-            "to_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
-            "merge_base_sha": "4024f6ee4373d38ac0a60a79157bcfb57642be9c",
-            "commit_count": 14,
+            "from_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "to_sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+            "merge_base_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "commit_count": 16,
             "file_count": 11,
-            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/4024f6ee4373d38ac0a60a79157bcfb57642be9c...08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471"
+            "fixed_url": "https://github.com/pollen-robotics/microduck/compare/40f02ee9a4d21d5dd97a4194ff83a688341cf137...5c00082e0b4edd4a02363a195d47af3a3f5e2529"
           },
-          "sync_review": "Synchronized with API69 main. Phase skill contract is now API70; no fresh head CI or new weight delivery observed."
+          "sync_review": "两次把主干合入提案。主干仍为 IPC 79，提案为 IPC 80。与 #682 的同号提案分别审查。"
         },
         {
           "number": 448,
@@ -299052,15 +299162,13 @@
       "previous_url": "https://pollen-robotics.com/microduck/blog/microduck-odometry/"
     }
   ],
-  "checked_at_utc": "2026-12-28T12:13:50Z",
+  "checked_at_utc": "2026-12-29T12:17:18Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2026-12-28T12:00:45.766Z",
-    "previous_substantive_review_utc": "2026-12-27T11:21:22Z",
-    "source_snapshot_utc": "2026-12-28T12:13:50Z",
-    "source_snapshot_jst": "2026-12-28T21:13:50+09:00",
-    "default_branch_changes": {
-      "pollen-robotics/elec_RPI_Robot_HAT": "https://github.com/pollen-robotics/elec_RPI_Robot_HAT/compare/74c56e26fbec7817a674986337ae7bb3b009a394...8f13af948990d829ff917edcf6344cf88f6fc475"
-    },
+    "heartbeat_trigger_utc": "2026-12-29T12:03:38.325Z",
+    "previous_substantive_review_utc": "2026-12-28T12:13:50Z",
+    "source_snapshot_utc": "2026-12-29T12:17:18Z",
+    "source_snapshot_jst": "2026-12-29T21:17:18+09:00",
+    "default_branch_changes": {},
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.25.1",
     "stable_release_actual_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
@@ -299082,16 +299190,14 @@
     "new_pull_requests": {},
     "updated_pull_requests": {
       "pollen-robotics/microduck": [
-        682
+        449
       ]
     },
     "merged_only_into_development_branch": {},
     "merged_to_default_branch": {},
     "closed_unmerged": {},
     "new_development_tags": [],
-    "moved_development_tags": [
-      "daemon-dev-navette-proto"
-    ],
+    "moved_development_tags": [],
     "retired_development_tags": [],
     "official_os_release_changed": false,
     "official_os_main_changed": false,
@@ -299104,35 +299210,30 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "source_control_inventory": {
-      "checked_at_utc": "2026-12-28T12:13:50Z",
+      "checked_at_utc": "2026-12-29T12:17:18Z",
       "total_PR_snapshots": 939,
       "old_tracked_PRs": 386,
       "catalog_changes": [
         {
           "repository": "pollen-robotics/microduck",
-          "number": 682,
-          "change": "head_ref_force_pushed",
-          "from_sha": "a924e6cc09422675dbe174815e97888fe68ff1e8",
-          "to_sha": "b1d68f27ba145129eb5a636f9bd159f6286cd939"
+          "number": 449,
+          "from_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+          "to_sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+          "change": "head_advanced"
         }
       ],
       "old_tracked_changes": [
         {
           "repository": "pollen-robotics/microduck",
-          "number": 682,
-          "from_sha": "a924e6cc09422675dbe174815e97888fe68ff1e8",
-          "to_sha": "b1d68f27ba145129eb5a636f9bd159f6286cd939",
+          "number": 449,
+          "from_sha": "08fb03c7c68f5f36c6b5aac6ccf61af85cf0e471",
+          "to_sha": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
           "merged": false
         }
       ],
       "older_closed_PRs_first_recorded": [],
       "new_tracked_total": 386,
-      "moved_tags": {
-        "daemon-dev-navette-proto": {
-          "from_sha": "c1cb3e5117b0bf0436044123292aeb529af99aa4",
-          "to_sha": "f99510922ef8c311a718e812cbf99ca7fc5542eb"
-        }
-      },
+      "moved_tags": {},
       "new_tags": {},
       "newly_retired_tags": [],
       "retired_tags_observed_again": [],
@@ -299144,7 +299245,7 @@
       },
       "blog_articles": 3,
       "blog_latest_date": "2026-10-23",
-      "scope": "六仓 939 项 PR，386 项跟踪记录中 385 项可核对。无新增或合并变化。#682 更新基线。系统仓 #173、#180、#183 仅删除已合并来源分支。主仓 #504 仍不可见，保留旧头提交，合并状态未知。",
+      "scope": "六仓 939 项 PR。386 项跟踪记录中 385 项可核对，仅 #449 的头提交变化，无新增或合并变化。#504 的 Git 引用未变，合并状态仍未知。",
       "old_tracked_unavailable": [
         {
           "repository": "pollen-robotics/microduck",
@@ -299161,30 +299262,31 @@
             "behind_by": 8,
             "merge_base": "997808c1d71056d31bd6f05fc5fde848c849d2bc"
           },
-          "observed_at_utc": "2026-12-28T12:13:50Z",
-          "observed_at_jst": "2026-12-28T21:13:50+09:00"
+          "observed_at_utc": "2026-12-29T12:17:18Z",
+          "observed_at_jst": "2026-12-29T21:17:18+09:00"
         }
       ]
     },
     "replica_public_software_changed": false,
     "replica_public_image_changed": false,
     "replica_main_integrations_changed": true,
-    "replica_master_merges": [],
+    "replica_master_merges": [
+      "d3f69351eb7c9ba2ea595735294c9109d6a25a73"
+    ],
     "substantive_update_detected": true,
     "impact": {
-      "HD1910": "P0。保留飞特舵机和机身 IMU 标定，移植前先逐机测量摄像头相对头部 IMU 的安装角。",
-      "camera": "P1。Navette 允许单机横滚修正，实测时分别检查俯仰和横滚。J6 补光需复核色序、低亮度与画面条纹。",
-      "ToF": "P1。头部 ToF 可交叉核对地平面。navd 未把测距用于导航，防坠能力没有变化。",
-      "model_management": "P2。未改识别模型、词表或策略。Navette 为 IPC 75 / 模型 API 3 / v10，正式版为 79 / 3 / v12，#682 提议 80 / 3 / v12。",
-      "training": "P2。先记录每只设备的相机外参，避免把装配偏差误判成训练问题。未发布新权重。",
-      "actions": "P0。回放匹配数不能证明行走或重定位成功。未改变动作、舵机控制或防坠逻辑。",
-      "sound": "P3。声音、合唱和情绪资源均未变。"
+      "HD1910": "P0。核对旧卡动作登记和手柄绑定。接入相位动作前先核对飞特姿态、增益和退出条件。",
+      "camera": "P1。公版源码已含 J6 资源检查，服务需另启。下载包尚未包含 J6，未改摄像头采集。",
+      "ToF": "P1。tofd 仍来自 control.62，无新增防坠能力。",
+      "model_management": "P0。仅唯一来源、摘要匹配且无占用的随包模型可恢复。#449 和 #682 都拟用 IPC 80，字段要分别核对。",
+      "training": "P2。训练仓、模型 API 3 和 v12 未变。#449 需要模型声明有效周期，未提供新权重。",
+      "actions": "P0。公版源码可自动装四动作，旧卡的跳跃和倒立可能补装一次并启用已有映射。#449 单独处理相位动作，尚未合并。",
+      "sound": "P2。#449 按固定周期计时，未接入实时音乐同步。声音和情绪素材未变。"
     },
     "notes": [
-      "开发构建 2208 允许逐机修正相机横滚。",
-      "头部 IMU 低延迟 PR #682 换到 0.25.1 基线，补丁逻辑未变，尚未合并。",
-      "HAT 主干移除未被主图引用的电源图纸，实际电源子图和 PCB 未变。",
-      "公版 J6 源码已合入，正式软件与 1104 镜像仍为 2026.12.20。安卓下载入口单列，未改变整卡。"
+      "官方 #449 同步到 0.25.1 并调整相位动作的指令检查和连播。正式版与主干仍为 IPC 79。",
+      "公版源码已合入四个随包动作的自动安装和模型恢复。正式包和 1104 镜像仍为 2026.12.20，未包含四动作新逻辑和 J6。",
+      "旧卡需核对跳跃与倒立的一次性补装、已绑定的按键、损坏恢复与登记失败回退。"
     ],
     "final_verification": {
       "default_heads_and_formals": [
@@ -299319,18 +299421,20 @@
       ],
       "blog_latest_date": "2026-10-23",
       "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
-      "checked_at_utc": "2026-12-28T12:13:50Z",
+      "checked_at_utc": "2026-12-29T12:17:18Z",
       "PR386_head": "72309797f31a2bfd04514d625217493fd0ebe86c",
       "PR386_open_unmerged": true,
-      "active_development_refs_unchanged": false,
-      "replica_master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
-      "replica_1104_health_source": "3e46af99b60e837928087ad02dd36aef78c47f4b"
+      "active_development_refs_unchanged": true,
+      "replica_master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+      "replica_1104_health_source": "3e46af99b60e837928087ad02dd36aef78c47f4b",
+      "PR449_head": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+      "PR449_open_unmerged": true
     },
     "replica_navigation_comparison": {
-      "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+      "master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
       "software_release_sha": "d0ab9f0b34fd9284665e60a330541cffdbedee73",
       "software_release_tag": "microduck-software-v2026.12.20",
-      "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/deploy/controller_bundle.py#L32-L66",
+      "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/deploy/controller_bundle.py#L32-L66",
       "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
       "driver_sources": {
         "control.69": {
@@ -299364,7 +299468,7 @@
       "matched_native_programs": 7,
       "matched_detector_files": 4,
       "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
-      "scope": "对照远端附件摘要，重算正式软件包、源码归档、1104 压缩镜像与构建清单，解读本地同摘要软件包的文件及七个程序、四个检测文件。镜像沿用同摘要的预装回读记录。未启动镜像或实机。",
+      "scope": "核对正式软件包、源码归档、1104 压缩镜像、构建清单与远端附件摘要。比对包内七个程序、四个检测文件及四个动作归档。镜像预装内容沿用同摘要回读记录。未启动镜像或实机。",
       "navette_included": false,
       "hardware_boot_verified": false,
       "head_imu_low_latency_included": false,
@@ -299384,10 +299488,15 @@
         "person_detect.rknn": "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
         "person_detect.onnx": "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b"
       },
-      "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5"
+      "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5",
+      "phase_skills_included": false,
+      "four_action_auto_install_included": false,
+      "j6_included": false
     },
     "replica_master_commits": [
-      "52110d8c652fd52221f02fdcf1f324b1d042b1f7"
+      "4216be0414fb5795f11045debcc2e742f6086712",
+      "361cf4ffffc112acce3ce677fbc131492086864a",
+      "d3f69351eb7c9ba2ea595735294c9109d6a25a73"
     ],
     "replica_j6": {
       "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
@@ -299406,13 +299515,60 @@
       "hardware_verified_by_tracker": false,
       "priority": "P1"
     },
-    "replica_image_note_change": {
-      "release_updated_at_utc": "2026-12-27T11:32:04Z",
-      "release_updated_at_jst": "2026-12-27T20:32:04+09:00",
-      "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
-      "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
-      "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
-      "scope": "1104 发布说明直接链接独立安卓包，镜像与附件未变。时间为页面更新时间。"
+    "replica_actions": {
+      "master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+      "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+      "merged_at_utc": "2026-12-28T16:00:27Z",
+      "merged_at_jst": "2026-12-29T01:00:27+09:00",
+      "commits": [
+        {
+          "sha": "4216be0414fb5795f11045debcc2e742f6086712",
+          "committed_at_utc": "2026-12-28T09:01:32Z",
+          "committed_at_jst": "2026-12-28T18:01:32+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/4216be0414fb5795f11045debcc2e742f6086712"
+        },
+        {
+          "sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "committed_at_utc": "2026-12-28T09:14:12Z",
+          "committed_at_jst": "2026-12-28T18:14:12+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a"
+        },
+        {
+          "sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+          "committed_at_utc": "2026-12-28T16:00:27Z",
+          "committed_at_jst": "2026-12-29T01:00:27+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73"
+        }
+      ],
+      "board": "Radxa ZERO 3W 1104",
+      "status": "已合入、待发布",
+      "actions": [
+        "crouch",
+        "idle_chest",
+        "hop_stable",
+        "handstand"
+      ],
+      "sources": [
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/bundled-actions/README.md#L3-L7",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/more-motions/README.md#L3-L5",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1363-L1383",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1396-L1431",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/image/refresh1104/factory_control.py#L103-L141"
+      ],
+      "automatic_install": "运动模式、已卸力、策略停止、主程序和助手可用且无更新任务。跳跃和倒立还需核对驱动。登记不播放，不改键。",
+      "old_card": "跳跃和倒立旧记录只证明入库。仅有一个完好同款副本时可能补装一次并启用旧映射。已删除、明确卸下和重复副本不自动重装。",
+      "recovery": "首次安装记录唯一、随包摘要匹配且无占用时可补齐缺失或备份后修复损坏。仅能通过旧记录推断的损坏项需手动恢复后再装。",
+      "bundled_zip_sha256": {
+        "studio/studio/bundled-actions/crouch.zip": "9f59dfc0befd55a35bc06160a76f5bf8c9c49282b1a462bbdcabbda98ff65d1a",
+        "studio/studio/bundled-actions/idle_chest.zip": "11f3bc750cfbe28d75903a8a26fb9607a72c2479e4df4283dc5764cc1e169a2f",
+        "studio/studio/more-motions/handstand.zip": "420d295d2c6b49ac79e8a7c78d4a0804e4f225b0858bd193052303879a1b62d2",
+        "studio/studio/more-motions/hop_stable.zip": "4134779d98c4a60fee1622d9ef34e12ad11d9ff88f3a64335af5d2b4983ca37b"
+      },
+      "factory_checks": "构建流程核对四动作与 J6 资源，J6 服务需另行启用。",
+      "downloaded_version": "2026.12.20",
+      "software_includes_new_setup": false,
+      "image_includes_new_setup": false,
+      "hardware_verified_by_tracker": false
     }
   },
   "replica_migration": {
@@ -344736,6 +344892,368 @@
         "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
         "scope": "社区独立安卓客户端。发布原包，签名证书名称为 Android Debug。切换摇杆、断连、标定和安装更新仍需实机验收。"
       }
+    },
+    {
+      "heartbeat_trigger_utc": "2026-12-28T12:00:45.766Z",
+      "previous_substantive_review_utc": "2026-12-27T11:21:22Z",
+      "source_snapshot_utc": "2026-12-28T12:13:50Z",
+      "source_snapshot_jst": "2026-12-28T21:13:50+09:00",
+      "default_branch_changes": {
+        "pollen-robotics/elec_RPI_Robot_HAT": "https://github.com/pollen-robotics/elec_RPI_Robot_HAT/compare/74c56e26fbec7817a674986337ae7bb3b009a394...8f13af948990d829ff917edcf6344cf88f6fc475"
+      },
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.25.1",
+      "stable_release_actual_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+      "stable_api_version": 79,
+      "stable_model_api": 3,
+      "main_api_version": 79,
+      "active_development_tag_count": 59,
+      "retired_development_tag_count": 121,
+      "unique_tracked_development_tag_count": 180,
+      "official_os_release_tag": "microduck-os-v1.5.1",
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "policy_set_tag": "v12",
+      "unavailable_pull_requests": {
+        "pollen-robotics/microduck": [
+          504
+        ]
+      },
+      "new_pull_requests": {},
+      "updated_pull_requests": {
+        "pollen-robotics/microduck": [
+          682
+        ]
+      },
+      "merged_only_into_development_branch": {},
+      "merged_to_default_branch": {},
+      "closed_unmerged": {},
+      "new_development_tags": [],
+      "moved_development_tags": [
+        "daemon-dev-navette-proto"
+      ],
+      "retired_development_tags": [],
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_blog_new_articles": [],
+      "policy_set_added": false,
+      "local_migration_record_changed": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2026-12-28T12:13:50Z",
+        "total_PR_snapshots": 939,
+        "old_tracked_PRs": 386,
+        "catalog_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 682,
+            "change": "head_ref_force_pushed",
+            "from_sha": "a924e6cc09422675dbe174815e97888fe68ff1e8",
+            "to_sha": "b1d68f27ba145129eb5a636f9bd159f6286cd939"
+          }
+        ],
+        "old_tracked_changes": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 682,
+            "from_sha": "a924e6cc09422675dbe174815e97888fe68ff1e8",
+            "to_sha": "b1d68f27ba145129eb5a636f9bd159f6286cd939",
+            "merged": false
+          }
+        ],
+        "older_closed_PRs_first_recorded": [],
+        "new_tracked_total": 386,
+        "moved_tags": {
+          "daemon-dev-navette-proto": {
+            "from_sha": "c1cb3e5117b0bf0436044123292aeb529af99aa4",
+            "to_sha": "f99510922ef8c311a718e812cbf99ca7fc5542eb"
+          }
+        },
+        "new_tags": {},
+        "newly_retired_tags": [],
+        "retired_tags_observed_again": [],
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 59,
+          "retired": 121,
+          "unique": 180
+        },
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "scope": "六仓 939 项 PR，386 项跟踪记录中 385 项可核对。无新增或合并变化。#682 更新基线。系统仓 #173、#180、#183 仅删除已合并来源分支。主仓 #504 仍不可见，保留旧头提交，合并状态未知。",
+        "old_tracked_unavailable": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 504,
+            "last_known_head_sha": "20d48383999712401485c7923aaa36ac2ea14141",
+            "rest_pull_status": 404,
+            "git_pull_head": "20d48383999712401485c7923aaa36ac2ea14141",
+            "merged_now": null,
+            "listed": false,
+            "head_to_main_compare_url": "https://github.com/pollen-robotics/microduck/compare/20d48383999712401485c7923aaa36ac2ea14141...40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "head_to_main": {
+              "status": "diverged",
+              "ahead_by": 499,
+              "behind_by": 8,
+              "merge_base": "997808c1d71056d31bd6f05fc5fde848c849d2bc"
+            },
+            "observed_at_utc": "2026-12-28T12:13:50Z",
+            "observed_at_jst": "2026-12-28T21:13:50+09:00"
+          }
+        ]
+      },
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "replica_main_integrations_changed": true,
+      "replica_master_merges": [],
+      "substantive_update_detected": true,
+      "impact": {
+        "HD1910": "P0。保留飞特舵机和机身 IMU 标定，移植前先逐机测量摄像头相对头部 IMU 的安装角。",
+        "camera": "P1。Navette 允许单机横滚修正，实测时分别检查俯仰和横滚。J6 补光需复核色序、低亮度与画面条纹。",
+        "ToF": "P1。头部 ToF 可交叉核对地平面。navd 未把测距用于导航，防坠能力没有变化。",
+        "model_management": "P2。未改识别模型、词表或策略。Navette 为 IPC 75 / 模型 API 3 / v10，正式版为 79 / 3 / v12，#682 提议 80 / 3 / v12。",
+        "training": "P2。先记录每只设备的相机外参，避免把装配偏差误判成训练问题。未发布新权重。",
+        "actions": "P0。回放匹配数不能证明行走或重定位成功。未改变动作、舵机控制或防坠逻辑。",
+        "sound": "P3。声音、合唱和情绪资源均未变。"
+      },
+      "notes": [
+        "开发构建 2208 允许逐机修正相机横滚。",
+        "头部 IMU 低延迟 PR #682 换到 0.25.1 基线，补丁逻辑未变，尚未合并。",
+        "HAT 主干移除未被主图引用的电源图纸，实际电源子图和 PCB 未变。",
+        "公版 J6 源码已合入，正式软件与 1104 镜像仍为 2026.12.20。安卓下载入口单列，未改变整卡。"
+      ],
+      "final_verification": {
+        "default_heads_and_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "head_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "formal_tag": "daemon-v0.25.1",
+            "formal_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "pr_count": 670
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 88
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "head_sha": "8f13af948990d829ff917edcf6344cf88f6fc475",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "head_sha": "457af13a541943fd546cf585df2b142992d3d8c2",
+            "formal_tag": "microduck-os-v1.5.1",
+            "formal_sha": "457af13a541943fd546cf585df2b142992d3d8c2",
+            "pr_count": 176
+          },
+          {
+            "repository": "pollen-robotics/duck_detector",
+            "default_branch": "main",
+            "head_sha": "28c689531d84b89156dfcb6e4565739bc74fcc4a",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 3
+          }
+        ],
+        "formal_daemon_actual_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+        "formal_daemon_API_VERSION": 79,
+        "main_API_VERSION": 79,
+        "source_tag_snapshot": {
+          "daemon-dev-autod-v2": "e95cf14f66b495c8087a04aada2277067c8441f7",
+          "daemon-dev-autonomous-default": "3986d13fa517dbdcc52db281cb1be0bc528cdcf7",
+          "daemon-dev-autonomous-map": "79ed15ec1ebd395c57b4230c3b100293c7d373fa",
+          "daemon-dev-autonomous-object-grasping": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-autonomous-revive": "911c0933e7a6746f14e0ef3effda93692ba32b35",
+          "daemon-dev-av2/dock": "8a1e0d59eedee4a0ddddbef0111c6ad380ff495a",
+          "daemon-dev-av2/longer-walks": "f6e6e543832bca64fecb9d39993bc95679d8a8ec",
+          "daemon-dev-ball-mode": "441bb9dd85e58ccee3ea316c3eaaffed13f69d26",
+          "daemon-dev-bench-follow-laser": "b4094b6853e207cedcebd64b2ef306f40f450fc1",
+          "daemon-dev-chorale-rick-roll": "b8cd955e3f638b7a00e8de1edd6e148bc46093ad",
+          "daemon-dev-claude/compassionate-leakey-a938b0": "89b5b9c20634caeedf756d98ea71dbbe2581f651",
+          "daemon-dev-claude/footsteps-port-e14857": "f993c34afbd5307c7ec9b47f5a9a28f780160991",
+          "daemon-dev-claude/object-detector-21a48f": "09d7c0cdb17acb3bf6602accb7c9630e660aec6d",
+          "daemon-dev-codex/bluetooth-diagnostics-integration": "f72c19bf7e58cf0d16e00591728b39f887d4c8e0",
+          "daemon-dev-codex/gamepad-connection": "d6f77afaa11ea5eb6e88004bbc7fcd0bd211d594",
+          "daemon-dev-codex/robot-diagnostics-design": "9187d5e3d8eff92b85c13ba7a82fdd3406e37be0",
+          "daemon-dev-crouchstand": "084b8bccd2dfed8f4e7aedc946c65df4ac00492d",
+          "daemon-dev-demo_antoine": "cbd07c995597c378f1b5991effed4946d6f246db",
+          "daemon-dev-dev-build-refusal-message": "2e4743b258890d762dc9f055b1d9a96758b951c0",
+          "daemon-dev-docs-encoder-imports-dmabuf": "3c65a06e874fb3cef7cfc6344b41e9a2a57b4842",
+          "daemon-dev-docs/ble-robustness-review": "c916b0ad0c0a2dce17ff053ddf1d3a4f779019c4",
+          "daemon-dev-docs/hardware-page": "30cb061a64d7d428bbf2aaab6c9e72d6593ec782",
+          "daemon-dev-ep5-footsteps": "a9f70e5581feabd617cac50186023080d5ff8ed5",
+          "daemon-dev-ep5-footsteps-side": "6844f912af1a2eceb893dce89c0c6e5d497d481e",
+          "daemon-dev-ep5-scoot": "36ae166425bd3d6f48cc8c72a693ee1c84b7fcad",
+          "daemon-dev-footsteps": "af425e31863bd93342e474c9ef701f367f6c2b62",
+          "daemon-dev-golden-factory-reset": "2555c6a5c8cbc5ef803fcd2eab05bde6a3e1c8fd",
+          "daemon-dev-ground-grasp-x": "abc903c7dc0610718756f2e05d421a340fee18c9",
+          "daemon-dev-ground-pick-mouth": "ec406c901cebb216b2b0d9d46e4912d8d4b2ad36",
+          "daemon-dev-ideas-autonomous-cognition": "0a494190be74d9326a25d6fe6a29a0f3b7227b88",
+          "daemon-dev-impact-guard-v3-stress-test": "a13eb1d3d65c9e30c034815864a4a0b9c4b87638",
+          "daemon-dev-kicks-on-main": "e603c93f00fa7a32aec1e1c11cc7b9e4ea66e075",
+          "daemon-dev-main": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+          "daemon-dev-mediad-mic-track": "36366dc26bc741886c6e2459b34d798e7368b8a2",
+          "daemon-dev-mpegts_udp": "764b98f316b219d457920f1255c888ff658fbdfe",
+          "daemon-dev-navette": "d312b09f0e9b92a0e947985a8266ed6c2949d98c",
+          "daemon-dev-navette-proto": "f99510922ef8c311a718e812cbf99ca7fc5542eb",
+          "daemon-dev-nfc-mode-tags-poll-less": "cf7bcfef9727e2a4648dba3018fd5fce7675aaad",
+          "daemon-dev-nfc-read": "843a2340d8f8fa3c44d7d78e13f1663e2248f314",
+          "daemon-dev-nfc-tag-pad-address": "ae343360ee9210d10cd41a456ca7ecca3294f3ee",
+          "daemon-dev-object-offer": "e31fcbc39b104507e3534d9e6805d76d7a185cf0",
+          "daemon-dev-pad-pairing-cleanup": "b69b5ff040fa5fe59b23bd13f144e4e4320c2af2",
+          "daemon-dev-photo-gallery": "cb2c63eddd1a6b73b2ee3b78246e68b2dbbd1fc9",
+          "daemon-dev-pr-474-pad-reconnect": "14e096948d631356318c779c0e4a3c74b150f162",
+          "daemon-dev-precision-pad": "614acd6eac926931f5bd4ea22ca5910246c89355",
+          "daemon-dev-release-lookup-by-tag": "a927c3d577c5261f222dcf256283877c0c68be81",
+          "daemon-dev-revert-698-claude/console-video-freeze": "b5c7ce4acb2d851ff837c35d5bc94a8f58beb74f",
+          "daemon-dev-rga-detect": "fbbf076e417483f35fe5ff371a91cfde2c143201",
+          "daemon-dev-robotctl-set-limits": "7a4d917362a99cd0ee7c718e77a4b5c303dee6b0",
+          "daemon-dev-robotd-holds-sit-toggle": "5ae34e6ba571e138ea3cfd326b951e5a493a3a4a",
+          "daemon-dev-roller-pad-lost-crouch": "c0efd78d5e27c8a5fa323517246d1de9779b4614",
+          "daemon-dev-snapshot/fetch-first-loop-2026-12-11": "36901271053ace32a20a951866adedbb27b77907",
+          "daemon-dev-snapshot/fetch-footsteps-fixed-2026-12-15": "6986f652020eaf6f31b09cabf899b8dbbd7ce124",
+          "daemon-dev-snapshot/fetch-v2-2026-12-16": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-snapshot/fetch-v3c-2026-12-15": "10bd4d1c84b6b2cb1bd97f16c4f16cf1c3992f8b",
+          "daemon-dev-snapshot/fetch-velstand-approach-2026-12-14": "7be83b87102d978ac331ac2b0311e0aed6636d4a",
+          "daemon-dev-static-grasp-default": "48dabadc41f42af11b6479d3aa7b12c9dc3fe920",
+          "daemon-dev-stress-test": "ea30c74ded994070f70ac06abae2a2ab9a45f48c",
+          "daemon-dev-stress-test-v2": "6193e4eaf5a5090f7cb22a8e6d4b810080ff49ce",
+          "daemon-v0.18.2": "e1b49bf20c5efcbe187553e7b2210ec3df2cd788",
+          "daemon-v0.23.2": "65d691407d802aa4b2725310d7a79003706d5ccd",
+          "daemon-v0.24.2": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+          "daemon-v0.25.0": "3115056a205ac51f06e6938239820f43a360fbcb",
+          "daemon-v0.25.1": "40f02ee9a4d21d5dd97a4194ff83a688341cf137"
+        },
+        "active_development_refs_verified": 59,
+        "retired_refs_absent": 121,
+        "active_refs_with_release": 58,
+        "historical_tag_only": "daemon-dev-release-lookup-by-tag",
+        "blog_url": "https://pollen-robotics.com/blog/",
+        "blog_articles": 3,
+        "blog_article_urls": [
+          "https://pollen-robotics.com/blog/introducing-microduck/",
+          "https://pollen-robotics.com/blog/microduck-odometry/",
+          "https://pollen-robotics.com/blog/microduck-slam/"
+        ],
+        "blog_latest_date": "2026-10-23",
+        "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
+        "checked_at_utc": "2026-12-28T12:13:50Z",
+        "PR386_head": "72309797f31a2bfd04514d625217493fd0ebe86c",
+        "PR386_open_unmerged": true,
+        "active_development_refs_unchanged": false,
+        "replica_master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "replica_1104_health_source": "3e46af99b60e837928087ad02dd36aef78c47f4b"
+      },
+      "replica_navigation_comparison": {
+        "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "software_release_sha": "d0ab9f0b34fd9284665e60a330541cffdbedee73",
+        "software_release_tag": "microduck-software-v2026.12.20",
+        "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/deploy/controller_bundle.py#L32-L66",
+        "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
+        "driver_sources": {
+          "control.69": {
+            "tag": "replica-control.69",
+            "build_sha": "79e1cb804a18683d3c34d9648b591c65b9d5aa72",
+            "public_sha": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
+            "components": [
+              "robotd",
+              "padd-feetech (padd)",
+              "mediad"
+            ]
+          },
+          "control.62": {
+            "tag": "replica-control.62",
+            "build_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+            "public_sha": "f7ff66ad83be8d29156f8e468d05d3857cb06c77",
+            "components": [
+              "autod",
+              "mapd",
+              "tofd",
+              "btd"
+            ]
+          }
+        },
+        "source_zip_matches_bundle": true,
+        "software_sha256": "3f489d6ab3bc206df92965b8617beb40254039292ba3e89dcb278b47ecf6794d",
+        "image_sha256": "cafce5b40d7be77a2e82f1e1f04bbec32f1d522683c51a0ea0315073ad2a6153",
+        "image_tag": "microduck-replica-image-20261104",
+        "image_current": "releases/2026.12.20",
+        "matched_package_entries_in_image": 499,
+        "matched_native_programs": 7,
+        "matched_detector_files": 4,
+        "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
+        "scope": "对照远端附件摘要，重算正式软件包、源码归档、1104 压缩镜像与构建清单，解读本地同摘要软件包的文件及七个程序、四个检测文件。镜像沿用同摘要的预装回读记录。未启动镜像或实机。",
+        "navette_included": false,
+        "hardware_boot_verified": false,
+        "head_imu_low_latency_included": false,
+        "optional_patches": "Wii 适配器、IMX219 室内低噪、AirPods 麦克风补丁仍需另装。",
+        "driver_sha256": {
+          "robotd": "7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b",
+          "padd": "cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7",
+          "mediad": "50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539",
+          "autod": "b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b",
+          "mapd": "6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581",
+          "tofd": "2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f",
+          "btd": "b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993"
+        },
+        "detector_sha256": {
+          "duck_detect.rknn": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+          "duck_detect.onnx": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+          "person_detect.rknn": "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
+          "person_detect.onnx": "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b"
+        },
+        "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5"
+      },
+      "replica_master_commits": [
+        "52110d8c652fd52221f02fdcf1f324b1d042b1f7"
+      ],
+      "replica_j6": {
+        "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "source_url": "https://github.com/fanhao375/microduck-replica/commit/52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "committed_at_utc": "2026-12-28T08:46:18Z",
+        "committed_at_jst": "2026-12-28T17:46:18+09:00",
+        "status": "已合入、待发布",
+        "board": "Radxa ZERO 3W 1104 + HAT D1 J6 + Microduck RGB v1",
+        "scope": "16 种灯效、收藏、四色试灯、摄像头与手柄页白光补光。未启用独立服务时仅预览。启用后初始关灯，切页不自动关灯。",
+        "instructions": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/deploy/j6/README.md#L3-L12",
+        "effects": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L8-L13",
+        "fill": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L208-L223",
+        "software_release": "microduck-software-v2026.12.20",
+        "included_in_software_release": false,
+        "included_in_1104_image": false,
+        "hardware_verified_by_tracker": false,
+        "priority": "P1"
+      },
+      "replica_image_note_change": {
+        "release_updated_at_utc": "2026-12-27T11:32:04Z",
+        "release_updated_at_jst": "2026-12-27T20:32:04+09:00",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+        "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
+        "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
+        "scope": "1104 发布说明直接链接独立安卓包，镜像与附件未变。时间为页面更新时间。"
+      }
     }
   ],
   "replica_public_image": {
@@ -347403,9 +347921,9 @@
     }
   },
   "replica_main_integrations": {
-    "recorded_on": "2026-12-28",
-    "checked_at_utc": "2026-12-28T12:13:50Z",
-    "observed_master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+    "recorded_on": "2026-12-29",
+    "checked_at_utc": "2026-12-29T12:17:18Z",
+    "observed_master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
     "phone_console": {
       "number": 52,
       "url": "https://github.com/fanhao375/microduck-replica/pull/52",
@@ -347916,6 +348434,11 @@
         "recorded_on": "2026-12-27",
         "checked_at_utc": "2026-12-27T11:21:22Z",
         "observed_master_sha": "7f4a343d4ece48033b03c87e9d17440a49cd5062"
+      },
+      {
+        "recorded_on": "2026-12-28",
+        "checked_at_utc": "2026-12-28T12:13:50Z",
+        "observed_master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7"
       }
     ],
     "nov22_factory_refresh": {
@@ -348518,6 +349041,61 @@
       "included_in_1104_image": false,
       "hardware_verified_by_tracker": false,
       "priority": "P1"
+    },
+    "dec29_bundled_actions": {
+      "master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+      "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+      "merged_at_utc": "2026-12-28T16:00:27Z",
+      "merged_at_jst": "2026-12-29T01:00:27+09:00",
+      "commits": [
+        {
+          "sha": "4216be0414fb5795f11045debcc2e742f6086712",
+          "committed_at_utc": "2026-12-28T09:01:32Z",
+          "committed_at_jst": "2026-12-28T18:01:32+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/4216be0414fb5795f11045debcc2e742f6086712"
+        },
+        {
+          "sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "committed_at_utc": "2026-12-28T09:14:12Z",
+          "committed_at_jst": "2026-12-28T18:14:12+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a"
+        },
+        {
+          "sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+          "committed_at_utc": "2026-12-28T16:00:27Z",
+          "committed_at_jst": "2026-12-29T01:00:27+09:00",
+          "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73"
+        }
+      ],
+      "board": "Radxa ZERO 3W 1104",
+      "status": "已合入、待发布",
+      "actions": [
+        "crouch",
+        "idle_chest",
+        "hop_stable",
+        "handstand"
+      ],
+      "sources": [
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/bundled-actions/README.md#L3-L7",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/more-motions/README.md#L3-L5",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1363-L1383",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1396-L1431",
+        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/image/refresh1104/factory_control.py#L103-L141"
+      ],
+      "automatic_install": "运动模式、已卸力、策略停止、主程序和助手可用且无更新任务。跳跃和倒立还需核对驱动。登记不播放，不改键。",
+      "old_card": "跳跃和倒立旧记录只证明入库。仅有一个完好同款副本时可能补装一次并启用旧映射。已删除、明确卸下和重复副本不自动重装。",
+      "recovery": "首次安装记录唯一、随包摘要匹配且无占用时可补齐缺失或备份后修复损坏。仅能通过旧记录推断的损坏项需手动恢复后再装。",
+      "bundled_zip_sha256": {
+        "studio/studio/bundled-actions/crouch.zip": "9f59dfc0befd55a35bc06160a76f5bf8c9c49282b1a462bbdcabbda98ff65d1a",
+        "studio/studio/bundled-actions/idle_chest.zip": "11f3bc750cfbe28d75903a8a26fb9607a72c2479e4df4283dc5764cc1e169a2f",
+        "studio/studio/more-motions/handstand.zip": "420d295d2c6b49ac79e8a7c78d4a0804e4f225b0858bd193052303879a1b62d2",
+        "studio/studio/more-motions/hop_stable.zip": "4134779d98c4a60fee1622d9ef34e12ad11d9ff88f3a64335af5d2b4983ca37b"
+      },
+      "factory_checks": "构建流程核对四动作与 J6 资源，J6 服务需另行启用。",
+      "downloaded_version": "2026.12.20",
+      "software_includes_new_setup": false,
+      "image_includes_new_setup": false,
+      "hardware_verified_by_tracker": false
     }
   },
   "replica_zero3_image_rc": {
