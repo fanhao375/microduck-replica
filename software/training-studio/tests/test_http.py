@@ -87,6 +87,26 @@ class HttpTests(unittest.TestCase):
         for path in ("/shared/app.js", "/shared/../app.js", "/%2e%2e/run.py", "/shared/vendor/%2e%2e/app.js", "/api/artifacts/missing/../run.json"):
             self.assertIn(self.request("GET", path)[0], (403, 404))
 
+    def test_shared_viewer_language_modules(self):
+        i18n = self.shared / "i18n"
+        i18n.mkdir()
+        for name in ("core.js", "en.js", "ru.js"):
+            source = f"export default '{name}'".encode()
+            (i18n / name).write_bytes(source)
+            for method in ("GET", "HEAD"):
+                with self.subTest(module=name, method=method):
+                    status, body, headers = self.request(method, f"/shared/i18n/{name}")
+                    self.assertEqual(status, 200)
+                    self.assertEqual(headers["Content-Type"], "text/javascript")
+                    self.assertEqual(int(headers["Content-Length"]), len(source))
+                    self.assertEqual(body, source if method == "GET" else b"")
+
+        (i18n / "ui.js").write_text("unrelated", encoding="utf-8")
+        for path in ("/shared/i18n/ui.js", "/shared/i18n/%2e%2e/app.js"):
+            for method in ("GET", "HEAD"):
+                with self.subTest(path=path, method=method):
+                    self.assertIn(self.request(method, path)[0], (403, 404))
+
     def test_range_and_missing_auth_on_artifact(self):
         status, body, headers = self.request("GET", "/", headers={"Range": "bytes=0-7"})
         self.assertEqual((status, body), (206, b"training"))

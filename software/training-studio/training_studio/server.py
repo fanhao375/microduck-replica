@@ -11,6 +11,12 @@ from urllib.parse import unquote, urlsplit
 
 from .config import StudioError
 
+# duck3d.js imports core.js, which loads the selected dictionary on demand.
+SHARED_MODULES = frozenset({
+    "duck3d.js", "model-worker.js",
+    "i18n/core.js", "i18n/en.js", "i18n/ru.js",
+})
+
 
 def safe_file(root, relative):
     if not isinstance(relative, str) or "\\" in relative or ":" in relative or relative.startswith("/") or any(part in ("", ".", "..") for part in relative.split("/")):
@@ -191,7 +197,7 @@ def create_server(service, host="127.0.0.1", port=8093, *, web_root=None, shared
                     raise StudioError("未找到 API", 404)
                 if path.startswith("/shared/"):
                     relative = path[len("/shared/"):]
-                    if relative not in ("duck3d.js", "model-worker.js") and not relative.startswith(("vendor/", "model/")):
+                    if relative not in SHARED_MODULES and not relative.startswith(("vendor/", "model/")):
                         raise StudioError("未找到共享资源", 404)
                     return self._file(safe_file(shared_root, relative))
                 return self._file(safe_file(web_root, "index.html" if path == "/" else path.lstrip("/")))
