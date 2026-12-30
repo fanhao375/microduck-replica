@@ -16,7 +16,7 @@ header span{color:var(--sub);font-size:12px}
 main{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px 12px}
 #side{width:340px;flex:none;background:var(--panel);border-radius:14px;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line)}
 #steps{overflow:auto;padding:8px;flex:1;min-height:0}
-.step{display:flex;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.step{display:flex;width:100%;font:inherit;color:inherit;text-align:left;border:0;background:none;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;align-items:flex-start}
 .step:hover{background:rgba(127,127,127,.1)}
 .step.on{background:var(--acc);color:#fff}
 .step .n{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(127,127,127,.2);font-size:12px;display:grid;place-items:center;font-weight:600}
@@ -24,13 +24,25 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px 12px}
 .step b{display:block;font-weight:600}
 .step small{opacity:.75;font-size:12px}
 #info{border-top:1px solid var(--line);padding:12px 14px;max-height:42%;overflow:auto;font-size:13px}
-#info h3{margin:0 0 6px;font-size:14px}
+#info h3{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px;font-size:14px}
+#info button,#viewer button,#viewer a{font:inherit;font-weight:600;color:var(--acc);background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;padding:6px 10px;white-space:nowrap;text-decoration:none}
+#info button{flex:none;background:var(--acc);color:white;border:0;font-size:13px;min-height:36px}
 #info ul{margin:0;padding-left:18px}
 #info li{margin:3px 0}
 #info .warn{margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:12px}
 #info .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
 #info .figures a{color:var(--acc);font-size:12px;text-align:center;text-underline-offset:2px}
 #info .figures img{display:block;width:100%;height:116px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:4px}
+#viewer{width:min(96vw,940px);height:94vh;height:94dvh;max-width:96vw;max-height:96%;background:var(--panel);color:var(--ink);border:0;border-radius:14px;padding:0}
+#viewer[open]{display:flex;flex-direction:column}
+#viewer::backdrop{background:#091423ab}
+#viewer form,#viewer footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
+#viewer img{width:100%;min-height:0;flex:1;object-fit:contain;background:white}
+#viewer a{margin-left:auto}
+#viewer button,#viewer a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}
+#viewer button[hidden],#viewer span[hidden]{display:none}
+#viewer button:disabled{color:var(--sub);opacity:.5;cursor:default}
+#viewer span{white-space:nowrap;font-variant-numeric:tabular-nums}
 table.pin{border-collapse:collapse;margin:6px 0;font-size:12px}
 table.pin td,table.pin th{border:1px solid var(--line);padding:2px 8px;text-align:center}
 #stage{flex:1;min-width:0;position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
@@ -45,12 +57,29 @@ table.pin td,table.pin th{border:1px solid var(--line);padding:2px 8px;text-alig
 #tools input{margin-right:4px;vertical-align:-1px}
 #hint{position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--sub);text-align:right;max-width:60%}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);background:var(--panel);transition:opacity .4s}
+#credit a{color:var(--acc)}
 #credit{padding:0 16px 10px;font-size:11px;color:var(--sub)}
-@media (max-width:820px){main{flex-direction:column-reverse}#side{width:auto;height:46%}#stage{height:54%;flex:none}}
+@media (max-width:820px){
+  main{flex-direction:column-reverse}
+  #side{width:auto;flex:1}
+  #stage{height:48%;flex:none}
+  #info{max-height:51%;padding:8px 10px}
+  #info button{min-height:42px}
+  header{gap:2px;padding:6px 12px}
+  #credit{padding:0 12px 5px}
+  #viewer footer{padding:8px;gap:6px}
+  #viewer button,#viewer a{padding:6px 8px;min-height:44px}
+}
+@media (max-height:500px) and (max-width:820px){
+  main{flex-direction:row}
+  #side{width:42%;flex:none}
+  #stage{height:auto;flex:1}
+  header span,#credit{display:none}
+}
 </style>
 </head>
 <body>
-<header><h1>Microduck 接线图（3D）</h1><span>拖动旋转 · 滚轮缩放 · 右键平移 · 点零件或左边步骤高亮对应线路</span></header>
+<header><h1>Microduck 接线图（3D）</h1><span>拖动旋转 · 滚轮或双指缩放 · 点零件或步骤查看接线</span></header>
 <main>
   <div id="side"><div id="steps"></div><div id="info"></div></div>
   <div id="stage">
@@ -68,7 +97,15 @@ table.pin td,table.pin th{border:1px solid var(--line);padding:2px 8px;text-alig
     <div id="load">正在加载模型…</div>
   </div>
 </main>
-<div id="credit">IMU 小板：本项目自研　HUB、香蕉板：社区开源设计（Apache-2.0）　HAT：Pollen Robotics 开源设计　主控：Radxa ZERO 3W</div>
+<div id="credit">IMU 小板：本项目自研　HUB、香蕉板：社区开源设计（Apache-2.0）　HAT：Pollen Robotics 开源设计　主控：Radxa ZERO 3W　<a href="https://github.com/fanhao375/microduck-replica/pull/95" target="_blank" rel="noopener">接线配图 @qiwei-ma</a></div>
+<dialog id="viewer" aria-labelledby="figureTitle">
+  <form method="dialog"><strong id="figureTitle" aria-live="polite"></strong><button autofocus>关闭</button></form>
+  <img alt="">
+  <footer>
+    <button id="previousFigure">上一张</button><span id="figureCount"></span><button id="nextFigure">下一张</button>
+    <a target="_blank" rel="noopener">打开原图 ↗</a>
+  </footer>
+</dialog>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
 <script type="module" src="app.js"></script>

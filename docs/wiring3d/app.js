@@ -315,30 +315,30 @@ const STEPS=[
  {t:'香蕉板 → HUB 电源焊盘',s:'红黑两根线，焊到 HUB 的 J3',parts:['banana','hub'],wires:['ban_hub_r','ban_hub_k'],focus:()=>[ctr(banana.position,hub.position),170],
   html:'<ul><li>香蕉板中间的焊盘（J3）出红黑线，焊到集线板 HUB 上的 J3 电源焊盘。</li><li>HUB 上 J3：1 = +BATT，2 = GND。红线接 1，黑线接 2。</li><li>HUB 上所有舵机口都是 <b>GND / +BATT / DATA 并联</b>，插哪个口电气上都通。</li></ul>'},
  {t:'HUB 背面三口：两条腿 + IMU',s:'10→14 右腿、20→24 左腿、IMU 小板',
-  figures:[['servo-wiring','15 颗舵机串接顺序'],['hub-ports','HUB 正反面插座']],
+  figures:[['servo-wiring.png','15 颗舵机串接顺序'],['hub-ports.png','HUB 正反面插座']],
   parts:['hub','imu',...[10,11,12,13,14,20,21,22,23,24].map(i=>'s'+i)],
   wires:['hub_10','hub_20','hub_imu','c10_11','c11_12','c12_13','c13_14','c20_21','c21_22','c22_23','c23_24'],focus:()=>[trunkPt(-10,0,-5),210],
   html:'<ul><li>右腿：HUB → <b>10</b> 号（髋偏航）→ 11 → 12 → 13 → <b>14</b> 号（踝），一路串下去。</li><li>左腿：HUB → <b>20</b> → 21 → 22 → 23 → <b>24</b>，同理。</li><li>IMU 小板（总线 ID 200）固定在电池仓背板上（位置取官方模型里 IMU 的参考位置），线接 HUB 的中间一个口，和舵机走同一根总线。</li><li>图中这款 IMU 元件面朝前，<b>白色端子朝上</b>。不同板子的端子位置可能不同。换板或改变安装方向后，先在 Studio 的 IMU 页重新校准方向，再试走。</li><li>三个口完全等价，左右顺序按线够得着来。</li></ul>'},
  {t:'HUB 正面一口：头部串',s:'30 → 31 → 34 → 32 → 33',parts:['hub','s30','s31','s34','s32','s33'],wires:['hub_30','c30_31','c31_34','c34_32','c32_33'],des:['J13','J14'],focus:()=>[ctr(hub.position,sp(33)),200],
-  figures:[['servo-locations','腿部和头部舵机编号']],
+  figures:[['servo-locations.png','腿部和头部舵机编号']],
   html:'<ul><li>HUB 正面的口接 <b>30</b> 号（颈俯仰），再依次串 <b>31（头俯仰）→ 34（嘴）→ 32（头偏航）→ 33（头横滚）</b>。</li><li>每个舵机有两个口，一进一出，线从上一个的空口接到下一个。</li></ul>'},
- {t:'头部串末端 → HAT',s:'33 号的线插 J14（最右边的 3P 白端子）',parts:['s33','hat'],wires:['s33_hat'],des:['J13','J14'],focus:()=>[ctr(sp(33),hp('J14')),75],
-  figures:[['hat-c1','C1 板上的 J14 和 J5']],
-  html:'<ul><li>33 号舵机的线插 HAT 的 <b>J14</b>（板子最右边那个 3P 白端子；<b>J13</b> 与它并联，是另一个同样的口）。</li><li>3 针：1 = GND，2 = +BATT，3 = DATA。</li><li><b>HAT 没有单独的电池口</b>：它的电就是从这根线顺着头部串送上来的，再由 HAT 降到 5 V 给主控。</li></ul>'},
+ {t:'头部串末端 → HAT',s:'33 号舵机接 J14，按板上丝印找口',parts:['s33','hat'],wires:['s33_hat'],des:['J13','J14'],focus:()=>[ctr(sp(33),hp('J14')),75],
+  figures:[['hat-d1.svg','D1 板接口位置示意'],['hat-c1.png','C1 板实物标注']],
+  html:'<ul><li>关机后断开电池和 USB 供电。按板上丝印找到 <b>J14</b>，接入 33 号舵机的线。</li><li><b>D1 和 C1</b> 的 J14 都是 3 针，与 J13 并联。配图第一张是 D1 示意图，第二张是 C1 实物图。</li><li>3 针：1 = GND，2 = +BATT，3 = DATA。</li><li><b>HAT 没有单独的电池口</b>：它的电就是从这根线顺着头部串送上来的，再由 HAT 降到 5 V 给主控。</li></ul>'},
  {t:'HAT 与主控对插',s:'HAT 背面的 40 针排母插在主控排针上',parts:['hat','radxa'],wires:[],focus:()=>[stackC3,120],
   html:'<ul><li>HAT 背面（J4）的 40 针排母，直接插在 Radxa ZERO 3W 的 40 针排针上，不用线。</li><li>摄像头、ToF 的接法见后两步。</li></ul>'},
  {t:'ToF → HAT J5',s:'VL53L5CX 模块，4 根线',parts:['tof','hat'],wires:['tof0','tof1','tof2','tof3'],des:['J5'],focus:()=>[ctr(tof.position,hp('J5')),110],
-  figures:[['tof-j5','J5 与测距板焊孔对照'],['tof-solder','测距板穿线和焊接面']],
-  html:'<ul><li>ToF 是 ST VL53L5CX（8×8 测距）模块，用的是散线，接 HAT 的 <b>J5</b>（4 针 JST-SH，I²C）。</li><li>J5 的脚序：<table class="pin"><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>GND</td><td>3V3</td><td>SDA</td><td>SCL</td></tr></table></li><li>模块自己的丝印通常是 VCC 在前、GND 在后，<b>和 J5 的顺序不一样</b>，别按排列直接对插，逐根对着丝印接：VCC→3V3、GND→GND、SDA→SDA、SCL→SCL。</li><li>模块没焊排针时，按丝印把四根线分别穿进对应的焊孔，再翻面焊牢。翻面后别按原来的左右顺序数孔。</li><li>只供 3.3 V，不要接 5 V。</li></ul>',
+  figures:[['tof-j5.png','J5 与测距板焊孔对照'],['tof-solder.png','测距板穿线和焊接面']],
+  html:'<ul><li>ToF 是 ST VL53L5CX（8×8 测距）模块，用散线接 HAT 的 <b>J5</b>（4 针 JST-SH，I²C）。D1 和 C1 的 J5 脚序相同。找接口可看第 5 步的配图，别插到 J6。</li><li>J5 的脚序：<table class="pin"><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>GND</td><td>3V3</td><td>SDA</td><td>SCL</td></tr></table></li><li>模块自己的丝印通常是 VCC 在前、GND 在后，<b>和 J5 的顺序不一样</b>，别按排列直接对插，逐根对着丝印接：VCC→3V3、GND→GND、SDA→SDA、SCL→SCL。</li><li>模块没焊排针时，按丝印把四根线分别穿进对应的焊孔，再翻面焊牢。翻面后别按原来的左右顺序数孔。</li><li>只供 3.3 V，不要接 5 V。</li></ul>',
   warn:'线的颜色是示意；模块如果还引出 LPn、INT 等脚，本机不接。ToF 在头上的具体安装位置是示意。'},
  {t:'摄像头 → 主控 CSI',s:'排线直接进主控，不经过 HAT',parts:['cam','radxa'],wires:['cam'],des:['CSI'],focus:()=>[ctr(lensP,csiP),110],
-  figures:[['camera-latch','滑动式锁扣的打开方式'],['csi-contacts','15P 和 22P 的金手指朝向']],
+  figures:[['camera-latch.png','滑动式锁扣的打开方式'],['csi-contacts.png','15P 和 22P 的金手指朝向']],
   html:'<ul><li>摄像头用排线接主控自己的 <b>CSI</b> 口，<b>不走 HAT</b>。</li><li>先断电。如果原配排线两头都是 15P，松开摄像头插座的锁扣，平直抽出排线，换成 <b>15P 转 22P</b> 排线。</li><li>按安装指导书第 20–21 页的接法，<b>15P 宽端</b>接摄像头，金手指朝向摄像头电路板。<b>22P 窄端</b>接 ZERO 3W，金手指背向主控电路板。</li><li>两端都要让金手指对着插座里的金属触点。插到底，确认两边一样深，再锁好。</li></ul>',
   warn:'摄像头型号和 CSI 口在主控上的具体位置，这里是示意，还没按实物核对。'},
- {t:'扬声器 → HAT J1',s:'扬声器在 33 号上方，两根线接 J1 绿色端子',parts:['spk','hat'],wires:['spk_hat'],des:['J1'],focus:()=>[ctr(spkP,hp('J1')),90],
-  html:'<ul><li>扬声器装在 33 号舵机上方，两根线接 HAT 的 <b>J1</b>（绿色螺丝端子，5 W）。</li><li>喇叭两根线没有极性要求，按丝印接 + / −。</li></ul>'},
- {t:'HAT 上其余的口',s:'喇叭、麦克风、预留口',parts:['hat'],wires:[],des:['J1','J2','J9','J11','J7','J8','J6'],focus:()=>[stackC3,110],
-  html:'<ul><li><b>J1</b>：喇叭（上一步已接）。</li><li><b>J2 / J9</b>：外接麦克风；<b>MK1</b>：板载麦克风。</li><li><b>J3 / J11</b>：4 针 RS-485（标 3 A max），这只鸭子不用。</li><li><b>J7 / J8</b>：预留扩展口，只供 3.3 V。</li><li><b>J6</b>：预留（打算接风扇），只供 3.3 V，没上板验证过。</li><li><b>U12</b>：板载 IMU（本机用总线上的自研 IMU 小板）。</li></ul>'}
+ {t:'扬声器 → HAT J1',s:'按 J1 丝印找扬声器端子',parts:['spk','hat'],wires:['spk_hat'],des:['J1'],focus:()=>[ctr(spkP,hp('J1')),90],
+  html:'<ul><li>扬声器装在 33 号舵机上方，两根线按正负标记接到 HAT 的 <b>J1</b>。</li><li><b>D1</b> 用螺丝端子，<b>C1</b> 用弹簧端子。请先确认板号，再按端子类型固定导线。</li></ul>'},
+ {t:'HAT 上其余的口',s:'麦克风、可选灯板与板载 IMU',parts:['hat'],wires:[],des:['J1','J2','J9','J11','J7','J8','J6'],focus:()=>[stackC3,110],
+  html:'<ul><li><b>J1</b>：喇叭（上一步已接）。</li><li><b>J2 / J9</b>：外接麦克风；<b>MK1</b>：板载麦克风。</li><li><b>J3 / J11</b>：4 针 RS-485（标 3 A max），这只鸭子不用。</li><li><b>J7 / J8</b>：预留扩展口，只供 3.3 V。</li><li><b>J6</b>：瑞莎 Radxa ZERO 3W（1104）搭配 HAT D1 时，可选接 Microduck RGB v1 灯板。需使用带「灯」页和启用工具的 Studio。断电后核对板型和极性，<b>不要接 J8</b>。</li><li>板载 IMU 在 D1 上标为 <b>U12</b>，在 C1 上标为 <b>U11</b>。本教程用的是第 3 步接到 HUB 的外置 IMU 小板。</li></ul>'}
 ];
 
 /* ================= 交互 ================= */
@@ -346,18 +346,54 @@ let active=-1, tween=null;
 const DIR=V(.62,.72,.42).normalize();
 function flyTo(p,d,dir=DIR){tween={t:0,p0:camera.position.clone(),c0:ctl.target.clone(),p1:p.clone().addScaledVector(dir,d),c1:p.clone()}}
 const stepsEl=document.getElementById('steps'), infoEl=document.getElementById('info');
-STEPS.forEach((st,i)=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<span class="n">${i+1}</span><div><b>${st.t}</b><small>${st.s}</small></div>`;d.onclick=()=>select(i===active?-1:i);stepsEl.appendChild(d)});
+const viewer=document.getElementById('viewer'), prev=document.getElementById('previousFigure'),
+      next=document.getElementById('nextFigure'), count=document.getElementById('figureCount');
+let figureIndex=0;
+function showFigure(index){
+  const links=infoEl.querySelectorAll('.figures a'), link=links[index];
+  if(!link)return;
+  figureIndex=index;
+  document.getElementById('figureTitle').textContent=link.textContent;
+  const img=viewer.querySelector('img');
+  img.alt=link.textContent;
+  img.src=link.href;
+  viewer.querySelector('a').href=link.href;
+  prev.hidden=next.hidden=count.hidden=links.length===1;
+  prev.disabled=index===0;
+  next.disabled=index===links.length-1;
+  count.textContent=`${index+1} / ${links.length}`;
+  if(!viewer.open)viewer.showModal();
+}
+prev.onclick=()=>showFigure(figureIndex-1);
+next.onclick=()=>showFigure(figureIndex+1);
+viewer.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')showFigure(figureIndex-1);
+  if(e.key==='ArrowRight')showFigure(figureIndex+1);
+});
+STEPS.forEach((st,i)=>{
+  const d=document.createElement('button');
+  d.type='button';
+  d.className='step';
+  d.innerHTML=`<span class="n">${i+1}</span><span><b>${st.t}</b><small>${st.s}</small></span>`;
+  d.onclick=()=>select(i===active?-1:i);
+  stepsEl.appendChild(d);
+});
 function select(i,fly=true){
   active=i;
-  [...stepsEl.children].forEach((c,k)=>c.classList.toggle('on',k===i));
-  if(i<0){infoEl.innerHTML='<h3>怎么看</h3><ul><li>从左边选一步，对应的零件和线会亮起，其余变淡，镜头自动推过去。</li><li>直接点 3D 里的零件或线也行；再点空白处回到全貌。</li><li>橙色 = 舵机总线（GND / +BATT / DATA 三芯），红黑 = 电池。</li><li>外壳是半透明的，线始终画在最前面，方便看走向。</li></ul>'}
+  [...stepsEl.children].forEach((c,k)=>{
+    c.classList.toggle('on',k===i);
+    c.setAttribute('aria-pressed',String(k===i));
+  });
+  if(i<0){infoEl.innerHTML='<h3>怎么看</h3><ul><li>选一步，镜头会移到对应的零件和线。点「看配图」放大查看接线细节。</li><li>直接点 3D 里的零件或线也行；再点空白处回到全貌。</li><li>橙色 = 舵机总线（GND / +BATT / DATA 三芯），红黑 = 电池。</li><li>外壳是半透明的，线始终画在最前面，方便看走向。</li></ul>'}
   else{
     const st=STEPS[i];
     const figures=(st.figures||[]).map(([id,title])=>{
-      const src=`figures/${id}.png`;
+      const src=`figures/${id}`;
       return `<a href="${src}" target="_blank" rel="noopener"><img loading="lazy" src="${src}" alt="">${title}</a>`;
     }).join('');
-    infoEl.innerHTML=`<h3>${i+1}. ${st.t}</h3>${st.html}${st.warn?`<div class="warn">${st.warn}</div>`:''}${figures?`<div class="figures">${figures}</div>`:''}`;
+    const quick=figures?`<button type="button" aria-haspopup="dialog" aria-controls="viewer">看配图 · ${st.figures.length} 张</button>`:'';
+    infoEl.innerHTML=`<h3>${i+1}. ${st.t}${quick}</h3>${st.html}${st.warn?`<div class="warn">${st.warn}</div>`:''}${figures?`<div class="figures">${figures}</div>`:''}`;
+    infoEl.querySelector('h3 button')?.addEventListener('click',()=>showFigure(0));
   }
   infoEl.scrollTop=0;
   applyFade();

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 546" width="856" height="546" role="img" aria-labelledby="title desc">
+  <title id="title">HAT D1 接口位置示意</title>
+  <desc id="desc">元件面朝向自己，背面 40 针排母在右侧。J13 下方是接 33 号舵机的 J14。右侧 J5 接 ToF，J6 在 J5 下方。仅表示位置，不表示针脚顺序。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:24px;fill:#18273b}
+    .small{font-size:21px;fill:#455971}
+    .code{font-weight:bold;text-anchor:middle}
+    .label{font-weight:bold}
+    .frame{fill:#fff;stroke:#97b3b3;stroke-width:2}
+  </style>
+  <rect width="856" height="546" fill="white"/>
+  <text x="32" y="49" style="font-size:32px;font-weight:bold">HAT D1 · 接口位置示意</text>
+  <text class="small" x="32" y="88">元件面朝自己，背面的 40 针排母在右侧。图中仅画出板子上端。</text>
+  <path d="M172 448V158Q172 122 208 122H624Q660 122 660 158V448" fill="#e0f0eb" stroke="#69978f" stroke-width="3"/>
+  <path d="M172 448H660" stroke="#69978f" stroke-width="3" stroke-dasharray="8 9"/>
+  <g fill="white" stroke="#a0bcb6" stroke-width="6">
+    <circle cx="232" cy="180" r="21"/><circle cx="600" cy="180" r="21"/>
+  </g>
+  <rect x="564" y="246" width="72" height="198" rx="8" fill="none" stroke="#789290" stroke-width="3" stroke-dasharray="8 6"/>
+  <path d="M583 260V440M616 260V440" stroke="#9bb5b4" stroke-width="13" stroke-dasharray="13 15"/>
+  <g class="frame">
+    <rect x="307" y="137" width="108" height="52" rx="8"/>
+    <rect x="225" y="291" width="134" height="54" rx="8"/>
+    <rect x="225" y="367" width="134" height="54" rx="8"/>
+  </g>
+  <g stroke-width="3">
+    <rect x="307" y="211" width="108" height="58" rx="9" fill="#ffe1bb" stroke="#bd5500"/>
+    <rect x="446" y="163" width="90" height="58" rx="9" fill="#cce4ff" stroke="#1467bb"/>
+    <rect x="446" y="291" width="90" height="58" rx="9" fill="#e7deff" stroke="#7552be"/>
+  </g>
+  <g class="code">
+    <text x="361" y="172">J13</text><text x="361" y="249">J14</text>
+    <text x="491" y="201">J5</text><text x="491" y="329">J6</text>
+    <text x="292" y="327">J11</text><text x="292" y="403">J3</text>
+  </g>
+  <g fill="none" stroke-width="4" stroke-linejoin="round">
+    <path d="M32 240H307" stroke="#bd5500"/>
+    <path d="M536 192H552L592 232H822" stroke="#1467bb"/>
+    <path d="M536 320H822" stroke="#7552be"/>
+  </g>
+  <text class="label" x="32" y="226" style="fill:#964300">33 号舵机</text>
+  <text class="label" x="678" y="217" style="fill:#115da9">ToF 测距</text>
+  <text class="label" x="678" y="305" style="fill:#6444aa">可选灯板</text>
+  <text class="small" x="678" y="422">背面 40 针</text>
+  <path d="M636 414H668" stroke="#789290" stroke-width="3"/>
+  <text x="32" y="501" style="font-size:23px;font-weight:bold">断电后按丝印找口，勿用此图判断针脚顺序。</text>
+</svg>
