@@ -1,0 +1,13 @@
+# 覆盖 Armbian 默认的 ondemand (up_threshold=25) 锁高频策略，切回 schedutil (408-1800 MHz)，
+# 保留 1.8 GHz 满频加速能力以保证 robotd 50 Hz 控制周期不丢拍，同时显著降低待机发热与功耗。
+[Unit]
+Description=Microduck RK3566 CPU schedutil and idle NPU power tuning
+After=armbian-hardware-optimize.service local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/microduck-cpufreq-tune
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

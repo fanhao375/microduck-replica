@@ -1061,6 +1061,20 @@ if [ -f "$ROOT/usr/lib/systemd/system/ssh.service" ]; then
     make_enable_link /usr/lib/systemd/system/ssh.service "$SYSTEMD/sshd.service"
 fi
 
+# 停用无屏/无 NFC 复刻板卡用不到的 Armbian 后台自启（仅移掉 enable 链接，不删包内单元；
+# 保留 btd、bluetooth、systemd-resolved、NetworkManager 及全部 microduck-* / robot 服务）。
+for unused_link in \
+    "$SYSTEMD/multi-user.target.wants/nfcd.service" \
+    "$SYSTEMD/multi-user.target.wants/rsyslog.service" \
+    "$SYSTEMD/syslog.service" \
+    "$SYSTEMD/getty.target.wants/getty@tty1.service" \
+    "$SYSTEMD/multi-user.target.wants/systemd-networkd.service" \
+    "$SYSTEMD/sockets.target.wants/systemd-networkd.socket" \
+    "$SYSTEMD/sysinit.target.wants/systemd-network-generator.service" \
+    "$SYSTEMD/dbus-org.freedesktop.network1.service"; do
+    remove_path "$unused_link"
+done
+
 STEP="检查 sshd 配置有没有重新打开安全项"
 echo "==> [5/9] 检查 sshd 配置有没有重新打开安全项"
 ssh_audit
