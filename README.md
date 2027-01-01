@@ -155,6 +155,14 @@
 
 ---
 
+## 🎓 跟着小鸭子学具身智能
+
+还没装鸭子，也可以从仿真开始。沿着这份中文学习路线，从观察关节怎么动，到自己训练行走模型。遇到感兴趣的方向，还可以顺着链接找到原作者的论文和代码。
+
+**[🗺️ 具身智能地图](https://github.com/fanhao375/embodied-ai-atlas)** · [Microduck 实验 · 训练 5 轮能验证什么？](https://github.com/fanhao375/embodied-ai-atlas/blob/main/experiments/microduck.md) · [分享你的复现经验](https://github.com/fanhao375/embodied-ai-atlas/blob/main/CONTRIBUTING.md)
+
+---
+
 ## 💻 软件 · 复刻镜像与 Microduck Studio
 
 <!-- 首页各保留一行当前软件和烧卡镜像，完整版本说明按日期倒序写入历史更新。 -->
