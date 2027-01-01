@@ -157,9 +157,42 @@
 
 ## 🎓 跟着小鸭子学具身智能
 
-还没装鸭子，也可以从仿真开始。沿着这份中文学习路线，从观察关节怎么动，到自己训练行走模型。遇到感兴趣的方向，还可以顺着链接找到原作者的论文和代码。
+我们跟着 [Pollen Robotics](https://pollen-robotics.com/microduck/) 复刻了这只小鸭子，也把一路上用到的开源项目和鸭友们的实验整理在[具身智能地图](https://github.com/fanhao375/embodied-ai-atlas)里。**手边没有真机，也可以从[仿真回放](https://fanhao375.github.io/microduck-replica/motion-plaza/)开始。**
 
-**[🗺️ 具身智能地图](https://github.com/fanhao375/embodied-ai-atlas)** · [Microduck 实验 · 训练 5 轮能验证什么？](https://github.com/fanhao375/embodied-ai-atlas/blob/main/experiments/microduck.md) · [分享你的复现经验](https://github.com/fanhao375/embodied-ai-atlas/blob/main/CONTRIBUTING.md)
+### 🗺️ 具身智能学习地图
+
+<table>
+<thead><tr><th width="118">学习阶段</th><th width="183" align="left">研究方向</th><th width="257" align="left">核心技术</th><th width="390" align="left">实践目标</th></tr></thead>
+<tbody>
+<tr><td align="center" valign="middle" rowspan="2"><b>🟢 入门</b></td><td>机器人硬件</td><td>CAD、PCB、嵌入式</td><td>从图纸到接线，组装第一只鸭子</td></tr>
+<tr><td>机器人仿真</td><td>MuJoCo、MJCF</td><td>在电脑里加载鸭子，观察关节怎么动</td></tr>
+<tr><td align="center" valign="middle" rowspan="3"><b>🔵 进阶</b></td><td>运动控制</td><td>PID、逆运动学、动力学</td><td>让鸭子迈步后能收脚站稳</td></tr>
+<tr><td>强化学习</td><td>PPO、Sim2Real</td><td>训练行走模型，比较仿真和真机步态</td></tr>
+<tr><td>模仿学习</td><td>ACT、动作跟踪</td><td>把人的一段舞步转成鸭子的动作</td></tr>
+<tr><td align="center" valign="middle" rowspan="5"><b>🟣 探索</b></td><td>启发式学习</td><td>HL、AI 编程</td><td>让 AI 根据摔倒记录修改步态代码</td></tr>
+<tr><td>世界模型</td><td>SuperMimic</td><td>比较两种训练方法要花多少时间</td></tr>
+<tr><td>视觉语言动作</td><td>VLA</td><td>让鸭子根据画面和指令找到充电座</td></tr>
+<tr><td>机器人智能体</td><td>Fast-RUA</td><td>把「回去充电」拆成找座、转身、入座</td></tr>
+<tr><td>多机器人协作</td><td>异构机器人协作</td><td>鸭子找污渍，机械臂擦白板</td></tr>
+</tbody>
+</table>
+
+### 🔬 前沿技术复现实验
+
+<table>
+<thead><tr><th width="299" align="left">实验项目</th><th width="319" align="left">开源项目与论文</th><th width="330" align="left">在小鸭子上的进展</th></tr></thead>
+<tbody>
+<tr><td>飞特 HD-1910 行走训练</td><td><a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a> · <a href="https://github.com/Rhoban/bam">Rhoban/BAM</a></td><td>🟢 已跑通短程训练、回放与模型导出</td></tr>
+<tr><td>用 AI 编写步态控制器</td><td><a href="https://github.com/DesertsP/microduck_hl">DesertsP / Microduck-HL</a></td><td>🔵 已在仿真中对比直行、倒退和转向</td></tr>
+<tr><td>把人的舞步迁移到鸭子上</td><td><a href="https://arxiv.org/abs/1804.02717">DeepMimic</a> · 动作跟踪</td><td>🟠 已有参考动作，待验证真机跟踪</td></tr>
+<tr><td>用世界模型缩短训练时间</td><td><a href="https://github.com/HybridRobotics/supermimic">SuperMimic</a></td><td>⚪ 计划对比训练耗时</td></tr>
+<tr><td>听指令找充电座</td><td><a href="https://arxiv.org/abs/2406.09246">OpenVLA</a> · <a href="https://github.com/roboterax/Fast-RUA">Fast-RUA</a></td><td>⚪ 计划先验证充电座识别</td></tr>
+</tbody>
+</table>
+
+**[📖 训练入门](software/training/README.md#快速开始)**　·　**[🧪 训练验证记录](https://github.com/fanhao375/embodied-ai-atlas/blob/main/experiments/microduck.md)**　·　**[📚 鸭友的项目](#鸭友的项目)**　·　**[🤝 参与共建](https://github.com/fanhao375/embodied-ai-atlas/blob/main/CONTRIBUTING.md)**
+
+欢迎分享你复现过的项目。带上原作者的链接，讲讲你试了什么、卡在哪一步，下一位鸭友就能接着试。
 
 ---
 
