@@ -370,6 +370,11 @@ def sensors_power(by, camera=None, tof=None, timeout=90):
     return _call("sensors-power", payload, timeout)
 
 
+def policy_v12(*, restore=False):
+    args = {"action": "restore", "confirmed": True} if restore else {"action": "apply"}
+    return _call("policy-v12", args, 45)
+
+
 def skill_table(by, timeout=30):
     """把主程序配置里写成一整行的动作表改成 [[policy.skill]] 格式（skill-table）。回 (ok, result, detail)。
     镜像带的配置是一整行的写法，主程序自己改动作表（robot.setSkill / removeSkill）不认。"""

@@ -1,5 +1,16 @@
 // English messages. Keys are original Chinese UI text (gettext-style).
 export default {
+  "等待普通模式卸力，随后自动更新原厂坐站和轮滑模型。": "Switch to walking mode and release torque to update the stock sit/stand and roller models automatically.",
+  "已更新四个出厂模型。动作标识以主程序实际加载为准。": "Four stock models updated. Badges show what the controller has loaded.",
+  "四个模型已写入。请重启鸭子，再核对动作页的 v12 标识。": "Four models saved. Restart the robot, then check the v12 badges on the Motions page.",
+  "恢复升级前的坐站和三个轮滑模型。重启后生效，保留其他动作和按键。": "Restore the previous sit/stand and three roller models on restart. Keep other motions and button mappings.",
+  "已恢复升级前的四个模型，请重启鸭子。": "Four previous models restored. Restart the robot.",
+  "恢复升级前的四个模型": "Restore previous models",
+  "未自动替换模型，请检查板型、自定义模型或配置。": "Models left unchanged. Check the board, custom models and configuration.",
+  "自动更新四个模型需要配套驱动 control.69。": "Updating all four models requires control.69.",
+  "模型更新未确认。请先保持卸力，检查日志和剩余空间，再重启复核。": "Model update unconfirmed. Keep torque off and check logs and free space before restarting.",
+  "请先确认恢复升级前的四个模型": "Confirm restoring the previous four models first.",
+  "无法确认恢复，请在普通模式卸力并核对原模型备份": "Restore unconfirmed. Switch to walking mode, release torque and check the backup.",
   "轮滑滑行": "Roller skating",
   "轮滑原地转": "Roller spin",
   "轮滑下蹲": "Roller crouch",

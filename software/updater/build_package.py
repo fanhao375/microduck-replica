@@ -55,6 +55,28 @@ def frozen_manifest_module(archive, filename):
     exec(compile(data,name,'exec'),module.__dict__)
     return module
 
+def v12_files(repo, revision, frozen):
+    """Pick only reviewed v12 inputs from the same Git revision as the signed software."""
+    if not frozen_has(frozen, 'software/studio/deploy/v12_update.py'):
+        return {}
+    fmt = frozen_manifest_module(frozen, 'v12_format.py')
+    root = 'software/image/refresh1104/policies-v12/'
+    def read(name):
+        return subprocess.check_output(['git', '-C', str(repo), 'show', revision + ':' + root + name])
+    meta = read('metadata.json')
+    if fmt.digest(meta) != fmt.META_SHA or set(json.loads(meta)) != set(fmt.SHA):
+        raise ValueError('unexpected v12 metadata')
+    payload = {'metadata.json': meta, 'LICENSE.txt': read('LICENSE.txt')}
+    for key, entry in json.loads(meta).items():
+        name = entry['policy']['file']
+        if '/' in name or not name.endswith('.onnx') or name in payload:
+            raise ValueError('invalid v12 filename')
+        payload[name] = read(name)
+        if fmt.digest(payload[name]) != fmt.SHA[key]:
+            raise ValueError('unexpected v12 model '+key)
+    return {'studio/deploy/policies-v12/'+key: value for key, value in payload.items()}
+
+
 def bounded_input(value, label):
     path=Path(value)
     if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=32*1024*1024:
@@ -159,6 +181,13 @@ def build(repo, ref, version, output, signing_key, public_key, minisign='minisig
                 files[name]=hashlib.sha256(data).hexdigest()
                 info=tarfile.TarInfo(name);info.size=len(data);info.mode=0o755 if name.rsplit('/',1)[-1] in EXECUTABLES else 0o644
                 dest.addfile(info,io.BytesIO(data))
+        for name, data in v12_files(repo, revision, frozen).items():
+            if name in files:
+                raise ValueError('duplicate v12 file: '+name)
+            files[name] = hashlib.sha256(data).hexdigest()
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), 0o644
+            dest.addfile(info, io.BytesIO(data))
         metadata={'version':version,'source_revision':revision,'files':files}
         if contracts:metadata['contracts']=contracts
         provenance=json.dumps(metadata,sort_keys=True,indent=2).encode()

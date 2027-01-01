@@ -476,6 +476,17 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
         <input ref=${fileInput} type="file" accept=".onnx,.zip,.tar.gz,.tgz" hidden onChange=${(e) => doImport(e.target.files[0])} aria-label="选择动作包" />
       </div>
     </header>
+    ${view?.v12_status === 'pending' ? html`<div class="ac-note warn" role="status">${tr('等待普通模式卸力，随后自动更新原厂坐站和轮滑模型。')}</div>` : null}
+    ${view?.v12_status === 'v12_applied' ? html`<div class="ac-note ac-row" role="status">
+      ${view.motion_models?.sitstand ? tr('已更新四个出厂模型。动作标识以主程序实际加载为准。') : tr('四个模型已写入。请重启鸭子，再核对动作页的 v12 标识。')}
+      <button class="ac-btn" type="button" disabled=${busy || !cap.select} onClick=${() => ask({
+        lines: [tr('恢复升级前的坐站和三个轮滑模型。重启后生效，保留其他动作和按键。')],
+        label: tr('确认恢复模型'), args: { op: 'v12_restore', confirmed: true },
+        success: tr('已恢复升级前的四个模型，请重启鸭子。') })}>${tr('恢复升级前的四个模型')}</button>
+    </div>` : null}
+    ${view?.v12_status === 'v12_preserved' ? html`<div class="ac-note warn" role="status">${tr('未自动替换模型，请检查板型、自定义模型或配置。')}</div>` : null}
+    ${view?.v12_status === 'v12_driver' ? html`<div class="ac-note warn" role="status">${tr('自动更新四个模型需要配套驱动 control.69。')}</div>` : null}
+    ${view?.v12_status === 'v12_error' ? html`<div class="ac-note bad" role="alert">${tr('模型更新未确认。请先保持卸力，检查日志和剩余空间，再重启复核。')}</div>` : null}
     ${loadError ? html`<div class="ac-note bad" role="alert">${tr(loadError)}</div>` : null}
     ${view && !cap.select && !loadError ? html`<div class="ac-note warn" role="status">${tr(cap.reason)}（看动作、让鸭子做不受影响；换键、装动作要先卸力）</div>` : null}
     ${message ? html`<div class=${`ac-note ${message.kind}${repairable ? ' ac-row' : ''}`} role=${message.kind === 'bad' ? 'alert' : 'status'}>

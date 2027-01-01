@@ -78,7 +78,7 @@ import types
 VERSION = "0.9.0"
 VERBS = ("bus-take", "bus-give-back", "bus-abort", "pad-pair", "pad-forget",
          "wifi-hotspot-down", "wifi-hotspot-up", "calib-read", "calib-commit", "ssh-status", "ssh-password",
-         "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls", "j6-enable",
+         "imu-recalibrate", "robotd-update", "sensors-apply", "phone-tls", "j6-enable", "policy-v12",
          "maintenance-export", "maintenance-preview", "maintenance-restore", "maintenance-shutdown",
          "skill-table", "sensors-power", "pad-diag", "voice-bluetooth", "voice-components", "follow-set", "chorale-set",
          "play-set", "pad-keys-set")
@@ -4299,6 +4299,67 @@ def verb_j6_enable(op, args):
     return op.finish(EXIT_OK, "j6_enabled", "J6 灯控已启用，未点灯。", record=False)
 
 
+def verb_policy_v12(op, args):
+    """Apply the signed four-policy migration to a supported idle 1104 card."""
+    import fcntl
+    if args != {"action": "apply"} and not (
+            args == {"action": "restore", "confirmed": True} and args["confirmed"] is True):
+        raise Stop(EXIT_ARGS, "bad_args", "模型更新只支持固定操作")
+    ctx = op.ctx
+    op.take_lock("模型更新")
+    op.service_lock_handle = ctx.lock(SERVICE_LOCK)
+    if op.service_lock_handle is None:
+        raise Stop(EXIT_BUSY, "busy", "服务切换中")
+    fd = os.open(ctx.p("/run/microduck-updater/motion.lock"), os.O_RDWR | os.O_NOFOLLOW)
+    config_lock = None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid or info.st_mode & 0o022:
+            raise Stop(EXIT_STATE, "v12_unsafe", "无法核对更新锁")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Stop(EXIT_BUSY, "busy", "更新或运动中")
+        if any(exists(ctx, path) for path in (SOFTWARE_MARKER, FLAG, MARKER)):
+            raise Stop(EXIT_BUSY, "busy", "更新或总线交接中")
+        native_update_conflict(op)
+        imu_redo_conflict(op)
+        _, _, read = managed_release(op)
+        read("studio/deploy/microduck-helper")
+        def load(name):
+            path = "studio/deploy/" + name + ".py"
+            namespace = {"__name__": name}
+            exec(compile(read(path, 96*1024), path, "exec"), namespace)
+            return types.SimpleNamespace(**namespace)
+
+        model = load("v12_update")
+        fmt = load("v12_format")
+        def idle():
+            imu_redo_gate(op, "motion")
+            bus, safe, pol = read_robotd(op)
+            if not (isinstance(bus, dict) and bus.get("build") == "replica-0232-feetech-control.69"
+                    and bus.get("mode") == "motion" and bus.get("phase") == "control"
+                    and bus.get("policy_enabled") is False and not bus.get("home_recovery")
+                    and (bus.get("native") or {}).get("torque_enabled") is False
+                    and (bus.get("native") or {}).get("torque_state_confirmed") is False
+                    and isinstance(pol, dict) and pol.get("mode") == "walk"
+                    and not pol.get("change_error") and not pol.get("change_pending")):
+                raise Stop(EXIT_BUSY, "busy", "请切换至普通模式，保持卸力")
+        try:
+            model.safe_dir(model.Path(ctx.p(IMU_CONFIG_DIR)))
+            config_lock = ctx.lock(IMU_CONFIG_DIR + "/robotd.lock")
+            if config_lock is None:
+                raise Stop(EXIT_BUSY, "busy", "主程序正在保存设置")
+            result = model.run(ctx.root, fmt, read, args["action"], idle)
+        except model.Refuse as error:
+            raise Stop(EXIT_STATE, "v12_preserved", "保留原模型 · " + str(error)) from error
+        return op.finish(EXIT_OK, "v12_" + result, record=False)
+    finally:
+        if config_lock is not None:
+            ctx.unlock(config_lock)
+        os.close(fd)
+
+
 def run(argv, ctx):
     verb = argv[1] if len(argv) > 1 else None
     op = Op(ctx, verb or "?")
@@ -4385,6 +4446,8 @@ def run(argv, ctx):
             return verb_calib_commit(op, args, raw)
         if verb == "imu-recalibrate":
             return verb_imu_recalibrate(op, args, raw)
+        if verb == "policy-v12":
+            return verb_policy_v12(op, args)
         if verb == "j6-enable":
             return verb_j6_enable(op, args)
         if verb == "robotd-update":
