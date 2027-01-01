@@ -190,8 +190,6 @@
 </tbody>
 </table>
 
-**[📖 训练入门](software/training/README.md#快速开始)**　·　**[🧪 训练验证记录](https://github.com/fanhao375/embodied-ai-atlas/blob/main/experiments/microduck.md)**　·　**[📚 鸭友的项目](#鸭友的项目)**　·　**[🤝 参与共建](https://github.com/fanhao375/embodied-ai-atlas/blob/main/CONTRIBUTING.md)**
-
 欢迎分享你复现过的项目。带上原作者的链接，讲讲你试了什么、卡在哪一步，下一位鸭友就能接着试。
 
 ---
