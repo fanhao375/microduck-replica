@@ -2,6 +2,8 @@
 
 **简体中文** · [English](README.en.md)
 
+**飞特打印选版**　[12 月 29 日 V3](https://github.com/fanhao375/microduck-replica-cad#飞特-hd-1910-打印资料) 的第 6 盘是补光灯脸板和镜头座。需要轮滑支架和 TPU 合体轮胎，请使用 [11 月 19 日轮滑工程](https://github.com/fanhao375/microduck-replica-cad#飞特-打印工程-2026-11-19-更新)。结构源文件仍为 [v2.2](https://github.com/fanhao375/microduck-replica-cad/releases/tag/v2.2)。
+
 **模型、结构件和打印工程统一维护在 [fanhao375/microduck-replica-cad](https://github.com/fanhao375/microduck-replica-cad)。请从那里选择与你的舵机对应的版本。**
 
 | 使用的舵机 | 下载入口 |

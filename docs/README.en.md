@@ -8,21 +8,23 @@ Find resources by task. Start with first use and assembly; detailed investigatio
 
 | Resource | Contents |
 |---|---|
-| [First-use guide](上手指南/README.md) | Flashing, Wi-Fi setup, calibration, gamepad setup and the PDF guide |
-| [CAD and print files](https://github.com/fanhao375/microduck-replica-cad) | Separate Feetech HD-1910 and XL330 models and print projects |
-| [BOM shopping list](../BOM/README.md) | 2026-11-02 Feetech list, synced on Dec 7: 33 printed and 23 purchased items; online preview and Excel download |
+| [First-use guide](上手指南/README.md) | [Choose the image for your board](../README.en.md#download-the-image-for-your-board) before flashing, Wi-Fi setup, calibration and gamepad setup |
+| [CAD and print files](https://github.com/fanhao375/microduck-replica-cad) | Feetech V3 Bambu Studio print project, v2.2 design files and separate XL330 resources |
+| [BOM shopping list](../BOM/README.md) | Revised Dec 28, 2026. 33 printed and 23 purchased items. Use eight skate bearings and a straight-through adapter cable. |
 | [Assembly videos](../README.en.md#-assembly-videos) | Bilibili episodes grouped by subassembly |
 
 ## Software and training
 
 | Resource | Contents |
 |---|---|
-| [Studio web console](../software/studio/README.md) | Calibration, control, device status and model management |
-| [Image build and release](../software/image/README.md) | Image construction and release notes |
-| [Software updates and local voice (Chinese)](软件更新与语音使用说明-20261027.md) | One-time bootstrap, signed web updates/rollback and R3 sit/stand commands |
-| [Training workbench](../software/training-studio/README.md) | Browser-based experiment management, evaluation and export |
+| [Studio web console](../software/studio/README.md) | [2026.12.28 for Radxa ZERO 3W](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) supports three languages, [J6 lighting](../software/studio/deploy/j6/README.md) and [bundled motion recovery](../software/studio/studio/bundled-actions/README.md). |
+| [Image build and release](../software/image/README.md) | The [1104 SD image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) includes Studio 2026.12.28 and control.69. Use the image for your specific board. |
+| [Existing cards and recovery](../software/updater/stock1104/README.md) | First-time setup and troubleshooting for the updater. See also the [archived update and local voice guide](软件更新与语音使用说明-20261027.md). |
+| [Release sources and drivers](../software/README.md#1104-公版源码) | Studio build revision and matching source tags for the drivers |
+| [Training workbench](../software/training-studio/README.md) | Browser demo, training, evaluation and export. See the [five-iteration test](../software/training-studio/docs/verification.md). |
 | [Motion plaza](motion-plaza/README.md) ([open online](https://fanhao375.github.io/microduck-replica/motion-plaza/)) | Motion library site: simulated previews, key frames and joint curves per motion, with source and how far each is verified; preview release, Chinese only |
 | [Training project](../software/training/README.md) | Training environment and commands |
+| [Embodied AI Atlas](https://github.com/fanhao375/embodied-ai-atlas) | Chinese learning guide, experiments, open-source projects and original papers |
 | [Pre-training data checklist](HD-1910训练前数据清单.md) | Geometry, actuators, IMU and measurements |
 | [Software sources and changes](软件来源与我们的改动.md) | Upstream sources and project modifications |
 | [Official upstream updates (Chinese)](官方更新跟踪.md) | Stable releases, development branches, pending PRs and implications for this replica |

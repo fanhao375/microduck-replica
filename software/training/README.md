@@ -1,6 +1,10 @@
 # Microduck HD1910 仿真训练
 
 飞特 HD-1910 的训练代码、模型、参数、依赖锁文件和测试统一维护在本目录。
+
+第一次接触仿真，可以从[具身智能学习地图](https://github.com/fanhao375/embodied-ai-atlas)或[训练工作台](../training-studio/README.md)开始。演示模式用模拟数据熟悉界面，真正训练需配置本目录的运行环境。
+
+**已经验证了什么？** HD-1910 平地任务跑过 64 个并行环境、5 轮训练，保存了 PT，评估了 250 步视频并导出 ONNX。已核对两种格式的推理结果。[查看验证记录](../training-studio/docs/verification.md)。这次试跑只验证训练流程，长训练、步态质量和实机迁移还要单独评估。
 下载或克隆 `microduck-replica` 即可取得完整工程，无需再拉训练分支或初始化子模块。
 
 采用 **[LuwuDynamics 公开的 1910 BAM M6 参数](src/mjlab_microduck/robot/hd1910/README.md)**，

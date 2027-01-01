@@ -4,6 +4,10 @@
 
 界面沿用机器人中控 Studio 的浅灰配色、鸭子标识、黑色按钮和手机底部导航。
 
+初学者可以先用演示模式熟悉曲线和回放，再看[真实训练 5 轮能验证什么](docs/verification.md)。演示使用模拟数据，实际训练需要安装[训练工程](../training/README.md)。
+
+[具身智能学习地图](https://github.com/fanhao375/embodied-ai-atlas)整理了仿真、强化学习和动作模仿等方向。想了解用代码控制步态的另一种思路，可读 Jiayi Weng 的 [HL 原文](https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-2)和 [DesertsP 的 Microduck-HL 实验](https://github.com/DesertsP/microduck_hl)。这两个链接是延伸阅读，工作台当前没有集成 HL。
+
 动作实验室提供「训练配方」和「预训练模型」两个页签。现成模型目录固定收录官方 V8 集合的 10 个 XL330 模型及 kissqy V167 的 10 个 HD1910 模型，显示来源、硬件、版本、许可和上游获取地址。这里不自动安装、评估或续训外部 ONNX，也不将它们记录成本机实验；新建配方实验仍从零训练。部分社区权重只能从作者完整固件发布包取得。
 
 训练详情含约每 3 秒刷新的执行端资源：GPU 型号/利用率/温度/显存、CPU 型号/利用率/温度、内存。Linux/WSL 使用 `/proc`、可用 CPU 温度传感器及有超时的 `nvidia-smi`，Windows 使用系统计数器及驱动工具；不需要安装监控依赖。缺失字段保留为空并解释原因。资源是当前执行端整体读数，WSL CPU/内存是子系统可见范围，不能当作单个实验独占或历史占用。

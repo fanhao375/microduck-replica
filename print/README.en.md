@@ -2,6 +2,8 @@
 
 [简体中文](README.md) · **English**
 
+**Feetech variants**　Plate 6 of the [December 29 V3 print project](https://github.com/fanhao375/microduck-replica-cad#飞特-hd-1910-打印资料) holds the light-ready faceplate and lens mount. Use the [November 19 roller project](https://github.com/fanhao375/microduck-replica-cad#飞特-打印工程-2026-11-19-更新) for the skate brackets and TPU tires. The CAD source files are still [v2.2](https://github.com/fanhao375/microduck-replica-cad/releases/tag/v2.2).
+
 **Models, mechanical parts and printing projects are maintained in [fanhao375/microduck-replica-cad](https://github.com/fanhao375/microduck-replica-cad). Select the version matching your servos there.**
 
 | Servo | Download |

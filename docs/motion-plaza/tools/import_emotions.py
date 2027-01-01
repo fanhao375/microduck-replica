@@ -59,10 +59,10 @@ NOTES = {
 }
 
 COMMON = [
-    {"s": "todo", "t": "下一版软件更新（2026.12.9）起能用，还没发布。现在的软件里还没有。"},
+    {"s": "ok", "t": "Studio 2026.12.9 起支持官方情绪。瑞莎 ZERO 3W 的 1104 正式镜像（预装 2026.12.28）已带齐 13 个情绪。"},
     {"s": "ok", "t": "Pollen Robotics 官方出的情绪：一段头、身体、嘴的关键帧（每 0.1 秒一格），配一段叫声。不是单独的模型，平衡还是走路模型在管。"},
-    {"s": "half", "t": "到时候要在「设置 → 软件更新 → 配套驱动更新」装 control.68：13 个情绪的文件会跟着装到卡上 /var/lib/robot/emotions/，主程序开机时读。不用下载、也不用在 Studio「动作」页导入，那里只收动作模型。"},
-    {"s": "half", "t": "装好以后的用法：先按 Start 站好、开始走，在 Studio「动作」页「我的动作」的「情绪」里点「做」，也能绑到手柄键上。做的时候摇杆暂停，叫声从鸭子的喇叭出，一次做一个。"},
+    {"s": "half", "t": "旧卡请先核对驱动版本。若缺少情绪文件，按对应版本说明检查「配套驱动更新」。已安装 control.69 且文件齐全的卡无需重装。情绪随驱动提供，无需导入动作包。"},
+    {"s": "ok", "t": "在 Studio「动作」页的「官方情绪」里选择播放，也能在手柄设置中绑定。播放时摇杆暂停，一次只执行一个情绪。"},
     {"s": "half", "t": "上面的视频是 Pollen 在自己的仿真里做的演示，不是飞特鸭子的实拍。飞特舵机上做出来的幅度和快慢会有差别；页面上的秒数按鸭子上那份关键帧算，跟视频不完全一样。"},
 ]
 
@@ -134,8 +134,8 @@ def main():
             motions.append({
                 "id": mid, "emotionId": eid, "name": label, "source": "official", "type": "emotion",
                 "desc": desc, "meta": f"{seconds:g} s", "bg": BG[i % 3],
-                "pills": ["关键帧 + 叫声", f"{seconds:g} s", "要配套驱动 control.68"],
-                "status": {"text": "下一版软件（2026.12.9）起能用", "kind": "dashed"},
+                "pills": ["关键帧 + 叫声", f"{seconds:g} s", "随配套驱动提供"],
+                "status": {"text": "Studio 2026.12.9 起支持", "kind": "solid"},
                 "media": {"label": "Pollen 官方演示", "audio": True, "original": RAW + entry["video"],
                           "caption": "Pollen Robotics 官方仿真演示（有声音）。不是飞特鸭子的实拍，实际效果以鸭子上为准。"},
                 "checksTitle": "在复刻版上怎么用",

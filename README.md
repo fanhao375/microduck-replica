@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md) · [Русский](README.ru.md)
 
-本分支已加入 [Studio 英文与俄文界面](software/studio/docs/i18n.zh.md)，默认中文，可在「设置 → 界面语言」切换。已发布的 [2026.12.9](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.9) 尚不包含这个开关。
+瑞莎 ZERO 3W 的 [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 默认使用中文。可在「设置 → 界面语言」切换到[英文或俄文](software/studio/docs/i18n.zh.md)。
 
 基于 [Pollen Robotics Microduck](https://pollen-robotics.com/microduck/) 的第三方整机复刻项目。**飞特 HD-1910 + Radxa ZERO 3W 主线已完成整机复刻并通过实机验证**，提供采购、打印、装配、标定、控制和训练资料。[查看实机动作](#鸭子现在的样子) · [当前完成范围](#现在做到哪了)。
 
@@ -16,14 +16,14 @@
 
 | 主板 | 镜像下载 | 首次使用 |
 |---|---|---|
-| **Radxa ZERO 3W** | [ZERO 3W · 20261104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) · [旧版正式镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027) | [ZERO 3W 烧录与配网](software/image/烧录和第一次使用.md) · [Radxa 无线驱动与验证](software/image/radxa-zero3w/README.md) |
+| **Radxa ZERO 3W** | [ZERO 3W · 1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) · [旧版正式镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261027) | [ZERO 3W 烧录与配网](software/image/烧录和第一次使用.md) · [Radxa 无线驱动与验证](software/image/radxa-zero3w/README.md) |
 | **Radxa Cubie A7Z** | [下载 A7Z RC1 社区候选版（.img.xz）](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz) · [SHA-256](https://github.com/qianruiluo/microduck-replica-a7z/releases/download/a7z-duck-image-20261212-rc1/a7z-duck-image-20261212-rc1.img.xz.sha256) | [RC1 烧录与配网](radxa-cubie-a7z/image/README.md) · [作者发布说明](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1) |
-| **Orange Pi Zero 3W（香橙派 A733）** | [香橙派 R2 预览镜像](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [首次开机与 Studio 设密](software/orangepi-zero3w/image/README.md) · 主控默认只读，实板 SD 卡首启待验证。 |
+| **Orange Pi Zero 3W（香橙派 A733）** | [香橙派 R2 预览镜像](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [首次开机前修正 Studio 设密](software/orangepi-zero3w/image/README.md) · 主控默认只读，实板首启与运动待验证。 |
 | **SigmaStar（星宸）板卡** | 适配筹备中，暂未发布镜像 | [适配协作分支](https://github.com/fanhao375/microduck-replica/tree/community/sigmastar) · 具体板型、烧录和首次启动说明待补充。 |
 
-**瑞莎 ZERO 3W 新卡**下载上表的 1104 镜像，开机即可使用发布页标明的正式软件。**已有 1104 卡**在 Studio → 设置 → 软件更新 检查并安装新版。最初的 1104 卡若从未准备过在线更新，先运行一次准备工具并重启。[原卡首次准备说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
+**瑞莎 ZERO 3W 新卡**下载上表的 1104 镜像，预装 Studio 2026.12.28 和 control.69。**已有 1104 卡**在 Studio → 设置 → 软件更新 检查并确认安装。配套驱动按需单独安装，已用 control.69 可跳过。最初的 1104 卡若从未准备过在线更新，先运行一次准备工具并重启。[原卡首次准备说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
 
-**瑞莎 ZERO 3W 旧卡查不到版本、更新按钮一直灰色**　预装 2026.12.20 的 1104 镜像已修复 [#74](https://github.com/fanhao375/microduck-replica/issues/74)。旧卡仅升级 Studio 仍可能保留旧的独立更新服务。请先看[适用范围和恢复步骤](software/updater/repair1104/README.md)及[验收记录](docs/1104-旧卡更新修复验收.md)。当前提供源码供备份卡验证，尚未正式发放离线 ZIP。
+**瑞莎 ZERO 3W 旧卡查不到版本、更新按钮一直灰色**　1104 镜像自 2026.12.20 起已修复 [#74](https://github.com/fanhao375/microduck-replica/issues/74)。旧卡仅升级 Studio 仍可能保留旧的独立更新服务。请先看[适用范围和恢复步骤](software/updater/repair1104/README.md)及[验收记录](docs/1104-旧卡更新修复验收.md)。当前提供源码供备份卡验证，尚未正式发放离线 ZIP。
 
 **飞特 HD-1910 版本已完成整机实机验证：站立、行走、前滚翻后起身均已跑通。** 主线使用 **15 颗飞特 HD-1910 舵机**，提供可烧录的**复刻镜像**和 **Microduck Studio 网页中控**，通过手机或电脑浏览器完成配网、标定和遥控。
 
@@ -31,7 +31,7 @@
 
 **接线图（3D，可旋转，逐步高亮）：** [在线查看](https://fanhao375.github.io/microduck-replica/wiring3d/)。电池 → 香蕉板 → HUB → 腿 / 头 / IMU，摄像头、ToF、扬声器、HAT 各接口，按步骤看清每根线接哪里。
 
-**动作库（动作广场）：** [在线查看](https://fanhao375.github.io/microduck-replica/motion-plaza/)。鸭子能做的 10 个动作，每个都有仿真预览、来源和许可，能直接下载动作包；在 Studio 的「动作」页导入，点播放就做、还能绑到手柄键上。
+**[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/)**　先看仿真回放，再按各动作说明选择随包安装或下载导入。13 个官方情绪随配套驱动提供。
 
 ## 鸭子现在的样子
 
@@ -60,15 +60,16 @@
 
 左右滑动查看更多动作。动图为无声预览，点击动图或 MP4 链接查看完整画面和声音。
 
-**[按主板下载镜像](#按主板下载镜像)** · **[首次使用指南（PDF / 网页）](docs/上手指南/README.md)** · **[CAD 与打印件（飞特轮滑件 11-19 更新）](https://github.com/fanhao375/microduck-replica-cad#下载)** · **[装配教程](#-装配视频教程)** · **[BOM 采购清单](BOM/README.md)** · **[硬件工程](hardware/README.md)**
+**[按主板下载镜像](#按主板下载镜像)** · **[首次使用指南（PDF / 网页）](docs/上手指南/README.md)** · **[CAD 与打印件（飞特 V3 · 12-29）](https://github.com/fanhao375/microduck-replica-cad#下载)** · **[装配教程](#-装配视频教程)** · **[BOM 采购清单](BOM/README.md)** · **[硬件工程](hardware/README.md)**
 
 ---
 
 ### 适用版本
 
 - **飞特 HD-1910 + Radxa Zero 3W**：使用本仓复刻镜像和 Studio 网页中控。
-- **飞特 HD-1910 + Radxa Cubie A7Z** 推荐使用[社区候选版 RC1](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)。
-- **香橙派 Orange Pi Zero 3W（A733）**：社区移植提供热点配网和 Studio，运动能力待实板验证。[适配源码与说明](software/orangepi-zero3w/README.md)
+- **飞特 HD-1910 + Radxa Cubie A7Z** 推荐使用[社区候选版 RC1](https://github.com/qianruiluo/microduck-replica-a7z/releases/tag/a7z-duck-image-20261212-rc1)。 [适配 PR #82](https://github.com/fanhao375/microduck-replica/pull/82) 待合并，RC1 整卡尚待本项目独立验收。
+- **香橙派 Orange Pi Zero 3W（A733）**：社区移植提供热点配网和 Studio，运动能力待实板验证。[适配源码与说明](software/orangepi-zero3w/README.md) · [R2 首次开机前修正](software/orangepi-zero3w/image/README.md#r2-新卡更新)
+- **星宸 SigmaStar** 目前仅有协作分支，暂无公开镜像。
 - **Dynamixel XL330**：提供对应 CAD 与装配资料，需使用匹配的运行软件。
 
 [选择打印件与采购清单](#打印件与采购清单) · [查看舵机详细对比](docs/执行器选型.md)
@@ -131,7 +132,7 @@
 |---|---|---|
 | **打印件与 CAD** | **飞特 HD-1910** | [进入飞特版专区](https://github.com/fanhao375/microduck-replica-cad#飞特-hd-1910-打印资料)：打印工程、CAD 源文件和更新说明 |
 | **打印件与 CAD** | **Dynamixel XL330** | [进入 XL330 版专区](https://github.com/fanhao375/microduck-replica-cad#dynamixel-xl330-打印资料)：对应版本的 CAD 源文件与打印说明 |
-| **装配采购清单** | **飞特 HD-1910** | **[在线预览](BOM/README.md)** · **[下载 Excel](BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**：机械行者Robo整理，2026-11-02 版（12-07 同步），33 项打印件、23 项外购件，含规格和采购链接 |
+| **装配采购清单** | **飞特 HD-1910** | **[在线预览](BOM/README.md)** · **[下载 Excel](BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**　机械行者Robo 整理，2026-12-28 修订，33 项打印件、23 项外购件。调试线选同向，轮滑轴承每套 8 个。 |
 
 两种舵机的配合件不能混用。打印文件的具体版本和更新日期在 CAD 仓库对应专区维护；这份采购清单按飞特方案整理，XL330 的舵机及配套电控需另行核对。
 
@@ -147,7 +148,11 @@
 
 ## 现在做到哪了
 
-**当前状态（2026-12-07 核对）：飞特 HD-1910 + Radxa ZERO 3W 整机复刻已完成，首次上手与实机运动链路已跑通。** 本页已有行走、前滚翻起身、倒立和跳跃的[实拍视频](#鸭子现在的样子)。新组装的第三只鸭子于 2026-10-21 晚完成烧卡、配网、标定、配手柄、急停到站立行走的完整流程，见[实机记录](docs/历史更新.md#最近更新)。
+**当前状态（2027-01-01 核对）：飞特 HD-1910 + Radxa ZERO 3W 整机复刻已完成，首次上手与实机运动链路已跑通。** 本页已有行走、前滚翻起身、倒立和跳跃的[实拍视频](#鸭子现在的样子)。新组装的第三只鸭子于 2026-10-21 晚完成烧卡、配网、标定、配手柄、急停到站立行走的完整流程，见[实机记录](docs/历史更新.md#最近更新)。
+
+**瑞莎 ZERO 3W · 已发布**　[Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 支持中、英、俄三种界面，新增可选 J6 灯控和随包动作恢复。[1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 已预装该版及 control.69。 本轮完成离线验收，新卡首启、旧卡升级与恢复、灯效和四个动作还需实机验证。
+
+**已合入源码，尚未发布**　动作页会显示实际加载的模型。下一版 1104 新卡计划预装[官方 v12 的四个模型](software/image/refresh1104/policies-v12/README.md)，用于普通坐站、轮滑滑行、轮滑下蹲和手动轮滑起身。普通软件升级保留旧卡已有模型和按键。已做离线验证，新卡首启、旧卡升级与回退、故障卡恢复和实机动作仍待验收。
 
 **复刻成果包括**整机机械与接线资料、装配 BOM、可烧录镜像、Studio 网页中控及手柄控制。运行时和模型的上游来源与许可见[署名说明](NOTICE.md)。自训策略、其他主板移植和新增可选功能按各自页面记录验证范围；这些是后续开发项目。
 
@@ -197,10 +202,12 @@
 ## 💻 软件 · 复刻镜像与 Microduck Studio
 
 <!-- 首页各保留一行当前软件和烧卡镜像，完整版本说明按日期倒序写入历史更新。 -->
-| 日期 | ZERO 3W 版本 | 用途 |
+| 发布 / 刷新日期 | 瑞莎 ZERO 3W | 用途 |
 |---|---|---|
-| 2026-12-03 | [正式软件 2026.12.3](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.3) | 已有卡在 Studio 里检查更新。新增追激光：鸭子的头和腿跟着地上的红色激光点走，需要摄像头，并在「设置 → 配套驱动更新」里另装新版主程序、手柄和摄像头程序（可选，装完可恢复旧的，**没有在真鸭子上验证过**）。不装新驱动照常使用。还停在 2026.11.27 到 2026.12.1 的卡，先按 [2026.12.2 的说明](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2) 手动处理一次。[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/) |
-| 2026-11-04 | [烧卡镜像 20261104](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 给新 SD 卡安装系统。发布页列出当前预装的软件版本和镜像校验值。[烧录说明](docs/更新说明-20261104.md) |
+| 2026-12-30 | [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) | 已有 1104 卡在「设置 → 软件更新」检查并确认安装。新增可选 J6 灯光、摄像头补光和四个随包动作的补装与恢复。 |
+| 2026-12-30 | [1104 烧卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 新卡预装 Studio 2026.12.28 和 control.69。文件名保留 20261104，请核对发布页的 SHA-256。[烧录与配网](software/image/烧录和第一次使用.md) |
+
+**升级前先核对手柄按键。** 在兼容驱动下，卸力且策略停止后，Studio 会按安装记录补装抖一抖、深蹲、跳跃、倒立。安装不会播放动作，已有的 L3 和十字键左可能分别触发跳跃和倒立。[动作恢复说明](software/studio/studio/bundled-actions/README.md) · [J6 灯控](software/studio/deploy/j6/README.md) · [驱动源码与构建说明](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)
 
 <details>
 <summary>展开旧版软件记录</summary>
@@ -212,7 +219,7 @@
 
 </details>
 
-<p align="center"><a href="software/studio/README.md"><img src="assets/studio-overview-20261025-demo.jpg" alt="Microduck Studio 当前界面演示，设备读数为模拟数据" width="920"></a><br><sub>Studio 界面演示，设备读数为模拟数据</sub></p>
+<p align="center"><a href="software/studio/README.md"><img src="assets/studio-overview-20261025-demo.jpg" alt="Microduck Studio 界面示例，设备读数为模拟数据" width="920"></a><br><sub>Studio 早期界面示例（2026-10），设备读数为模拟数据</sub></p>
 
 **[按主板下载镜像](#按主板下载镜像)** · **[首次使用指南](docs/上手指南/README.md)** · **[Studio 说明](software/studio/README.md)**
 
@@ -222,11 +229,11 @@
 
 ## 🕺 动作库 · 动作广场
 
-鸭子能做的动作都放在 **[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/)**：每个动作有仿真预览、关键帧、来源和许可，能直接下载动作包。现在收录 10 个：出厂的前滚翻、踢左脚、踢右脚、捡东西、坐下 / 站起，加上走路、深蹲、群友投稿的抖一抖，以及 2026.12.8 软件自带的倒立和跳跃；还在训练的动作也列在「在路上」里。
+[动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/)收录了动作预览、来源、许可和安装方式。**抖一抖、深蹲、跳跃、倒立**随软件提供。**13 个官方情绪**由配套驱动提供，在 Studio「动作」页使用，无需导入模型包。
 
 <p align="center"><a href="https://fanhao375.github.io/microduck-replica/motion-plaza/"><img src="assets/motion-plaza-20261125.webp" alt="Microduck 动作广场：首页和全部动作，自动横滑" width="920"></a><br><sub>首页和「全部动作」自动轮换，点图进入动作广场</sub></p>
 
-下载的动作包在鸭子上的 **Studio →「动作」页** 导入（2026.11.25 及以后的软件）：点播放让鸭子做一次，点键帽把它绑到手柄键上。自己训练的动作也能投稿，流程见动作广场的「投稿」。
+带下载入口的动作包可在 Studio「动作」页导入，再绑定手柄按键。为自己的动作投稿，请看动作广场的「投稿」。
 
 **[打开动作广场](https://fanhao375.github.io/microduck-replica/motion-plaza/)** · [全部动作](https://fanhao375.github.io/microduck-replica/motion-plaza/#all) · [Studio 动作页说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.25/software/studio/MODEL_IMPORT.md)
 
@@ -238,10 +245,11 @@
 
 | 需要什么 | 入口 |
 |---|---|
-| **飞特 HD-1910 轮滑件 · 2026-11-19** | 机械行者Robo 更新了打印工程。两侧共用同款滑轮支架，打印 2 个。4 个合体轮胎排在第 6 盘，用 TPU 打印。[下载 Bambu Studio 3MF](https://raw.githubusercontent.com/fanhao375/microduck-replica-cad/2dd453f467af0469afb10a042f3cc02accc59bf3/%E6%89%93%E5%8D%B0/microduck-%E9%A3%9E%E7%89%B9%E7%89%88-BambuStudio2026-11-19.3mf) · [MakerWorld 飞特版主页](https://makerworld.com.cn/zh/models/2963569-microduck#profileId-3478428) |
+| **飞特 HD-1910 · V3 · 2026-12-29** | [下载拓竹 3MF](https://raw.githubusercontent.com/fanhao375/microduck-replica-cad/f65e7b2afc2983e4d4d4025a8f6bc3b41f2e2ed0/%E6%89%93%E5%8D%B0/microduck-%E9%A3%9E%E7%89%B9%E7%89%88-%20%E6%9C%BA%E6%A2%B0%E8%A1%8C%E8%80%85%20%E6%8B%93%E7%AB%B9%E6%91%86%E7%9B%98V3%E7%89%88%E6%9C%AC%20%E5%A2%9E%E5%8A%A0%E8%A1%A5%E5%85%89%E7%81%AF%E8%84%B8%E6%9D%BF%E6%A8%A1%E5%9E%8B%20BambuStudio2026-12-29.3mf) · [查看各盘](https://github.com/fanhao375/microduck-replica-cad#打印)。第 6 盘新增补光灯脸板和镜头座，第 4 盘保留 HUB 开关口。SolidWorks 与 STEP 仍为 [v2.2](https://github.com/fanhao375/microduck-replica-cad/releases/tag/v2.2)。 |
+| **飞特 HD-1910 轮滑件 · 2026-11-19** | 机械行者Robo 更新了打印工程。两侧共用同款滑轮支架，打印 2 个。该版第 6 盘含 4 个 TPU 合体轮胎，左右脚共需 8 个 6×12×3 mm 轴承。[下载 Bambu Studio 3MF](https://raw.githubusercontent.com/fanhao375/microduck-replica-cad/2dd453f467af0469afb10a042f3cc02accc59bf3/%E6%89%93%E5%8D%B0/microduck-%E9%A3%9E%E7%89%B9%E7%89%88-BambuStudio2026-11-19.3mf) · [MakerWorld 飞特版主页](https://makerworld.com.cn/zh/models/2963569-microduck#profileId-3478428) |
 | **模型与打印资料** | **[飞特 HD-1910 专区](https://github.com/fanhao375/microduck-replica-cad#飞特-hd-1910-打印资料)** · **[XL330 专区](https://github.com/fanhao375/microduck-replica-cad#dynamixel-xl330-打印资料)** |
 | **装配教程** | **[装配说明书 PDF](https://github.com/fanhao375/microduck-replica-cad/blob/master/安装说明书/microduck装配安装说明书.pdf)** · **[分集视频](#-装配视频教程)**；两版按对应结构件装配 |
-| **采购清单** | **[BOM 在线预览](BOM/README.md)** · **[下载 Excel](BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**：2026-11-02 飞特版（12-07 同步），XL330 的舵机及配套电控需另行核对 |
+| **采购清单** | **[BOM 在线预览](BOM/README.md)** · **[下载 Excel](BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**　2026-12-28 修订，表内配置合计约 2711.75 元，XL330 的舵机及配套电控需另行核对。 |
 
 [CAD 仓库与最新发布](https://github.com/fanhao375/microduck-replica-cad/releases) · [构建记录](构建日志.md)
 
@@ -338,7 +346,7 @@
 | [MICDUCK_FTHD1901_REBUILD](https://github.com/fengj4780-sudo/MICDUCK_FTHD1901_REBUILD) | [@fengj4780-sudo](https://github.com/fengj4780-sudo) | **飞特版结构改进 + 可选 CNC 加强件。** 在我们的[可编辑 SolidWorks 图纸](https://github.com/fanhao375/microduck-replica-cad)基础上接着改：适配飞特舵机（他仓库里写作 HD1901，零件文件用的是 HD-1910-C001），加强了薄弱件，修了装配干涉和几个破损的模型。腿部 **5 个零件可以换成 CNC 件**让受力更合理（还在打样测试，他估算 5 件含运费约 45 元）；不做 CNC 直接打印也行，强度也比原版好。附一键打印的 3MF（拓竹 H2D、0.4 mm、5 盘）和改好的 SolidWorks 图纸 |
 | [MicroDuck-Fan](https://github.com/redelephant2025/MicroDuck-Fan) | [@redelephant2025](https://github.com/redelephant2025) | **内置风扇头盖。** 可选 1504 轴流风扇或 2006 侧出风涡轮风扇，提供头盖和固定压条的 STL、螺丝规格及安装图。作者已离线试切，实物试装和降温效果待验证。试装时请留意主板和 HAT 上角与壳壁的间隙。 |
 | [Microduck-kissqy](https://github.com/kissqy/Microduck-kissqy) | [@kissqy](https://github.com/kissqy) | **飞特 HD1910 的训练流程与控制实现参考。** 提供训练中控、训练环境准备与任务管理说明、ONNX 模型导出，以及机器人中控、固件和演示视频；算法部分的具体训练流程推荐参考这个项目 |
-| [Microduck-HL](https://github.com/DesertsP/microduck_hl) | [@DesertsP](https://github.com/DesertsP) | **飞特 HD-1910 步态控制实验。** 让 AI 根据 MuJoCo 仿真反馈修改 C 语言控制器，提供与强化学习策略的步态对比、复现步骤和真机试走记录。 |
+| [Microduck-HL](https://github.com/DesertsP/microduck_hl) | [@DesertsP](https://github.com/DesertsP) | **飞特 HD-1910 步态控制实验。** 用仿真反馈改进 C 控制器。运行时可独立执行，开发时部分反馈参考了原策略的示范。[参数来源](https://github.com/DesertsP/microduck_hl/blob/main/docs/POLICY_PROVENANCE.md) · 仿真结果与实机记录分开看。 |
 
 做了跟鸭子有关的项目（工具、教程、改装、策略……），开 issue 贴个链接，我们加进来。
 

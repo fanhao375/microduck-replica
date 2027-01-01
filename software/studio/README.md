@@ -2,6 +2,12 @@
 
 # Microduck Studio
 
+**瑞莎 Radxa ZERO 3W · 1104 公版**　[Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 已随 [1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 发布，预装驱动为 control.69。已有卡按[版本和故障情况](../README.md#1104-公版源码)选择更新方法。界面语言在「设置」中切换。
+
+**升级前核对按键。** 在运动模式下，鸭子已卸力、策略停止、服务就绪且没有更新任务时，Studio 会尝试补装深蹲、抖一抖、跳跃和倒立。安装不会播放动作或更改按键，已有的 L3 和十字键左绑定可能生效。跳跃和倒立需要兼容的配套驱动。[了解安装条件、恢复和卸下](studio/bundled-actions/README.md)
+
+**开发进度**　主分支已加入动作页显示实际加载模型的改动。[四个 v12 坐站与轮滑模型](../image/refresh1104/policies-v12/README.md)计划用于后续新卡。这两项尚未随 2026.12.28 发布。
+
 装在鸭子上的网页中控。电脑或手机浏览器打开 `http://<鸭子 IP>:8000/` 就能看鸭子现在的状态、一键卸力，也能站立/走路、配对蓝牙手柄（走官方 `robotctl pad pair`）、标定舵机、校准 IMU 方向、把这两样和方向一次写进主程序，按「上手清单」做装机检查。鸭子开热点等配网时，还能用手机选家里的 WiFi、填密码。
 
 ## 它做什么、不做什么
@@ -74,7 +80,7 @@ Windows 的 Python 没有 Unix socket，所以地址写成 `tcp:主机:端口`�
 
 ## J6 灯光与补光（可选）
 
-瑞莎 Radxa ZERO 3W 的 1104 公版源码已加入「灯」，位于 ToF 下方。支持 16 种灯效、收藏、四色试灯及摄像头和手柄页白光补光。没有灯板可以直接预览。已接 HAT D1 · J6 和 RGB v1 灯板的用户可按[启用、试灯和卸载说明](deploy/j6/README.md)操作。切页后仍保持亮灯，请手动关灯，断电后再插拔。2026.12.20 正式版尚未包含该功能。
+瑞莎 Radxa ZERO 3W 的 1104 公版从 Studio 2026.12.28 起提供「灯」页面，位于 ToF 下方。支持 16 种灯效、收藏、四色试灯及摄像头和手柄页白光补光。没有灯板可以直接预览。已接 HAT D1 · J6 和 RGB v1 灯板的用户可按[启用、试灯和卸载说明](deploy/j6/README.md)操作。切页后仍保持亮灯，请手动关灯，断电后再插拔。
 
 ## 摄像头和 ToF
 

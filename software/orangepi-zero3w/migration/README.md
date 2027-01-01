@@ -1,6 +1,6 @@
 # Orange Pi Zero 3W 应用与迁移源码
 
-R2 完整镜像已经预装这里的 Studio、主控、模型、独立 Python、依赖和配网服务。正常使用是烧卡 → 手机配网 → 打开 `http://<设备当前 IP>:8000/` → 在首次页面设置网页密码，无需再 SSH 安装。下载和烧录见[父目录](../README.md)及[镜像说明](../image/README.md)。
+香橙派 Orange Pi Zero 3W（A733）的 R2 预览镜像已预装 Studio、只读主控、模型、独立 Python、依赖和配网服务。按[镜像说明](../image/README.md)校验并烧卡，**首次开机前**在 Linux 电脑上完成 [R2 新卡更新](../image/README.md#r2-新卡更新)。再按[配网说明](../README.md)连接网络，打开 `http://<设备当前 IP>:8000/` 设置网页密码。实板首启和运动仍待验收。
 
 ## 预装应用
 
@@ -8,6 +8,8 @@ R2 完整镜像已经预装这里的 Studio、主控、模型、独立 Python、
 - [studio](studio/README.md)：真实网页后端与前端、CPython 3.13.14、固定版本依赖、受限 helper 和服务。
 - [hardware](hardware/README.md)：HAT UART0、48 MHz 时钟、只读接入和分组读适配。
 - `source/`：128 个参考程序和资源的公开副本，包括 Cubie 专用代码、补丁、离线原型与许可证。其 `scope.json` 标明仅存档内容，Cubie MMIO、温控和旧配网程序不在 Orange Pi 上启用。
+
+归档内的 `smart-duck-console` 原型说明引用了 13 张未随源码提供的截图。查看当前界面可参考[主仓 Studio 截图](../../../README.md#-软件--复刻镜像与-microduck-studio)。截图展示瑞莎版界面，香橙派 R2 的实际功能以[移植说明](studio/README.md)为准。
 
 Git 中的 payload 保存源码与配置，完整 ARM64 ELF、ONNX 和独立 Python 随 Release 提供。`robotd` 完整 Rust 构建工程不在本目录；程序来源及清理前后摘要见 control 说明。摄像头、ToF、configd、额外媒体/手柄服务与可选语音模型没有在本镜像中启用。
 

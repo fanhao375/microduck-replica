@@ -8,21 +8,23 @@
 
 | 资料 | 内容 |
 |---|---|
-| [首次使用指南](上手指南/README.md) | 烧录、配网、标定、手柄与 PDF 指南 |
-| [CAD 与打印件](https://github.com/fanhao375/microduck-replica-cad) | 飞特 HD-1910 / XL330 对应版本的模型与打印工程 |
-| [BOM 采购清单](../BOM/README.md) | 2026-11-02 飞特版（12-07 同步）：33 项打印件、23 项外购件，在线预览与 Excel 下载 |
+| [首次使用指南](上手指南/README.md) | [先按主板选镜像](../README.md#按主板下载镜像)，再看烧录、配网、标定和手柄设置 |
+| [CAD 与打印件](https://github.com/fanhao375/microduck-replica-cad) | 飞特版 V3 拓竹打印工程、v2.2 设计源文件及 XL330 资料 |
+| [BOM 采购清单](../BOM/README.md) | 2026-12-28 修订，33 项打印件、23 项外购件。轮滑轴承每套 8 个，调试线选同向 |
 | [装配视频教程](../README.md#-装配视频教程) | 按部件分集的 B 站视频 |
 
 ## 软件与训练
 
 | 资料 | 内容 |
 |---|---|
-| [Studio 网页中控](../software/studio/README.md) | 标定、遥控、设备状态与模型管理 |
-| [镜像构建与发布](../software/image/README.md) | 镜像构建方式与发布说明 |
-| [软件更新与本地语音](软件更新与语音使用说明-20261027.md) | 旧卡一次性引导、网页签名升级/回退、R3坐下与站起来 |
-| [训练平台](../software/training-studio/README.md) | 网页实验管理、评估与模型导出 |
+| [Studio 网页中控](../software/studio/README.md) | 瑞莎 ZERO 3W [2026.12.28 正式版](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28)，含三语界面、[J6 灯控](../software/studio/deploy/j6/README.md)和[随包动作恢复](../software/studio/studio/bundled-actions/README.md) |
+| [镜像构建与发布](../software/image/README.md) | [1104 新卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104)预装 Studio 2026.12.28 和 control.69。其他主控使用各自的镜像 |
+| [旧卡更新与恢复](../software/updater/stock1104/README.md) | 区分原卡首次准备和已开通后无法查询版本。另见[早期更新与语音说明](软件更新与语音使用说明-20261027.md) |
+| [公版源码与驱动](../software/README.md#1104-公版源码) | 正式软件的构建提交、配套驱动的源码标签和版本对照 |
+| [训练平台](../software/training-studio/README.md) | 浏览器演示、真实训练、评估和导出。查看[5 轮短训练验证记录](../software/training-studio/docs/verification.md) |
 | [动作广场](motion-plaza/README.md)（[在线看](https://fanhao375.github.io/microduck-replica/motion-plaza/)） | 动作库网站：各动作的仿真预览、分解图、关节曲线，来源和验证到哪一步；预览版 |
 | [训练工程](../software/training/README.md) | 训练环境与运行方法 |
+| [跟着小鸭子学具身智能](https://github.com/fanhao375/embodied-ai-atlas) | 中文学习地图、复现实验、开源项目和原始论文 |
 | [训练前数据清单](HD-1910训练前数据清单.md) | 几何、舵机、IMU 与实测项 |
 | [软件来源与改动](软件来源与我们的改动.md) | 上游来源和本项目的修改 |
 | [官方更新跟踪](官方更新跟踪.md) | 正式版、开发分支、待合并 PR、摄像头与情绪动作等更新，以及本项目适配建议 |

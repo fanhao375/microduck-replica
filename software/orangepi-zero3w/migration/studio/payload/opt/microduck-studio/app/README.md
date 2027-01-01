@@ -111,13 +111,13 @@ Windows 的 Python 没有 Unix socket，所以地址写成 `tcp:主机:端口`�
 
 每段最多 60 秒、6,000 个事件、1 MiB；最多 20 段，名称最长 32 字符。版本化 JSON 文件保存在 Studio state 目录的 `motion-recordings/`，原子写入；损坏记录跳过并在页面提示，不影响其他控制或可用记录。卸载/升级时需保留此用户数据目录。
 
-实现拆分为 `studio/motion_store.py`（文件校验/保存）、`studio/motion_studio.py`（会话/时间轴/灵动）、`studio/motion_posture.py`（坐站目标和回读判断）、`web/motion-studio.js`（界面）与 `web/motion-heartbeat.js`（页面存活）。通过既有 `pad.op` 的 `op=motion` 接入，原 `pad.motion` 状态不改名。当前开发与验收记录见 [网页动作实现计划](../../docs/superpowers/plans/2026-10-25-web-motion-studio.md)及[坐站扩展计划](../../docs/superpowers/plans/2026-10-25-web-posture-recording.md)；本地模拟通过和实际鸭子验收分别记录。
+实现拆分为 `studio/motion_store.py`（文件校验/保存）、`studio/motion_studio.py`（会话/时间轴/灵动）、`studio/motion_posture.py`（坐站目标和回读判断）、`web/motion-studio.js`（界面）与 `web/motion-heartbeat.js`（页面存活）。通过既有 `pad.op` 的 `op=motion` 接入，原 `pad.motion` 状态不改名。当前开发与验收记录见 [网页动作实现计划](../../../../../../../../docs/superpowers/plans/2026-10-25-web-motion-studio.md)及[坐站扩展计划](../../../../../../../../docs/superpowers/plans/2026-10-25-web-posture-recording.md)；本地模拟通过和实际鸭子验收分别记录。
 
-2026-10-25：c18783c 已部署到当前鸭子的原控制网址，只重启 Studio；351 项软件检查及静态资源/用户数据/控制服务身份回读通过。该设备有网页登录保护，未为核对快照而绕过登录，实际动作效果仍待用户确认。源码冻结包、备份与回退范围见[部署验收](../../docs/superpowers/verification/2026-10-25-web-motion-studio.md)。镜像和通用在线升级未更新。
+2026-10-25：c18783c 已部署到当前鸭子的原控制网址，只重启 Studio；351 项软件检查及静态资源/用户数据/控制服务身份回读通过。该设备有网页登录保护，未为核对快照而绕过登录，实际动作效果仍待用户确认。源码冻结包、备份与回退范围见[部署验收](../../../../../../../../docs/superpowers/verification/2026-10-25-web-motion-studio.md)。镜像和通用在线升级未更新。
 
 同日用户截图确认入口后，发现停止策略的技能恢复屏障错误地等待静态配置开关关闭。db970dd 已按 `bus.policy_enabled` 实时运行状态修正，并提示确认停下后点“开始走”；205 项后端及完整浏览器恢复/录放流程通过，已更新到原鸭子，仅重启 Studio。真实头嘴动作效果仍待用户确认，详见同一验收记录的后续修正。
 
-同日后续 aa825fc 已把坐下/站起加入录制，389 项软件检查及独立审查通过并部署。用户确认“能保存，回放坐站也正常”；真机范围、状态等待和 v2 回退边界见[坐站验收](../../docs/superpowers/verification/2026-10-25-web-posture-recording.md)。
+同日后续 aa825fc 已把坐下/站起加入录制，389 项软件检查及独立审查通过并部署。用户确认“能保存，回放坐站也正常”；真机范围、状态等待和 v2 回退边界见[坐站验收](../../../../../../../../docs/superpowers/verification/2026-10-25-web-posture-recording.md)。
 
 ## 台架模式：主控没烧，用飞特调试板在电脑上调舵机
 
@@ -161,7 +161,7 @@ IMU 页的「IMU 安装方向」始终保留入口：已经保存并验证过的
 
 总线 ID 200 的 IMU 由主程序启动时自动识别，支持 FT6、IMU-to-DXL（Feetech）；SFLP 124/12（Dynamixel 2.0）。标定、运动模式的 IMU 页都显示实际协议和板卡。板卡名称表示识别到的寄存器布局，不证明厂商。需要手动指定时改主程序配置 `bus.imu_protocol = "auto" / "feetech" / "dxl2"`，网页没有运行中切换协议的按钮。I²C 的 BNO085、LSM6DSV16X 流程不变。
 
-Qinmo 的一次性网页选择、受控重连和必须完成的安装方向验证见[使用指南](../../docs/Qinmo-IMU-网页使用.md)。配置类型与实际连接分别显示；Qinmo 明确标为已配置，不能凭 ID200 或布局自动认证厂商。新版 helper 0.7.2 还保留 `imu_bus_profile`（缺省 legacy），同为 Feetech 的类型变化也会使旧方向和待写结果失效。本地软件验证不代表实物验收，未部署或更新已发布镜像。
+Qinmo 的一次性网页选择、受控重连和必须完成的安装方向验证见[使用指南](../../../../../../../../docs/Qinmo-IMU-网页使用.md)。配置类型与实际连接分别显示；Qinmo 明确标为已配置，不能凭 ID200 或布局自动认证厂商。新版 helper 0.7.2 还保留 `imu_bus_profile`（缺省 legacy），同为 Feetech 的类型变化也会使旧方向和待写结果失效。本地软件验证不代表实物验收，未部署或更新已发布镜像。
 
 总线安装方向的 `imu_bus_protocol` 由主程序验证成功后写入；旧标定没有这个字段时只兼容 Feetech。检测到的协议不匹配时，页面提示重新标定，跳过第 2 步也不能把旧方向当成已验证。主程序通过运动模式的失能状态保留重做入口。第 3 步与小助手 0.7.1 保留并读回该字段；重做完成可采用新绑定，取消恢复原文件。协议、板卡布局或原始身份字节改变，会作废当前采集、在途计算和旧的站姿校准结果。DXL2 板卡不提供采样序号、状态位、传感器读数年龄；主程序使用主机接收新鲜度和原始字节冻结检查，页面不填造这些诊断值。
 

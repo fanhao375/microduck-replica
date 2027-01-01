@@ -1,6 +1,6 @@
 # Orange Pi Zero 3W 完整镜像与源码
 
-适用于 Orange Pi Zero 3W（Allwinner A733）、官方 Ubuntu Jammy 1.0.2 / Linux 6.6.98。R2 镜像预装 Microduck Studio、只读主控、模型、独立 Python、系统依赖和开机热点配网，烧卡后可直接进入网页。与仓库主线的 Radxa Zero 3W 镜像分别维护，不能互刷。
+适用于 Orange Pi Zero 3W（Allwinner A733）、官方 Ubuntu Jammy 1.0.2 / Linux 6.6.98。R2 预览镜像预装 Microduck Studio、只读主控、模型、独立 Python、系统依赖和开机热点配网。**首次开机前先完成[设密修正](image/README.md#r2-新卡更新)**。主控默认只读，实板首启与运动待验收。瑞莎 Radxa ZERO 3W 的 1104 镜像、升级包和修复工具不适用于这款板。
 
 ## 下载与首次使用
 
