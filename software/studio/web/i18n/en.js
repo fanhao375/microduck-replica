@@ -1,5 +1,13 @@
 // English messages. Keys are original Chinese UI text (gettext-style).
 export default {
+  "轮滑滑行": "Roller skating",
+  "轮滑原地转": "Roller spin",
+  "轮滑下蹲": "Roller crouch",
+  "轮滑动作未确认": "Roller action unconfirmed",
+  "官方 v12": "Official v12",
+  "仅在轮滑模式确认倒地后，用手柄的轮滑起身键触发。": "Use the roller recovery key on the gamepad after a fall is detected in roller mode.",
+  "手柄操作": "Gamepad control",
+  "用手柄摇杆滑行。": "Use the gamepad stick to skate.",
   "首次使用 J6 灯板": "Set up the J6 light",
   "安装本机灯控服务，完成后保持关灯。未接灯板可直接预览。": "Install the local service. The light stays off until you switch it on. Preview effects without a board.",
   "我已将 RGB v1 灯板接到瑞莎 ZERO 3W 的 HAT D1 · J6": "I connected the RGB v1 board to J6 on the Radxa ZERO 3W HAT D1",

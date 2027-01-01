@@ -42,7 +42,8 @@ export const specLabel = (spec) => String(spec).split('+').map((p) => PK_CN[p] |
 export function padKeysOf(padKeys, skill) {
   const keys = padKeys?.config?.keys;
   if (!keys || !skill) return null;
-  return Object.entries(keys).filter(([, f]) => f === 'do:' + skill).map(([s]) => s);
+  const fn = skill === 'sys:roller_stand' ? skill : 'do:' + skill;
+  return Object.entries(keys).filter(([, f]) => f === fn).map(([s]) => s);
 }
 const seconds = (v) => (typeof v === 'number' && Number.isFinite(v) ? tr`${Math.round(v * 10) / 10} 秒` : null);
 
@@ -67,16 +68,35 @@ export function actionList(view) {
   const loaded = new Set(view?.loaded_skills || []);
   const durations = view?.skill_durations || {};
   const out = [];
+  const motion = view?.motion_models || {};
+  const roller = motion.mode === 'roller';
   for (const b of BUILTIN) {
+    if (roller && b.slot === 'ground_pick') {
+      const action = motion.roller_action;
+      const spin = action === 'spin';
+      const known = spin || action === 'crouch' || action === 'legacy_crouch';
+      out.push({ key: 'b:ground_pick', kind: 'builtin', slot: b.slot, skill: b.skill,
+        id: spin ? 'roller_spin' : known ? 'roller_crouch' : 'roller',
+        name: spin ? tr('轮滑原地转') : known ? tr('轮滑下蹲') : tr('轮滑动作未确认'),
+        keys: keysOf(b.skill), image: null, ready: known, state: known ? 'loaded' : 'missing',
+        v12: action === 'crouch', error: known ? null : tr('轮滑动作未确认') });
+      continue;
+    }
     const slot = (view?.slots || []).find((s) => s.slot === b.slot);
     const ready = Boolean(slot?.path) && !slot?.error;
     out.push({ key: 'b:' + b.slot, kind: 'builtin', name: b.name, id: b.id, skill: b.skill, slot: b.slot,
+      v12: b.slot === 'sitstand' && motion.sitstand === true,
       image: still(b.skill), keys: keysOf(b.skill), ready, state: ready ? 'loaded' : 'missing',
       duration: b.toggle ? tr('按一下切换') : seconds(durations[b.skill]) ? tr('约 ') + seconds(durations[b.skill]) : null,
       error: slot?.error || (ready ? null : tr('镜像里没装这个动作的模型')) });
   }
-  out.push({ key: 'walk', kind: 'walk', name: tr('走路'), id: 'walk', skill: null, image: still('walk'), keys: [],
-    ready: true, state: 'loaded', duration: tr('一直走') });
+  out.push({ key: 'walk', kind: 'walk', name: roller ? tr('轮滑滑行') : tr('走路'),
+    id: roller ? 'roller' : 'walk', skill: null, image: still('walk'), keys: [],
+    v12: roller && motion.swizzle === true, ready: true, state: 'loaded', duration: roller ? null : tr('一直走') });
+  // Recovery must go through padd's IMU and fall checks. Never dispatch robot.do here.
+  if (roller && motion.standup) out.push({ key: 'roller_stand', kind: 'builtin', name: tr('轮滑起身'),
+    id: 'roller_stand', skill: null, padFunction: 'sys:roller_stand', keys: [], image: null,
+    v12: true, ready: true, state: 'loaded' });
   for (const a of view?.actions || []) {
     // 倒立 / 跳（more_motions.py）：参数固定，主程序版本不对就用不了
     const su = a.pack || null;
@@ -309,7 +329,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const cap = loadError ? { ...cap0, select: false, delete: false, import: false, reason: loadError } : cap0;
   const busy = Boolean(pending);
   // 键：按键设置读得到就用它（padd 实际在用的），读不到退回模型库报的 [pad] 绑定
-  const items = actionList(view).map((x) => { const k = padKeysOf(padKeys, x.skill); return k ? { ...x, keys: k, keyNames: k.map(specLabel) } : { ...x, keyNames: x.keys.map(keyLabel) }; });
+  const items = actionList(view).map((x) => { const k = padKeysOf(padKeys, x.padFunction || x.skill); return k ? { ...x, keys: k, keyNames: k.map(specLabel) } : { ...x, keyNames: x.keys.map(keyLabel) }; });
   const item = items.find((x) => x.key === sel) || items[0];
   // 同名的动作可能来自不同包。只认这次「装上」失败的库条目，换选或回读状态变化后撤销确认。
   const repairTarget = item?.kind === 'imported' && item.state === 'none' && hasInstallSource(item.action)
@@ -414,6 +434,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   if (item) {
     tags.push({ cls: '', text: item.kind === 'builtin' ? tr('出厂自带') : item.kind === 'walk' ? tr('出厂自带') : item.kind === 'manual' ? tr('别处加的')
       : item.kind === 'emotion' ? tr('官方情绪') : tr('导入') });
+    if (item.v12) tags.push({ cls: '', text: tr('官方 v12') });
     if (item.duration) tags.push({ cls: '', text: item.duration });
     if (item.kind !== 'walk') tags.push(item.keys.length ? { cls: 'key', text: item.keyNames.join('、') + tr(' 键') } : { cls: 'warn', text: tr('还没绑键') });
     if (item.pack) tags.push({ cls: '', text: tr('参数固定') });
@@ -426,7 +447,9 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const builtinCount = items.filter((x) => x.kind === 'builtin' || x.kind === 'walk').length;
   const emotionItems = items.filter((x) => x.kind === 'emotion');
   const importCount = items.length - builtinCount - emotionItems.length;
-  const dockSub = item?.kind === 'walk' ? tr('走路用「手柄」页的摇杆，按 Start 站起来、再按 Start 开始走。')
+  const dockSub = item?.key === 'roller_stand' ? tr('仅在轮滑模式确认倒地后，用手柄的轮滑起身键触发。')
+    : item?.kind === 'walk' && item.id === 'roller' ? tr('用手柄摇杆滑行。')
+    : item?.kind === 'walk' ? tr('走路用「手柄」页的摇杆，按 Start 站起来、再按 Start 开始走。')
     : !item?.ready ? (item?.error || tr('这个动作现在用不了。'))
     : item?.pack ? item.pack.how
     : item?.kind === 'emotion' ? tr`${item.note}点播放鸭子就做：要先按 Start 站好、开始走；做的时候摇杆暂停，叫声从鸭子喇叭出。`
@@ -435,7 +458,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
   const listItem = (x) => html`<button type="button" class=${'ac-item' + (x.key === item?.key ? ' sel' : '')} aria-pressed=${x.key === item?.key ? 'true' : 'false'} onClick=${() => pick(x.key)}>
           <${Thumb} item=${x} />
           <span class="ac-item-text"><span class="ac-item-name">${x.name}${x.kind === 'imported' && x.state === 'loaded' && !x.keys.length ? html`<em>新</em>` : null}</span>
-            <span class="ac-item-sub">${x.id}${x.duration ? ' · ' + x.duration : ''}</span></span>
+            <span class="ac-item-sub">${x.id}${x.v12 ? ' · ' + tr('官方 v12') : ''}${x.duration ? ' · ' + x.duration : ''}</span></span>
           ${x.kind === 'walk' ? html`<span class="ac-pill">摇杆</span>`
             : x.state === 'none' ? html`<span class="ac-pill warn">没装</span>`
             : x.state === 'failed' || x.state === 'missing' ? html`<span class="ac-pill bad">用不了</span>`
@@ -486,7 +509,7 @@ export function ActionsPage({ api, csrf, link, plazaUrl }) {
           onCancel=${item.state === 'loaded' ? () => setEditing(false) : null} />` : html`<div class="ac-dock">
           <button class="ac-play" type="button" aria-label=${tr`让鸭子做 ${item.name}`} disabled=${!item.ready || !item.skill || doing} onClick=${play}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.4v13.2L17 10z" fill="#FFF"/></svg></button>
-          <div class="ac-dock-text"><strong>${doing ? tr('正在发给鸭子…') : tr('让鸭子做这个动作')}</strong><span>${dockSub}</span></div>
+          <div class="ac-dock-text"><strong>${!item.skill ? tr('手柄操作') : doing ? tr('正在发给鸭子…') : tr('让鸭子做这个动作')}</strong><span>${dockSub}</span></div>
           ${item.pack ? html`<button class="ac-btn danger" type="button" onClick=${stopPack}>停止</button>` : null}
           ${item.kind !== 'walk' ? html`<a class="ac-btn ghost" href="#/pad-keys" aria-label=${tr`在按键设置里给「${item.name}」放键`}>设置按键</a>` : null}
         </div>`}

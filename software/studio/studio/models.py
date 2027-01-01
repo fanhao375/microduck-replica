@@ -191,6 +191,42 @@ class _Repair(NamedTuple):
     first_install: bool
 
 
+# Public v12 ONNX digests. Read the running driver's snapshot, including the
+# nested skill map. A configured path or firmware version alone proves nothing.
+V12 = {
+    'sitstand': 'a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254',
+    'swizzle': '7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7',
+    'crouch': 'a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990',
+    'standup': 'ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a',
+}
+
+
+def _motion_models(snap):
+    policies = snap.get('policies') or {}
+    loaded = (snap.get('bus') or {}).get('loaded_models') or {}
+    if snap.get('error') or policies.get('change_error'):
+        return {}
+
+    def digest(table, key):
+        row = table.get(key) if isinstance(table, dict) else None
+        return row.get('sha256') if isinstance(row, dict) else None
+
+    mode = policies.get('mode')
+    roller = mode == 'roller'
+    pick = digest(loaded, 'ground_pick')
+    action = None
+    if roller and pick == V12['crouch']:
+        action = 'crouch'
+    elif roller and pick == '621fe9f3ae3463089033c76354f8290e23457898af7e3e78de008af4a7180569':
+        action = 'spin'
+    elif roller and pick == '82be20b115d925ab5adfd20c12188364dd841a2c533eba3bfd64fb9212fe4aa4':
+        action = 'legacy_crouch'
+    return {'mode': mode, 'sitstand': digest(loaded, 'sitstand') == V12['sitstand'],
+            'swizzle': roller and digest(loaded, 'walk') == V12['swizzle'],
+            'roller_action': action,
+            'standup': roller and digest(loaded.get('skills'), 'roller_stand') == V12['standup']}
+
+
 class Models:
     def __init__(self, rd, log, state_dir, tune=None, root='/', validator=None, rpc=None, skill_table=None, bundled=None):
         self.rd, self.log, self.tune = rd, log, tune
@@ -960,6 +996,7 @@ class Models:
             getattr(getattr(self.rd, 'do_names', None), 'value', None), (snap.get('policies') or {}).get('skills'))
         return {'items': items, 'slots': slots, 'bindings': bindings, 'actions': actions, 'manual_actions': manual,
                 'action_limit': MAX_ACTIONS, 'skill_durations': durations,
+                'motion_models': _motion_models(snap),
                 'loaded_skills': list((snap.get('policies') or {}).get('skills') or []),
                 'emotions': emotions, 'emotions_note': emotions_note,
                 'buttons': [{'button': b, 'label': l} for b, l in BUTTONS.items()],

@@ -44,6 +44,7 @@ class Publication(unittest.TestCase):
                      for name in ("bsp", "btlpm", "fdrv")}
         self.sdio["usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin"] = digest(b"fw")
         record = dict(schema=1, base_version="1104", software_version=VERSION,
+                      factory_policies={"revision": pub.factory_policies.REVISION, "sha256": pub.factory_policies.SHA},
                       factory_controller={"build": "replica-0232-feetech-control.69", "targets": 58,
                                           "marker_sha256": "c" * 64},
                       radxa_sdio_sha256=self.sdio, updater_health_sha256=HEALTH,
@@ -143,6 +144,14 @@ class Publication(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "updater_health_sha256"):
                     self.promote()
                 self.assertEqual(self.files, original)
+
+    def test_require_policy_evidence_before_promotion(self):
+        path = self.out / pub.BUILD
+        record = json.loads(path.read_bytes())
+        for value in (None, {'revision': 'a' * 40, 'sha256': {}}):
+            path.write_text(json.dumps(dict(record, factory_policies=value)))
+            with self.assertRaisesRegex(ValueError, 'polic'):
+                pub.verify(self.out, VERSION, PACKAGE)
 
     def test_requires_preloaded_controller_evidence_before_upload(self):
         path = self.out / pub.BUILD

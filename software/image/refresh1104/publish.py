@@ -11,6 +11,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import factory_policies
+
 REPO = "fanhao375/microduck-replica"
 API = "repos/" + REPO + "/releases"
 IMAGE_TAG = "microduck-replica-image-20261104"
@@ -147,6 +150,9 @@ def verify(out, version, package):
     for name, value in fields.items():
         require(record.get(name) == value and type(record[name]) is type(value), f"Build record mismatch: {name}")
     require(re.fullmatch(r"[0-9a-f]{40}", record.get("source_revision", "")), "Invalid software source revision")
+    policies = record.get("factory_policies")
+    require(policies == {"revision": factory_policies.REVISION, "sha256": factory_policies.SHA}
+            and not record.get("local_candidate_only"), "Invalid factory policy evidence")
     preload = record.get("factory_controller")
     require(isinstance(preload, dict) and preload.get("build") == CONTROLLER_PINS["ROBOTD_BUILD"]
             and preload.get("targets") == 58 and re.fullmatch(r"[0-9a-f]{64}", preload.get("marker_sha256", "")),
@@ -237,6 +243,8 @@ def release_notes(version, package, image_hash, sums_hash, bundle=b""):
 镜像 SHA-256：`{image_hash}`
 
 **已有 1104 卡**　已经准备过的卡可打开 **Studio → 设置 → 软件更新** 查看说明并确认安装。原版 1104 首次在线升级，请先按 [原卡准备说明]({root}/tag/{PREFIX}2026.11.20) 验签并运行工具，重启一次。[{version} 正式软件说明和离线更新包]({root}/tag/{PREFIX}{version})。这条发布流程只更新下载文件，已经烧录的卡由使用者决定何时安装。
+
+**出厂动作**　普通坐下／站起和轮滑滑行、下蹲、手动起身采用 [Pollen Robotics v12 权重]({factory_policies.SOURCE})。捡东西、普通走路和四个随包动作保持原样。轮滑起身需要在手柄设置中绑定，须安装被动轮。已有卡只升级 Studio 不会替换运动模型。
 
 本次构建沿用 1104 底图和飞特适配，修复已知的日志配置损坏，更新 [Radxa 无线驱动和固件](https://github.com/radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11)。普通 Studio 更新不更换无线内核模块。详见 [SDIO 构建脚本和验证说明](https://github.com/{REPO}/tree/{source}/software/image/radxa-zero3w) 和 [1104-build.json]({download}/{BUILD})。新卡启动、断电重连、热点切换和实际运动仍需实机验收。
 

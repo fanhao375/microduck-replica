@@ -149,6 +149,32 @@ class LibraryTest(unittest.IsolatedAsyncioTestCase):
         timing.start()
         self.addCleanup(timing.stop)
 
+    async def test_action_page_uses_the_loaded_weights_not_the_catalog_or_tag(self):
+        bus = await self.runtime('robot.busStatus')
+        policies = await self.runtime('robot.policies')
+        policies['mode'] = 'roller'
+        bus['loaded_models'] = {
+            'sitstand': {'sha256': 'a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254'},
+            'walk': {'sha256': '7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7'},
+            'ground_pick': {'sha256': 'a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990'},
+            'skills': {'roller_stand': {'sha256': 'ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a'}},
+        }
+        self.runtime.responses.update({'robot.busStatus': bus, 'robot.policies': policies})
+        row = (await self.service.view()).get('motion_models')
+        self.assertEqual(row, {'mode': 'roller', 'sitstand': True, 'swizzle': True,
+                               'roller_action': 'crouch', 'standup': True})
+        bus['loaded_models']['sitstand']['sha256'] = 'a6f102d9fd65' + '0' * 52
+        bus['loaded_models']['ground_pick']['sha256'] = 'a' * 64
+        bus['loaded_models']['skills'] = {'roller_stand': 'invalid'}
+        row = (await self.service.view())['motion_models']
+        self.assertFalse(row['sitstand'])
+        self.assertFalse(row['standup'])
+        self.assertIsNone(row['roller_action'])
+        policies['mode'] = 'walk'
+        row = (await self.service.view())['motion_models']
+        self.assertFalse(row['swizzle'])
+        self.assertIsNone(row['roller_action'])
+
     def new_service(self):
         return Models(self.rd, None, self.state, root=self.root,
                       validator=lambda p: {'valid': True}, rpc=self.runtime)

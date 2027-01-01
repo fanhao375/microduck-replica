@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'updater'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import factory_control
+import factory_policies
 from bootstrap import profile, verify_tree
 from control import Engine
 import journald_config
@@ -237,12 +238,15 @@ def build(base, package, prepare, version, out, work):
         release = root / SUITE / 'releases' / version
         require(verify_tree(release)['source_revision'] == manifest['source_revision'], 'wrong controller source')
         controller = factory_control.Preload(root, version).provision(install=True)
+        policy_files = factory_policies.install(root)
+        policies = factory_policies.verify(root, policy_files)
         journal_config = journald_config.repair(root)
         run('bash', Path(__file__).resolve().parents[1] / 'radxa-zero3w/sdio.sh', root, '--require-zero3w')
         factory = {'schema': 1, 'base_version': '1104', 'software_version': version,
                    'source_revision': manifest['source_revision'], 'base_sha256': BASE,
                    'package_sha256': package_hash, 'prepare_sha256': PREP,
                    'updater_health_sha256': health_digest,
+                   'factory_policies': policies,
                    'factory_controller': controller, 'radxa_sdio_sha256': sdio_files(root)}
         dump(root / 'usr/share/doc/microduck/factory-preload.json', factory)
     # Read back the distributable into an independent raw file before inspecting its filesystem.
@@ -256,6 +260,7 @@ def build(base, package, prepare, version, out, work):
             run('xz', '-T4', '-dc', image, stdout=f)
         require(sha(delivered) == sha(raw), 'compressed image readback mismatch')
         with mounted(delivered, root, readonly=True):
+            require(factory_policies.verify(root, policy_files) == policies, 'v12 policy readback mismatch')
             journald_config.verify(root, journal_config)
             require(online_health(root, prepare) == factory['updater_health_sha256'], 'health.py readback mismatch')
             count = verify(root, version, manifest)

@@ -100,6 +100,12 @@ class Preload(bundle.BundleTransaction):
             stream.write(marker)
             os.fchmod(stream.fileno(), 0o644)
 
+    def check_action_sources(self):
+        # A scheduled refresh may still select the last stable Studio package.
+        for name in ('studio/models.py', 'web/actions.js', 'web/i18n/en.js', 'web/i18n/ru.js'):
+            require(self.read(self.release + '/studio/' + name) == (DEPLOY.parent / name).read_bytes(),
+                    'workflow and signed action sources differ: ' + name)
+
     def provision(self, *, install=False):
         root = self.root
         require(os.path.ismount(root) and bundle.ROBOTD_BUILD == BUILD and bundle.LAYOUT == 6,
@@ -107,6 +113,7 @@ class Preload(bundle.BundleTransaction):
         for name in ('native_update.py', 'controller_bundle.py'):
             require(self.read(self.release + '/studio/deploy/' + name) == (DEPLOY / name).read_bytes(),
                     'workflow and signed controller contract differ')
+        self.check_action_sources()
         files, targets = self.payload(), self.targets()
         require(len(files) == 58 and files.keys() == targets.keys() and
                 all(bundle.sha(data) == targets[name]['sha256'] for name, data in files.items()),
