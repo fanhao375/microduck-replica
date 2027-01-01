@@ -183,7 +183,7 @@
 <thead><tr><th width="299" align="left">实验项目</th><th width="319" align="left">开源项目与论文</th><th width="330" align="left">在小鸭子上的进展</th></tr></thead>
 <tbody>
 <tr><td>飞特 HD-1910 行走训练</td><td><a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a> · <a href="https://github.com/Rhoban/bam">Rhoban/BAM</a></td><td>🟢 已跑通短程训练、回放与模型导出</td></tr>
-<tr><td>用 AI 编写步态控制器</td><td><a href="https://github.com/DesertsP/microduck_hl">DesertsP / Microduck-HL</a></td><td>🔵 已在仿真中对比直行、倒退和转向</td></tr>
+<tr><td>用 AI 编写步态控制器</td><td>Jiayi Weng · <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-section-2">HL 原文</a> · <a href="https://trinkle23897.github.io/beating-neural-nets/#zh-hl">后续实验</a></td><td>🔵 已在仿真中对比直行、倒退和转向</td></tr>
 <tr><td>把人的舞步迁移到鸭子上</td><td><a href="https://arxiv.org/abs/1804.02717">DeepMimic</a> · 动作跟踪</td><td>🟠 已有参考动作，待验证真机跟踪</td></tr>
 <tr><td>用世界模型缩短训练时间</td><td><a href="https://github.com/HybridRobotics/supermimic">SuperMimic</a></td><td>⚪ 计划对比训练耗时</td></tr>
 <tr><td>听指令找充电座</td><td><a href="https://arxiv.org/abs/2406.09246">OpenVLA</a> · <a href="https://github.com/roboterax/Fast-RUA">Fast-RUA</a></td><td>⚪ 计划先验证充电座识别</td></tr>
@@ -338,6 +338,7 @@
 | [MICDUCK_FTHD1901_REBUILD](https://github.com/fengj4780-sudo/MICDUCK_FTHD1901_REBUILD) | [@fengj4780-sudo](https://github.com/fengj4780-sudo) | **飞特版结构改进 + 可选 CNC 加强件。** 在我们的[可编辑 SolidWorks 图纸](https://github.com/fanhao375/microduck-replica-cad)基础上接着改：适配飞特舵机（他仓库里写作 HD1901，零件文件用的是 HD-1910-C001），加强了薄弱件，修了装配干涉和几个破损的模型。腿部 **5 个零件可以换成 CNC 件**让受力更合理（还在打样测试，他估算 5 件含运费约 45 元）；不做 CNC 直接打印也行，强度也比原版好。附一键打印的 3MF（拓竹 H2D、0.4 mm、5 盘）和改好的 SolidWorks 图纸 |
 | [MicroDuck-Fan](https://github.com/redelephant2025/MicroDuck-Fan) | [@redelephant2025](https://github.com/redelephant2025) | **内置风扇头盖。** 可选 1504 轴流风扇或 2006 侧出风涡轮风扇，提供头盖和固定压条的 STL、螺丝规格及安装图。作者已离线试切，实物试装和降温效果待验证。试装时请留意主板和 HAT 上角与壳壁的间隙。 |
 | [Microduck-kissqy](https://github.com/kissqy/Microduck-kissqy) | [@kissqy](https://github.com/kissqy) | **飞特 HD1910 的训练流程与控制实现参考。** 提供训练中控、训练环境准备与任务管理说明、ONNX 模型导出，以及机器人中控、固件和演示视频；算法部分的具体训练流程推荐参考这个项目 |
+| [Microduck-HL](https://github.com/DesertsP/microduck_hl) | [@DesertsP](https://github.com/DesertsP) | **飞特 HD-1910 步态控制实验。** 让 AI 根据 MuJoCo 仿真反馈修改 C 语言控制器，提供与强化学习策略的步态对比、复现步骤和真机试走记录。 |
 
 做了跟鸭子有关的项目（工具、教程、改装、策略……），开 issue 贴个链接，我们加进来。
 
