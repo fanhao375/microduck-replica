@@ -28,6 +28,18 @@ class FactoryControl(unittest.TestCase):
                     build.grow(link)
             run.assert_not_called()
 
+    def test_signed_actions_must_match_the_policy_build(self):
+        prefix = '/opt/microduck/software/releases/2027.1.1/studio/'
+        files = {prefix + f: (fc.DEPLOY.parent / f).read_bytes()
+                 for f in ('studio/models.py', 'web/actions.js', 'web/i18n/en.js', 'web/i18n/ru.js')}
+        preload = fc.Preload(self.root, '2027.1.1')
+        with patch.object(preload, 'read', side_effect=files.__getitem__):
+            preload.check_action_sources()
+            for path in files:
+                with self.subTest(path=path), patch.dict(files, {path: b'older version'}):
+                    with self.assertRaisesRegex(ValueError, 'signed action'):
+                        preload.check_action_sources()
+
     def test_controller_contract_contains_all_seven_and_assets(self):
         targets = fc.Preload(self.root, '2026.12.28').targets()
         self.assertEqual(len(targets), 58)

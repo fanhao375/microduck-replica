@@ -78,6 +78,8 @@ class BuildJournaldTest(unittest.TestCase):
                     self.assertEqual(command, "unshare")
 
             with patch.object(build.factory_control.Preload, "provision", return_value={}), \
+                 patch.object(build.factory_policies, "install", return_value={}), \
+                 patch.object(build.factory_policies, "verify", return_value={}), \
                  patch.object(build, "online_health", online_health), \
                  patch.multiple(build, BASE=hashlib.sha256(base.read_bytes()).hexdigest(),
                                 mounted=mounted, install=install, run=run, grow=lambda _: None,

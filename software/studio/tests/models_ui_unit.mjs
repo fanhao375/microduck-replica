@@ -234,3 +234,20 @@ test('the 我的动作 filter: 内置 = factory + walking, 导入 = imported + h
   const only = ac.filterCounts(ac.actionList({ ...pageView, actions: [] }), 'builtin');
   assert.deepEqual([only.shown, only.active], [[], 'all']);
 });
+
+test('only verified roller and sitstand slots show v12, recovery stays on the gamepad', () => {
+  const motion = { mode: 'roller', sitstand: true, swizzle: true, roller_action: 'crouch', standup: true };
+  const list = ac.actionList({ ...pageView, motion_models: motion });
+  assert.equal(list.find(x => x.skill === 'sit_toggle').v12, true);
+  assert.equal(list.find(x => x.skill === 'ground_pick').name, '轮滑下蹲');
+  assert.equal(list.find(x => x.kind === 'walk').name, '轮滑滑行');
+  assert.ok(list.find(x => x.key === 'roller_stand' && !x.skill && x.v12));
+  assert.equal(list.find(x => x.skill === 'crouch').name, '深蹲');
+  assert.deepEqual(ac.padKeysOf({config:{keys:{'rb+dl':'sys:roller_stand'}}}, 'sys:roller_stand'), ['rb+dl']);
+  const unknown = ac.actionList({ ...pageView, motion_models: {mode:'roller'} });
+  assert.equal(unknown.find(x => x.skill === 'ground_pick').ready, false);
+  assert.equal(unknown.some(x => x.v12), false);
+  const normal = ac.actionList({ ...pageView, motion_models: {...motion, mode:'walk'} });
+  assert.equal(normal.find(x => x.skill === 'ground_pick').name, '捡东西');
+  assert.equal(normal.some(x => x.key === 'roller_stand'), false);
+});
