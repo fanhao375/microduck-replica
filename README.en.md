@@ -6,7 +6,7 @@
 
 ## Using Studio in English
 
-The [Studio 2026.12.28 release](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) and the [1104 image for Radxa ZERO 3W](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) include English and Russian. Check the version in Studio if you flashed the card earlier.
+The [Studio 2027.1.2 release](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) and the [1104 image for Radxa ZERO 3W](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) include English and Russian. Check the version in Studio if you flashed the card earlier.
 
 Studio opens in Chinese by default. If your browser prefers English, accept **Switch Studio to English?** on the first visit. You can also choose **English** under **Settings (设置) → Interface language (界面语言)**. On a phone, open **More (更多) → Settings** first. Save any unfinished edits before switching. The page reloads and the browser remembers your choice.
 
@@ -14,7 +14,7 @@ To open the sign-in page in English, use `/?lang=en` or `/m.html?lang=en` on you
 
 ### Optional hardware support
 
-The 2026.12.28 optional driver bundle uses [control.69](https://github.com/fanhao375/microduck/tree/4d60c300c6d271feaafe75aa9b342cae42b4b9fe) for `robotd`, `padd-feetech` (installed as `padd`) and `mediad`. It reuses `autod`, `mapd`, `tofd` and `btd` from [control.62](https://github.com/fanhao375/microduck/tree/f7ff66ad83be8d29156f8e468d05d3857cb06c77). The [build notes](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md) list all seven programs.
+The 2027.1.2 optional driver bundle uses [control.69](https://github.com/fanhao375/microduck/tree/4d60c300c6d271feaafe75aa9b342cae42b4b9fe) for `robotd`, `padd-feetech` (installed as `padd`) and `mediad`. It reuses `autod`, `mapd`, `tofd` and `btd` from [control.62](https://github.com/fanhao375/microduck/tree/f7ff66ad83be8d29156f8e468d05d3857cb06c77). The [build notes](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md) list all seven programs.
 
 - [Wii Remote](software/wii-remote/README.md) requires a separate Linux adapter. Hold B and press + for Start. Use Home for emergency stop with the default input map. Minus sends Select on the original adapter and LT on v2.
 - [Xbox Bluetooth troubleshooting](docs/Xbox手柄蓝牙反复断线-20261208.md) is a guide in Chinese.
@@ -160,9 +160,9 @@ Preview address: <https://fanhao375.github.io/microduck-replica/wiring3d/>
 
 **Current status (reviewed 2027-01-01): the Feetech HD-1910 + Radxa ZERO 3W full-robot replica is assembled and operational; the first-use and motion workflows have passed real hardware validation.** [Recorded demos](#the-ducks-in-action) show walking, a forward roll and recovery, a handstand and jumping. On the evening of 2026-10-21, a newly assembled third duck completed the full sequence from flashing, Wi-Fi setup and calibration through gamepad pairing, e-stop testing, standing and walking. See the [hardware record](docs/update-history.en.md#latest).
 
-**Released for Radxa ZERO 3W**　[Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) includes English, Russian and Chinese, optional J6 lighting and motion recovery. The [1104 image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) ships with this release and control.69. This release passed offline checks. First boot, upgrades and recovery on existing cards, lighting and the four bundled motions still need hardware tests.
+**Released for Radxa ZERO 3W**　The Motions page in [Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) shows the models in use. The [1104 image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) includes this version, control.69 and [four upstream v12 policies](software/image/refresh1104/policies-v12/README.md) for sitting and standing, skating, crouching on skates and manually triggered recovery on skates.
 
-**Merged, awaiting release**　The Motions page identifies loaded policies. The next 1104 build targets [four upstream v12 policies](software/image/refresh1104/policies-v12/README.md) for sitting and standing, skating, crouching on skates and manually triggered recovery on skates. A regular software update keeps existing models and bindings. Offline checks are complete. First boot, upgrades, recovery, rollback and motion on hardware still need testing.
+**Existing 1104 cards**　Back up your card, select normal walking mode and turn torque off. Confirm the update even if you have 2027.1.1. On control.69, Studio backs up and updates the four policies only if the entire set matches a known factory version. Custom models, normal walking, calibration and button mappings stay intact. Wait for confirmation on the Motions page before restarting. [Update and recovery guide in Chinese](software/studio/V12_UPDATE.md). Offline checks passed. First boot, upgrades, fault recovery and motion still need hardware testing for this release.
 
 **Completed replica resources include** mechanical and wiring documentation, the assembly BOM, a flashable image, Studio and gamepad control. Upstream runtime and model sources and licenses are listed in [NOTICE](NOTICE.md). Independently trained policies, other board ports and new optional features have their own validation scopes and remain ongoing development.
 
@@ -183,8 +183,8 @@ The [Embodied AI Atlas](https://github.com/fanhao375/embodied-ai-atlas) collects
 <!-- Keep one row each for the current software and disk image. Put full release notes in the history, newest first. -->
 | Published / refreshed | Radxa ZERO 3W | When to use it |
 |---|---|---|
-| 2026-12-30 | [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) | Use Settings → Software Update on an existing 1104 card. This release adds optional J6 lighting, camera fill light and recovery for four bundled motions. |
-| 2026-12-30 | [1104 SD image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | For new cards, Studio 2026.12.28 and control.69 are preinstalled. The filename keeps 20261104. Check the SHA-256 before [flashing](software/image/烧录和第一次使用.md). |
+| 2027-01-02 | [Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) | Use Settings → Software Update on an existing 1104 card. Eligible cards receive [four stock model updates](software/studio/V12_UPDATE.md). You can restore the previous set from Motions. |
+| 2027-01-02 | [1104 SD image](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | For new cards, Studio 2027.1.2, control.69 and four v12 policies are preinstalled. The filename keeps 20261104. Check the SHA-256 before [flashing](software/image/烧录和第一次使用.md). |
 
 **Check bindings before updating.** With a compatible driver, Studio can install Shake, Squat, Jump and Headstand when torque is off and the policy has stopped. Installation does not play motions. Existing L3 and D-pad Left bindings may trigger Jump and Headstand respectively. [Motion recovery](software/studio/studio/bundled-actions/README.md) · [J6 lighting](software/studio/deploy/j6/README.md) · [Driver sources and builds](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)
 

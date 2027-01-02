@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md) · [Русский](README.ru.md)
 
-瑞莎 ZERO 3W 的 [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 默认使用中文。可在「设置 → 界面语言」切换到[英文或俄文](software/studio/docs/i18n.zh.md)。
+瑞莎 ZERO 3W 的 [Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) 默认使用中文。可在「设置 → 界面语言」切换到[英文或俄文](software/studio/docs/i18n.zh.md)。
 
 基于 [Pollen Robotics Microduck](https://pollen-robotics.com/microduck/) 的第三方整机复刻项目。**飞特 HD-1910 + Radxa ZERO 3W 主线已完成整机复刻并通过实机验证**，提供采购、打印、装配、标定、控制和训练资料。[查看实机动作](#鸭子现在的样子) · [当前完成范围](#现在做到哪了)。
 
@@ -21,7 +21,7 @@
 | **Orange Pi Zero 3W（香橙派 A733）** | [香橙派 R2 预览镜像](https://github.com/Liangjin5437/microduck-replica/releases/tag/orangepi-zero3w-20261112-r2) | [首次开机前修正 Studio 设密](software/orangepi-zero3w/image/README.md) · 主控默认只读，实板首启与运动待验证。 |
 | **SigmaStar（星宸）板卡** | 适配筹备中，暂未发布镜像 | [适配协作分支](https://github.com/fanhao375/microduck-replica/tree/community/sigmastar) · 具体板型、烧录和首次启动说明待补充。 |
 
-**瑞莎 ZERO 3W 新卡**下载上表的 1104 镜像，预装 Studio 2026.12.28 和 control.69。**已有 1104 卡**在 Studio → 设置 → 软件更新 检查并确认安装。配套驱动按需单独安装，已用 control.69 可跳过。最初的 1104 卡若从未准备过在线更新，先运行一次准备工具并重启。[原卡首次准备说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
+**瑞莎 ZERO 3W 新卡**下载上表的 1104 镜像，预装 Studio 2027.1.2 和 control.69。**已有 1104 卡**在 Studio → 设置 → 软件更新 检查并确认安装。配套驱动按需单独安装，已用 control.69 可跳过。最初的 1104 卡若从未准备过在线更新，先运行一次准备工具并重启。[原卡首次准备说明](https://github.com/fanhao375/microduck-replica/blob/microduck-software-v2026.11.20/software/updater/stock1104/README.md)
 
 **瑞莎 ZERO 3W 旧卡查不到版本、更新按钮一直灰色**　1104 镜像自 2026.12.20 起已修复 [#74](https://github.com/fanhao375/microduck-replica/issues/74)。旧卡仅升级 Studio 仍可能保留旧的独立更新服务。请先看[适用范围和恢复步骤](software/updater/repair1104/README.md)及[验收记录](docs/1104-旧卡更新修复验收.md)。当前提供源码供备份卡验证，尚未正式发放离线 ZIP。
 
@@ -150,9 +150,9 @@
 
 **当前状态（2027-01-01 核对）：飞特 HD-1910 + Radxa ZERO 3W 整机复刻已完成，首次上手与实机运动链路已跑通。** 本页已有行走、前滚翻起身、倒立和跳跃的[实拍视频](#鸭子现在的样子)。新组装的第三只鸭子于 2026-10-21 晚完成烧卡、配网、标定、配手柄、急停到站立行走的完整流程，见[实机记录](docs/历史更新.md#最近更新)。
 
-**瑞莎 ZERO 3W · 已发布**　[Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 支持中、英、俄三种界面，新增可选 J6 灯控和随包动作恢复。[1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 已预装该版及 control.69。 本轮完成离线验收，新卡首启、旧卡升级与恢复、灯效和四个动作还需实机验证。
+**瑞莎 ZERO 3W · 正式发布**　[Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) 的「动作」页会显示实际加载的模型。[1104 整卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 已预装同版 Studio、control.69 和[四个官方 v12 模型](software/image/refresh1104/policies-v12/README.md)，用于普通坐站、轮滑滑行、轮滑下蹲和手动轮滑起身。
 
-**已合入源码，尚未发布**　动作页会显示实际加载的模型。下一版 1104 新卡计划预装[官方 v12 的四个模型](software/image/refresh1104/policies-v12/README.md)，用于普通坐站、轮滑滑行、轮滑下蹲和手动轮滑起身。普通软件升级保留旧卡已有模型和按键。已做离线验证，新卡首启、旧卡升级与回退、故障卡恢复和实机动作仍待验收。
+**已有 1104 卡**　装过 2027.1.1 也需确认升级。先备份卡，切到普通行走模式并卸力。使用 control.69 且四项都匹配原厂版本时，Studio 会自动备份并更新这组模型。保留自定义模型、普通行走、标定和按键。等「动作」页提示完成后再重启。[更新与恢复步骤](software/studio/V12_UPDATE.md)。本版已通过离线检查，新卡首启、旧卡升级、故障恢复和运动仍待实机验收。
 
 **复刻成果包括**整机机械与接线资料、装配 BOM、可烧录镜像、Studio 网页中控及手柄控制。运行时和模型的上游来源与许可见[署名说明](NOTICE.md)。自训策略、其他主板移植和新增可选功能按各自页面记录验证范围；这些是后续开发项目。
 
@@ -204,8 +204,8 @@
 <!-- 首页各保留一行当前软件和烧卡镜像，完整版本说明按日期倒序写入历史更新。 -->
 | 发布 / 刷新日期 | 瑞莎 ZERO 3W | 用途 |
 |---|---|---|
-| 2026-12-30 | [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) | 已有 1104 卡在「设置 → 软件更新」检查并确认安装。新增可选 J6 灯光、摄像头补光和四个随包动作的补装与恢复。 |
-| 2026-12-30 | [1104 烧卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 新卡预装 Studio 2026.12.28 和 control.69。文件名保留 20261104，请核对发布页的 SHA-256。[烧录与配网](software/image/烧录和第一次使用.md) |
+| 2027-01-02 | [Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) | 已有 1104 卡在「设置 → 软件更新」确认安装。符合条件的卡会[更新四个原厂模型](software/studio/V12_UPDATE.md)，可在「动作」页恢复。 |
+| 2027-01-02 | [1104 烧卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) | 新卡预装 Studio 2027.1.2、control.69 和四个 v12 模型。文件名保留 20261104，请核对发布页的 SHA-256。[烧录与配网](software/image/烧录和第一次使用.md) |
 
 **升级前先核对手柄按键。** 在兼容驱动下，卸力且策略停止后，Studio 会按安装记录补装抖一抖、深蹲、跳跃、倒立。安装不会播放动作，已有的 L3 和十字键左可能分别触发跳跃和倒立。[动作恢复说明](software/studio/studio/bundled-actions/README.md) · [J6 灯控](software/studio/deploy/j6/README.md) · [驱动源码与构建说明](https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md)
 

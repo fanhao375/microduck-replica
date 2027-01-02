@@ -2,9 +2,9 @@
 
 [按主控板下载镜像](../../README.md#按主板下载镜像) · [烧录和第一次使用](烧录和第一次使用.md) · [已有卡更新与排查](../README.md#1104-公版源码)
 
-**瑞莎 Radxa ZERO 3W + 飞特 HD-1910**　2026-12-30 刷新的 [1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 预装 [Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 和 control.69。文件名保留 `microduck-replica-20261104.img.xz`。请核对发布页的预装版本和 SHA-256，烧卡前备份数据。旧卡只更新 Studio 不会替换主机更新服务或无线内核驱动。
+**瑞莎 Radxa ZERO 3W + 飞特 HD-1910**　2027-01-02 刷新的 [1104 镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 预装 [Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) 和 control.69。文件名保留 `microduck-replica-20261104.img.xz`。请核对发布页的预装版本和 SHA-256，烧卡前备份数据。旧卡只更新 Studio 不会替换主机更新服务或无线内核驱动。
 
-[后续镜像构建方案](refresh1104/README.md#坐站与轮滑模型)已加入四个官方 v12 模型，当前下载的正式镜像尚未包含这项改动。[整机与上手实测记录](../../docs/历史更新.md#最近更新)按日期区分验证范围。
+当前镜像预装[四个官方 v12 模型](refresh1104/README.md#坐站与轮滑模型)。旧卡可按[更新与恢复说明](../studio/V12_UPDATE.md)升级。本版已做离线验证，新卡首启、旧卡升级、故障恢复和运动仍待实机验收。[历史实测记录](../../docs/历史更新.md#最近更新)按日期区分验证范围。
 
 ## 历史镜像记录
 

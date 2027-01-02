@@ -6,11 +6,11 @@
 
 ## 1104 公版源码
 
-**瑞莎 Radxa ZERO 3W + 飞特 HD-1910**　[Studio 2026.12.28](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28) 已发布，支持中文、英文、俄文和可选的 [J6 灯控](studio/deploy/j6/README.md)。[1104 整卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 预装同版 Studio 和 control.69。其他主板请[按板型选镜像](../README.md#按主板下载镜像)。
+**瑞莎 Radxa ZERO 3W + 飞特 HD-1910**　[Studio 2027.1.2](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2) 已发布，支持中文、英文、俄文和可选的 [J6 灯控](studio/deploy/j6/README.md)。[1104 整卡镜像](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104) 预装同版 Studio 和 control.69。其他主板请[按板型选镜像](../README.md#按主板下载镜像)。
 
 | 你的卡 | 更新方法 |
 |---|---|
-| 已开通在线更新 | 先检查手柄映射，再到「设置 → 软件更新」确认安装。普通更新覆盖 Studio 和语音，保留主机更新服务、系统驱动及在用的配套驱动。需要换驱动时另进「配套驱动更新」，已使用 control.69 可跳过。 |
+| 已开通在线更新 | 先备份卡，检查手柄映射，切到普通行走模式并卸力，再到「设置 → 软件更新」确认安装。本版更新 Studio 和语音，并在匹配的 control.69 卡上[备份和更新四个原厂模型](studio/V12_UPDATE.md)。保留主机更新服务、系统驱动及在用的配套驱动。需要换驱动时另进「配套驱动更新」，已使用 control.69 可跳过。 |
 | 原始 1104 卡从未开通更新 | 核对适用版本，按[首次准备说明](updater/stock1104/README.md)操作一次并重启。 |
 | 更新按钮一直灰色或查不到版本 | 先排查[独立更新服务](updater/stock1104/README.md#旧卡更新故障排查)。[#74 恢复工具](updater/repair1104/README.md)目前提供源码供备份卡验证。 |
 | 2026.11.27 至 2026.12.1 卡在「检查运动模型接管状态」 | 按 [2026.12.2 修复说明](https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.2)处理后再升级。 |
@@ -37,7 +37,7 @@
 | **网页软件更新** | 签名软件包、离线上传、安装与回退 | [更新服务](updater/) · [1104 原卡准备与故障排查](updater/stock1104/README.md) | Apache-2.0 |
 | **本地坐站语音** | 单击 R3 切换监听，用中文说「坐下」「站起来」 | [语音服务](duck-echo/) · [早期版本操作记录](../docs/软件更新与语音使用说明-20261027.md) | 代码 Apache-2.0，模型与依赖按各自许可 |
 | **主程序与配套驱动** | 舵机总线、IMU、手柄和多媒体等 | [1104 公版源码](#1104-公版源码) · [构建清单](studio/deploy/controller_bundle.py) | Apache-2.0 |
-| **走路和动作模型** | 行走、坐站、低头捡、前滚翻、左右踢和轮滑等 | [出厂模型说明](image/overlay/usr/share/doc/microduck/模型说明.txt) · [下一版新卡计划使用的四个 v12 模型](image/refresh1104/policies-v12/README.md) 尚未随正式镜像发布 | 原个人非商业许可模型不得随收费产品分发。四个 v12 模型为 Apache-2.0，其余按作者许可 |
+| **走路和动作模型** | 行走、坐站、低头捡、前滚翻、左右踢和轮滑等 | [出厂模型说明](image/overlay/usr/share/doc/microduck/模型说明.txt) · [1104 新卡预装的四个 v12 模型](image/refresh1104/policies-v12/README.md) · [旧卡更新与恢复](studio/V12_UPDATE.md) | 原个人非商业许可模型不得随收费产品分发。四个 v12 模型为 Apache-2.0，其余按作者许可 |
 | **训练工程** | HD-1910 仿真训练 | [`training/`](training/) | 代码 Apache-2.0，3D 网格 CC BY-NC-SA |
 | **Microduck Training Studio** | 电脑上的网页训练工作台：实验管理、曲线、评估与模型导出 | [`training-studio/`](training-studio/README.md)，与鸭子上的 Studio 分开运行 | 代码 Apache-2.0；依赖与素材许可见该目录说明 |
 | **动作广场**（预览版） | 动作库网站：每个动作的仿真预览、分解图、关节曲线，标清来源和验证到哪一步；还没练成的列在「还在路上的」 | [在线看](https://fanhao375.github.io/microduck-replica/motion-plaza/)；网页放在 [`docs/motion-plaza/`](../docs/motion-plaza/README.md)，拿到本地双击 `index.html` 也能看。在 Studio 里一键安装动作还没做 | 代码 Apache-2.0；预览图和视频 CC BY-NC-SA；收录的第三方模型按各自许可 |
