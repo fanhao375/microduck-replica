@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_on": "2027-01-01",
+  "recorded_on": "2027-01-02",
   "display_timezone": "Asia/Tokyo",
   "scope": "Upstream documentation tracking; this snapshot does not certify integration into the replica image.",
   "repositories": {
@@ -301799,12 +301799,12 @@
       "previous_url": "https://pollen-robotics.com/microduck/blog/microduck-odometry/"
     }
   ],
-  "checked_at_utc": "2027-01-01T12:06:54Z",
+  "checked_at_utc": "2027-01-02T03:43:07Z",
   "latest_review": {
-    "heartbeat_trigger_utc": "2027-01-01T11:58:58.825Z",
-    "previous_substantive_review_utc": "2027-01-01T03:57:44Z",
-    "source_snapshot_utc": "2027-01-01T12:06:54Z",
-    "source_snapshot_jst": "2027-01-01T21:06:54+09:00",
+    "heartbeat_trigger_utc": "2027-01-02T03:21:02.402Z",
+    "previous_substantive_review_utc": "2027-01-01T12:06:54Z",
+    "source_snapshot_utc": "2027-01-02T03:43:07Z",
+    "source_snapshot_jst": "2027-01-02T12:43:07+09:00",
     "default_branch_changes": {},
     "new_stable_release": false,
     "stable_release_tag": "daemon-v0.25.1",
@@ -301842,7 +301842,7 @@
     "image_built_or_published_by_tracker": false,
     "package_bytes_downloaded": false,
     "source_control_inventory": {
-      "checked_at_utc": "2027-01-01T12:06:54Z",
+      "checked_at_utc": "2027-01-02T03:43:07Z",
       "total_PR_snapshots": 944,
       "old_tracked_PRs": 391,
       "catalog_changes": [],
@@ -301883,28 +301883,22 @@
         }
       ]
     },
-    "replica_public_software_changed": false,
-    "replica_public_image_changed": false,
+    "replica_public_software_changed": true,
+    "replica_public_image_changed": true,
     "replica_main_integrations_changed": true,
-    "replica_master_merges": [
-      {
-        "sha": "ca588355cce5a0c27771344160c841b9bd47f7cf",
-        "url": "https://github.com/fanhao375/microduck-replica/commit/ca588355cce5a0c27771344160c841b9bd47f7cf",
-        "committed_at_utc": "2027-01-01T06:15:23Z",
-        "committed_at_jst": "2027-01-01T15:15:23+09:00"
-      }
-    ],
+    "replica_master_merges": [],
     "substantive_update_detected": true,
     "impact": {
-      "HD1910": "P0。轮滑滑行幅度 0.8，头部和腿部低通系数 0.5、0.7。倒滑稳定性和手柄接管待实测。",
+      "HD1910": "P0。新卡首启、旧卡原地升级、故障恢复后再升级待实机验证，重点检查倒滑、手柄接管和手动起身。",
       "camera": "P2。摄像头程序和四份检测模型无变化。",
       "ToF": "P2。tofd 沿用 control.62，未增加防坠策略。",
-      "model_management": "P1。区分 1104 镜像构建输入、软件包与运行中模型的摘要。验证旧卡升级、回退、模型和按键保留。",
+      "model_management": "P1。检查改过的模型是否保留，恢复模型后能否回退软件，确认重启加载的四项摘要。",
       "training": "P2。训练仓与官方 v12 来源不变。",
       "motion": "P0。分别核对普通坐站、滑行、轮滑下蹲、手柄起身的模式与姿态条件。保留普通捡东西。",
-      "sound": "P2。语音和情绪资源未变。"
+      "sound": "P2。语音和情绪资源未变。",
+      "studio": "P1。2027.1.2 的 Studio 声明接口 42，control.69 返回 73。版本提示不阻止连接。"
     },
-    "notes": "公版 1104 动作页识别和四项 v12 出厂模型合入主线。2027.1.1 仅手动预发布，软件包保留旧卡运动模型。正式软件和 1104 镜像仍为 2026.12.28。官方主干、正式版、开发标签、PR 和博客无实质变化。",
+    "notes": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。 正式标签与主线的运行代码一致。官方的正式版、主干、开发标签、PR 和博客均无新增变化。",
     "final_verification": {
       "default_heads_and_formals": [
         {
@@ -302039,211 +302033,52 @@
       ],
       "blog_latest_date": "2026-10-23",
       "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
-      "checked_at_utc": "2027-01-01T12:06:54Z",
+      "checked_at_utc": "2027-01-02T03:43:07Z",
       "PR386_head": "72309797f31a2bfd04514d625217493fd0ebe86c",
       "PR386_open_unmerged": true,
       "active_development_refs_unchanged": true,
-      "replica_master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+      "replica_master_sha": "8ac2aad2da6ae7aa9129048ab7690edffd3c6ff4",
       "replica_1104_health_source": "722faba834b3aba46ed41e6d17fcd16b2700a310",
       "PR449_head": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
       "PR449_open_unmerged": true,
-      "replica_release_tag": "microduck-software-v2026.12.28",
+      "replica_release_tag": "microduck-software-v2027.1.2",
       "replica_image_workflow": {
-        "url": "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
-        "head_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
+        "url": "https://github.com/fanhao375/microduck-replica/actions/runs/53241994180",
+        "head_sha": "37e763fa8fa022f46e4d2864481d94fb1c541e0b",
         "conclusion": "success",
-        "created_at_utc": "2026-12-30T08:24:19Z",
-        "created_at_jst": "2026-12-30T17:24:19+09:00",
-        "updated_at_utc": "2026-12-30T08:32:53Z",
-        "updated_at_jst": "2026-12-30T17:32:53+09:00"
+        "created_at_utc": "2027-01-02T03:27:14Z",
+        "created_at_jst": "2027-01-02T12:27:14+09:00",
+        "updated_at_utc": "2027-01-02T03:33:27Z",
+        "updated_at_jst": "2027-01-02T12:33:27+09:00"
       },
       "policy_set_v12_sha": "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
-      "replica_prerelease_tag": "microduck-software-v2027.1.1",
-      "replica_prerelease_trigger": {
-        "url": "https://github.com/fanhao375/microduck-replica/actions/runs/53115349888",
-        "head_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
-        "conclusion": "skipped",
-        "created_at_utc": "2027-01-01T08:49:37Z",
-        "created_at_jst": "2027-01-01T17:49:37+09:00"
-      }
-    },
-    "replica_navigation_comparison": {
-      "master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
-      "software_release_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-      "software_release_tag": "microduck-software-v2026.12.28",
-      "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/361cf4ffffc112acce3ce677fbc131492086864a/software/studio/deploy/controller_bundle.py#L32-L66",
-      "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
-      "driver_sources": {
-        "control.69": {
-          "tag": "replica-control.69",
-          "build_sha": "79e1cb804a18683d3c34d9648b591c65b9d5aa72",
-          "public_sha": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
-          "components": [
-            "robotd",
-            "padd-feetech (padd)",
-            "mediad"
-          ]
-        },
-        "control.62": {
-          "tag": "replica-control.62",
-          "build_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
-          "public_sha": "f7ff66ad83be8d29156f8e468d05d3857cb06c77",
-          "components": [
-            "autod",
-            "mapd",
-            "tofd",
-            "btd"
-          ]
-        }
-      },
-      "software_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
-      "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-      "image_tag": "microduck-replica-image-20261104",
-      "image_current": "releases/2026.12.28",
-      "matched_package_entries_in_image": 509,
-      "matched_native_programs": 7,
-      "matched_detector_files": 4,
-      "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
-      "scope": "对照匿名公开的发布附件摘要和本地同摘要副本，读取正式包与预发布包的清单、载荷、各 509 项文件及 1104 发布清单。核对整卡压缩文件摘要，卡内文件数量沿用发布清单。未重下整卡、重跑测试、重新验签或连接设备。",
-      "navette_included": false,
-      "hardware_boot_verified": false,
-      "head_imu_low_latency_included": false,
-      "optional_patches": "Wii 适配器、IMX219 室内低噪、AirPods 麦克风补丁仍需另装。",
-      "driver_sha256": {
-        "robotd": "7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b",
-        "padd": "cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7",
-        "mediad": "50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539",
-        "autod": "b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b",
-        "mapd": "6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581",
-        "tofd": "2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f",
-        "btd": "b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993"
-      },
-      "detector_sha256": {
-        "duck_detect.rknn": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
-        "duck_detect.onnx": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
-        "person_detect.rknn": "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
-        "person_detect.onnx": "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b"
-      },
-      "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5",
-      "phase_skills_included": false,
-      "four_action_auto_install_included": true,
-      "j6_included": true,
-      "studio_voice_diff": [
-        "software/studio/README.md",
-        "software/studio/deploy/j6/README.md",
-        "software/studio/studio/models.py",
-        "software/studio/tests/models_ui_unit.mjs",
-        "software/studio/tests/test_models.py",
-        "software/studio/web/actions.js",
-        "software/studio/web/i18n/en.js",
-        "software/studio/web/i18n/ru.js"
-      ],
-      "other_software_changes": [
-        "software/training-studio/tests/test_http.py",
-        "software/training-studio/training_studio/server.py",
-        "software/updater/stock1104/README.md"
-      ],
-      "image_runtime_match_basis": "1104-build.json + compressed image digest",
-      "hand_circle_included": false,
-      "approach_hands_included": false,
-      "finger_gun_included": false,
-      "cliff_pr756_included": false,
-      "package_hashes_rechecked": true,
-      "signature_reverified": false,
-      "image_redownloaded": false,
-      "master_comparison_url": "https://github.com/fanhao375/microduck-replica/compare/361cf4ffffc112acce3ce677fbc131492086864a...901a10e188950b121d005ce354e5981dc0e365fe",
-      "other_boards": {
-        "Radxa Cubie A7Z": "社区 RC1。#82 仍开放，未合并与验收。",
-        "Orange Pi Zero 3W A733": "R2 预览。主线首次设密修正需另按板卡说明处理，主控默认只读，未确认实机运动。",
-        "SigmaStar": "协作分支未见板级代码，主仓无公开镜像。"
-      },
-      "stable_runtime_delta": [
-        "software/studio/studio/models.py",
-        "software/studio/web/actions.js",
-        "software/studio/web/i18n/en.js",
-        "software/studio/web/i18n/ru.js"
-      ]
+      "replica_software_release_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+      "replica_software_package_sha256": "a3c0106ffa91dea54603413f0375282f4791da8c9fce4d4c91482bb6afb3b640",
+      "replica_image_sha256": "0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b"
     },
     "replica_master_commits": [
       {
-        "sha": "c80657436c52c77e1c931cf653a79c66a6f47091",
-        "url": "https://github.com/fanhao375/microduck-replica/commit/c80657436c52c77e1c931cf653a79c66a6f47091",
-        "committed_at_utc": "2027-01-01T06:04:52Z",
-        "committed_at_jst": "2027-01-01T15:04:52+09:00"
+        "sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+        "committed_at_utc": "2027-01-01T16:35:38Z",
+        "committed_at_jst": "2027-01-02T01:35:38+09:00",
+        "url": "https://github.com/fanhao375/microduck-replica/commit/a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+        "subject": "feat(1104): migrate four stock v12 motion models on idle cards with rollback"
+      },
+      {
+        "sha": "37e763fa8fa022f46e4d2864481d94fb1c541e0b",
+        "committed_at_utc": "2027-01-02T03:26:46Z",
+        "committed_at_jst": "2027-01-02T12:26:46+09:00",
+        "url": "https://github.com/fanhao375/microduck-replica/commit/37e763fa8fa022f46e4d2864481d94fb1c541e0b",
+        "subject": "docs(1104): explain the conditional 2027.1.2 model update in image release notes"
+      },
+      {
+        "sha": "8ac2aad2da6ae7aa9129048ab7690edffd3c6ff4",
+        "committed_at_utc": "2027-01-02T03:36:09Z",
+        "committed_at_jst": "2027-01-02T12:36:09+09:00",
+        "url": "https://github.com/fanhao375/microduck-replica/commit/8ac2aad2da6ae7aa9129048ab7690edffd3c6ff4",
+        "subject": "docs(1104): link Studio 2027.1.2 and the refreshed image with four v12 models"
       }
     ],
-    "replica_j6": {
-      "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
-      "source_url": "https://github.com/fanhao375/microduck-replica/commit/52110d8c652fd52221f02fdcf1f324b1d042b1f7",
-      "committed_at_utc": "2026-12-28T08:46:18Z",
-      "committed_at_jst": "2026-12-28T17:46:18+09:00",
-      "status": "已发布，需启用",
-      "board": "Radxa ZERO 3W 1104 + HAT D1 J6 + Microduck RGB v1",
-      "scope": "16 种灯效、收藏、四色试灯、摄像头与手柄页白光补光。未启用独立服务时仅预览。启用后初始关灯，切页不自动关灯。",
-      "instructions": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/deploy/j6/README.md#L3-L12",
-      "effects": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L8-L13",
-      "fill": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L208-L223",
-      "software_release": "microduck-software-v2026.12.28",
-      "included_in_software_release": true,
-      "included_in_1104_image": true,
-      "hardware_verified_by_tracker": false,
-      "priority": "P1"
-    },
-    "replica_actions": {
-      "master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
-      "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73",
-      "merged_at_utc": "2026-12-28T16:00:27Z",
-      "merged_at_jst": "2026-12-29T01:00:27+09:00",
-      "commits": [
-        {
-          "sha": "4216be0414fb5795f11045debcc2e742f6086712",
-          "committed_at_utc": "2026-12-28T09:01:32Z",
-          "committed_at_jst": "2026-12-28T18:01:32+09:00",
-          "source_url": "https://github.com/fanhao375/microduck-replica/commit/4216be0414fb5795f11045debcc2e742f6086712"
-        },
-        {
-          "sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-          "committed_at_utc": "2026-12-28T09:14:12Z",
-          "committed_at_jst": "2026-12-28T18:14:12+09:00",
-          "source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a"
-        },
-        {
-          "sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
-          "committed_at_utc": "2026-12-28T16:00:27Z",
-          "committed_at_jst": "2026-12-29T01:00:27+09:00",
-          "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73"
-        }
-      ],
-      "board": "Radxa ZERO 3W 1104",
-      "status": "已发布",
-      "actions": [
-        "crouch",
-        "idle_chest",
-        "hop_stable",
-        "handstand"
-      ],
-      "sources": [
-        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/bundled-actions/README.md#L3-L7",
-        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/more-motions/README.md#L3-L5",
-        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1363-L1383",
-        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1396-L1431",
-        "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/image/refresh1104/factory_control.py#L103-L141"
-      ],
-      "automatic_install": "运动模式、已卸力、策略停止、主程序和助手可用且无更新任务。跳跃和倒立还需核对驱动。登记不播放，不改键。",
-      "old_card": "跳跃和倒立旧记录只证明入库。仅有一个完好同款副本时可能补装一次并启用旧映射。已删除、明确卸下和重复副本不自动重装。",
-      "recovery": "首次安装记录唯一、随包摘要匹配且无占用时可补齐缺失或备份后修复损坏。仅能通过旧记录推断的损坏项需手动恢复后再装。",
-      "bundled_zip_sha256": {
-        "studio/studio/bundled-actions/crouch.zip": "9f59dfc0befd55a35bc06160a76f5bf8c9c49282b1a462bbdcabbda98ff65d1a",
-        "studio/studio/bundled-actions/idle_chest.zip": "11f3bc750cfbe28d75903a8a26fb9607a72c2479e4df4283dc5764cc1e169a2f",
-        "studio/studio/more-motions/handstand.zip": "420d295d2c6b49ac79e8a7c78d4a0804e4f225b0858bd193052303879a1b62d2",
-        "studio/studio/more-motions/hop_stable.zip": "4134779d98c4a60fee1622d9ef34e12ad11d9ff88f3a64335af5d2b4983ca37b"
-      },
-      "factory_checks": "构建流程核对四动作与 J6 资源，J6 服务需另行启用。",
-      "downloaded_version": "2026.12.28",
-      "software_includes_new_setup": true,
-      "image_includes_new_setup": true,
-      "hardware_verified_by_tracker": false
-    },
     "replica_pending_pull_requests": [
       {
         "number": 101,
@@ -302331,76 +302166,7 @@
         }
       }
     ],
-    "replica_software_prerelease_changed": true,
-    "replica_software_prerelease": {
-      "release_tag": "microduck-software-v2027.1.1",
-      "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.1",
-      "release_id": 506263429,
-      "published_at_utc": "2027-01-01T08:49:35Z",
-      "published_at_jst": "2027-01-01T17:49:35+09:00",
-      "release_updated_at_utc": "2027-01-01T08:50:58Z",
-      "release_updated_at_jst": "2027-01-01T17:50:58+09:00",
-      "prerelease": true,
-      "draft": false,
-      "tag_actual_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
-      "source_revision": "901a10e188950b121d005ce354e5981dc0e365fe",
-      "asset_inventory": [
-        {
-          "name": "2027.1.1.software-update.tar",
-          "size": 52613120,
-          "digest": "sha256:b62573248aabe269aa43a82b0c0eb41d5e28d8da8821cd17f4eeb1e72759d063",
-          "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/2027.1.1.software-update.tar"
-        },
-        {
-          "name": "microduck-replica-2027.1.1-source.zip",
-          "size": 169121644,
-          "digest": "sha256:41ac997c1e11d358e71e10214f847b1a8b782c808107854730f54b9f18221371",
-          "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/microduck-replica-2027.1.1-source.zip"
-        },
-        {
-          "name": "SHA256SUMS.txt",
-          "size": 199,
-          "digest": "sha256:c78b3997d3fd0f20e090973a273f2f58e9db5249a91e89119af8561af8f14d4a",
-          "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/SHA256SUMS.txt"
-        }
-      ],
-      "classification": "瑞莎 Radxa ZERO 3W 1104 手动试用。动作页识别已公开，待正式发布。稳定更新与整卡未变。",
-      "stable_software_tag": "microduck-software-v2026.12.28",
-      "stable_image_tag": "microduck-replica-image-20261104",
-      "stable_image_software_version": "2026.12.28",
-      "studio_recognition_matches_reviewed_master": true,
-      "ordinary_update_replaces_motion_models": false,
-      "package_contains_four_v12_onnx": false,
-      "stable_image_contains_four_v12_onnx": false,
-      "stable_image_contains_action_recognition": false,
-      "verification": {
-        "package_sha256_matched": true,
-        "inner_payload_sha256_matched": true,
-        "verified_files_per_package": 509,
-        "changed_files": [
-          "studio/deploy/j6/README.md",
-          "studio/deploy/native/controller-manifest.json",
-          "studio/deploy/native/manifest.json",
-          "studio/studio/models.py",
-          "studio/web/actions.js",
-          "studio/web/i18n/en.js",
-          "studio/web/i18n/ru.js"
-        ],
-        "source_zip_sha256_matched": true,
-        "comparison": "模型识别、动作页及英俄文翻译与源码一致。其余三处为 J6 说明和两个清单中的软件版本。七个程序、四个检测文件和语音一致。",
-        "native_programs_checked": 7,
-        "detector_files_checked": 4,
-        "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/901a10e188950b121d005ce354e5981dc0e365fe/software/studio/deploy/controller_bundle.py#L32-L66",
-        "rust_mapping": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
-        "cargo_locks_checked": [
-          "replica-control.69",
-          "replica-control.62"
-        ],
-        "release_reports_signature_check": true,
-        "signature_reverified_by_tracker": false,
-        "hardware_verified_by_tracker": false
-      }
-    }
+    "replica_software_prerelease_changed": false
   },
   "replica_migration": {
     "recorded_on": "2026-11-01",
@@ -303054,59 +302820,59 @@
     }
   },
   "replica_public_software": {
-    "recorded_on": "2026-12-30",
-    "checked_at_utc": "2026-12-30T12:11:50Z",
-    "checked_at_jst": "2026-12-30T21:11:50+09:00",
-    "release_tag": "microduck-software-v2026.12.28",
-    "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
-    "release_id": 503603864,
-    "release_name": "Microduck Studio 2026.12.28 · 1104 公版 · J6 灯控与四个随包动作",
-    "published_at_utc": "2026-12-30T08:24:10Z",
-    "published_at_jst": "2026-12-30T17:24:10+09:00",
-    "release_updated_at_utc": "2026-12-30T08:24:10Z",
-    "release_updated_at_jst": "2026-12-30T17:24:10+09:00",
+    "recorded_on": "2027-01-02",
+    "checked_at_utc": "2027-01-02T03:43:07Z",
+    "checked_at_jst": "2027-01-02T12:43:07+09:00",
+    "release_tag": "microduck-software-v2027.1.2",
+    "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2",
+    "release_id": 506682374,
+    "release_name": "Microduck Studio 2027.1.2 · 瑞莎 ZERO 3W 1104 · 四项 v12 原厂模型更新与恢复",
+    "published_at_utc": "2027-01-02T03:27:06Z",
+    "published_at_jst": "2027-01-02T12:27:06+09:00",
+    "release_updated_at_utc": "2027-01-02T03:27:06Z",
+    "release_updated_at_jst": "2027-01-02T12:27:06+09:00",
     "draft": false,
     "prerelease": false,
     "asset_inventory": [
       {
-        "id": 970355761,
-        "name": "2026.12.28.software-update.tar",
-        "size": 52613120,
-        "digest": "sha256:abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
-        "created_at": "2026-12-30T08:12:49Z",
-        "updated_at": "2026-12-30T08:23:04Z",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/2026.12.28.software-update.tar"
+        "id": 984814556,
+        "name": "2027.1.2.software-update.tar",
+        "size": 55541760,
+        "digest": "sha256:a3c0106ffa91dea54603413f0375282f4791da8c9fce4d4c91482bb6afb3b640",
+        "created_at": "2027-01-01T16:54:40Z",
+        "updated_at": "2027-01-01T16:59:11Z",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.2/2027.1.2.software-update.tar"
       },
       {
-        "id": 970296118,
+        "id": 984814561,
+        "name": "microduck-replica-2027.1.2-source.zip",
+        "size": 173666348,
+        "digest": "sha256:724f4383e5e2a3e736b2357668155020d7d2c3093887e1e963e474041faaa404",
+        "created_at": "2027-01-01T16:54:40Z",
+        "updated_at": "2027-01-01T17:06:38Z",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.2/microduck-replica-2027.1.2-source.zip"
+      },
+      {
+        "id": 984814557,
         "name": "SHA256SUMS.txt",
-        "size": 203,
-        "digest": "sha256:5137de5ed6762ebf71339b1561341a69c1da32385ed951ab55db6657400da680",
-        "created_at": "2026-12-30T08:00:10Z",
-        "updated_at": "2026-12-30T08:00:10Z",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/SHA256SUMS.txt"
-      },
-      {
-        "id": 970396363,
-        "name": "microduck-replica-2026.12.28-source.zip",
-        "size": 162764815,
-        "digest": "sha256:f99e5897524e92577205ef180d83174554454aa5168efa10eb78c614f43a75b6",
-        "created_at": "2026-12-30T08:21:46Z",
-        "updated_at": "2026-12-30T08:23:21Z",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/microduck-replica-2026.12.28-source.zip"
+        "size": 199,
+        "digest": "sha256:33615d138f9fcb87900cbc437c127976a30e0f5724401f905ad2887bca482c7c",
+        "created_at": "2027-01-01T16:54:40Z",
+        "updated_at": "2027-01-01T16:54:41Z",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.2/SHA256SUMS.txt"
       }
     ],
-    "tag_object_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-    "tag_actual_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-    "source_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-    "software_version": "2026.12.28",
-    "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
-    "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a",
+    "tag_object_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+    "tag_actual_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+    "source_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+    "software_version": "2027.1.2",
+    "classification": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。",
+    "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
     "actual_source_review": {
-      "master_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
-      "software_release_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-      "software_release_tag": "microduck-software-v2026.12.28",
-      "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/361cf4ffffc112acce3ce677fbc131492086864a/software/studio/deploy/controller_bundle.py#L32-L66",
+      "master_sha": "8ac2aad2da6ae7aa9129048ab7690edffd3c6ff4",
+      "software_release_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+      "software_release_tag": "microduck-software-v2027.1.2",
+      "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/a6053ed970c553868337dd9bf6f18ea9cb1e5c04/software/studio/deploy/controller_bundle.py",
       "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
       "driver_sources": {
         "control.69": {
@@ -303132,15 +302898,15 @@
         }
       },
       "source_zip_matches_bundle": true,
-      "software_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
-      "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+      "software_sha256": "a3c0106ffa91dea54603413f0375282f4791da8c9fce4d4c91482bb6afb3b640",
+      "image_sha256": "0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
       "image_tag": "microduck-replica-image-20261104",
-      "image_current": "releases/2026.12.28",
-      "matched_package_entries_in_image": 509,
+      "image_current": "releases/2027.1.2",
+      "matched_package_entries_in_image": 518,
       "matched_native_programs": 7,
       "matched_detector_files": 4,
       "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
-      "scope": "正式包清单和载荷均验签，逐项核对 509 个运行文件。496 项匹配 Git 原始字节，另 13 项为配套资源。1104 使用线上构建清单及资产摘要，未重新下载整卡或验证实机。",
+      "scope": "本地副本与发布附件 SHA-256 相同，签名清单与载荷分别验签。518 项中 505 项匹配软件源码 Git 内容，另 13 项为配套资源。镜像依据在线 1104-build.json 和发布摘要核对。",
       "navette_included": false,
       "hardware_boot_verified": false,
       "head_imu_low_latency_included": false,
@@ -303166,13 +302932,23 @@
       "j6_included": true,
       "studio_voice_diff": [],
       "other_software_changes": [
-        "software/training-studio/tests/test_http.py",
-        "software/training-studio/training_studio/server.py",
-        "software/updater/stock1104/README.md"
+        "software/image/refresh1104/publish.py 仅调整发布说明",
+        "说明文档与下载链接"
       ],
       "image_runtime_match_basis": "1104-build.json",
       "hand_circle_included": false,
-      "approach_hands_included": false
+      "approach_hands_included": false,
+      "factory_policies": {
+        "revision": "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
+        "sha256": {
+          "sitstand": "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254",
+          "swizzle": "7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7",
+          "crouch": "a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990",
+          "standup": "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+        }
+      },
+      "studio_hello_ipc": 42,
+      "robotd_ipc": 73
     },
     "installation_contract": {
       "software_and_driver_separate": true,
@@ -303185,20 +302961,22 @@
       "restore": "Returns to recorded prior vector; files installed by69 tracked in transaction. Pre-existing68emotion files preserved as prior state, not blanket deleted.",
       "emotion_files_destination": "/var/lib/robot/emotions/;13JSON+13WAV+NOTICE",
       "base_card": "1104 Radxa ZERO 3W / HD-1910",
-      "fresh_image": "预装 control.69",
-      "existing_card": "软件包携带驱动资源，更新 Studio 不会自动替换驱动、无线模块、日志配置或主机更新工具。"
+      "fresh_image": "control.69 和四项 v12 模型预装",
+      "existing_card": "Studio 和语音按签名包升级。符合条件时后台迁移四项模型，重启后核对。配套驱动需另装，主机更新服务、无线模块与选配补丁不自动更换。"
     },
     "published_capabilities": [
       "D1 J6 RGB v1 灯控和摄像头补光，首次启用安装独立服务",
-      "抖一抖、深蹲、跳跃、倒立补装与损坏随包模型恢复"
+      "抖一抖、深蹲、跳跃、倒立补装与损坏随包模型恢复",
+      "动作页按已加载的摘要识别 v12",
+      "原卡按条件迁移坐站、轮滑滑行、轮滑下蹲、手动起身并支持恢复"
     ],
-    "reported_verification": "发布方报告隔离 ARM 升级、旧卡修复回放与回退。",
+    "reported_verification": "发布说明记录隔离升级和回退，未提供完整实机验收。",
     "public_driver_sources": {
-      "recorded_on": "2026-12-30",
-      "checked_at_utc": "2026-12-30T12:11:50Z",
-      "checked_at_jst": "2026-12-30T21:11:50+09:00",
+      "recorded_on": "2027-01-02",
+      "checked_at_utc": "2027-01-02T03:43:07Z",
+      "checked_at_jst": "2027-01-02T12:43:07+09:00",
       "repository": "fanhao375/microduck",
-      "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
+      "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2",
       "source_map": {
         "control.69": {
           "original": {
@@ -303262,14 +303040,14 @@
         "url": "https://github.com/fanhao375/microduck/commit/534ae3c60e5c99e555118f84c4f90ec71ff108f5"
       },
       "guide_url": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md",
-      "scope": "复用既有构建。核对七个程序的 SHA-256、构建清单、公开标签、两棵源码树的 Cargo.lock 与许可证。原始树对照沿用历史记录。"
+      "scope": "核对七个程序的包内摘要、原始提交、公开标签与构建说明。两组公开源码与构建输入均仅有 MIGRATION-PROVENANCE.md 记录差异。"
     },
-    "hardware_acceptance": "发布方完成离线核对。新卡首启、旧卡在线升级和恢复、无线重连、灯板色序与补光、四动作实机表现待验证。",
+    "hardware_acceptance": "构建清单记录离线验证通过。新卡首启、旧卡升级、恢复后再次升级和四项动作仍待实机验收。",
     "deployed_by_heartbeat": false,
-    "package_bytes_downloaded": true,
+    "package_bytes_downloaded": false,
     "package_signature_verified_by_tracker": true,
     "tests_executed_by_tracker": false,
-    "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+    "impact": "飞特 HD-1910、control.69 旧卡需在普通行走、卸力且空闲时核对原件，修改过的模型不自动覆盖。恢复旧模型后再回退 Studio。",
     "priority": "P0",
     "history": [
       {
@@ -306001,18 +305779,247 @@
           "image_boot": "P1，新镜像修正日志配置、板载无线模块和更新页版本查询，存量卡只升级 Studio 不包含这些系统改动。"
         },
         "priority": "P1 复核旧卡更新、重采和停止链路。"
+      },
+      {
+        "recorded_on": "2026-12-30",
+        "checked_at_utc": "2026-12-30T12:11:50Z",
+        "checked_at_jst": "2026-12-30T21:11:50+09:00",
+        "release_tag": "microduck-software-v2026.12.28",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
+        "release_id": 503603864,
+        "release_name": "Microduck Studio 2026.12.28 · 1104 公版 · J6 灯控与四个随包动作",
+        "published_at_utc": "2026-12-30T08:24:10Z",
+        "published_at_jst": "2026-12-30T17:24:10+09:00",
+        "release_updated_at_utc": "2026-12-30T08:24:10Z",
+        "release_updated_at_jst": "2026-12-30T17:24:10+09:00",
+        "draft": false,
+        "prerelease": false,
+        "asset_inventory": [
+          {
+            "id": 970355761,
+            "name": "2026.12.28.software-update.tar",
+            "size": 52613120,
+            "digest": "sha256:abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
+            "created_at": "2026-12-30T08:12:49Z",
+            "updated_at": "2026-12-30T08:23:04Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/2026.12.28.software-update.tar"
+          },
+          {
+            "id": 970296118,
+            "name": "SHA256SUMS.txt",
+            "size": 203,
+            "digest": "sha256:5137de5ed6762ebf71339b1561341a69c1da32385ed951ab55db6657400da680",
+            "created_at": "2026-12-30T08:00:10Z",
+            "updated_at": "2026-12-30T08:00:10Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/SHA256SUMS.txt"
+          },
+          {
+            "id": 970396363,
+            "name": "microduck-replica-2026.12.28-source.zip",
+            "size": 162764815,
+            "digest": "sha256:f99e5897524e92577205ef180d83174554454aa5168efa10eb78c614f43a75b6",
+            "created_at": "2026-12-30T08:21:46Z",
+            "updated_at": "2026-12-30T08:23:21Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2026.12.28/microduck-replica-2026.12.28-source.zip"
+          }
+        ],
+        "tag_object_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+        "tag_actual_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+        "source_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+        "software_version": "2026.12.28",
+        "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+        "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a",
+        "actual_source_review": {
+          "master_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
+          "software_release_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "software_release_tag": "microduck-software-v2026.12.28",
+          "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/361cf4ffffc112acce3ce677fbc131492086864a/software/studio/deploy/controller_bundle.py#L32-L66",
+          "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
+          "driver_sources": {
+            "control.69": {
+              "tag": "replica-control.69",
+              "build_sha": "79e1cb804a18683d3c34d9648b591c65b9d5aa72",
+              "public_sha": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
+              "components": [
+                "robotd",
+                "padd-feetech (padd)",
+                "mediad"
+              ]
+            },
+            "control.62": {
+              "tag": "replica-control.62",
+              "build_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+              "public_sha": "f7ff66ad83be8d29156f8e468d05d3857cb06c77",
+              "components": [
+                "autod",
+                "mapd",
+                "tofd",
+                "btd"
+              ]
+            }
+          },
+          "source_zip_matches_bundle": true,
+          "software_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
+          "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+          "image_tag": "microduck-replica-image-20261104",
+          "image_current": "releases/2026.12.28",
+          "matched_package_entries_in_image": 509,
+          "matched_native_programs": 7,
+          "matched_detector_files": 4,
+          "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
+          "scope": "正式包清单和载荷均验签，逐项核对 509 个运行文件。496 项匹配 Git 原始字节，另 13 项为配套资源。1104 使用线上构建清单及资产摘要，未重新下载整卡或验证实机。",
+          "navette_included": false,
+          "hardware_boot_verified": false,
+          "head_imu_low_latency_included": false,
+          "optional_patches": "Wii 适配器、IMX219 室内低噪、AirPods 麦克风补丁仍需另装。",
+          "driver_sha256": {
+            "robotd": "7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b",
+            "padd": "cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7",
+            "mediad": "50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539",
+            "autod": "b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b",
+            "mapd": "6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581",
+            "tofd": "2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f",
+            "btd": "b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993"
+          },
+          "detector_sha256": {
+            "duck_detect.rknn": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+            "duck_detect.onnx": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+            "person_detect.rknn": "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
+            "person_detect.onnx": "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b"
+          },
+          "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5",
+          "phase_skills_included": false,
+          "four_action_auto_install_included": true,
+          "j6_included": true,
+          "studio_voice_diff": [],
+          "other_software_changes": [
+            "software/training-studio/tests/test_http.py",
+            "software/training-studio/training_studio/server.py",
+            "software/updater/stock1104/README.md"
+          ],
+          "image_runtime_match_basis": "1104-build.json",
+          "hand_circle_included": false,
+          "approach_hands_included": false
+        },
+        "installation_contract": {
+          "software_and_driver_separate": true,
+          "companion_payload_schema": "microduck-controller-payload/1",
+          "companion_layout": 6,
+          "direct_predecessors": [
+            "control.66",
+            "control.68"
+          ],
+          "restore": "Returns to recorded prior vector; files installed by69 tracked in transaction. Pre-existing68emotion files preserved as prior state, not blanket deleted.",
+          "emotion_files_destination": "/var/lib/robot/emotions/;13JSON+13WAV+NOTICE",
+          "base_card": "1104 Radxa ZERO 3W / HD-1910",
+          "fresh_image": "预装 control.69",
+          "existing_card": "软件包携带驱动资源，更新 Studio 不会自动替换驱动、无线模块、日志配置或主机更新工具。"
+        },
+        "published_capabilities": [
+          "D1 J6 RGB v1 灯控和摄像头补光，首次启用安装独立服务",
+          "抖一抖、深蹲、跳跃、倒立补装与损坏随包模型恢复"
+        ],
+        "reported_verification": "发布方报告隔离 ARM 升级、旧卡修复回放与回退。",
+        "public_driver_sources": {
+          "recorded_on": "2026-12-30",
+          "checked_at_utc": "2026-12-30T12:11:50Z",
+          "checked_at_jst": "2026-12-30T21:11:50+09:00",
+          "repository": "fanhao375/microduck",
+          "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
+          "source_map": {
+            "control.69": {
+              "original": {
+                "sha": "79e1cb804a18683d3c34d9648b591c65b9d5aa72",
+                "tree": "5d1b10376157c236cd4bf3b0fd60596c048c393d",
+                "committed_at_utc": "2026-12-10T16:57:31Z",
+                "committed_at_jst": "2026-12-11T01:57:31+09:00"
+              },
+              "public": {
+                "sha": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
+                "tree": "69d0d9e159dfb4a8769230f9b77b1c1399c961d4",
+                "committed_at_utc": "2026-12-14T09:14:24Z",
+                "committed_at_jst": "2026-12-14T18:14:24+09:00",
+                "url": "https://github.com/fanhao375/microduck/commit/4d60c300c6d271feaafe75aa9b342cae42b4b9fe"
+              },
+              "tracked_entries": 742,
+              "identical_entries": 741,
+              "only_changed_file": "duck-control/tests/fixtures/MIGRATION-PROVENANCE.md",
+              "original_blob": "da02c907048309e956aac3e4cc0a1c0a65eaa641",
+              "public_blob": "dedaadf3f6c7c313532f19699cd509825c094c09",
+              "tag": "replica-control.69",
+              "components": [
+                "robotd",
+                "padd-feetech (padd)",
+                "mediad"
+              ]
+            },
+            "control.62": {
+              "original": {
+                "sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+                "tree": "40a04eb397e78dcdefb935b31a72939117058497",
+                "committed_at_utc": "2026-12-04T09:47:38Z",
+                "committed_at_jst": "2026-12-04T18:47:38+09:00"
+              },
+              "public": {
+                "sha": "f7ff66ad83be8d29156f8e468d05d3857cb06c77",
+                "tree": "028789e1d970530eda11a54de73bb7fddc9c5d10",
+                "committed_at_utc": "2026-12-14T09:14:23Z",
+                "committed_at_jst": "2026-12-14T18:14:23+09:00",
+                "url": "https://github.com/fanhao375/microduck/commit/f7ff66ad83be8d29156f8e468d05d3857cb06c77"
+              },
+              "tracked_entries": 739,
+              "identical_entries": 738,
+              "only_changed_file": "duck-control/tests/fixtures/MIGRATION-PROVENANCE.md",
+              "original_blob": "da02c907048309e956aac3e4cc0a1c0a65eaa641",
+              "public_blob": "dedaadf3f6c7c313532f19699cd509825c094c09",
+              "tag": "replica-control.62",
+              "components": [
+                "autod",
+                "mapd",
+                "tofd",
+                "btd"
+              ]
+            }
+          },
+          "build_guide": {
+            "sha": "534ae3c60e5c99e555118f84c4f90ec71ff108f5",
+            "tree": "d3de4be0e8d08d4891c37c788a54ee18d283aff7",
+            "committed_at_utc": "2026-12-15T10:35:57Z",
+            "committed_at_jst": "2026-12-15T19:35:57+09:00",
+            "url": "https://github.com/fanhao375/microduck/commit/534ae3c60e5c99e555118f84c4f90ec71ff108f5"
+          },
+          "guide_url": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md",
+          "scope": "复用既有构建。核对七个程序的 SHA-256、构建清单、公开标签、两棵源码树的 Cargo.lock 与许可证。原始树对照沿用历史记录。"
+        },
+        "hardware_acceptance": "发布方完成离线核对。新卡首启、旧卡在线升级和恢复、无线重连、灯板色序与补光、四动作实机表现待验证。",
+        "deployed_by_heartbeat": false,
+        "package_bytes_downloaded": true,
+        "package_signature_verified_by_tracker": true,
+        "tests_executed_by_tracker": false,
+        "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+        "priority": "P0",
+        "signed_manifest": {
+          "version": "2026.12.28",
+          "source_revision": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "payload_sha256": "5c17b709fde141f35157e04f7c7b10f4ecd3e4ea4959331d757fa0081e2ae5d3",
+          "payload_size": 52599656,
+          "suite_version_sha256": "4d2d1cbb9fc6b2bff20561f16d38481981006b15147397f1e5c299e32b21d3b3",
+          "files": 509,
+          "manifest_and_payload_signatures_verified": true
+        },
+        "source_archive_sha256": "f99e5897524e92577205ef180d83174554454aa5168efa10eb78c614f43a75b6"
       }
     ],
     "signed_manifest": {
-      "version": "2026.12.28",
-      "source_revision": "361cf4ffffc112acce3ce677fbc131492086864a",
-      "payload_sha256": "5c17b709fde141f35157e04f7c7b10f4ecd3e4ea4959331d757fa0081e2ae5d3",
-      "payload_size": 52599656,
-      "suite_version_sha256": "4d2d1cbb9fc6b2bff20561f16d38481981006b15147397f1e5c299e32b21d3b3",
-      "files": 509,
+      "version": "2027.1.2",
+      "source_revision": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+      "payload_sha256": "96d68a5aedfe7447f294bd90b5693f37aa525af1f7063b9c19145c817ee401b2",
+      "payload_size": 55536120,
+      "suite_version_sha256": "7a9f53b5602a60062af9afed2fc9ac37bf1cdeeee1f9d87e8661f8329098979e",
+      "files": 518,
       "manifest_and_payload_signatures_verified": true
     },
-    "source_archive_sha256": "f99e5897524e92577205ef180d83174554454aa5168efa10eb78c614f43a75b6"
+    "source_archive_sha256": "724f4383e5e2a3e736b2357668155020d7d2c3093887e1e963e474041faaa404"
   },
   "replica_public_prereleases": {
     "recorded_on": "2026-11-04",
@@ -350884,40 +350891,633 @@
           }
         }
       ]
+    },
+    {
+      "heartbeat_trigger_utc": "2027-01-01T11:58:58.825Z",
+      "previous_substantive_review_utc": "2027-01-01T03:57:44Z",
+      "source_snapshot_utc": "2027-01-01T12:06:54Z",
+      "source_snapshot_jst": "2027-01-01T21:06:54+09:00",
+      "default_branch_changes": {},
+      "new_stable_release": false,
+      "stable_release_tag": "daemon-v0.25.1",
+      "stable_release_actual_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+      "stable_api_version": 79,
+      "stable_model_api": 3,
+      "main_api_version": 79,
+      "active_development_tag_count": 60,
+      "retired_development_tag_count": 122,
+      "unique_tracked_development_tag_count": 182,
+      "official_os_release_tag": "microduck-os-v1.5.1",
+      "official_blog_article_count": 3,
+      "official_blog_latest_date": "2026-10-23",
+      "policy_set_tag": "v12",
+      "unavailable_pull_requests": {
+        "pollen-robotics/microduck": [
+          504
+        ]
+      },
+      "new_pull_requests": {},
+      "updated_pull_requests": {},
+      "merged_only_into_development_branch": {},
+      "merged_to_default_branch": {},
+      "closed_unmerged": {},
+      "new_development_tags": [],
+      "moved_development_tags": [],
+      "retired_development_tags": [],
+      "official_os_release_changed": false,
+      "official_os_main_changed": false,
+      "official_blog_new_articles": [],
+      "policy_set_added": false,
+      "runtime_code_changed_by_heartbeat": false,
+      "tests_executed_by_tracker": false,
+      "robot_connected": false,
+      "image_built_or_published_by_tracker": false,
+      "package_bytes_downloaded": false,
+      "source_control_inventory": {
+        "checked_at_utc": "2027-01-01T12:06:54Z",
+        "total_PR_snapshots": 944,
+        "old_tracked_PRs": 391,
+        "catalog_changes": [],
+        "old_tracked_changes": [],
+        "older_closed_PRs_first_recorded": [],
+        "new_tracked_total": 391,
+        "moved_tags": [],
+        "new_tags": [],
+        "newly_retired_tags": [],
+        "retired_tags_observed_again": [],
+        "retired_tags_restored": [],
+        "development_tag_counts": {
+          "active": 60,
+          "retired": 122,
+          "unique": 182
+        },
+        "blog_articles": 3,
+        "blog_latest_date": "2026-10-23",
+        "scope": "官方及关联六仓 944 项 PR，另核对公版 43 项。391 条已跟踪记录中 390 条状态及来源与基线相同，#504 保留 Git 引用，合并状态未知。",
+        "old_tracked_unavailable": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "number": 504,
+            "last_known_head_sha": "20d48383999712401485c7923aaa36ac2ea14141",
+            "rest_pull_status": 404,
+            "git_pull_head": "20d48383999712401485c7923aaa36ac2ea14141",
+            "merged_now": null,
+            "listed": false,
+            "head_to_main_compare_url": "https://github.com/pollen-robotics/microduck/compare/20d48383999712401485c7923aaa36ac2ea14141...40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "head_to_main": {
+              "status": "diverged",
+              "ahead_by": 499,
+              "behind_by": 8,
+              "merge_base": "997808c1d71056d31bd6f05fc5fde848c849d2bc"
+            },
+            "observed_at_utc": "2027-01-01T12:06:54Z",
+            "observed_at_jst": "2027-01-01T21:06:54+09:00"
+          }
+        ]
+      },
+      "replica_public_software_changed": false,
+      "replica_public_image_changed": false,
+      "replica_main_integrations_changed": true,
+      "replica_master_merges": [
+        {
+          "sha": "ca588355cce5a0c27771344160c841b9bd47f7cf",
+          "url": "https://github.com/fanhao375/microduck-replica/commit/ca588355cce5a0c27771344160c841b9bd47f7cf",
+          "committed_at_utc": "2027-01-01T06:15:23Z",
+          "committed_at_jst": "2027-01-01T15:15:23+09:00"
+        }
+      ],
+      "substantive_update_detected": true,
+      "impact": {
+        "HD1910": "P0。轮滑滑行幅度 0.8，头部和腿部低通系数 0.5、0.7。倒滑稳定性和手柄接管待实测。",
+        "camera": "P2。摄像头程序和四份检测模型无变化。",
+        "ToF": "P2。tofd 沿用 control.62，未增加防坠策略。",
+        "model_management": "P1。区分 1104 镜像构建输入、软件包与运行中模型的摘要。验证旧卡升级、回退、模型和按键保留。",
+        "training": "P2。训练仓与官方 v12 来源不变。",
+        "motion": "P0。分别核对普通坐站、滑行、轮滑下蹲、手柄起身的模式与姿态条件。保留普通捡东西。",
+        "sound": "P2。语音和情绪资源未变。"
+      },
+      "notes": "公版 1104 动作页识别和四项 v12 出厂模型合入主线。2027.1.1 仅手动预发布，软件包保留旧卡运动模型。正式软件和 1104 镜像仍为 2026.12.28。官方主干、正式版、开发标签、PR 和博客无实质变化。",
+      "final_verification": {
+        "default_heads_and_formals": [
+          {
+            "repository": "pollen-robotics/microduck",
+            "default_branch": "main",
+            "head_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "formal_tag": "daemon-v0.25.1",
+            "formal_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+            "pr_count": 674
+          },
+          {
+            "repository": "pollen-robotics/microduck_rl",
+            "default_branch": "develop",
+            "head_sha": "5cb94acc14fdaeca0e0e2b20e076b18761db0aaf",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 88
+          },
+          {
+            "repository": "pollen-robotics/elec_RPI_Robot_HAT",
+            "default_branch": "main",
+            "head_sha": "8f13af948990d829ff917edcf6344cf88f6fc475",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_emotions",
+            "default_branch": "main",
+            "head_sha": "431c73df8a9d3cb6b6067d09ced6c169fdfa59fd",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 1
+          },
+          {
+            "repository": "pollen-robotics/microduck_yocto",
+            "default_branch": "main",
+            "head_sha": "457af13a541943fd546cf585df2b142992d3d8c2",
+            "formal_tag": "microduck-os-v1.5.1",
+            "formal_sha": "457af13a541943fd546cf585df2b142992d3d8c2",
+            "pr_count": 177
+          },
+          {
+            "repository": "pollen-robotics/duck_detector",
+            "default_branch": "main",
+            "head_sha": "28c689531d84b89156dfcb6e4565739bc74fcc4a",
+            "formal_tag": null,
+            "formal_sha": null,
+            "pr_count": 3
+          }
+        ],
+        "formal_daemon_actual_sha": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+        "formal_daemon_API_VERSION": 79,
+        "main_API_VERSION": 79,
+        "source_tag_snapshot": {
+          "daemon-dev-autod-v2": "de579732a3e23379811eff356ce37ef407d43f0e",
+          "daemon-dev-autonomous-default": "3986d13fa517dbdcc52db281cb1be0bc528cdcf7",
+          "daemon-dev-autonomous-map": "79ed15ec1ebd395c57b4230c3b100293c7d373fa",
+          "daemon-dev-autonomous-object-grasping": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-autonomous-revive": "911c0933e7a6746f14e0ef3effda93692ba32b35",
+          "daemon-dev-av2/dock": "8a1e0d59eedee4a0ddddbef0111c6ad380ff495a",
+          "daemon-dev-av2/finger-gun": "bcce9160be7c679b49a701be984d7c9e4678e8d4",
+          "daemon-dev-av2/longer-walks": "f6e6e543832bca64fecb9d39993bc95679d8a8ec",
+          "daemon-dev-ball-mode": "441bb9dd85e58ccee3ea316c3eaaffed13f69d26",
+          "daemon-dev-bench-follow-laser": "b4094b6853e207cedcebd64b2ef306f40f450fc1",
+          "daemon-dev-chorale-rick-roll": "b8cd955e3f638b7a00e8de1edd6e148bc46093ad",
+          "daemon-dev-claude/compassionate-leakey-a938b0": "89b5b9c20634caeedf756d98ea71dbbe2581f651",
+          "daemon-dev-claude/footsteps-port-e14857": "f993c34afbd5307c7ec9b47f5a9a28f780160991",
+          "daemon-dev-claude/object-detector-21a48f": "09d7c0cdb17acb3bf6602accb7c9630e660aec6d",
+          "daemon-dev-codex/bluetooth-diagnostics-integration": "f72c19bf7e58cf0d16e00591728b39f887d4c8e0",
+          "daemon-dev-codex/gamepad-connection": "d6f77afaa11ea5eb6e88004bbc7fcd0bd211d594",
+          "daemon-dev-codex/robot-diagnostics-design": "9187d5e3d8eff92b85c13ba7a82fdd3406e37be0",
+          "daemon-dev-crouchstand": "084b8bccd2dfed8f4e7aedc946c65df4ac00492d",
+          "daemon-dev-demo_antoine": "cbd07c995597c378f1b5991effed4946d6f246db",
+          "daemon-dev-dev-build-refusal-message": "2e4743b258890d762dc9f055b1d9a96758b951c0",
+          "daemon-dev-docs-encoder-imports-dmabuf": "3c65a06e874fb3cef7cfc6344b41e9a2a57b4842",
+          "daemon-dev-docs/ble-robustness-review": "c916b0ad0c0a2dce17ff053ddf1d3a4f779019c4",
+          "daemon-dev-docs/hardware-page": "30cb061a64d7d428bbf2aaab6c9e72d6593ec782",
+          "daemon-dev-ep5-footsteps": "a9f70e5581feabd617cac50186023080d5ff8ed5",
+          "daemon-dev-ep5-footsteps-side": "6844f912af1a2eceb893dce89c0c6e5d497d481e",
+          "daemon-dev-ep5-scoot": "36ae166425bd3d6f48cc8c72a693ee1c84b7fcad",
+          "daemon-dev-footsteps": "af425e31863bd93342e474c9ef701f367f6c2b62",
+          "daemon-dev-golden-factory-reset": "2555c6a5c8cbc5ef803fcd2eab05bde6a3e1c8fd",
+          "daemon-dev-ground-grasp-x": "abc903c7dc0610718756f2e05d421a340fee18c9",
+          "daemon-dev-ground-pick-mouth": "ec406c901cebb216b2b0d9d46e4912d8d4b2ad36",
+          "daemon-dev-ideas-autonomous-cognition": "0a494190be74d9326a25d6fe6a29a0f3b7227b88",
+          "daemon-dev-impact-guard-v3-stress-test": "a13eb1d3d65c9e30c034815864a4a0b9c4b87638",
+          "daemon-dev-kicks-on-main": "e603c93f00fa7a32aec1e1c11cc7b9e4ea66e075",
+          "daemon-dev-main": "40f02ee9a4d21d5dd97a4194ff83a688341cf137",
+          "daemon-dev-mediad-mic-track": "36366dc26bc741886c6e2459b34d798e7368b8a2",
+          "daemon-dev-mpegts_udp": "764b98f316b219d457920f1255c888ff658fbdfe",
+          "daemon-dev-navette": "d312b09f0e9b92a0e947985a8266ed6c2949d98c",
+          "daemon-dev-navette-proto": "30137817c1a27bb083db9ed0ecf4dff7cb643583",
+          "daemon-dev-nfc-mode-tags-poll-less": "cf7bcfef9727e2a4648dba3018fd5fce7675aaad",
+          "daemon-dev-nfc-read": "843a2340d8f8fa3c44d7d78e13f1663e2248f314",
+          "daemon-dev-nfc-tag-pad-address": "ae343360ee9210d10cd41a456ca7ecca3294f3ee",
+          "daemon-dev-object-offer": "e31fcbc39b104507e3534d9e6805d76d7a185cf0",
+          "daemon-dev-pad-pairing-cleanup": "b69b5ff040fa5fe59b23bd13f144e4e4320c2af2",
+          "daemon-dev-photo-gallery": "cb2c63eddd1a6b73b2ee3b78246e68b2dbbd1fc9",
+          "daemon-dev-pr-474-pad-reconnect": "14e096948d631356318c779c0e4a3c74b150f162",
+          "daemon-dev-precision-pad": "614acd6eac926931f5bd4ea22ca5910246c89355",
+          "daemon-dev-release-lookup-by-tag": "a927c3d577c5261f222dcf256283877c0c68be81",
+          "daemon-dev-revert-698-claude/console-video-freeze": "b5c7ce4acb2d851ff837c35d5bc94a8f58beb74f",
+          "daemon-dev-rga-detect": "fbbf076e417483f35fe5ff371a91cfde2c143201",
+          "daemon-dev-robotctl-set-limits": "7a4d917362a99cd0ee7c718e77a4b5c303dee6b0",
+          "daemon-dev-robotd-holds-sit-toggle": "5ae34e6ba571e138ea3cfd326b951e5a493a3a4a",
+          "daemon-dev-roller-pad-lost-crouch": "c0efd78d5e27c8a5fa323517246d1de9779b4614",
+          "daemon-dev-snapshot/fetch-first-loop-2026-12-11": "36901271053ace32a20a951866adedbb27b77907",
+          "daemon-dev-snapshot/fetch-footsteps-fixed-2026-12-15": "6986f652020eaf6f31b09cabf899b8dbbd7ce124",
+          "daemon-dev-snapshot/fetch-v2-2026-12-16": "4000df1301026e761775bbc663b71322ec3d5555",
+          "daemon-dev-snapshot/fetch-v3c-2026-12-15": "10bd4d1c84b6b2cb1bd97f16c4f16cf1c3992f8b",
+          "daemon-dev-snapshot/fetch-velstand-approach-2026-12-14": "7be83b87102d978ac331ac2b0311e0aed6636d4a",
+          "daemon-dev-static-grasp-default": "48dabadc41f42af11b6479d3aa7b12c9dc3fe920",
+          "daemon-dev-stress-test": "ea30c74ded994070f70ac06abae2a2ab9a45f48c",
+          "daemon-dev-stress-test-v2": "6193e4eaf5a5090f7cb22a8e6d4b810080ff49ce",
+          "daemon-v0.18.2": "e1b49bf20c5efcbe187553e7b2210ec3df2cd788",
+          "daemon-v0.23.2": "65d691407d802aa4b2725310d7a79003706d5ccd",
+          "daemon-v0.24.2": "db5f4b2ce7f9e383420119d63979983b07b3eb2b",
+          "daemon-v0.25.0": "3115056a205ac51f06e6938239820f43a360fbcb",
+          "daemon-v0.25.1": "40f02ee9a4d21d5dd97a4194ff83a688341cf137"
+        },
+        "active_development_refs_verified": 60,
+        "retired_refs_absent": 122,
+        "active_refs_with_release": 59,
+        "historical_tag_only": "daemon-dev-release-lookup-by-tag",
+        "blog_url": "https://pollen-robotics.com/blog/",
+        "blog_articles": 3,
+        "blog_article_urls": [
+          "https://pollen-robotics.com/blog/introducing-microduck/",
+          "https://pollen-robotics.com/blog/microduck-odometry/",
+          "https://pollen-robotics.com/blog/microduck-slam/"
+        ],
+        "blog_latest_date": "2026-10-23",
+        "PR504_last_known_head": "20d48383999712401485c7923aaa36ac2ea14141",
+        "checked_at_utc": "2027-01-01T12:06:54Z",
+        "PR386_head": "72309797f31a2bfd04514d625217493fd0ebe86c",
+        "PR386_open_unmerged": true,
+        "active_development_refs_unchanged": true,
+        "replica_master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+        "replica_1104_health_source": "722faba834b3aba46ed41e6d17fcd16b2700a310",
+        "PR449_head": "5c00082e0b4edd4a02363a195d47af3a3f5e2529",
+        "PR449_open_unmerged": true,
+        "replica_release_tag": "microduck-software-v2026.12.28",
+        "replica_image_workflow": {
+          "url": "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
+          "head_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
+          "conclusion": "success",
+          "created_at_utc": "2026-12-30T08:24:19Z",
+          "created_at_jst": "2026-12-30T17:24:19+09:00",
+          "updated_at_utc": "2026-12-30T08:32:53Z",
+          "updated_at_jst": "2026-12-30T17:32:53+09:00"
+        },
+        "policy_set_v12_sha": "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
+        "replica_prerelease_tag": "microduck-software-v2027.1.1",
+        "replica_prerelease_trigger": {
+          "url": "https://github.com/fanhao375/microduck-replica/actions/runs/53115349888",
+          "head_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+          "conclusion": "skipped",
+          "created_at_utc": "2027-01-01T08:49:37Z",
+          "created_at_jst": "2027-01-01T17:49:37+09:00"
+        }
+      },
+      "replica_navigation_comparison": {
+        "master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+        "software_release_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+        "software_release_tag": "microduck-software-v2026.12.28",
+        "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/361cf4ffffc112acce3ce677fbc131492086864a/software/studio/deploy/controller_bundle.py#L32-L66",
+        "driver_builds": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
+        "driver_sources": {
+          "control.69": {
+            "tag": "replica-control.69",
+            "build_sha": "79e1cb804a18683d3c34d9648b591c65b9d5aa72",
+            "public_sha": "4d60c300c6d271feaafe75aa9b342cae42b4b9fe",
+            "components": [
+              "robotd",
+              "padd-feetech (padd)",
+              "mediad"
+            ]
+          },
+          "control.62": {
+            "tag": "replica-control.62",
+            "build_sha": "7eb719bde9520b80b6d58bcd35ba103717db5986",
+            "public_sha": "f7ff66ad83be8d29156f8e468d05d3857cb06c77",
+            "components": [
+              "autod",
+              "mapd",
+              "tofd",
+              "btd"
+            ]
+          }
+        },
+        "software_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
+        "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+        "image_tag": "microduck-replica-image-20261104",
+        "image_current": "releases/2026.12.28",
+        "matched_package_entries_in_image": 509,
+        "matched_native_programs": 7,
+        "matched_detector_files": 4,
+        "effective_updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
+        "scope": "对照匿名公开的发布附件摘要和本地同摘要副本，读取正式包与预发布包的清单、载荷、各 509 项文件及 1104 发布清单。核对整卡压缩文件摘要，卡内文件数量沿用发布清单。未重下整卡、重跑测试、重新验签或连接设备。",
+        "navette_included": false,
+        "hardware_boot_verified": false,
+        "head_imu_low_latency_included": false,
+        "optional_patches": "Wii 适配器、IMX219 室内低噪、AirPods 麦克风补丁仍需另装。",
+        "driver_sha256": {
+          "robotd": "7112f291fb9f3ae12704803ec0dcb868abcbe666e78866c3cb7df4f671d65d9b",
+          "padd": "cf896e3e879ed00cb771d2cfd6347645856bb0e22d1921e52f8c0d58ec9281e7",
+          "mediad": "50038b7aa63958f0b325390581049ae5846ead16bd86797450ecec416a7bd539",
+          "autod": "b953ad8102ff1e6b8b1073b67aaa05e177f484d25de2697143a1b025cadcc33b",
+          "mapd": "6aca9b1ee08fba1380d5daeb9a3e93fca00f41fbf96aae0a518113b0fed2b581",
+          "tofd": "2dc784905b6209f55bed94f0fc9cabd24f89552d36e7b1d859425b00eae91f8f",
+          "btd": "b007d5d36dc63398a456eb573b196849212cb4f325f62fbd12a494c7a2e1d993"
+        },
+        "detector_sha256": {
+          "duck_detect.rknn": "e8eb813a5c2dd8e9e1ca918190f5741b09a52b3ae7ac89cc3f1f07b97662eef4",
+          "duck_detect.onnx": "ffc95dd1c4faa19e3330bf0782c0784e883b9bc81eff97d5b5eefd021ef74933",
+          "person_detect.rknn": "c8f049b2a3ce1e94c9c5d114fe14b52fe7ca68c7cbdf04de3e69b4338f449e5e",
+          "person_detect.onnx": "d283904872a05b7b05c7dc9af8e4bd9f7f6668e29778487b487e19295f3a177b"
+        },
+        "bundle_sha256": "ab7d880023e31957d3cffe6fe84daa5d3859e99b6e2cb3d0501f0accff4f8de5",
+        "phase_skills_included": false,
+        "four_action_auto_install_included": true,
+        "j6_included": true,
+        "studio_voice_diff": [
+          "software/studio/README.md",
+          "software/studio/deploy/j6/README.md",
+          "software/studio/studio/models.py",
+          "software/studio/tests/models_ui_unit.mjs",
+          "software/studio/tests/test_models.py",
+          "software/studio/web/actions.js",
+          "software/studio/web/i18n/en.js",
+          "software/studio/web/i18n/ru.js"
+        ],
+        "other_software_changes": [
+          "software/training-studio/tests/test_http.py",
+          "software/training-studio/training_studio/server.py",
+          "software/updater/stock1104/README.md"
+        ],
+        "image_runtime_match_basis": "1104-build.json + compressed image digest",
+        "hand_circle_included": false,
+        "approach_hands_included": false,
+        "finger_gun_included": false,
+        "cliff_pr756_included": false,
+        "package_hashes_rechecked": true,
+        "signature_reverified": false,
+        "image_redownloaded": false,
+        "master_comparison_url": "https://github.com/fanhao375/microduck-replica/compare/361cf4ffffc112acce3ce677fbc131492086864a...901a10e188950b121d005ce354e5981dc0e365fe",
+        "other_boards": {
+          "Radxa Cubie A7Z": "社区 RC1。#82 仍开放，未合并与验收。",
+          "Orange Pi Zero 3W A733": "R2 预览。主线首次设密修正需另按板卡说明处理，主控默认只读，未确认实机运动。",
+          "SigmaStar": "协作分支未见板级代码，主仓无公开镜像。"
+        },
+        "stable_runtime_delta": [
+          "software/studio/studio/models.py",
+          "software/studio/web/actions.js",
+          "software/studio/web/i18n/en.js",
+          "software/studio/web/i18n/ru.js"
+        ]
+      },
+      "replica_master_commits": [
+        {
+          "sha": "c80657436c52c77e1c931cf653a79c66a6f47091",
+          "url": "https://github.com/fanhao375/microduck-replica/commit/c80657436c52c77e1c931cf653a79c66a6f47091",
+          "committed_at_utc": "2027-01-01T06:04:52Z",
+          "committed_at_jst": "2027-01-01T15:04:52+09:00"
+        }
+      ],
+      "replica_j6": {
+        "master_sha": "52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "source_url": "https://github.com/fanhao375/microduck-replica/commit/52110d8c652fd52221f02fdcf1f324b1d042b1f7",
+        "committed_at_utc": "2026-12-28T08:46:18Z",
+        "committed_at_jst": "2026-12-28T17:46:18+09:00",
+        "status": "已发布，需启用",
+        "board": "Radxa ZERO 3W 1104 + HAT D1 J6 + Microduck RGB v1",
+        "scope": "16 种灯效、收藏、四色试灯、摄像头与手柄页白光补光。未启用独立服务时仅预览。启用后初始关灯，切页不自动关灯。",
+        "instructions": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/deploy/j6/README.md#L3-L12",
+        "effects": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L8-L13",
+        "fill": "https://github.com/fanhao375/microduck-replica/blob/52110d8c652fd52221f02fdcf1f324b1d042b1f7/software/studio/web/light.js#L208-L223",
+        "software_release": "microduck-software-v2026.12.28",
+        "included_in_software_release": true,
+        "included_in_1104_image": true,
+        "hardware_verified_by_tracker": false,
+        "priority": "P1"
+      },
+      "replica_actions": {
+        "master_sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+        "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+        "merged_at_utc": "2026-12-28T16:00:27Z",
+        "merged_at_jst": "2026-12-29T01:00:27+09:00",
+        "commits": [
+          {
+            "sha": "4216be0414fb5795f11045debcc2e742f6086712",
+            "committed_at_utc": "2026-12-28T09:01:32Z",
+            "committed_at_jst": "2026-12-28T18:01:32+09:00",
+            "source_url": "https://github.com/fanhao375/microduck-replica/commit/4216be0414fb5795f11045debcc2e742f6086712"
+          },
+          {
+            "sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+            "committed_at_utc": "2026-12-28T09:14:12Z",
+            "committed_at_jst": "2026-12-28T18:14:12+09:00",
+            "source_url": "https://github.com/fanhao375/microduck-replica/commit/361cf4ffffc112acce3ce677fbc131492086864a"
+          },
+          {
+            "sha": "d3f69351eb7c9ba2ea595735294c9109d6a25a73",
+            "committed_at_utc": "2026-12-28T16:00:27Z",
+            "committed_at_jst": "2026-12-29T01:00:27+09:00",
+            "source_url": "https://github.com/fanhao375/microduck-replica/commit/d3f69351eb7c9ba2ea595735294c9109d6a25a73"
+          }
+        ],
+        "board": "Radxa ZERO 3W 1104",
+        "status": "已发布",
+        "actions": [
+          "crouch",
+          "idle_chest",
+          "hop_stable",
+          "handstand"
+        ],
+        "sources": [
+          "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/bundled-actions/README.md#L3-L7",
+          "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/more-motions/README.md#L3-L5",
+          "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1363-L1383",
+          "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/studio/studio/models.py#L1396-L1431",
+          "https://github.com/fanhao375/microduck-replica/blob/d3f69351eb7c9ba2ea595735294c9109d6a25a73/software/image/refresh1104/factory_control.py#L103-L141"
+        ],
+        "automatic_install": "运动模式、已卸力、策略停止、主程序和助手可用且无更新任务。跳跃和倒立还需核对驱动。登记不播放，不改键。",
+        "old_card": "跳跃和倒立旧记录只证明入库。仅有一个完好同款副本时可能补装一次并启用旧映射。已删除、明确卸下和重复副本不自动重装。",
+        "recovery": "首次安装记录唯一、随包摘要匹配且无占用时可补齐缺失或备份后修复损坏。仅能通过旧记录推断的损坏项需手动恢复后再装。",
+        "bundled_zip_sha256": {
+          "studio/studio/bundled-actions/crouch.zip": "9f59dfc0befd55a35bc06160a76f5bf8c9c49282b1a462bbdcabbda98ff65d1a",
+          "studio/studio/bundled-actions/idle_chest.zip": "11f3bc750cfbe28d75903a8a26fb9607a72c2479e4df4283dc5764cc1e169a2f",
+          "studio/studio/more-motions/handstand.zip": "420d295d2c6b49ac79e8a7c78d4a0804e4f225b0858bd193052303879a1b62d2",
+          "studio/studio/more-motions/hop_stable.zip": "4134779d98c4a60fee1622d9ef34e12ad11d9ff88f3a64335af5d2b4983ca37b"
+        },
+        "factory_checks": "构建流程核对四动作与 J6 资源，J6 服务需另行启用。",
+        "downloaded_version": "2026.12.28",
+        "software_includes_new_setup": true,
+        "image_includes_new_setup": true,
+        "hardware_verified_by_tracker": false
+      },
+      "replica_pending_pull_requests": [
+        {
+          "number": 101,
+          "repository": "fanhao375/microduck-replica",
+          "title": "补充飞特舵机只读诊断的串口分帧与异常回包测试",
+          "url": "https://github.com/fanhao375/microduck-replica/pull/101",
+          "author": "CanNyCat17",
+          "author_association": "FIRST_TIME_CONTRIBUTOR",
+          "head_repository": "CanNyCat17/microduck-replica",
+          "head_branch": "test-servo-probe-framing",
+          "state": "open",
+          "draft": false,
+          "merged": false,
+          "head_sha": "9bb372fbb969c0743e480c5a81508173e54777ba",
+          "base_sha": "d23f28000daee323e3ad2f4dc41d890d95a4c45d",
+          "base_branch": "master",
+          "actual_merge_base": "d23f28000daee323e3ad2f4dc41d890d95a4c45d",
+          "merge_commit_sha": null,
+          "merge_commit_note": "未合并。GitHub 的临时试合并不作合入依据。",
+          "commit_count": 1,
+          "changed_file_count": 1,
+          "additions": 35,
+          "deletions": 0,
+          "source_committed_at_utc": "2026-12-30T01:38:09Z",
+          "source_committed_at_jst": "2026-12-30T10:38:09+09:00",
+          "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/9bb372fbb969c0743e480c5a81508173e54777ba",
+          "fixed_diff_url": "https://github.com/fanhao375/microduck-replica/compare/d23f28000daee323e3ad2f4dc41d890d95a4c45d...9bb372fbb969c0743e480c5a81508173e54777ba",
+          "source_tree_sha": "1b167fd91267e4e361ac452eee7ef8ca08af693d",
+          "replica_integration": "not_integrated",
+          "source_comparison": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "commits": [
+              {
+                "sha": "9bb372fbb969c0743e480c5a81508173e54777ba",
+                "committed_at_utc": "2026-12-30T01:38:09Z",
+                "subject": "Test echo, fragmentation and invalid IDs in the servo status probe"
+              }
+            ],
+            "files": [
+              {
+                "path": "radxa-cubie-a7z/control/test_servo_status_probe.py",
+                "git_blob_sha": "df9c5777fd52a817541541e672582c99fc5c1dba",
+                "additions": 35,
+                "deletions": 0
+              }
+            ]
+          },
+          "current_head_checks": [],
+          "current_head_commit_status": {
+            "state": "pending",
+            "total_count": 0
+          },
+          "check_scope": "当前提交未见 GitHub 检查结果。验证描述来自作者，跟踪时只核对源码。",
+          "fixed_sources": {
+            "radxa-cubie-a7z/control/test_servo_status_probe.py": "https://github.com/fanhao375/microduck-replica/blob/9bb372fbb969c0743e480c5a81508173e54777ba/radxa-cubie-a7z/control/test_servo_status_probe.py"
+          },
+          "checked_at_utc": "2026-12-30T02:50:23Z",
+          "checked_at_jst": "2026-12-30T11:50:23+09:00",
+          "tests_executed_by_tracker": false,
+          "image_built_or_published_by_tracker": false,
+          "package_bytes_downloaded": false,
+          "robot_connected": false,
+          "created_at": "2026-12-30T01:39:28Z",
+          "created_at_jst": "2026-12-30T10:39:28+09:00",
+          "updated_at": "2026-12-30T01:39:28Z",
+          "updated_at_jst": "2026-12-30T10:39:28+09:00",
+          "closed_at": null,
+          "closed_at_jst": null,
+          "merged_at": null,
+          "merged_at_jst": null,
+          "classification": "瑞莎 Radxa Cubie A7Z 待合并测试提案。",
+          "priority": "P1。核对异常回包、缺失 ID 统计和实板读回。",
+          "review": "仅改 test_servo_status_probe.py。三项模拟串口测试覆盖拆分回显、乱序与粘包、坏校验和、截断、重复及未请求的 ID。未改驱动或镜像。",
+          "author_report": "作者报告 Linux 模拟测试共 8 项通过，未连接实机。",
+          "impact": {
+            "HD1910": "P1。瑞莎 A7Z 的 #101 只增加只读舵机诊断测试，实板回包另验。",
+            "camera": "P2。未改变摄像头及图传。",
+            "ToF": "P2。未改变 ToF 测距、建图或防坠。",
+            "model_management": "P2。未改变模型下载与动作恢复。",
+            "training": "P2。训练仓主干和 v12 未变。",
+            "actions": "P2。未改变动作或手柄映射。",
+            "sound": "P2。未改变声音、合唱或情绪资源。"
+          }
+        }
+      ],
+      "replica_software_prerelease_changed": true,
+      "replica_software_prerelease": {
+        "release_tag": "microduck-software-v2027.1.1",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.1",
+        "release_id": 506263429,
+        "published_at_utc": "2027-01-01T08:49:35Z",
+        "published_at_jst": "2027-01-01T17:49:35+09:00",
+        "release_updated_at_utc": "2027-01-01T08:50:58Z",
+        "release_updated_at_jst": "2027-01-01T17:50:58+09:00",
+        "prerelease": true,
+        "draft": false,
+        "tag_actual_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+        "source_revision": "901a10e188950b121d005ce354e5981dc0e365fe",
+        "asset_inventory": [
+          {
+            "name": "2027.1.1.software-update.tar",
+            "size": 52613120,
+            "digest": "sha256:b62573248aabe269aa43a82b0c0eb41d5e28d8da8821cd17f4eeb1e72759d063",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/2027.1.1.software-update.tar"
+          },
+          {
+            "name": "microduck-replica-2027.1.1-source.zip",
+            "size": 169121644,
+            "digest": "sha256:41ac997c1e11d358e71e10214f847b1a8b782c808107854730f54b9f18221371",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/microduck-replica-2027.1.1-source.zip"
+          },
+          {
+            "name": "SHA256SUMS.txt",
+            "size": 199,
+            "digest": "sha256:c78b3997d3fd0f20e090973a273f2f58e9db5249a91e89119af8561af8f14d4a",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-software-v2027.1.1/SHA256SUMS.txt"
+          }
+        ],
+        "classification": "瑞莎 Radxa ZERO 3W 1104 手动试用。动作页识别已公开，待正式发布。稳定更新与整卡未变。",
+        "stable_software_tag": "microduck-software-v2026.12.28",
+        "stable_image_tag": "microduck-replica-image-20261104",
+        "stable_image_software_version": "2026.12.28",
+        "studio_recognition_matches_reviewed_master": true,
+        "ordinary_update_replaces_motion_models": false,
+        "package_contains_four_v12_onnx": false,
+        "stable_image_contains_four_v12_onnx": false,
+        "stable_image_contains_action_recognition": false,
+        "verification": {
+          "package_sha256_matched": true,
+          "inner_payload_sha256_matched": true,
+          "verified_files_per_package": 509,
+          "changed_files": [
+            "studio/deploy/j6/README.md",
+            "studio/deploy/native/controller-manifest.json",
+            "studio/deploy/native/manifest.json",
+            "studio/studio/models.py",
+            "studio/web/actions.js",
+            "studio/web/i18n/en.js",
+            "studio/web/i18n/ru.js"
+          ],
+          "source_zip_sha256_matched": true,
+          "comparison": "模型识别、动作页及英俄文翻译与源码一致。其余三处为 J6 说明和两个清单中的软件版本。七个程序、四个检测文件和语音一致。",
+          "native_programs_checked": 7,
+          "detector_files_checked": 4,
+          "bundle_url": "https://github.com/fanhao375/microduck-replica/blob/901a10e188950b121d005ce354e5981dc0e365fe/software/studio/deploy/controller_bundle.py#L32-L66",
+          "rust_mapping": "https://github.com/fanhao375/microduck/blob/534ae3c60e5c99e555118f84c4f90ec71ff108f5/docs/replica-builds.md#L85-L89",
+          "cargo_locks_checked": [
+            "replica-control.69",
+            "replica-control.62"
+          ],
+          "release_reports_signature_check": true,
+          "signature_reverified_by_tracker": false,
+          "hardware_verified_by_tracker": false
+        }
+      }
     }
   ],
   "replica_public_image": {
-    "recorded_on": "2026-12-30",
-    "checked_at_utc": "2026-12-30T12:11:50Z",
-    "checked_at_jst": "2026-12-30T21:11:50+09:00",
+    "recorded_on": "2027-01-02",
+    "checked_at_utc": "2027-01-02T03:43:07Z",
+    "checked_at_jst": "2027-01-02T12:43:07+09:00",
     "release_tag": "microduck-replica-image-20261104",
     "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
     "release_id": 433776261,
-    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.12.28",
+    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2027.1.2",
     "published_at_utc": "2026-11-04T10:57:46Z",
     "published_at_jst": "2026-11-04T19:57:46+09:00",
-    "release_updated_at_utc": "2026-12-30T08:32:49Z",
-    "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+    "release_updated_at_utc": "2027-01-02T03:33:23Z",
+    "release_updated_at_jst": "2027-01-02T12:33:23+09:00",
     "draft": false,
     "prerelease": false,
     "asset_inventory": [
       {
-        "id": 970445860,
+        "id": 987415102,
         "name": "1104-build.json",
-        "size": 1607,
-        "digest": "sha256:278b26c30405a831a50470781ce4d383df9a97e3662374540ca0a8542b6a3d40",
-        "created_at": "2026-12-30T08:32:39Z",
-        "updated_at": "2026-12-30T08:32:45Z",
+        "size": 2055,
+        "digest": "sha256:e1aa38496c6f5badadf75f21fe867d1405b0d1069862c6a2a5ffdf20533e20ff",
+        "created_at": "2027-01-02T03:33:14Z",
+        "updated_at": "2027-01-02T03:33:20Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
-      },
-      {
-        "id": 970445948,
-        "name": "SHA256SUMS.txt",
-        "size": 783,
-        "digest": "sha256:487778b520e4bc31b29a98210ed617514ad88a2faa379e50e17f9fb897b48cab",
-        "created_at": "2026-12-30T08:32:40Z",
-        "updated_at": "2026-12-30T08:32:46Z",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       },
       {
         "id": 776053818,
@@ -350965,27 +351565,36 @@
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
       },
       {
-        "id": 970435578,
+        "id": 987412692,
         "name": "microduck-replica-20261104.img.xz",
-        "size": 875964636,
-        "digest": "sha256:97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-        "created_at": "2026-12-30T08:30:24Z",
-        "updated_at": "2026-12-30T08:32:44Z",
+        "size": 885078952,
+        "digest": "sha256:0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
+        "created_at": "2027-01-02T03:32:36Z",
+        "updated_at": "2027-01-02T03:33:19Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
       },
       {
-        "id": 970445727,
+        "id": 987414998,
         "name": "microduck-replica-20261104.img.xz.sha256",
         "size": 100,
-        "digest": "sha256:fdb4c78952e2d7ff1b510c1f247614ccbea538b2cccce657254a7d9929f3e50e",
-        "created_at": "2026-12-30T08:32:37Z",
-        "updated_at": "2026-12-30T08:32:44Z",
+        "digest": "sha256:72f263f234cd2eba2a853065ea28d10c2d19421ca0b2fe6bccf77176c5773d62",
+        "created_at": "2027-01-02T03:33:12Z",
+        "updated_at": "2027-01-02T03:33:19Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
+      },
+      {
+        "id": 987415199,
+        "name": "SHA256SUMS.txt",
+        "size": 783,
+        "digest": "sha256:bde59005f70854cebe92de719f69f7177d343fb631c2ee33906b22f64c6378f9",
+        "created_at": "2027-01-02T03:33:16Z",
+        "updated_at": "2027-01-02T03:33:20Z",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       }
     ],
     "github_latest": true,
-    "release_updated_at_tokyo": "2026-12-30T17:32:49+09:00",
-    "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+    "release_updated_at_tokyo": "2027-01-02T12:33:23+09:00",
+    "classification": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。",
     "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
     "tag_scope": "1104 标签保留，当前预装来源看构建清单。",
     "runtime_family": "0.23.2-based Feetech customization",
@@ -350994,48 +351603,57 @@
     "native_scope": "control.69，七个程序来源见正式软件记录。",
     "package": {
       "name": "microduck-replica-20261104.img.xz",
-      "size": 875964636,
-      "sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-      "asset_id": 970435578,
-      "verification": "GitHub 资产摘要、单文件校验、SHA256SUMS 与 1104-build.json 一致。"
+      "size": 885078952,
+      "sha256": "0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
+      "asset_id": 987412692,
+      "verification": "GitHub asset digest and 1104-build.json"
     },
     "matching_software": {
-      "tag": "microduck-software-v2026.12.28",
-      "tag_actual_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
-      "software_package_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308"
+      "tag": "microduck-software-v2027.1.2",
+      "tag_actual_sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+      "software_package_sha256": "a3c0106ffa91dea54603413f0375282f4791da8c9fce4d4c91482bb6afb3b640"
     },
     "build_record": {
       "schema": 1,
       "base_version": "1104",
-      "software_version": "2026.12.28",
-      "source_revision": "361cf4ffffc112acce3ce677fbc131492086864a",
+      "software_version": "2027.1.2",
+      "source_revision": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
       "base_sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
-      "package_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
+      "package_sha256": "a3c0106ffa91dea54603413f0375282f4791da8c9fce4d4c91482bb6afb3b640",
       "prepare_sha256": "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07",
       "updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
+      "factory_policies": {
+        "revision": "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
+        "sha256": {
+          "sitstand": "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254",
+          "swizzle": "7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7",
+          "crouch": "a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990",
+          "standup": "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+        }
+      },
       "factory_controller": {
         "build": "replica-0232-feetech-control.69",
         "targets": 58,
-        "marker_sha256": "570bf7860c17ce9ac49349fb729e55319b09ed7c5f324ccdb4866e8dd6aed039"
+        "marker_sha256": "5bb41baa93969352960d1cb34774b42f2108b199e0c204025ec8928dbf76b995"
       },
       "radxa_sdio_sha256": {
-        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_bsp_sdio.ko": "ac7a42ada1dc6418c2dfaa4d66f57fa7dce6acee0865bc4ca53e42e4eee51249",
-        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_btlpm_sdio.ko": "e7dc756e29829e19b58c08afe606a7420a69fd7513474b0d1a945cc0afcccaed",
-        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_fdrv_sdio.ko": "c305e5c5110e727f916a1eb8fd999a715033ea51ffb92e56a9fc1237595f6ccf",
+        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_bsp_sdio.ko": "fcaf522dc47259483bafc70ff875f91690f5fe361536d87eeb612c138ebaccf4",
+        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_btlpm_sdio.ko": "19f97acb4a176f8da2f0ad9899db89b052d4d412aa38e2a8aed6730858b4edc9",
+        "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_fdrv_sdio.ko": "de725be45617ae3178334fc6ad8ae4dd6d798609d4a5d35c7dc4f9f127c8761b",
         "usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin": "d2c7b7ac0bf8682c976c0c2da34f204c9b2f1ef8821252c6348a3016bd638f24"
       },
-      "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-      "image_bytes": 875964636,
-      "verified_runtime_files": 509,
+      "image_sha256": "0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
+      "image_bytes": 885078952,
+      "verified_runtime_files": 518,
       "compressed_image_readback": true,
       "ext4_checked": true,
       "arm_studio_http": true,
       "stale_browser_revalidation": true,
       "hardware_boot_verified": false
     },
-    "verification": "正式包清单和载荷均验签，逐项核对 509 个运行文件。496 项匹配 Git 原始字节，另 13 项为配套资源。1104 使用线上构建清单及资产摘要，未重新下载整卡或验证实机。",
-    "hardware_acceptance": false,
-    "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+    "verification": "已核对在线构建清单及发布附件摘要，未重新下载整卡。",
+    "hardware_acceptance": "构建清单记录离线验证通过。新卡首启、旧卡升级、恢复后再次升级和四项动作仍待实机验收。",
+    "impact": "飞特 HD-1910、control.69 旧卡需在普通行走、卸力且空闲时核对原件，修改过的模型不自动覆盖。恢复旧模型后再回退 Studio。",
     "priority": "P0",
     "history": [
       {
@@ -352812,59 +353430,222 @@
           "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
           "scope": "1104 发布说明直接链接独立安卓包，镜像与附件未变。时间为页面更新时间。"
         }
+      },
+      {
+        "recorded_on": "2026-12-30",
+        "checked_at_utc": "2026-12-30T12:11:50Z",
+        "checked_at_jst": "2026-12-30T21:11:50+09:00",
+        "release_tag": "microduck-replica-image-20261104",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+        "release_id": 433776261,
+        "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.12.28",
+        "published_at_utc": "2026-11-04T10:57:46Z",
+        "published_at_jst": "2026-11-04T19:57:46+09:00",
+        "release_updated_at_utc": "2026-12-30T08:32:49Z",
+        "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+        "draft": false,
+        "prerelease": false,
+        "asset_inventory": [
+          {
+            "id": 970445860,
+            "name": "1104-build.json",
+            "size": 1607,
+            "digest": "sha256:278b26c30405a831a50470781ce4d383df9a97e3662374540ca0a8542b6a3d40",
+            "created_at": "2026-12-30T08:32:39Z",
+            "updated_at": "2026-12-30T08:32:45Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
+          },
+          {
+            "id": 970445948,
+            "name": "SHA256SUMS.txt",
+            "size": 783,
+            "digest": "sha256:487778b520e4bc31b29a98210ed617514ad88a2faa379e50e17f9fb897b48cab",
+            "created_at": "2026-12-30T08:32:40Z",
+            "updated_at": "2026-12-30T08:32:46Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
+          },
+          {
+            "id": 776053818,
+            "name": "factory-1104-source.xz",
+            "size": 755670732,
+            "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+            "created_at": "2026-11-21T15:49:00Z",
+            "updated_at": "2026-11-21T15:51:30Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-1104-source.xz"
+          },
+          {
+            "id": 776053761,
+            "name": "factory-records.zip",
+            "size": 23476,
+            "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+            "created_at": "2026-11-21T15:48:58Z",
+            "updated_at": "2026-11-21T15:48:58Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-records.zip"
+          },
+          {
+            "id": 709113574,
+            "name": "microduck-replica-20261104-licenses.txt",
+            "size": 13349,
+            "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
+            "created_at": "2026-11-04T10:30:38Z",
+            "updated_at": "2026-11-04T10:30:39Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-licenses.txt"
+          },
+          {
+            "id": 709113579,
+            "name": "microduck-replica-20261104-models.txt",
+            "size": 7477,
+            "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
+            "created_at": "2026-11-04T10:30:38Z",
+            "updated_at": "2026-11-04T10:30:39Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-models.txt"
+          },
+          {
+            "id": 709113646,
+            "name": "microduck-replica-20261104-third-party.txt",
+            "size": 4931,
+            "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
+            "created_at": "2026-11-04T10:30:40Z",
+            "updated_at": "2026-11-04T10:30:41Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
+          },
+          {
+            "id": 970435578,
+            "name": "microduck-replica-20261104.img.xz",
+            "size": 875964636,
+            "digest": "sha256:97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+            "created_at": "2026-12-30T08:30:24Z",
+            "updated_at": "2026-12-30T08:32:44Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
+          },
+          {
+            "id": 970445727,
+            "name": "microduck-replica-20261104.img.xz.sha256",
+            "size": 100,
+            "digest": "sha256:fdb4c78952e2d7ff1b510c1f247614ccbea538b2cccce657254a7d9929f3e50e",
+            "created_at": "2026-12-30T08:32:37Z",
+            "updated_at": "2026-12-30T08:32:44Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
+          }
+        ],
+        "github_latest": true,
+        "release_updated_at_tokyo": "2026-12-30T17:32:49+09:00",
+        "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+        "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+        "tag_scope": "1104 标签保留，当前预装来源看构建清单。",
+        "runtime_family": "0.23.2-based Feetech customization",
+        "robotd_build": "replica-0232-feetech-control.69",
+        "robotd_api": 73,
+        "native_scope": "control.69，七个程序来源见正式软件记录。",
+        "package": {
+          "name": "microduck-replica-20261104.img.xz",
+          "size": 875964636,
+          "sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+          "asset_id": 970435578,
+          "verification": "GitHub 资产摘要、单文件校验、SHA256SUMS 与 1104-build.json 一致。"
+        },
+        "matching_software": {
+          "tag": "microduck-software-v2026.12.28",
+          "tag_actual_sha": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "software_package_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308"
+        },
+        "build_record": {
+          "schema": 1,
+          "base_version": "1104",
+          "software_version": "2026.12.28",
+          "source_revision": "361cf4ffffc112acce3ce677fbc131492086864a",
+          "base_sha256": "f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+          "package_sha256": "abb3e38cd5ae9491c4e0a721f1eeca1fff3550989fe5f01284824ec34e538308",
+          "prepare_sha256": "41c5988ea4f711b106743b9538ff6fea221841aae06105ade00853c194279f07",
+          "updater_health_sha256": "c818c91380c81f4a1abb2c8c03c49eb09a561af21b86ffffedf73a97a43d528f",
+          "factory_controller": {
+            "build": "replica-0232-feetech-control.69",
+            "targets": 58,
+            "marker_sha256": "570bf7860c17ce9ac49349fb729e55319b09ed7c5f324ccdb4866e8dd6aed039"
+          },
+          "radxa_sdio_sha256": {
+            "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_bsp_sdio.ko": "ac7a42ada1dc6418c2dfaa4d66f57fa7dce6acee0865bc4ca53e42e4eee51249",
+            "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_btlpm_sdio.ko": "e7dc756e29829e19b58c08afe606a7420a69fd7513474b0d1a945cc0afcccaed",
+            "usr/lib/modules/6.1.115-vendor-rk35xx/updates/dkms/aic8800_fdrv_sdio.ko": "c305e5c5110e727f916a1eb8fd999a715033ea51ffb92e56a9fc1237595f6ccf",
+            "usr/lib/firmware/aic8800_fw/SDIO/aic8800D80/fmacfw_8800d80_u02.bin": "d2c7b7ac0bf8682c976c0c2da34f204c9b2f1ef8821252c6348a3016bd638f24"
+          },
+          "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+          "image_bytes": 875964636,
+          "verified_runtime_files": 509,
+          "compressed_image_readback": true,
+          "ext4_checked": true,
+          "arm_studio_http": true,
+          "stale_browser_revalidation": true,
+          "hardware_boot_verified": false
+        },
+        "verification": "正式包清单和载荷均验签，逐项核对 509 个运行文件。496 项匹配 Git 原始字节，另 13 项为配套资源。1104 使用线上构建清单及资产摘要，未重新下载整卡或验证实机。",
+        "hardware_acceptance": false,
+        "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+        "priority": "P0",
+        "android_download_entry": {
+          "release_updated_at_utc": "2026-12-30T08:32:49Z",
+          "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+          "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+          "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
+          "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
+          "scope": "页面保留 fanduck 1.0.46 独立下载链接。安卓包不属于整卡附件。"
+        },
+        "refresh_workflow": {
+          "url": "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
+          "head_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
+          "conclusion": "success",
+          "created_at_utc": "2026-12-30T08:24:19Z",
+          "created_at_jst": "2026-12-30T17:24:19+09:00",
+          "updated_at_utc": "2026-12-30T08:32:53Z",
+          "updated_at_jst": "2026-12-30T17:32:53+09:00"
+        },
+        "hardware_scope": "发布方完成离线核对。新卡首启、旧卡在线升级和恢复、无线重连、灯板色序与补光、四动作实机表现待验证。",
+        "build_record_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json",
+        "image_bytes_downloaded_by_tracker": false
       }
     ],
     "android_download_entry": {
-      "release_updated_at_utc": "2026-12-30T08:32:49Z",
-      "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+      "release_updated_at_utc": "2027-01-02T03:33:23Z",
+      "release_updated_at_jst": "2027-01-02T12:33:23+09:00",
       "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
       "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
       "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
       "scope": "页面保留 fanduck 1.0.46 独立下载链接。安卓包不属于整卡附件。"
     },
     "refresh_workflow": {
-      "url": "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
-      "head_sha": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad",
+      "url": "https://github.com/fanhao375/microduck-replica/actions/runs/53241994180",
+      "head_sha": "37e763fa8fa022f46e4d2864481d94fb1c541e0b",
       "conclusion": "success",
-      "created_at_utc": "2026-12-30T08:24:19Z",
-      "created_at_jst": "2026-12-30T17:24:19+09:00",
-      "updated_at_utc": "2026-12-30T08:32:53Z",
-      "updated_at_jst": "2026-12-30T17:32:53+09:00"
+      "created_at_utc": "2027-01-02T03:27:14Z",
+      "created_at_jst": "2027-01-02T12:27:14+09:00",
+      "updated_at_utc": "2027-01-02T03:33:27Z",
+      "updated_at_jst": "2027-01-02T12:33:27+09:00"
     },
-    "hardware_scope": "发布方完成离线核对。新卡首启、旧卡在线升级和恢复、无线重连、灯板色序与补光、四动作实机表现待验证。",
+    "hardware_scope": "构建清单记录离线验证通过。新卡首启、旧卡升级、恢复后再次升级和四项动作仍待实机验收。",
     "build_record_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json",
     "image_bytes_downloaded_by_tracker": false
   },
   "replica_github_latest": {
-    "observed_at_utc": "2026-12-30T12:11:50Z",
-    "observed_at_tokyo": "2026-12-30T21:11:50+09:00",
+    "observed_at_utc": "2027-01-02T03:43:07Z",
+    "observed_at_tokyo": "2027-01-02T12:43:07+09:00",
     "switch_time_utc": null,
     "release_tag": "microduck-replica-image-20261104",
     "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
     "release_id": 433776261,
     "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
     "published_at_utc": "2026-11-04T10:57:46Z",
-    "release_updated_at_utc": "2026-12-30T08:32:49Z",
+    "release_updated_at_utc": "2027-01-02T03:33:23Z",
     "prerelease": false,
     "draft": false,
     "asset_inventory": [
       {
-        "id": 970445860,
+        "id": 987415102,
         "name": "1104-build.json",
-        "size": 1607,
-        "digest": "sha256:278b26c30405a831a50470781ce4d383df9a97e3662374540ca0a8542b6a3d40",
-        "created_at": "2026-12-30T08:32:39Z",
-        "updated_at": "2026-12-30T08:32:45Z",
+        "size": 2055,
+        "digest": "sha256:e1aa38496c6f5badadf75f21fe867d1405b0d1069862c6a2a5ffdf20533e20ff",
+        "created_at": "2027-01-02T03:33:14Z",
+        "updated_at": "2027-01-02T03:33:20Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
-      },
-      {
-        "id": 970445948,
-        "name": "SHA256SUMS.txt",
-        "size": 783,
-        "digest": "sha256:487778b520e4bc31b29a98210ed617514ad88a2faa379e50e17f9fb897b48cab",
-        "created_at": "2026-12-30T08:32:40Z",
-        "updated_at": "2026-12-30T08:32:46Z",
-        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       },
       {
         "id": 776053818,
@@ -352912,25 +353693,34 @@
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
       },
       {
-        "id": 970435578,
+        "id": 987412692,
         "name": "microduck-replica-20261104.img.xz",
-        "size": 875964636,
-        "digest": "sha256:97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-        "created_at": "2026-12-30T08:30:24Z",
-        "updated_at": "2026-12-30T08:32:44Z",
+        "size": 885078952,
+        "digest": "sha256:0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
+        "created_at": "2027-01-02T03:32:36Z",
+        "updated_at": "2027-01-02T03:33:19Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
       },
       {
-        "id": 970445727,
+        "id": 987414998,
         "name": "microduck-replica-20261104.img.xz.sha256",
         "size": 100,
-        "digest": "sha256:fdb4c78952e2d7ff1b510c1f247614ccbea538b2cccce657254a7d9929f3e50e",
-        "created_at": "2026-12-30T08:32:37Z",
-        "updated_at": "2026-12-30T08:32:44Z",
+        "digest": "sha256:72f263f234cd2eba2a853065ea28d10c2d19421ca0b2fe6bccf77176c5773d62",
+        "created_at": "2027-01-02T03:33:12Z",
+        "updated_at": "2027-01-02T03:33:19Z",
         "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
+      },
+      {
+        "id": 987415199,
+        "name": "SHA256SUMS.txt",
+        "size": 783,
+        "digest": "sha256:bde59005f70854cebe92de719f69f7177d343fb631c2ee33906b22f64c6378f9",
+        "created_at": "2027-01-02T03:33:16Z",
+        "updated_at": "2027-01-02T03:33:20Z",
+        "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
       }
     ],
-    "preloaded_software": "2026.12.28",
+    "preloaded_software": "2027.1.2",
     "declared_preinstalled_companion": "replica-0232-feetech-control.69",
     "scope": "GitHub Latest 仍指向 1104，已刷新同名镜像。",
     "history": [
@@ -353818,13 +354608,122 @@
           "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
           "scope": "1104 发布说明直接链接独立安卓包，镜像与附件未变。时间为页面更新时间。"
         }
+      },
+      {
+        "observed_at_utc": "2026-12-30T12:11:50Z",
+        "observed_at_tokyo": "2026-12-30T21:11:50+09:00",
+        "switch_time_utc": null,
+        "release_tag": "microduck-replica-image-20261104",
+        "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+        "release_id": 433776261,
+        "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+        "published_at_utc": "2026-11-04T10:57:46Z",
+        "release_updated_at_utc": "2026-12-30T08:32:49Z",
+        "prerelease": false,
+        "draft": false,
+        "asset_inventory": [
+          {
+            "id": 970445860,
+            "name": "1104-build.json",
+            "size": 1607,
+            "digest": "sha256:278b26c30405a831a50470781ce4d383df9a97e3662374540ca0a8542b6a3d40",
+            "created_at": "2026-12-30T08:32:39Z",
+            "updated_at": "2026-12-30T08:32:45Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/1104-build.json"
+          },
+          {
+            "id": 970445948,
+            "name": "SHA256SUMS.txt",
+            "size": 783,
+            "digest": "sha256:487778b520e4bc31b29a98210ed617514ad88a2faa379e50e17f9fb897b48cab",
+            "created_at": "2026-12-30T08:32:40Z",
+            "updated_at": "2026-12-30T08:32:46Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/SHA256SUMS.txt"
+          },
+          {
+            "id": 776053818,
+            "name": "factory-1104-source.xz",
+            "size": 755670732,
+            "digest": "sha256:f9970ec551bcddbeeae9748b0ce38f36450fa1497618c07920723849f975aa78",
+            "created_at": "2026-11-21T15:49:00Z",
+            "updated_at": "2026-11-21T15:51:30Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-1104-source.xz"
+          },
+          {
+            "id": 776053761,
+            "name": "factory-records.zip",
+            "size": 23476,
+            "digest": "sha256:e9f8c2c01590076b594b134e4b44a605b8f6e2c4ea5d92c9b1ff3e878cd1319a",
+            "created_at": "2026-11-21T15:48:58Z",
+            "updated_at": "2026-11-21T15:48:58Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/factory-records.zip"
+          },
+          {
+            "id": 709113574,
+            "name": "microduck-replica-20261104-licenses.txt",
+            "size": 13349,
+            "digest": "sha256:c9fd6c1726d93014905c5ceeb320b62e6bb65849b46815473529eb97f0f40e8c",
+            "created_at": "2026-11-04T10:30:38Z",
+            "updated_at": "2026-11-04T10:30:39Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-licenses.txt"
+          },
+          {
+            "id": 709113579,
+            "name": "microduck-replica-20261104-models.txt",
+            "size": 7477,
+            "digest": "sha256:539a03996c0f4bd446b78b508eea0a70eda21f55067586eccc77881775f40e4d",
+            "created_at": "2026-11-04T10:30:38Z",
+            "updated_at": "2026-11-04T10:30:39Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-models.txt"
+          },
+          {
+            "id": 709113646,
+            "name": "microduck-replica-20261104-third-party.txt",
+            "size": 4931,
+            "digest": "sha256:42f1f6c68cbb1ac2dc684b323909858389962677685bd0516296c37ad4bc109b",
+            "created_at": "2026-11-04T10:30:40Z",
+            "updated_at": "2026-11-04T10:30:41Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104-third-party.txt"
+          },
+          {
+            "id": 970435578,
+            "name": "microduck-replica-20261104.img.xz",
+            "size": 875964636,
+            "digest": "sha256:97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+            "created_at": "2026-12-30T08:30:24Z",
+            "updated_at": "2026-12-30T08:32:44Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz"
+          },
+          {
+            "id": 970445727,
+            "name": "microduck-replica-20261104.img.xz.sha256",
+            "size": 100,
+            "digest": "sha256:fdb4c78952e2d7ff1b510c1f247614ccbea538b2cccce657254a7d9929f3e50e",
+            "created_at": "2026-12-30T08:32:37Z",
+            "updated_at": "2026-12-30T08:32:44Z",
+            "browser_download_url": "https://github.com/fanhao375/microduck-replica/releases/download/microduck-replica-image-20261104/microduck-replica-20261104.img.xz.sha256"
+          }
+        ],
+        "preloaded_software": "2026.12.28",
+        "declared_preinstalled_companion": "replica-0232-feetech-control.69",
+        "scope": "GitHub Latest 仍指向 1104，已刷新同名镜像。",
+        "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.12.28",
+        "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+        "android_download_entry": {
+          "release_updated_at_utc": "2026-12-30T08:32:49Z",
+          "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+          "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+          "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
+          "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
+          "scope": "页面保留 fanduck 1.0.46 独立下载链接。安卓包不属于整卡附件。"
+        }
       }
     ],
-    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2026.12.28",
-    "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+    "release_name": "1104 正式镜像 · Radxa ZERO 3W · 预装软件 2027.1.2",
+    "classification": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。",
     "android_download_entry": {
-      "release_updated_at_utc": "2026-12-30T08:32:49Z",
-      "release_updated_at_jst": "2026-12-30T17:32:49+09:00",
+      "release_updated_at_utc": "2027-01-02T03:33:23Z",
+      "release_updated_at_jst": "2027-01-02T12:33:23+09:00",
       "release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
       "android_release_url": "https://github.com/fanhao375/microduck-replica/releases/tag/fanduck-v1.0.46",
       "android_asset_url": "https://github.com/fanhao375/microduck-replica/releases/download/fanduck-v1.0.46/fanduck-1.0.46.apk",
@@ -353832,9 +354731,9 @@
     }
   },
   "replica_main_integrations": {
-    "recorded_on": "2027-01-01",
-    "checked_at_utc": "2027-01-01T12:06:54Z",
-    "observed_master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+    "recorded_on": "2027-01-02",
+    "checked_at_utc": "2027-01-02T03:43:07Z",
+    "observed_master_sha": "8ac2aad2da6ae7aa9129048ab7690edffd3c6ff4",
     "phone_console": {
       "number": 52,
       "url": "https://github.com/fanhao375/microduck-replica/pull/52",
@@ -354497,6 +355396,46 @@
               "sha": "a84491a084e8c6b35c363f12b1c0bb646e49c892"
             }
           }
+        }
+      },
+      {
+        "recorded_on": "2027-01-01",
+        "checked_at_utc": "2027-01-01T12:06:54Z",
+        "observed_master_sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+        "jan01_2027_v12": {
+          "merge": {
+            "sha": "ca588355cce5a0c27771344160c841b9bd47f7cf",
+            "url": "https://github.com/fanhao375/microduck-replica/commit/ca588355cce5a0c27771344160c841b9bd47f7cf",
+            "committed_at_utc": "2027-01-01T06:15:23Z",
+            "committed_at_jst": "2027-01-01T15:15:23+09:00"
+          },
+          "implementation": {
+            "sha": "c80657436c52c77e1c931cf653a79c66a6f47091",
+            "url": "https://github.com/fanhao375/microduck-replica/commit/c80657436c52c77e1c931cf653a79c66a6f47091",
+            "committed_at_utc": "2027-01-01T06:04:52Z",
+            "committed_at_jst": "2027-01-01T15:04:52+09:00"
+          },
+          "source": {
+            "sha": "901a10e188950b121d005ce354e5981dc0e365fe",
+            "url": "https://github.com/fanhao375/microduck-replica/commit/901a10e188950b121d005ce354e5981dc0e365fe",
+            "committed_at_utc": "2027-01-01T07:14:29Z",
+            "committed_at_jst": "2027-01-01T16:14:29+09:00"
+          },
+          "board": "Radxa ZERO 3W 1104 HD-1910",
+          "checkout": "https://github.com/fanhao375/microduck-replica/tree/901a10e188950b121d005ce354e5981dc0e365fe/software/image/refresh1104/policies-v12",
+          "upstream": "https://huggingface.co/pollen-robotics/microduck-policies/tree/9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
+          "policy_sha256": {
+            "alpha_sitstand.onnx": "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254",
+            "roller.onnx": "7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7",
+            "roller_crouch.onnx": "a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990",
+            "roller_stand_up.onnx": "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+          },
+          "upstream_lfs_digests_match": true,
+          "status": "动作页按已加载摘要区分普通坐站与轮滑滑行、下蹲和手动起身。镜像构建输入已合入，正式镜像待发布。",
+          "software_prerelease_tag": "microduck-software-v2027.1.1",
+          "stable_software_tag": "microduck-software-v2026.12.28",
+          "stable_image_tag": "microduck-replica-image-20261104",
+          "hardware_verified": false
         }
       }
     ],
@@ -355256,6 +356195,30 @@
       "stable_software_tag": "microduck-software-v2026.12.28",
       "stable_image_tag": "microduck-replica-image-20261104",
       "hardware_verified": false
+    },
+    "jan02_2027_v12": {
+      "implementation": {
+        "sha": "a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+        "committed_at_utc": "2027-01-01T16:35:38Z",
+        "committed_at_jst": "2027-01-02T01:35:38+09:00",
+        "url": "https://github.com/fanhao375/microduck-replica/commit/a6053ed970c553868337dd9bf6f18ea9cb1e5c04",
+        "subject": "feat(1104): migrate four stock v12 motion models on idle cards with rollback"
+      },
+      "source": "https://github.com/fanhao375/microduck-replica/blob/a6053ed970c553868337dd9bf6f18ea9cb1e5c04/software/studio/V12_UPDATE.md",
+      "status": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。",
+      "software": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2",
+      "image": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+      "hardware_verified": false,
+      "policies": {
+        "revision": "9a27b7ae49d1d1fadfaeb8e0a4a783514319d8dc",
+        "sha256": {
+          "sitstand": "a6f102d9fd655782ba85bfffe18175c34621da719cffcdd673be7982a06fc254",
+          "swizzle": "7b581097a9bc4782a695fd7654edb0c565649ad593ae439563ddf4b2b2e8a8c7",
+          "crouch": "a1a084be240469c76ac9d3fa44d4792f16d4b1da60398b3ecd3cfc5e2244d990",
+          "standup": "ce894d30b3343036d499bfac1102bdaa58d59a21c1b58401ecb70fb6a2f63e0a"
+        }
+      },
+      "existing_cards": "飞特 HD-1910、control.69 旧卡需在普通行走、卸力且空闲时核对原件，修改过的模型不自动覆盖。恢复旧模型后再回退 Studio。"
     }
   },
   "replica_zero3_image_rc": {
@@ -446285,7 +447248,7 @@
     ]
   },
   "replica_image_publication_status": {
-    "checked_at_utc": "2026-12-30T12:11:50Z",
+    "checked_at_utc": "2027-01-02T03:43:07Z",
     "withdrawn": [
       {
         "tag": "microduck-replica-image-20261110rc1",
@@ -446341,10 +447304,10 @@
       "draft": false,
       "prerelease": false,
       "asset_count": 9,
-      "software_version": "2026.12.28",
-      "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
-      "image_bytes": 875964636,
-      "refresh_source_reference": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad"
+      "software_version": "2027.1.2",
+      "image_sha256": "0a42fdf208cccb51c123eb7b93e1b5bc270792cef9f2d28045231a0e02ec746b",
+      "image_bytes": 885078952,
+      "refresh_source_reference": "37e763fa8fa022f46e4d2864481d94fb1c541e0b"
     },
     "already_draft_not_new_failures": [
       {
@@ -446358,24 +447321,27 @@
         "published_at": null
       }
     ],
-    "recorded_on": "2026-12-30",
-    "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+    "recorded_on": "2027-01-02",
+    "classification": "瑞莎 Radxa ZERO 3W 的 1104 正式软件和镜像均已更新到 2027.1.2。四项 v12 模型支持新卡预装和符合条件的原卡迁移。",
     "time_scope": "release_updated_at is the raw API last-update time, not proof of exact draft-transition time. The current draft flag and committed navigation changes establish withdrawal.",
     "historical_record_scope": "Original13asset image record preserved under replica_public_image.history; factory source and12-member records archive verified by metadata/small report bytes. Removed standalone verification URLs remain historical only, not current downloads or refreshed-image acceptance.",
     "fixed_navigation_sources": [
-      "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
+      "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2027.1.2",
       "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
-      "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
-      "https://github.com/fanhao375/microduck-replica/blob/1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad/software/updater/stock1104/README.md"
+      "https://github.com/fanhao375/microduck-replica/actions/runs/53241994180",
+      "https://github.com/fanhao375/microduck-replica/blob/a6053ed970c553868337dd9bf6f18ea9cb1e5c04/software/studio/V12_UPDATE.md"
     ],
-    "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+    "impact": "飞特 HD-1910、control.69 旧卡需在普通行走、卸力且空闲时核对原件，修改过的模型不自动覆盖。恢复旧模型后再回退 Studio。",
     "priority": "P0",
     "github_latest_observation_at_previous_check": {
-      "checked_at_utc": "2026-11-20T02:44:40Z",
-      "release_tag": "microduck-replica-image-20261027"
+      "checked_at_utc": "2026-12-30T12:11:50Z",
+      "release_tag": "microduck-replica-image-20261104",
+      "pointer_changed_since_previous_check": false,
+      "attachments_changed": true,
+      "details": "#/replica_github_latest"
     },
     "current_github_latest": {
-      "checked_at_utc": "2026-12-30T12:11:50Z",
+      "checked_at_utc": "2027-01-02T03:43:07Z",
       "release_tag": "microduck-replica-image-20261104",
       "pointer_changed_since_previous_check": false,
       "attachments_changed": true,
@@ -446811,9 +447777,108 @@
           "details": "#/replica_github_latest"
         },
         "checked_at_jst": "2026-12-20T23:59:11.122885+09:00"
+      },
+      {
+        "checked_at_utc": "2026-12-30T12:11:50Z",
+        "withdrawn": [
+          {
+            "tag": "microduck-replica-image-20261110rc1",
+            "release_id": 440037934,
+            "currently_draft": true,
+            "prerelease": true,
+            "historical_published_at_utc": "2026-11-10T07:22:31Z",
+            "release_updated_at_utc": "2026-11-20T02:10:37Z",
+            "tag_actual_sha": "3c187f1fb88980c2499e9e64506a2249e7ed69bb",
+            "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/3c187f1fb88980c2499e9e64506a2249e7ed69bb",
+            "asset_metadata_count_authenticated": 8,
+            "asset_metadata_unchanged_since_archived": true,
+            "public_download_available": false,
+            "release_updated_at_jst": "2026-11-20T11:10:37+09:00",
+            "publication_state": "withdrawn_to_draft"
+          },
+          {
+            "tag": "microduck-replica-image-zero3w-20261112-rc2",
+            "release_id": 442613888,
+            "currently_draft": true,
+            "prerelease": true,
+            "historical_published_at_utc": "2026-11-12T08:05:48Z",
+            "release_updated_at_utc": "2026-11-20T02:10:47Z",
+            "tag_actual_sha": "a7dbda3bf955cfada41c654eca5172734bc8d9a7",
+            "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/a7dbda3bf955cfada41c654eca5172734bc8d9a7",
+            "asset_metadata_count_authenticated": 9,
+            "asset_metadata_unchanged_since_archived": true,
+            "public_download_available": false,
+            "release_updated_at_jst": "2026-11-20T11:10:47+09:00",
+            "publication_state": "withdrawn_to_draft"
+          },
+          {
+            "tag": "microduck-replica-image-zero3w-20261112-rc4",
+            "release_id": 442696724,
+            "currently_draft": true,
+            "prerelease": true,
+            "historical_published_at_utc": "2026-11-12T09:39:49Z",
+            "release_updated_at_utc": "2026-11-20T02:10:48Z",
+            "tag_actual_sha": "cbf06567c136c49c36babbd5fbd069db4979e1bc",
+            "fixed_source_url": "https://github.com/fanhao375/microduck-replica/commit/cbf06567c136c49c36babbd5fbd069db4979e1bc",
+            "asset_metadata_count_authenticated": 9,
+            "asset_metadata_unchanged_since_archived": true,
+            "public_download_available": false,
+            "release_updated_at_jst": "2026-11-20T11:10:48+09:00",
+            "publication_state": "withdrawn_to_draft"
+          }
+        ],
+        "recommended_download": {
+          "tag": "microduck-replica-image-20261104",
+          "release_id": 433776261,
+          "url": "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+          "tag_actual_sha": "f215b658a4f24b669cf664b6381a559c61472009",
+          "draft": false,
+          "prerelease": false,
+          "asset_count": 9,
+          "software_version": "2026.12.28",
+          "image_sha256": "97548ba658f776939567ef2e5ec5fec7cb27ee555fd09250a9d4b6df8bcca84b",
+          "image_bytes": 875964636,
+          "refresh_source_reference": "1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad"
+        },
+        "already_draft_not_new_failures": [
+          {
+            "tag": "microduck-replica-image-zero3w-20261112-rc1",
+            "draft": true,
+            "published_at": null
+          },
+          {
+            "tag": "microduck-replica-image-zero3w-20261112-rc3",
+            "draft": true,
+            "published_at": null
+          }
+        ],
+        "recorded_on": "2026-12-30",
+        "classification": "瑞莎 Radxa ZERO 3W 1104 已正式发布 J6 选配灯控、四动作补装与随包模型恢复，主线 Studio 和语音与正式包一致。",
+        "time_scope": "release_updated_at is the raw API last-update time, not proof of exact draft-transition time. The current draft flag and committed navigation changes establish withdrawal.",
+        "historical_record_scope": "Original13asset image record preserved under replica_public_image.history; factory source and12-member records archive verified by metadata/small report bytes. Removed standalone verification URLs remain historical only, not current downloads or refreshed-image acceptance.",
+        "fixed_navigation_sources": [
+          "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-software-v2026.12.28",
+          "https://github.com/fanhao375/microduck-replica/releases/tag/microduck-replica-image-20261104",
+          "https://github.com/fanhao375/microduck-replica/actions/runs/52711328190",
+          "https://github.com/fanhao375/microduck-replica/blob/1728621e2878d1dea4a296ab0f1f9cfe8be5e8ad/software/updater/stock1104/README.md"
+        ],
+        "impact": "升级前核对 L3 和十字键左。四动作补装不自动执行。J6 默认仅预览，需单独启用。已烧卡的主机更新服务、配套驱动和系统无线模块不会随普通软件升级更换。",
+        "priority": "P0",
+        "github_latest_observation_at_previous_check": {
+          "checked_at_utc": "2026-11-20T02:44:40Z",
+          "release_tag": "microduck-replica-image-20261027"
+        },
+        "current_github_latest": {
+          "checked_at_utc": "2026-12-30T12:11:50Z",
+          "release_tag": "microduck-replica-image-20261104",
+          "pointer_changed_since_previous_check": false,
+          "attachments_changed": true,
+          "details": "#/replica_github_latest"
+        },
+        "checked_at_jst": "2026-12-30T21:11:50+09:00"
       }
     ],
-    "checked_at_jst": "2026-12-30T21:11:50+09:00"
+    "checked_at_jst": "2027-01-02T12:43:07+09:00"
   },
   "data_correction_history": [
     {
