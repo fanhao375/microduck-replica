@@ -244,7 +244,7 @@ def release_notes(version, package, image_hash, sums_hash, bundle=b""):
 
 **已有 1104 卡**　已经准备过的卡可打开 **Studio → 设置 → 软件更新** 查看说明并确认安装。原版 1104 首次在线升级，请先按 [原卡准备说明]({root}/tag/{PREFIX}2026.11.20) 验签并运行工具，重启一次。[{version} 正式软件说明和离线更新包]({root}/tag/{PREFIX}{version})。这条发布流程只更新下载文件，已经烧录的卡由使用者决定何时安装。
 
-**出厂动作**　普通坐下／站起和轮滑滑行、下蹲、手动起身采用 [Pollen Robotics v12 权重]({factory_policies.SOURCE})。捡东西、普通走路和四个随包动作保持原样。轮滑起身需要在手柄设置中绑定，须安装被动轮。已有卡只升级 Studio 不会替换运动模型。
+**出厂动作**　普通坐下／站起和轮滑滑行、下蹲、手动起身采用 [Pollen Robotics v12 权重]({factory_policies.SOURCE})。捡东西、普通走路和四个随包动作保持原样。轮滑起身需要在手柄设置中绑定，须安装被动轮。已有卡的模型更新范围以对应版本的软件说明为准。升级到 2027.1.2 时，匹配的 control.69 出厂卡在普通行走模式卸力后会自动更新这四项模型。自定义模型保留。请在「动作」页确认完成后重启。[替换条件和恢复步骤](https://github.com/{REPO}/blob/{PREFIX}2027.1.2/software/studio/V12_UPDATE.md)
 
 本次构建沿用 1104 底图和飞特适配，修复已知的日志配置损坏，更新 [Radxa 无线驱动和固件](https://github.com/radxa-pkg/aic8800/releases/tag/5.0%2Bgit20260123.5f7be68d-11)。普通 Studio 更新不更换无线内核模块。详见 [SDIO 构建脚本和验证说明](https://github.com/{REPO}/tree/{source}/software/image/radxa-zero3w) 和 [1104-build.json]({download}/{BUILD})。新卡启动、断电重连、热点切换和实际运动仍需实机验收。
 
