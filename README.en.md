@@ -144,6 +144,10 @@ Choose print resources for your servo version, then prepare the matching purchas
 | **Print files and CAD** | **Dynamixel XL330** | [XL330 section](https://github.com/fanhao375/microduck-replica-cad#dynamixel-xl330-打印资料): matching CAD sources and printing instructions |
 | **Assembly shopping list** | **Feetech HD-1910** | **[Online preview](BOM/README.md)** · **[Download Excel](BOM/装配BOM-机械行者Robo-2026-11-02-带采购链接.xlsx)**　Revised by 机械行者Robo on 2026-12-28. 33 printed and 23 purchased items. Use a straight-through cable and eight skate bearings. |
 
+**Ordering part of the Feetech build.** The November 2 [shopping list](BOM/README.md) includes the banana PCB in row 5, `hub 分线板 （含bamana PCB）`. Ask for that board once. For a set with `HAT拓展板`, `imu_to_dxl姿态模块电路板` and `结构金属件`, confirm how many hubs and metal parts come with it. The sheet leaves both quantities blank.
+
+A complete leg uses five `飞特HD1910M舵机`, including [hip yaw](software/image/calib/hd1910-calibration.option-a.toml). For the URT2 adapter and debug cable, search for `飞特舵机URT2调试板` and `AMP2.0转5264 同向 microduck 舵机线`.
+
 Mating parts from the two servo versions are not interchangeable. File versions and update dates are maintained in the respective CAD sections. This shopping list follows the Feetech build; XL330 servos and associated electronics need separate checks.
 
 **How it is wired:** **[3D wiring diagram, live preview](https://fanhao375.github.io/microduck-replica/wiring3d/)** (the picture below opens it too). Rotate and zoom it, and step through every wire (battery → banana board → HUB → legs / head / IMU, plus the camera, ToF, speaker and each HAT connector).
