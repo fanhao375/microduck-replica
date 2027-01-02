@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microduck-hd1910-isaaclab"
+version = "0.1.0"
+description = "Feetech HD-1910 Microduck replica tasks for Isaac Lab (Newton MJWarp + BAM)"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+# Installed into an Isaac Lab environment, which provides isaaclab / isaaclab_tasks /
+# isaaclab_newton. No dependencies are declared so installing this never changes them.
+dependencies = []
+
+[project.entry-points."isaaclab.tasks"]
+microduck_hd1910 = "microduck_hd1910_isaaclab.tasks"
+
+[tool.setuptools.packages.find]
+where = ["src"]

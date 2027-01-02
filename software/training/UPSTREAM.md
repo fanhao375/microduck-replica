@@ -17,6 +17,15 @@
 
 这份快照中的 Microduck 几何、质量惯量和关节约定来自训练项目，不代表飞特复刻实机已完成测量。
 
+## 后续从上游同步的文件
+
+- 2026-11-23：`scripts/infer_policy.py`、`scripts/odom_anchor_points.py`、
+  `scripts/odom_anchor_sets.json`、`tests/test_infer_policy_bam.py` 取自
+  [pollen-robotics/microduck_rl develop @ 0daab16](https://github.com/pollen-robotics/microduck_rl/tree/0daab16)
+  （CPU MuJoCo 上的 BAM M6 执行器，Apache-2.0）。本地在 `infer_policy.py` 上加了
+  `--hd1910` / `--mass`，见 [HD1910 基线](docs/hd1910-baseline.md#cpu-sim2sim-验证infer_policypy)。
+  依赖不变（mjlab 1.3.0、BAM `62bd8ce`）。
+
 ## 作者与许可证
 
 | 内容 | 来源 | 许可 |
