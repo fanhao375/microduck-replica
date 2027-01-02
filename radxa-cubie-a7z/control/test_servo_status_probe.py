@@ -57,6 +57,41 @@ class ProbeTests(unittest.TestCase):
         self.assertGreater(row['bad_checksums'], 0)
         self.assertEqual(row['frames'], {})
 
+    def collect_sync_replies(self, *chunks):
+        packet = P.request(254, 0x82, bytes([56, 15, 20, 21]))
+        ready = [([7], [], [])] * len(chunks) + [([], [], [])]
+        with patch.object(P.termios, 'tcflush'), patch.object(P.os, 'write', return_value=len(packet)), \
+             patch.object(P.select, 'select', side_effect=ready), patch.object(P.os, 'read', side_effect=chunks), \
+             patch.object(P.time, 'monotonic', return_value=0):
+            return P.collect(7, packet, (20, 21), 15, 1)
+
+    def test_split_echo_and_out_of_order_replies(self):
+        echo = P.request(254, 0x82, bytes([56, 15, 20, 21]))
+        first = frame(21, 0, bytes(range(15)))
+        second = frame(20, 0, bytes(15))
+        # Split the echo header and coalesce the end of one reply with the next.
+        row = self.collect_sync_replies(echo[:1], echo[1:] + first[:4], first[4:] + second)
+        self.assertEqual(row['frames'], {21: first.hex(), 20: second.hex()})
+        self.assertEqual(row['missing'], [])
+        self.assertEqual(row['echoes'], 1)
+        self.assertEqual(row['discarded'], 0)
+
+    def test_recover_after_bad_checksum_and_count_truncated_tail(self):
+        good = frame(20, 0, bytes(15))
+        bad = good[:-1] + bytes([good[-1] ^ 1])
+        partial = frame(21, 0, bytes(15))[:-1]
+        row = self.collect_sync_replies(bad + good[:1], good[1:] + partial)
+        self.assertEqual(row['frames'], {20: good.hex()})
+        self.assertEqual(row['missing'], [21])
+        self.assertEqual(row['bad_checksums'], 1)
+        self.assertEqual(row['discarded'], len(bad) + len(partial))
+
+    def test_duplicate_or_unrequested_id_is_rejected(self):
+        first = frame(20, 0, bytes(15))
+        for sid in (20, 22):
+            with self.subTest(sid=sid), self.assertRaisesRegex(RuntimeError, 'unexpected reply'):
+                self.collect_sync_replies(first + frame(sid, 0, bytes(15)))
+
 
 if __name__ == '__main__':
     unittest.main()
